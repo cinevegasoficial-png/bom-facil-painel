@@ -200,10 +200,48 @@ button,select,summary,label.sw{cursor:pointer}
 .bd{position:absolute;right:6px;top:6px;font-style:normal;font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;background:#000b}.bd.ok{color:var(--g)}.bd.pe{color:var(--y)}
 .pb{display:flex;padding:5px}.pb button,.pb label{flex:1;border:0;background:#2a2a30;color:var(--t);border-radius:8px;padding:7px 0;margin:0 2px;text-align:center;font-size:13px;cursor:pointer}
 .pt.add{display:grid;place-items:center;min-height:150px;border-style:dashed;color:var(--m);font-weight:800;text-align:center;cursor:pointer}.pt.add span{display:block;font-size:26px}
+/* ===== login do administrador ===== */
+body.locked .ah,body.locked #app,body.locked .fab,body.locked #mnu,body.locked #pmod{display:none!important}
+#lgn{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;background:var(--bg);background-image:radial-gradient(600px 360px at 85% -5%,rgba(255,198,0,.16),transparent 70%),radial-gradient(640px 400px at -10% 105%,rgba(245,138,0,.14),transparent 70%)}
+body.locked #lgn{display:grid}
+#lgn::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%);mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%);pointer-events:none}
+:root[data-theme=light] #lgn::before{background-image:linear-gradient(rgba(0,0,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px)}
+.lgc{position:relative;width:min(400px,100%);animation:up .5s both}
+.lgb{display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:26px;text-align:center}
+.lgb .hx{width:68px;height:76px;animation:lgf 3.4s ease-in-out infinite}.lgb .hx svg{width:40px;height:40px}
+.lgb .wm{font-size:24px;letter-spacing:.16em}
+.lgb small{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--m)}
+@keyframes lgf{50%{transform:translateY(-5px)}}
+.lgf{background:var(--c);border:1px solid var(--l);border-radius:22px;padding:24px 20px 20px;position:relative;overflow:hidden}
+.lgf::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--y),var(--o))}
+.lgf h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}.lgf>p{margin:0 0 20px;color:var(--m);font-size:13px}
+.lgl{display:block;font-size:12px;font-weight:700;color:var(--m);margin-bottom:14px}
+.lgi{position:relative;margin-top:6px}.lgi>svg{position:absolute;left:13px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--m);pointer-events:none}
+.lgi input{display:block;width:100%;height:50px;background:var(--bg);border:1px solid var(--l);border-radius:14px;padding:0 46px 0 42px;font-size:16px;font-weight:600;color:var(--t);outline:0;transition:border-color .2s}
+.lgi input:focus{border-color:var(--y)}.lgi:focus-within>svg{color:var(--y)}
+.lgv{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:10px;background:none;color:var(--m);display:grid;place-items:center}.lgv svg{width:19px;height:19px}.lgv:hover{color:var(--t)}
+.lgk{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;color:var(--t);margin:4px 0 18px;cursor:pointer}.lgk input{width:18px;height:18px;margin:0;accent-color:var(--y)}
+.lgf .b{display:block;width:100%;height:52px;font-size:16px;border-radius:14px}
+.lge{min-height:18px;margin:-6px 0 12px;font-size:13px;font-weight:700;color:var(--r)}
+.lgf.shk{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.lgx{margin-top:18px;text-align:center;font-size:12px;color:var(--m)}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
+<script>document.body.classList.add("locked")</script>
+<div id="lgn"><div class="lgc">
+ <div class="lgb"><div class="hx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 21.5c.7-4.2.4-8-1-11.2"/><path d="M11.5 10.3C9.2 7.6 6.2 7.4 3.6 9.3"/><path d="M11.5 10.3C10.4 6.8 7.6 5.2 4.6 5.6"/><path d="M11.5 10.3c.8-3.6 3.4-5.6 7-5.3"/><path d="M11.5 10.3c2.6-2 5.8-1.8 8.4.6"/><path d="M8 21.5h9"/></svg></div><div class="wm">Cine<i>vegas</i></div><small>Painel do administrador</small></div>
+ <form class="lgf" id="lgfm" autocomplete="on" novalidate>
+  <h2>Bem-vindo de volta</h2><p>Entre com seu usuário e senha para acessar o painel.</p>
+  <label class="lgl">Usuário<div class="lgi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-3.8 4-6 8-6s7.2 2.2 8 6"/></svg><input id="lgu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Seu usuário" required></div></label>
+  <label class="lgl">Senha<div class="lgi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><input id="lgp" name="password" type="password" autocomplete="current-password" placeholder="Sua senha" required><button type="button" class="lgv" id="lgvb" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+  <label class="lgk"><input type="checkbox" id="lgr" checked>Manter conectado neste aparelho</label>
+  <div class="lge" id="lge" role="alert"></div>
+  <button class="b" type="submit" id="lgs">Entrar</button>
+ </form>
+ <div class="lgx">Acesso restrito a administradores</div>
+</div></div>
 <header id="hdr" class="ah"></header>
 <div class="w" id="app"></div>
 <div class="fab" id="bar" hidden><span id="bt"></span><button class="b" data-a="stop">Parar</button></div>
@@ -216,6 +254,22 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 let S={emp:[],cfg:{nome:"",tema:"dark"}},view={n:"home"},busy=null,armed=null;const E=()=>S.emp.find(e=>e.id==view.i);
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
 function bar(t){$("#bar").hidden=!t;if(t)$("#bt").textContent=t}
+
+/* ===== login do administrador (senhas guardadas só como hash SHA-256) ===== */
+const ADM={"62d0efde4075eee81dd09dd13989ad16b78433f1f81712a0d781a24da2890c59":"Weslley","381fc3c13079b93183657e56c28723f0be9140faf9922320d641cb6536d0dbdf":"Bernardo"};
+let AU=null,lgT=0;
+const authGet=()=>{try{return JSON.parse(localStorage.getItem("bf_auth")||sessionStorage.getItem("bf_auth")||"null")}catch(z){return null}};
+function authSet(o,keep){try{localStorage.removeItem("bf_auth");sessionStorage.removeItem("bf_auth");if(o)(keep?localStorage:sessionStorage).setItem("bf_auth",JSON.stringify(o))}catch(z){}}
+function unlock(n){AU=n;document.body.classList.remove("locked");draw()}
+function lock(){AU=null;authSet(null);document.body.classList.add("locked");$("#lgp").value="";$("#lge").textContent="";setTimeout(()=>$("#lgu").focus(),50)}
+(()=>{const a=authGet();if(a&&ADM[a.h]&&(!a.exp||a.exp>Date.now()))AU=ADM[a.h];else authSet(null);if(AU)document.body.classList.remove("locked")})();
+$("#lgfm").onsubmit=async ev=>{ev.preventDefault();const f=$("#lgfm"),er=$("#lge"),sb=$("#lgs"),u=$("#lgu").value.trim().toLowerCase(),p=$("#lgp").value;er.textContent="";
+ if(!u||!p){er.textContent="Preencha usuário e senha";return}
+ if(Date.now()<lgT){er.textContent="Aguarde alguns segundos e tente de novo";return}
+ sb.disabled=true;sb.textContent="Entrando…";const h=await hashStr("bf-admin|"+u+"|"+p);sb.disabled=false;sb.textContent="Entrar";
+ if(!ADM[h]){lgT=Date.now()+1500;er.textContent="Usuário ou senha incorretos";f.classList.remove("shk");void f.offsetWidth;f.classList.add("shk");$("#lgp").select();return}
+ const keep=$("#lgr").checked;authSet({h,exp:keep?Date.now()+30*864e5:0},keep);$("#lgp").value="";unlock(ADM[h]);toast("Olá, "+ADM[h]+"!")};
+$("#lgvb").onclick=()=>{const p=$("#lgp"),s=p.type=="password";p.type=s?"text":"password";$("#lgvb").setAttribute("aria-label",s?"Ocultar senha":"Mostrar senha");p.focus()};
 
 /* IA e downloads: dentro do claude.ai usa o recurso do Claude; no site público usa a API do BOM FÁCIL (com código de acesso do cliente) */
 const API_URL="https://bom-facil-ia.bom-facil-ia.workers.dev";
@@ -546,8 +600,8 @@ const IC_={
 IC_.user='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-3.8 4-6 8-6s7.2 2.2 8 6"/></svg>';
 IC_.team='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.2 6.5-5.2s5.9 1.8 6.5 5.2"/><path d="M16.5 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.9c1.7.6 2.8 2.2 3 4.6"/></svg>';
 IC_.cam='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.3"/></svg>';
-const prim=()=>{const n=((S.cfg&&S.cfg.nome)||"").trim();return n.split(/\s+/)[0]||""};
-function hdr(){const n=(S.cfg&&S.cfg.nome)||"A",h=$("#hdr");if(!h)return;h.innerHTML=`<div class="aw"><button class="sac" data-a="sac" aria-label="SAC, falar com o suporte">${IC_.sac}<span>SAC</span></button><div class="brand"><div class="hx">${IC_.palm}</div><div class="wm">Cine<i>vegas</i></div></div><button class="usr2" data-a="menu" id="um" aria-label="Menu do perfil" aria-haspopup="true" aria-expanded="false">${avt(n)}<span class="nm">${esc(prim()||"Perfil")}</span></button></div>`}
+const prim=()=>{const n=((S.cfg&&S.cfg.nome)||AU||"").trim();return n.split(/\s+/)[0]||""};
+function hdr(){const n=(S.cfg&&S.cfg.nome)||AU||"A",h=$("#hdr");if(!h)return;h.innerHTML=`<div class="aw"><button class="sac" data-a="sac" aria-label="SAC, falar com o suporte">${IC_.sac}<span>SAC</span></button><div class="brand"><div class="hx">${IC_.palm}</div><div class="wm">Cine<i>vegas</i></div></div><button class="usr2" data-a="menu" id="um" aria-label="Menu do perfil" aria-haspopup="true" aria-expanded="false">${avt(n)}<span class="nm">${esc(prim()||"Perfil")}</span></button></div>`}
 function sacUrl(t){return SAC_TEL?"https://wa.me/"+SAC_TEL+"?text="+encodeURIComponent(t):""}
 function fala(t){const u=sacUrl(t);if(!u)return toast("Contato do SAC ainda não configurado");window.open(u,"_blank")}
 function menuHtml(){const l=S.cfg.tema=="light",nt=(S.team||[]).length;return `<div class="bk" data-a="mclose"></div><div class="sh" role="menu">
@@ -608,7 +662,7 @@ async function baixar(b){const e=E(),i=+b.i;let dl;dl=await getDL();if(!dl)retur
 async function zip(){const e=E();let dl;dl=await getDL();if(!dl)return toast("Download indisponível aqui");if(!window.JSZip)return toast("ZIP indisponível. Baixe página por página");
  try{const z=new JSZip();for(let i=0;i<e.pages.length;i++){bar(`Gerando página ${i+1} de ${e.pages.length}…`);z.file(`${slug(e.nome)}-pagina-${i+1}.png`,await png(await rend(e,i)))}
   await dl.save({filename:slug(e.nome)+"-paginas.zip",data:await z.generateAsync({type:"blob"})})}catch(x){toast("Não foi possível gerar o ZIP")}bar()}
-const act={relbx(){relBx()},plsel(b){if(PM){PM.sel=b.i;planoMod()}},plok(){if(!PM)return;if(!PM.sel)return toast("Escolha um plano");fimImp(PM.sel)},plno(){if(PM)fimImp(null)},mfoto(){menu(false);act.foto()},perfil(){menu(false);view={n:"cfg"};draw()},equipe(){menu(false);view={n:"team"};draw()},tadd(){const n=$("#tn").value.trim();if(!n)return toast("Informe o nome do membro");(S.team=S.team||[]).push({id:uid(),nome:n,ct:$("#te").value.trim(),papel:$("#tf").value});save();draw();toast("Membro adicionado ✓")},trm(b){if(armed!=b.i){armed=b.i;toast("Toque de novo para remover");return setTimeout(()=>armed=null,3000)}S.team=(S.team||[]).filter(m=>m.id!=b.i);armed=null;save();draw()},sac(){fala("Olá! Preciso de ajuda com o painel.")},menu(){menu(true)},mclose(){menu(false)},mtema(b){S.cfg.tema=b.t;aplicaTema();save();hdr();menu(true);draw()},melhoria(){menu(false);fala("Olá! Gostaria de sugerir uma melhoria no painel: ")},planos(){menu(false);view={n:"plans"};draw()},sair(){menu(false);toast("O login será ativado em breve")},home(){view={n:"home"};draw()},open(b){view={n:"emp",i:b.i};draw()},ler,gerar,aplicar,baixar,zip,pmv,pok,pno,prm,pick(b){PR=b.i;const i=$("#g"+b.k);i.value="";i.click()},cfg0(){view={n:"cfg"};draw()},foto(){const i=$("#gpp");i.value="";i.click()},fotox(){S.cfg.foto="";save();draw()},tema(b){S.cfg.tema=b.t;aplicaTema();save();draw()},tab(b){view.tab=b.t;draw()},go(b){view=b.t=="pay"?{n:"pay"}:{n:"home"};draw()},
+const act={relbx(){relBx()},plsel(b){if(PM){PM.sel=b.i;planoMod()}},plok(){if(!PM)return;if(!PM.sel)return toast("Escolha um plano");fimImp(PM.sel)},plno(){if(PM)fimImp(null)},mfoto(){menu(false);act.foto()},perfil(){menu(false);view={n:"cfg"};draw()},equipe(){menu(false);view={n:"team"};draw()},tadd(){const n=$("#tn").value.trim();if(!n)return toast("Informe o nome do membro");(S.team=S.team||[]).push({id:uid(),nome:n,ct:$("#te").value.trim(),papel:$("#tf").value});save();draw();toast("Membro adicionado ✓")},trm(b){if(armed!=b.i){armed=b.i;toast("Toque de novo para remover");return setTimeout(()=>armed=null,3000)}S.team=(S.team||[]).filter(m=>m.id!=b.i);armed=null;save();draw()},sac(){fala("Olá! Preciso de ajuda com o painel.")},menu(){menu(true)},mclose(){menu(false)},mtema(b){S.cfg.tema=b.t;aplicaTema();save();hdr();menu(true);draw()},melhoria(){menu(false);fala("Olá! Gostaria de sugerir uma melhoria no painel: ")},planos(){menu(false);view={n:"plans"};draw()},sair(){menu(false);lock();toast("Você saiu do painel")},home(){view={n:"home"};draw()},open(b){view={n:"emp",i:b.i};draw()},ler,gerar,aplicar,baixar,zip,pmv,pok,pno,prm,pick(b){PR=b.i;const i=$("#g"+b.k);i.value="";i.click()},cfg0(){view={n:"cfg"};draw()},foto(){const i=$("#gpp");i.value="";i.click()},fotox(){S.cfg.foto="";save();draw()},tema(b){S.cfg.tema=b.t;aplicaTema();save();draw()},tab(b){view.tab=b.t;draw()},go(b){view=b.t=="pay"?{n:"pay"}:{n:"home"};draw()},
  mes(b){const[y,m]=(view.m||nowM()).split("-").map(Number),d=new Date(y,m-1+ +b.d,1);view.m=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");draw()},
  paga(b){const e=S.emp.find(x=>x.id==b.i),m=view.m||nowM();e.pg.pago[m]=e.pg.pago[m]?0:{v:e.pg.v};save();draw()},mm(b){view.m=b.m;draw()},cfg(b){view.cfg=view.cfg==b.i?null:b.i;draw()},
  cobra(b){const e=S.emp.find(x=>x.id==b.i),[y,n]=(view.m||nowM()).split("-").map(Number);window.open("https://wa.me/"+e.pg.tel+"?text="+encodeURIComponent(`Olá! Passando para lembrar do pagamento de ${MES[n-1]}/${y} (${R(e.pg.v)}), com vencimento no dia ${e.pg.d||10}.`),"_blank")},pi(b){view.pi=+b.i;draw()},stop(){busy&&busy.abort()},
