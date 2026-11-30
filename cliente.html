@@ -312,7 +312,7 @@ function pedCard(p) {
   return `<div class="card pc3 ${esc(p.status)}"><div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><h2>${esc(p.encarteNome)}</h2><div class="sb">Enviada ${rel(p.criado)}</div></div><span class="chip ${ETC[p.status] || "pe"}">${e[1]}</span></div>
   ${steps(p)}
   ${p.obs ? `<p style="white-space:pre-wrap;margin:12px 0 0">${esc(p.obs)}</p>` : ""}
-  ${p.arquivos && p.arquivos.length ? `<div class="files">${p.arquivos.map(fRow).join("")}</div>` : ""}
+  ${p.arquivos && p.arquivos.length ? `<div class="fl2">${p.arquivos.map(f => `<a class="fch" href="${furl(f.id, 1)}" title="Baixar ${esc(f.nome)}">${ico(f)}<span>${esc(f.nome)}</span><small class="sb" style="font-size:11px">${f.tam ? tam(f.tam) : ""}</small>${IC.down}</a>`).join("")}</div>` : ""}
   ${p.resposta ? `<div class="resp"><b>Resposta da equipe</b>${esc(p.resposta)}</div>` : ""}</div>`;
 }
 function solV() {
