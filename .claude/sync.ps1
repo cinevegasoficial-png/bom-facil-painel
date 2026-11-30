@@ -9,6 +9,6 @@ Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 if ($LASTEXITCODE -eq 0) { exit 0 }  # nada mudou
 
 $quando = Get-Date -Format 'dd/MM/yyyy HH:mm'
-& $git commit -q -m "Atualização automática ($quando)"
+& $git commit -q -m "Atualizacao automatica ($quando)"
 & $git push -q origin main
 exit 0
