@@ -48,8 +48,13 @@ const lastDay = ym => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5), 0)).getUT
 const dueMs = (ym, dia) => Date.UTC(+ym.slice(0, 4), +ym.slice(5) - 1, Math.min(dia || 10, lastDay(ym)), 23, 59, 59);
 const okPay = p => !!p && (p.status === "pago" || p.status === "comprovante");
 
+// Valor mensal: o preço do plano escolhido ou um valor personalizado
+const planoDe = (c, cfg) => (c.plano && (cfg.planos || []).find(x => x.id === c.plano)) || null;
+const valorDe = (c, cfg) => { const p = planoDe(c, cfg); return p ? +p.preco || 0 : +c.valor || 0; };
+
 // Situação da mensalidade e do bloqueio de um cliente
-function situacao(c, cfg) {
+function situacao(c0, cfg) {
+  const c = { ...c0, valor: valorDe(c0, cfg) };
   const now = nowBR(), t = now.getTime(), cur = ymOf(now), dias = cfg.diasBloqueio || 15, pg = c.pagamentos || {};
   if (!(c.valor > 0)) return { bloqueado: !!c.bloqueioManual, manual: !!c.bloqueioManual, atrasados: [], bloqueioEm: null, fatura: { mes: cur, valor: 0, status: "isento" } };
   const meses = [];
@@ -68,8 +73,21 @@ function situacao(c, cfg) {
 }
 
 /* ---------- banco ---------- */
-const DB0 = () => ({ clientes: [], pedidos: [], config: { pix: { tipo: "cpf", chave: "", nome: "", cidade: "" }, diasBloqueio: 15 } });
-async function getDB(env) { const d = await env.DB.get("db", "json"); return d ? { ...DB0(), ...d, config: { ...DB0().config, ...(d.config || {}) } } : DB0(); }
+const PL0 = () => [
+  { id: "essencial", nome: "Essencial", para: "Mercadinhos e lojas pequenas", preco: 49, cred: 60, mem: 2 },
+  { id: "pro", nome: "Pro", para: "Mercados e lojas de eletrônicos", preco: 99, cred: 200, mem: 5, dest: true },
+  { id: "atacado", nome: "Atacado", para: "Distribuidoras e atacadistas", preco: 199, cred: 600, mem: 10 },
+  { id: "rede", nome: "Rede", para: "Redes e grandes distribuidoras", preco: 349, cred: 1500, mem: 20 },
+];
+const DB0 = () => ({ clientes: [], pedidos: [], config: { pix: { tipo: "cpf", chave: "", nome: "", cidade: "" }, diasBloqueio: 15, planos: PL0(), perfis: {} } });
+async function getDB(env) {
+  const d = await env.DB.get("db", "json");
+  if (!d) return DB0();
+  const config = { ...DB0().config, ...(d.config || {}) };
+  if (!Array.isArray(config.planos)) config.planos = PL0();
+  if (!config.perfis) config.perfis = {};
+  return { ...DB0(), ...d, config };
+}
 const putDB = (env, db) => env.DB.put("db", JSON.stringify(db));
 const pub = c => { const { senhaHash, ...r } = c; return r; };
 
@@ -157,7 +175,7 @@ export default {
 
         if (p === "/cliente/me") {
           return json({
-            cliente: { id: c.id, nome: c.nome, valor: c.valor, dia: c.dia, encartes: c.encartes || [], pagamentos: c.pagamentos || {} },
+            cliente: { id: c.id, nome: c.nome, valor: valorDe(c, db.config), plano: (planoDe(c, db.config) || {}).nome || "", dia: c.dia, banner: c.banner || "", encartes: c.encartes || [], pagamentos: c.pagamentos || {} },
             sit: situacao(c, db.config),
             pedidos: db.pedidos.filter(x => x.clienteId === c.id).slice(0, 50),
             pix: db.config.pix,
@@ -178,9 +196,16 @@ export default {
           if (!/^\d{4}-\d{2}$/.test(mes) || !arq) return fail("bad_request", "Anexe o comprovante", 400, h);
           c.pagamentos = c.pagamentos || {};
           if (c.pagamentos[mes] && c.pagamentos[mes].status === "pago") return fail("bad_request", "Esse mês já está pago", 400, h);
-          c.pagamentos[mes] = { status: "comprovante", arquivo: arq, em: Date.now(), valor: c.valor };
+          c.pagamentos[mes] = { status: "comprovante", arquivo: arq, em: Date.now(), valor: valorDe(c, db.config) };
           await putDB(env, db);
           return json({ ok: true, sit: situacao(c, db.config) }, 200, h);
+        }
+        if (p === "/cliente/pix") {
+          const mes = str(body.mes, 7);
+          if (!/^\d{4}-\d{2}$/.test(mes)) return fail("bad_request", "Mês inválido", 400, h);
+          c.pix = [{ mes, valor: valorDe(c, db.config), em: Date.now(), por: "cliente" }, ...(c.pix || [])].slice(0, 36);
+          await putDB(env, db);
+          return json({ ok: true }, 200, h);
         }
         return fail("not_found", "Rota inexistente", 404, h);
       }
@@ -189,7 +214,11 @@ export default {
       if (p.startsWith("/admin/")) {
         if (sess.r !== "adm") return fail("forbidden", "Acesso negado", 403, h);
         const db = await getDB(env);
-        const out = () => json({ clientes: db.clientes.map(c => ({ ...pub(c), sit: situacao(c, db.config) })), pedidos: db.pedidos, config: db.config, agora: Date.now() }, 200, h);
+        const out = () => json({
+          clientes: db.clientes.map(c => ({ ...pub(c), valorAtual: valorDe(c, db.config), sit: situacao(c, db.config) })),
+          pedidos: db.pedidos, config: { pix: db.config.pix, diasBloqueio: db.config.diasBloqueio, planos: db.config.planos },
+          eu: { usuario: sess.id, nome: sess.nome, foto: "", tema: "dark", ...(db.config.perfis[sess.id] || {}) }, agora: Date.now(),
+        }, 200, h);
         const cli = id => db.clientes.find(x => x.id === id);
 
         if (p === "/admin/db") return out();
@@ -206,7 +235,9 @@ export default {
             c = { id: rid(8), criado: Date.now(), encartes: [], pagamentos: {}, inicio: ymOf(nowBR()) };
             db.clientes.push(c);
           }
-          Object.assign(c, { nome: str(body.nome, 120), usuario, tel: str(body.tel, 20).replace(/\D/g, ""), valor: num(body.valor), dia: Math.min(28, Math.max(1, parseInt(body.dia) || 10)), obs: str(body.obs, 1000), bloqueioManual: !!body.bloqueioManual });
+          const plano = (db.config.planos || []).some(x => x.id === body.plano) ? body.plano : "";
+          const banner = /^[a-z0-9]{6,40}$/.test(body.banner || "") ? body.banner : "";
+          Object.assign(c, { nome: str(body.nome, 120), usuario, plano, banner, tel: str(body.tel, 20).replace(/\D/g, ""), valor: plano ? 0 : num(body.valor), dia: Math.min(28, Math.max(1, parseInt(body.dia) || 10)), obs: str(body.obs, 1000), bloqueioManual: !!body.bloqueioManual });
           if (/^\d{4}-\d{2}$/.test(body.inicio || "")) c.inicio = body.inicio;
           // cliente novo: se o vencimento deste mês já passou, a primeira cobrança é no mês seguinte
           if (!body.id) { const n = nowBR(); if (c.inicio === ymOf(n) && n.getUTCDate() > c.dia) c.inicio = nextYm(c.inicio); }
@@ -257,16 +288,43 @@ export default {
           if (!c || !/^\d{4}-\d{2}$/.test(mes)) return fail("bad_request", "Dados inválidos", 400, h);
           c.pagamentos = c.pagamentos || {};
           const cur = c.pagamentos[mes] || {};
-          if (body.acao === "confirmar") c.pagamentos[mes] = { ...cur, status: "pago", valor: cur.valor || c.valor, pagoEm: Date.now() };
+          if (body.acao === "confirmar") c.pagamentos[mes] = { ...cur, status: "pago", valor: cur.valor || valorDe(c, db.config), pagoEm: Date.now() };
           else if (body.acao === "rejeitar") c.pagamentos[mes] = { ...cur, status: "rejeitado", rejeitadoEm: Date.now() };
           else if (body.acao === "limpar") delete c.pagamentos[mes];
           else return fail("bad_request", "Ação inválida", 400, h);
           await putDB(env, db);
           return out();
         }
+        if (p === "/admin/pix") {
+          const c = cli(body.clienteId), mes = str(body.mes, 7);
+          if (!c || !/^\d{4}-\d{2}$/.test(mes)) return fail("bad_request", "Dados inválidos", 400, h);
+          c.pix = [{ mes, valor: valorDe(c, db.config), em: Date.now(), por: "admin" }, ...(c.pix || [])].slice(0, 36);
+          await putDB(env, db);
+          return out();
+        }
+        if (p === "/admin/planos") {
+          const L = (Array.isArray(body.planos) ? body.planos : []).slice(0, 12).map(x => ({
+            id: /^[a-z0-9]{3,24}$/.test(x && x.id || "") ? x.id : rid(8), nome: str(x && x.nome, 40), para: str(x && x.para, 80),
+            preco: num(x && x.preco), cred: Math.max(0, parseInt(x && x.cred) || 0), mem: Math.max(0, parseInt(x && x.mem) || 0), dest: !!(x && x.dest),
+          })).filter(x => x.nome);
+          if (!L.length) return fail("bad_request", "Mantenha pelo menos um plano", 400, h);
+          const usados = new Set(db.clientes.map(c => c.plano).filter(Boolean));
+          const sumiu = [...usados].find(id => !L.some(x => x.id === id));
+          if (sumiu) return fail("bad_request", "Há clientes nesse plano. Troque o plano deles antes de excluir", 400, h);
+          db.config.planos = L;
+          await putDB(env, db);
+          return out();
+        }
+        if (p === "/admin/perfil") {
+          const foto = /^[a-z0-9]{6,40}$/.test(body.foto || "") ? body.foto : "";
+          db.config.perfis[sess.id] = { nome: str(body.nome, 60) || sess.nome, foto, tema: body.tema === "light" ? "light" : "dark" };
+          await putDB(env, db);
+          return out();
+        }
         if (p === "/admin/config") {
           const px = body.pix || {};
           db.config = {
+            ...db.config,
             pix: { tipo: ["cpf", "cnpj", "telefone", "email", "aleatoria"].includes(px.tipo) ? px.tipo : "cpf", chave: str(px.chave, 77), nome: str(px.nome, 60), cidade: str(px.cidade, 40) },
             diasBloqueio: Math.min(90, Math.max(1, parseInt(body.diasBloqueio) || 15)),
           };
