@@ -217,6 +217,19 @@ let S={emp:[],cfg:{nome:"",tema:"dark"}},view={n:"home"},busy=null,armed=null;co
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
 function bar(t){$("#bar").hidden=!t;if(t)$("#bt").textContent=t}
 
+/* IA e downloads: dentro do claude.ai usa o recurso do Claude; no site público usa a API do BOM FÁCIL (com código de acesso do cliente) */
+const API_URL="";
+const getCode=()=>{let c="";try{c=localStorage.getItem("bf_code")||""}catch(z){}if(!c){c=(prompt("Digite seu código de acesso para usar a IA:")||"").trim();if(c)try{localStorage.setItem("bf_code",c)}catch(z){}}return c};
+const b64=b=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(String(x.result).split(",")[1]);x.onerror=j;x.readAsDataURL(b)});
+function apiSample(){if(!API_URL)return null;
+ const sm=async(prompt,o={})=>{const code=getCode();if(!code)throw{code:"not_granted"};const images=[];for(const b of o.images||[])images.push({media_type:b.type||"image/jpeg",data:await b64(b)});
+  let r;try{r=await fetch(API_URL+"/ai",{method:"POST",headers:{"Content-Type":"application/json","X-Access-Code":code},body:JSON.stringify({prompt,images}),signal:o.signal})}catch(z){if(o.signal&&o.signal.aborted)throw z;throw{code:"offline",message:"sem conexão com a IA"}}
+  const d=await r.json().catch(()=>({}));if(!r.ok){if(d.code=="bad_code")try{localStorage.removeItem("bf_code")}catch(z){}throw{code:d.code||"upstream",message:d.message}}return{text:d.text||"",truncated:!!d.truncated}};
+ sm.limits=async()=>({images:{maxCount:10}});return sm}
+async function getAI(){try{const s=await claude.use("sample");if(s)return s}catch(x){}return apiSample()}
+async function getDL(){try{const d=await claude.use("downloads");if(d)return d}catch(x){}
+ return{save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}}}
+
 /* armazenamento no aparelho */
 const idb=new Promise(r=>{try{const q=indexedDB.open("cahu-painel2",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 async function load(){const d=await idb;if(!d)return;return new Promise(r=>{try{const g=d.transaction("k").objectStore("k").get("s");g.onsuccess=()=>r(g.result);g.onerror=()=>r()}catch(e){r()}})}
