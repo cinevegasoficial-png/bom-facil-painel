@@ -5,10 +5,7 @@
   "scripts": {
     "deploy": "wrangler deploy"
   },
-  "dependencies": {
-    "@anthropic-ai/sdk": "latest"
-  },
   "devDependencies": {
-    "wrangler": "latest"
+    "wrangler": "^4.169.1"
   }
 }
