@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121214">
+<title>Cinevegas · Área do cliente</title>
+<script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* ===== só da área do cliente (o visual base vem de app.css, o mesmo do painel do administrador) ===== */
+.hi{margin:6px 0 2px;font-size:26px;letter-spacing:-.02em}.hi+.sb{margin-bottom:4px}
+.hdb{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.ib2{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--l);background:var(--c);color:var(--t);display:grid;place-items:center;flex:none}
+.ib2 svg{width:20px;height:20px}.ib2 i{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--r);color:#fff;font-size:10px;font-weight:800;font-style:normal;display:grid;place-items:center;border:2px solid var(--bg)}
+.ib2.on{border-color:var(--y)}
+.cta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;margin:16px 0;border-radius:18px;border:1px solid rgba(255,198,0,.38);background:linear-gradient(135deg,rgba(255,198,0,.14),rgba(245,138,0,.04) 60%),var(--c);color:var(--t);transition:border-color .2s,transform .15s}
+.cta:active{transform:scale(.99)}.cta>div{flex:1;min-width:0}.cta b{display:block;font-size:16px}.cta small{display:block;color:var(--m);font-size:13px;margin-top:3px;line-height:1.4}
+.cta .chev{width:9px;height:9px;border-right:2px solid var(--m);border-bottom:2px solid var(--m);transform:rotate(-45deg);flex:none;margin-right:4px}
+.ci{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,var(--y),var(--o));color:#111}.ci svg{width:22px;height:22px}
+.ci.g{background:rgba(255,198,0,.12);color:var(--y)}
+/* etapas: Solicitado → Em produção → Entregue */
+.stp{position:relative;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:16px 0 4px}
+.stp::before,.stp::after{content:"";position:absolute;top:15px;left:16.67%;height:3px;border-radius:2px;background:var(--l)}
+.stp::before{right:16.67%}.stp::after{width:calc(66.66% * var(--p));background:linear-gradient(90deg,var(--y),var(--o));transition:width .5s}
+.stp.fim::after{background:linear-gradient(90deg,var(--y),var(--o) 55%,var(--g))}
+.sp3{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:0 2px}
+.sp3 i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;background:var(--c);border:2px solid var(--l);color:var(--m)}
+.sp3 i svg{width:16px;height:16px;stroke-width:2.6}
+.sp3.dn i{background:linear-gradient(135deg,var(--y),var(--o));border-color:transparent;color:#111}
+.sp3.cur i{border-color:var(--y);color:var(--y);box-shadow:0 0 0 5px rgba(255,198,0,.15)}
+.sp3.ok i{background:linear-gradient(135deg,#34d399,#10b981);border-color:transparent;color:#04281c;box-shadow:0 0 0 5px rgba(52,211,153,.16)}
+.sp3 b{font-size:12px;font-weight:800;color:var(--m);line-height:1.2}.sp3.dn b,.sp3.cur b,.sp3.ok b{color:var(--t)}
+.sp3 small{font-size:11px;color:var(--m);font-family:ui-monospace,monospace;white-space:nowrap}
+.pc3{border-left:3px solid var(--y)}.pc3.andamento{border-left-color:var(--o)}.pc3.concluido{border-left-color:var(--g)}
+.chip.pr{background:rgba(245,138,0,.12);color:var(--o);border-color:rgba(245,138,0,.45)}
+.resp{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--l);font-size:14px;white-space:pre-wrap}.resp b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--y);margin-bottom:4px}
+.flt{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin-bottom:14px;scrollbar-width:none}.flt::-webkit-scrollbar{display:none}
+.flt button{flex:none;display:flex;align-items:center;gap:8px;height:38px;padding:0 8px 0 14px;border-radius:19px;border:1px solid var(--l);background:var(--c);color:var(--m);font-weight:800;font-size:13px}
+.flt button em{font-style:normal;font-size:11px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;background:var(--bg);color:var(--t);font-family:ui-monospace,monospace}
+.flt button.on{border-color:var(--y);color:var(--t)}.flt button.on em{background:linear-gradient(135deg,var(--y),var(--o));color:#111}
+.d3{width:8px;height:8px;border-radius:50%;display:inline-block}.d3.novo{background:var(--y)}.d3.andamento{background:var(--o)}.d3.concluido{background:var(--g)}
+/* encartes */
+.ec{display:flex;flex-direction:column}.ec .tp{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ec .tpi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,198,0,.12);color:var(--y);flex:none}.ec .tpi svg{width:19px;height:19px}
+.ec .ac2{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
+.lnk2{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--l);font-size:13px;min-width:0}
+.lnk2 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,monospace}
+/* mensalidade */
+.fat{display:grid;gap:14px;grid-template-columns:1fr}@media(min-width:860px){.fat{grid-template-columns:1fr 1fr}}
+.fv{font-size:30px;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.02em;margin:6px 0 2px}
+/* chat */
+.chat{background:var(--c);border:1px solid var(--l);border-radius:20px;display:flex;flex-direction:column;height:min(640px,calc(100dvh - 230px));min-height:380px;overflow:hidden}
+.thr{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.bb{max-width:82%;padding:10px 14px 8px;border-radius:18px 18px 18px 6px;background:var(--bg);border:1px solid var(--l);color:var(--t);font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;align-self:flex-start}
+.bb.me{align-self:flex-end;border-radius:18px 18px 6px 18px;background:linear-gradient(135deg,var(--y),var(--o));color:#111;border-color:transparent}
+.bb small{display:block;font-size:10px;opacity:.6;margin-top:3px;text-align:right;font-weight:700}.bb .who{display:block;font-size:11px;font-weight:800;color:var(--y);margin-bottom:2px}
+.dd{align-self:center;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--m);margin:6px 0 2px}
+.qk{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}.qk::-webkit-scrollbar{display:none}.qk button{flex:none;border:1px solid var(--l);background:var(--bg);color:var(--t);border-radius:16px;padding:7px 12px;font-size:12px;font-weight:700}
+.cmp{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--l)}
+.cmp textarea{flex:1;font:15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);border:1px solid var(--l);color:var(--t);border-radius:14px;padding:11px 14px;max-height:120px;min-height:46px;resize:none;outline:0}
+.cmp textarea:focus{border-color:var(--y)}
+.cmp .b{width:46px;height:46px;padding:0;display:grid;place-items:center;flex:none;border-radius:14px}
+/* envio de arquivos na solicitação */
+.upl{display:grid;gap:8px;margin-top:10px}
+.upf{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--l);font-size:13px;min-width:0}
+.upf .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.upf .ic{width:32px;height:32px;border-radius:8px;background:var(--c2);display:grid;place-items:center;flex:none}.upf .ic svg{width:17px;height:17px;color:var(--y)}
+.lk{border:0;background:none;color:var(--y);font-weight:800;font-size:13px;padding:10px 2px 0;cursor:pointer}
+.ro{opacity:.6;pointer-events:none}
+@media(hover:hover){.cta:hover{border-color:var(--y)}.ib2:hover{border-color:var(--y)}.flt button:hover{border-color:rgba(255,198,0,.55)}.qk button:hover{border-color:var(--y)}}
+:root[data-theme=light] .ib2 i{border-color:var(--bg)}
+</style>
+</head>
+<body>
+<header class="ah" id="hdr" hidden></header>
+<main class="w" id="app" hidden></main>
+<div id="menu" hidden></div>
+<div id="mdl"></div>
+<div id="toast" role="status"></div>
+<input type="file" id="fpick" multiple hidden accept="image/*,.pdf,.xls,.xlsx,.xlsm,.ods,.csv,.txt">
+<input type="file" id="ipick" accept="image/*" hidden>
+<input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
+<input type="file" id="cpick" accept="image/*,.pdf" hidden>
+<script src="comum.js"></script>
+<script>
+/* ===== conexão: área do cliente usa rotas próprias (/cliente/...), separadas das do administrador ===== */
+const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+const CAPI = (LOCAL && (() => { try { return localStorage.getItem("bf_api_cli"); } catch (e) { return ""; } })()) || API_URL;
+const furl = (id, dl) => CAPI + "/f/" + id + (dl ? "?dl=1" : "");
+async function call(path, body) {
+  let r;
+  try { r = await fetch(CAPI + path, { method: "POST", headers: { "Content-Type": "application/json", ...(TK ? { Authorization: "Bearer " + TK } : {}) }, body: JSON.stringify(body || {}) }); }
+  catch (e) { throw { code: "offline", message: "Sem conexão com o servidor. Verifique a internet" }; }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const x = { code: d.code || "erro", message: d.message || "Erro inesperado", status: r.status }; if (r.status == 401 && TK) sair(true); throw x; }
+  return d;
+}
+async function subir(f) { if (f.size > 15 * 1048576) throw { message: `"${f.name}" passa de 15 MB` }; return call("/upload", { nome: f.name, tipo: f.type || "application/octet-stream", data: await b64(f) }); }
+
+const SES = Sessao("bf_cli");
+let TK = null, D = null, CH = { m: [], lidoAdm: 0, lidoCli: 0 }, V = { tab: "ini", f: "all", ev: null }, MK = "", PD = null;
+const app = $("#app");
+const TIPOS = { instagram: "Instagram (feed)", stories: "Stories", whatsapp: "WhatsApp", virtual: "Encarte virtual", outro: "Outro" };
+const ETP = [["novo", "Solicitado"], ["andamento", "Em produção"], ["concluido", "Entregue"]], ETC = { novo: "pe", andamento: "pr", concluido: "ok" };
+const MST = { pago: ["Pago", "ok"], comprovante: ["Comprovante enviado", "info"], rejeitado: ["Comprovante recusado", "al"] };
+const FST = { pago: ["Em dia", "ok"], comprovante: ["Comprovante enviado", "info"], pendente: ["Em aberto", "pe"], atrasado: ["Atrasado", "al"], bloqueado: ["Bloqueado", "al"], isento: ["Sem mensalidade", "nv"] };
+const _s = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  chat: _s('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>'),
+  send: _s('<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>'),
+  up: _s('<path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14.5v3A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-3"/>'),
+  chk: _s('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  home: _s('<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/>'),
+  layers: _s('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'),
+  list: _s('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>'),
+  insta: _s('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/>'),
+  phone: _s('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
+  wpp: _s('<path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.5-4.2a8.5 8.5 0 1 1 15.5-4.7z"/><path d="M9 8.5c0 3.6 2.9 6.5 6.5 6.5l1-1.6-2-1-1 .9a4.6 4.6 0 0 1-2.8-2.8l.9-1-1-2z"/>'),
+};
+const tipoIcon = t => ({ instagram: IC.insta, stories: IC.phone, whatsapp: IC.wpp, virtual: ICON.globe })[t] || ICON.image;
+const ini = n => (String(n || "?").trim()[0] || "?").toUpperCase();
+const rel = t => { const s = (Date.now() - t) / 1000; if (s < 60) return "agora"; if (s < 3600) return "há " + Math.floor(s / 60) + " min"; if (s < 86400) return "há " + Math.floor(s / 3600) + " h"; if (s < 172800) return "ontem"; return dataBR(t); };
+const cli = () => (D && D.cliente) || {};
+const sit = () => (D && D.sit) || {};
+const bloq = () => !!sit().bloqueado;
+const encs = () => cli().encartes || [];
+const peds = () => (D && D.pedidos) || [];
+const fRow = f => `<div class="file"><span class="ic">${ico(f)}</span><span class="nm" title="${esc(f.nome)}">${esc(f.nome)}</span><span class="sb">${f.tam ? tam(f.tam) : ""}</span><a class="b g sm" href="${furl(f.id)}" target="_blank" rel="noopener">Abrir</a><a class="b g sm" href="${furl(f.id, 1)}">Baixar</a></div>`;
+
+/* ===== login próprio do cliente ===== */
+function montarLoginCliente() {
+  const el = document.createElement("div"); el.id = "lgn";
+  el.innerHTML = `<div class="lgc"><div class="lgb"><div class="hx">${SVG.palm}</div><div class="wm">Cine<i>vegas</i></div><small>Área do cliente</small></div>
+  <form class="lgf" novalidate><h2>Olá! Que bom te ver</h2><p>Entre com o usuário e a senha que você recebeu para acompanhar seus encartes.</p>
+  <label class="fl">Usuário<div class="lgi">${SVG.user}<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Seu usuário"></div></label>
+  <label class="fl">Senha<div class="lgi">${SVG.lock}<input name="password" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="lgv" aria-label="Mostrar senha">${SVG.eye}</button></div></label>
+  <label class="ck"><input type="checkbox" checked>Manter conectado neste aparelho</label>
+  <div class="lge" role="alert"></div><button class="b" type="submit">Entrar</button></form>
+  <div class="lgx">Esqueceu a senha? Fale com quem cuida dos seus encartes.</div></div>`;
+  document.body.appendChild(el);
+  const f = el.querySelector("form"), [u, p] = f.querySelectorAll(".lgi input"), er = f.querySelector(".lge"), bt = f.querySelector("button[type=submit]"), keep = f.querySelector(".ck input");
+  f.querySelector(".lgv").onclick = () => { p.type = p.type == "password" ? "text" : "password"; p.focus(); };
+  f.onsubmit = async ev => {
+    ev.preventDefault(); er.textContent = "";
+    if (!u.value.trim() || !p.value) { er.textContent = "Preencha usuário e senha"; return; }
+    bt.disabled = true; bt.textContent = "Entrando…";
+    try { const r = await call("/cliente/login", { usuario: u.value.trim(), senha: p.value }); p.value = ""; SES.set({ t: r.token }, keep.checked); await iniciar(r.token); }
+    catch (x) { er.textContent = x.message || "Não foi possível entrar"; f.classList.remove("shk"); void f.offsetWidth; f.classList.add("shk"); p.select(); }
+    bt.disabled = false; bt.textContent = "Entrar";
+  };
+  return { mostrar() { el.hidden = false; setTimeout(() => u.focus(), 60); }, esconder() { el.hidden = true; }, erro(t) { er.textContent = t; } };
+}
+const LG = montarLoginCliente();
+async function iniciar(t) {
+  TK = t;
+  try { await carregar(); } catch (x) { if (x.status == 401) return; toast(x.message); return; }
+  LG.esconder(); $("#hdr").hidden = false; app.hidden = false; draw(); chatSync(true);
+}
+function sair(expirou) { const t = TK; TK = null; SES.set(null); if (t && !expirou) fetch(CAPI + "/logout", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: "{}" }).catch(() => { }); D = null; $("#hdr").hidden = true; app.hidden = true; fecharPop(); fechar(); LG.mostrar(); if (expirou) LG.erro("Sua sessão expirou. Entre de novo."); }
+async function carregar() { D = await call("/cliente/me", {}); }
+function tema(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem("bf_tema", t); } catch (e) { } const m = document.querySelector("meta[name=theme-color]"); if (m) m.content = t == "light" ? "#f4f4f6" : "#121214"; }
+const temaAtual = () => document.documentElement.dataset.theme == "light" ? "light" : "dark";
+
+/* ===== notificações (calculadas a partir dos dados; "visto" fica neste aparelho) ===== */
+const vistoKey = () => "bf_cli_visto_" + (cli().id || "");
+const visto = () => { try { return +localStorage.getItem(vistoKey()) || 0; } catch (e) { return 0; } };
+function avisos() {
+  const L = [], c = cli();
+  peds().forEach(p => { if (p.status != "novo" && p.atualizado) L.push({ t: p.atualizado, tipo: p.status, txt: p.status == "concluido" ? `Sua solicitação de ${p.encarteNome} foi entregue` : `Sua solicitação de ${p.encarteNome} está em produção`, go: "sol" }); if (p.resposta && p.atualizado) L.push({ t: p.atualizado + 1, tipo: "resp", txt: `Resposta sobre ${p.encarteNome}: ${p.resposta.slice(0, 80)}`, go: "sol" }); });
+  Object.entries(c.pagamentos || {}).forEach(([m, p]) => { if (p.status == "pago" && p.em) L.push({ t: p.confirmado || p.em, tipo: "pago", txt: `Mensalidade de ${mesNome(m)} confirmada ✓`, go: "men" }); if (p.status == "rejeitado") L.push({ t: p.em || 0, tipo: "rej", txt: `Comprovante de ${mesNome(m)} recusado. Envie de novo`, go: "men" }); });
+  CH.m.filter(x => x.de == "adm").slice(-20).forEach(x => L.push({ t: x.t, tipo: "chat", txt: `${x.nome || "Equipe"}: ${x.txt.slice(0, 80)}`, go: "chat" }));
+  return L.sort((a, b) => b.t - a.t).slice(0, 40);
+}
+const nAvisos = () => { const v = visto(); return avisos().filter(a => a.t > v).length; };
+const nChat = () => CH.m.filter(x => x.de == "adm" && x.t > (CH.lidoCli || 0)).length;
+
+/* ===== estrutura ===== */
+function draw() {
+  if (!D) return;
+  const c = cli(), na = nAvisos(), nc = nChat();
+  $("#hdr").innerHTML = `<div class="aw">${brandHtml("Área do cliente")}<div class="hdb">
+   <button class="ib2${V.tab == "chat" ? " on" : ""}" data-a="tab" data-t="chat" aria-label="Conversar com a equipe">${IC.chat}${nc ? `<i>${nc}</i>` : ""}</button>
+   <button class="ib2" data-a="bell" aria-label="Notificações">${ICON.bell}${na ? `<i>${na}</i>` : ""}</button>
+   <button class="pfb" data-a="menu" aria-haspopup="true">${avatarC()}<span class="pn">${esc(String(c.nome || "").split(" ")[0])}</span></button></div></div>`;
+  const tab = (k, t, ic, n) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}">${ic}${t}${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
+  const ab = peds().filter(p => p.status != "concluido").length;
+  const tabs = `<nav class="tb">${tab("ini", "Início", IC.home)}${tab("enc", "Encartes", IC.layers)}${tab("sol", "Solicitações", IC.list, ab)}${tab("men", "Mensalidade", ICON.pix)}</nav>`;
+  if (V.ev) { const e = encs().find(x => x.id == V.ev && x.tipo == "virtual"); if (e) { app.innerHTML = evV(e); return; } V.ev = null; }
+  app.innerHTML = (V.tab == "chat" ? "" : tabs) + ({ ini: iniV, enc: encV, sol: solV, men: menV, chat: chatV })[V.tab]();
+  if (V.tab == "chat") chatBind();
+}
+const avatarC = () => { const b = cli().banner; return `<span class="av"${b ? ` style="background-image:url(${furl(b)});background-size:cover;background-position:center"` : ""}>${b ? "" : esc(ini(cli().nome))}</span>`; };
+function avisoMens() {
+  const s = sit();
+  if (s.bloqueado) return `<div class="banner al"><div><b>Acesso limitado</b>${s.manual ? "Seu acesso está bloqueado no momento. Fale com a gente pelo chat." : "A mensalidade está com mais de 15 dias de atraso. Para voltar a editar o encarte virtual e enviar solicitações, faça o pagamento."} <button class="lk" style="padding:4px 0 0" data-a="tab" data-t="${s.manual ? "chat" : "men"}">${s.manual ? "Abrir o chat" : "Ver mensalidade"}</button></div></div>`;
+  if (s.atrasados && s.atrasados.length) return `<div class="banner pe"><div><b>Mensalidade atrasada</b>Para não ter o acesso limitado, pague até ${dataBR(s.bloqueioEm)}. <button class="lk" style="padding:4px 0 0" data-a="tab" data-t="men">Pagar agora</button></div></div>`;
+  return "";
+}
+const ctaSol = () => `<button class="cta" data-a="pnovo"${bloq() ? " disabled" : ""}><span class="ci">${IC.up}</span><div><b>Solicitar alteração</b><small>Instagram, Stories ou WhatsApp: envie a planilha de preços ou um print</small></div><i class="chev"></i></button>`;
+
+/* ===== início ===== */
+function iniV() {
+  const c = cli(), s = sit(), f = s.fatura || {}, ab = peds().filter(p => p.status != "concluido"), virt = encs().filter(e => e.tipo == "virtual");
+  const fs = FST[f.status] || ["—", "nv"];
+  return `<h1 class="hi">Olá, ${esc(String(c.nome || "").split(" ")[0] || "cliente")}!</h1><div class="sb">Seus encartes, solicitações e mensalidade em um só lugar.</div>
+  <div style="margin-top:16px">${avisoMens()}</div>
+  <div class="st2"><div class="stat"><b>${encs().length}</b><span>encartes</span></div><div class="stat${ab.length ? " pe" : ""}"><b>${ab.length}</b><span>em andamento</span></div><div class="stat${virt.some(e => e.ev && e.ev.ativo && e.ev.pub) ? " ok" : ""}"><b>${virt.filter(e => e.ev && e.ev.ativo && e.ev.pub).length}</b><span>virtual no ar</span></div><div class="stat ${fs[1]}"><b style="font-size:15px">${fs[0]}</b><span>mensalidade</span></div></div>
+  ${virt.length ? `<div class="sec">Encarte virtual</div><div class="grid g2">${virt.map(evCard).join("")}</div>` : ""}
+  ${encs().some(e => e.tipo != "virtual") ? ctaSol() : ""}
+  <div class="sec">Solicitações em andamento${ab.length ? `<button class="lk" style="padding:0" data-a="tab" data-t="sol">Ver todas</button>` : ""}</div>
+  ${ab.length ? `<div class="grid g2">${ab.slice(0, 4).map(pedCard).join("")}</div>` : `<div class="empty">Nenhuma solicitação em andamento.</div>`}`;
+}
+
+/* ===== encartes ===== */
+const evChip = e => { const ev = e.ev; const k = !ev || !ev.html ? ["Não configurado", "nv"] : !ev.pub ? ["Não publicado", "pe"] : ev.ativo ? ["No ar", "ok"] : ["Desligado", "nv"]; return `<span class="chip ${k[1]}">${k[0]}</span>${ev && ev.pub && evPend(e) ? ` <span class="chip pe">Rascunho</span>` : ""}`; };
+const evPend = e => { const ev = e.ev; if (!ev || !ev.html) return false; if (!ev.pub) return true; const pr = l => JSON.stringify((l || []).map(({ x, y, w, h, ...r }) => r)); return ev.html != ev.pub.html || pr(ev.rascunho.prod) != pr(ev.pub.prod) || JSON.stringify(ev.rascunho.info) != JSON.stringify(ev.pub.info); };
+const linkEv = s => location.href.replace(/[^/]*([?#].*)?$/, "") + "e/" + s;
+function evCard(e) {
+  const ev = e.ev || {};
+  return `<div class="card ec"><div class="tp"><span class="tpi">${ICON.globe}</span><div class="sp" style="min-width:0"><h2>${esc(e.nome)}</h2><div class="sb">Encarte virtual · ${(ev.rascunho && ev.rascunho.prod || []).length} produtos</div></div></div>
+  <div class="row" style="gap:6px">${evChip(e)}</div>
+  ${ev.slug ? `<div class="lnk2">${ICON.globe}<span>${esc(linkEv(ev.slug))}</span><button class="b g sm" data-a="copy" data-t="${esc(linkEv(ev.slug))}">Copiar</button><a class="b g sm" href="${esc(linkEv(ev.slug))}" target="_blank" rel="noopener">Abrir</a></div>` : ""}
+  <div class="ac2"><button class="b sm" data-a="vev" data-i="${e.id}"${bloq() ? " disabled" : ""}>${ICON.edit}Editar encarte</button></div></div>`;
+}
+function encV() {
+  const L = encs();
+  if (!L.length) return `<div class="empty">Você ainda não tem encartes. Quando a nossa equipe cadastrar, eles aparecem aqui.</div>`;
+  const v = L.filter(e => e.tipo == "virtual"), o = L.filter(e => e.tipo != "virtual");
+  return `${avisoMens()}${v.length ? `<div class="sec" style="margin-top:6px">Encarte virtual · você edita e publica</div><div class="grid g2">${v.map(evCard).join("")}</div>` : ""}
+  ${o.length ? `<div class="sec">Instagram, Stories e WhatsApp · peça alterações para a equipe</div><div class="grid g2">${o.map(e => {
+    const im = (e.arquivos || []).filter(isImg), ou = (e.arquivos || []).filter(f => !isImg(f));
+    return `<div class="card ec"><div class="tp"><span class="tpi">${tipoIcon(e.tipo)}</span><div class="sp" style="min-width:0"><h2>${esc(e.nome)}</h2><div class="sb">${TIPOS[e.tipo] || "Outro"} · atualizado ${rel(e.atualizado || e.criado)}</div></div></div>
+    ${im.length ? `<div class="thumbs">${im.map(f => `<a href="${furl(f.id)}" target="_blank" rel="noopener" title="${esc(f.nome)}"><img src="${furl(f.id)}" alt="${esc(f.nome)}" loading="lazy"></a>`).join("")}</div>` : ""}
+    ${ou.length ? `<div class="files">${ou.map(fRow).join("")}</div>` : ""}
+    ${e.link ? `<div style="margin-top:10px"><a href="${esc(e.link)}" target="_blank" rel="noopener">Abrir link do encarte ↗</a></div>` : ""}
+    ${!im.length && !ou.length && !e.link ? `<div class="sb">Os arquivos prontos aparecem aqui.</div>` : ""}
+    <div class="ac2"><button class="b sm" data-a="pnovo" data-i="${e.id}"${bloq() ? " disabled" : ""}>${IC.up}Solicitar alteração</button></div></div>`;
+  }).join("")}</div>` : ""}`;
+}
+
+/* ===== solicitações com as 3 etapas ===== */
+function steps(p) {
+  const ix = Math.max(0, ETP.findIndex(e => e[0] == p.status)), fim = p.status == "concluido";
+  return `<div class="stp${fim ? " fim" : ""}" style="--p:${ix / 2}" role="list">${ETP.map(([k, l], i) => { const dn = i < ix, cur = i == ix; const dt = i == 0 ? p.criado : cur ? (p.atualizado || p.criado) : dn ? null : null; return `<div class="sp3${dn ? " dn" : ""}${cur ? (fim ? " ok" : " cur") : ""}" role="listitem"${cur ? ' aria-current="step"' : ""}><i>${dn || (cur && fim) ? IC.chk : i + 1}</i><b>${l}</b><small>${dt ? quando(dt) : dn ? "✓" : "—"}</small></div>`; }).join("")}</div>`;
+}
+function pedCard(p) {
+  const e = ETP.find(x => x[0] == p.status) || ETP[0];
+  return `<div class="card pc3 ${esc(p.status)}"><div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><h2>${esc(p.encarteNome)}</h2><div class="sb">Enviada ${rel(p.criado)}</div></div><span class="chip ${ETC[p.status] || "pe"}">${e[1]}</span></div>
+  ${steps(p)}
+  ${p.obs ? `<p style="white-space:pre-wrap;margin:12px 0 0">${esc(p.obs)}</p>` : ""}
+  ${p.arquivos && p.arquivos.length ? `<div class="files">${p.arquivos.map(fRow).join("")}</div>` : ""}
+  ${p.resposta ? `<div class="resp"><b>Resposta da equipe</b>${esc(p.resposta)}</div>` : ""}</div>`;
+}
+function solV() {
+  const L = peds(), f = V.f, n = k => L.filter(p => p.status == k).length, Vv = f == "all" ? L : L.filter(p => p.status == f);
+  return `${avisoMens()}${encs().some(e => e.tipo != "virtual") ? ctaSol() : ""}
+  <div class="flt" role="tablist">${[["all", "Todas", L.length], ...ETP.map(([k, l]) => [k, l, n(k)])].map(([k, l, c]) => `<button role="tab" aria-selected="${f == k}" class="${f == k ? "on" : ""}" data-a="flt" data-t="${k}">${k == "all" ? "" : `<i class="d3 ${k}"></i>`}${l}<em>${c}</em></button>`).join("")}</div>
+  ${Vv.length ? `<div class="grid g2">${Vv.map(pedCard).join("")}</div>` : `<div class="empty">${L.length ? "Nada nesta etapa." : "Nenhuma solicitação ainda. Para mudar preços do Instagram, Stories ou WhatsApp, toque em Solicitar alteração."}</div>`}`;
+}
+
+/* ===== mensalidade ===== */
+function menV() {
+  const c = cli(), s = sit(), f = s.fatura || {}, px = (D && D.pix) || {}, pg = c.pagamentos || {};
+  if (!(c.valor > 0)) return `<div class="empty">Você não tem mensalidade cadastrada.</div>`;
+  const st = FST[f.status] || ["—", "nv"], paga = f.status == "pago" || f.status == "comprovante";
+  const hist = Object.entries(pg).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12);
+  return `${avisoMens()}<div class="fat"><div class="card"><div class="row"><div class="sp"><div class="sb">Mensalidade de ${mesNome(f.mes)}${c.plano ? ` · plano ${esc(c.plano)}` : ""}</div><div class="fv">${R$(f.valor)}</div><div class="sb">Vence em ${dataBR(f.vence)}</div></div><span class="chip ${st[1]}">${st[0]}</span></div>
+   ${paga ? `<div class="banner ${f.status == "pago" ? "" : "pe"}" style="margin:14px 0 0;${f.status == "pago" ? "background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.4)" : ""}"><div><b>${f.status == "pago" ? "Tudo certo ✓" : "Comprovante recebido"}</b>${f.status == "pago" ? "Esta mensalidade já está paga." : "Agora é só aguardar a confirmação da equipe."}</div></div>`
+   : px.chave ? `<div class="qr" id="qr"></div><div class="cc" id="pcc"></div><div class="row" style="margin-top:10px"><button class="b g sm" data-a="pixcp">Copiar código Pix</button><span class="sp"></span><button class="b sm" data-a="comp" data-m="${esc(f.mes)}">${ICON.clip}Enviar comprovante</button></div><div class="sb" style="margin-top:8px">Depois de pagar, envie o comprovante. A equipe confirma e a mensalidade fica em dia.</div>`
+   : `<div class="sb" style="margin-top:14px">A chave Pix ainda não foi configurada. Fale com a gente pelo chat.</div><button class="b sm" style="margin-top:10px" data-a="comp" data-m="${esc(f.mes)}">${ICON.clip}Enviar comprovante</button>`}</div>
+   <div class="card"><h2>Histórico</h2><div class="files">${hist.length ? hist.map(([m, p]) => { const k = MST[p.status] || ["—", "nv"]; return `<div class="file"><span class="ic">${ICON.pix}</span><span class="nm">${mesNome(m)}${p.valor ? ` · ${R$(p.valor)}` : ""}</span>${p.arquivo ? `<a class="b g sm" href="${furl(p.arquivo.id)}" target="_blank" rel="noopener">Comprovante</a>` : ""}<span class="chip ${k[1]}">${k[0]}</span></div>`; }).join("") : `<div class="sb">Nenhum pagamento registrado ainda.</div>`}</div></div></div>`;
+}
+function pixDesenhar() {
+  const c = cli(), f = sit().fatura || {}, px = (D && D.pix) || {}, el = $("#qr");
+  if (!el || !px.chave) return;
+  const code = pixCopiaCola(px, f.valor, "CV" + String(c.id || "").slice(0, 8) + String(f.mes || "").replace("-", ""));
+  desenharQR(el, code); const cc = $("#pcc"); if (cc) cc.textContent = code; PIXC = code;
+  if (pixDesenhar.m != f.mes) { pixDesenhar.m = f.mes; call("/cliente/pix", { mes: f.mes }).catch(() => { }); }
+}
+let PIXC = "";
+
+/* ===== chat com a equipe ===== */
+function thr() {
+  if (!CH.m.length) return `<div class="bb">Olá! 👋 Como podemos ajudar? Escreva sua mensagem e a nossa equipe responde por aqui.</div>`;
+  let dd = ""; return CH.m.map(m => { const d = new Date(m.t).toLocaleDateString("pt-BR", { day: "2-digit", month: "long" }), sep = d != dd ? `<div class="dd">${d}</div>` : ""; dd = d; return sep + `<div class="bb${m.de == "cli" ? " me" : ""}">${m.de == "adm" && m.nome ? `<span class="who">${esc(m.nome)}</span>` : ""}${esc(m.txt)}<small>${new Date(m.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</small></div>`; }).join("");
+}
+function chatV() {
+  return `<div class="row" style="margin:6px 0 14px"><button class="b g sm" data-a="tab" data-t="ini">${ICON.back}Voltar</button><div class="sp"><h1 style="font-size:20px;margin:0">Conversar com a equipe</h1></div></div>
+  <div class="chat"><div class="thr" id="thr" aria-live="polite">${thr()}</div>
+  <div class="qk">${["Dúvida sobre meu encarte", "Problema com os preços", "Sobre a mensalidade"].map(t => `<button data-a="qk" data-t="${t}">${t}</button>`).join("")}</div>
+  <form class="cmp" id="cmp"><textarea id="ctx" rows="1" maxlength="2000" placeholder="Escreva sua mensagem" aria-label="Mensagem"></textarea><button class="b" aria-label="Enviar">${IC.send}</button></form></div>`;
+}
+function chatBind() {
+  const t = $("#thr"); if (t) t.scrollTop = t.scrollHeight;
+  const F = $("#cmp"), T = $("#ctx"); if (!F) return;
+  const fit = () => { T.style.height = "auto"; T.style.height = Math.min(T.scrollHeight, 120) + "px"; };
+  T.oninput = fit;
+  T.onkeydown = e => { if (e.key == "Enter" && !e.shiftKey && matchMedia("(hover:hover)").matches) { e.preventDefault(); F.requestSubmit(); } };
+  F.onsubmit = async e => { e.preventDefault(); const txt = T.value.trim(); if (!txt || F.dataset.b) return; F.dataset.b = 1; T.value = ""; fit();
+    try { CH = await call("/cliente/chat/enviar", { txt }); chatPinta(); } catch (x) { toast(x.message); T.value = txt; fit(); } delete F.dataset.b; T.focus(); };
+  if (nChat()) chatSync(false, true);
+}
+function chatPinta() { const t = $("#thr"); if (!t) return; const b = t.scrollHeight - t.scrollTop - t.clientHeight < 80; t.innerHTML = thr(); if (b) t.scrollTop = t.scrollHeight; }
+async function chatSync(quiet, lido) {
+  if (!TK) return;
+  try { const n = await call("/cliente/chat", { lido: !!lido || V.tab == "chat" }); const mud = JSON.stringify(n) != JSON.stringify(CH); CH = n; if (mud) { if (V.tab == "chat") { chatPinta(); hdrOnly(); } else hdrOnly(); } } catch (x) { if (!quiet) toast(x.message); }
+}
+function hdrOnly() { if (!D) return; const t = app.innerHTML; const sv = { tab: V.tab }; const keep = document.activeElement && document.activeElement.id; const h = $("#hdr"); const tmp = document.createElement("div"); draw.hdr = true; /* só o cabeçalho */ const na = nAvisos(), nc = nChat(); h.querySelectorAll(".ib2")[0].innerHTML = IC.chat + (nc ? `<i>${nc}</i>` : ""); h.querySelectorAll(".ib2")[1].innerHTML = ICON.bell + (na ? `<i>${na}</i>` : ""); }
+
+/* ===== notificações e menu ===== */
+function fecharPop() { const m = $("#menu"); m.hidden = true; m.innerHTML = ""; MK = ""; }
+function bell() {
+  const m = $("#menu"), L = avisos(), v = visto();
+  MK = "notif";
+  const ic = { andamento: [ICON.gear, "pe"], concluido: [IC.chk, "info"], resp: [IC.chat, "pe"], pago: [IC.chk, "info"], rej: [ICON.close, "pe"], chat: [IC.chat, "pe"] };
+  m.innerHTML = `<div class="bk" data-a="mclose"></div><div class="pm nf" role="dialog" aria-label="Notificações">
+  <div class="nfh"><b>Notificações</b>${L.filter(a => a.t > v).length ? `<span class="chip pe">${L.filter(a => a.t > v).length} nova(s)</span>` : ""}<span class="sp"></span><button class="x" data-a="mclose" aria-label="Fechar">${ICON.close}</button></div>
+  ${L.length ? `<div class="nfl">${L.map(a => { const k = ic[a.tipo] || [ICON.bell, "pe"]; return `<button class="nt" data-a="ngo" data-t="${a.go}"${a.t > v ? ' style="background:rgba(255,198,0,.06)"' : ""}><span class="nti ${k[1]}">${k[0]}</span><span class="ntx"><b>${esc(a.txt)}</b><small>${rel(a.t)}</small></span></button>`; }).join("")}</div>` : `<div class="nfe"><span class="nfi">${ICON.bell}</span><b>Tudo em dia</b><small>Avisos das suas solicitações, da mensalidade e respostas da equipe aparecem aqui.</small></div>`}
+  <div class="nff">${ICON.refresh}Atualiza sozinho</div></div>`;
+  m.hidden = false;
+  try { localStorage.setItem(vistoKey(), String(Date.now())); } catch (e) { }
+  hdrOnly();
+}
+function menu() {
+  const m = $("#menu"), c = cli(), l = temaAtual() == "light";
+  MK = "perfil";
+  m.innerHTML = `<div class="bk" data-a="mclose"></div><div class="pm" role="menu">
+  <div class="mpc" style="cursor:default">${avatarC()}<div><b>${esc(c.nome || "")}</b><small>${c.plano ? "Plano " + esc(c.plano) : "Área do cliente"}</small></div></div>
+  <div class="ms"></div>
+  <div class="mth">${l ? ICON.sun : ICON.moon}<span>Tema</span><div class="sg"><button class="${l ? "" : "on"}" data-a="ptema" data-t="dark">Escuro</button><button class="${l ? "on" : ""}" data-a="ptema" data-t="light">Claro</button></div></div>
+  <div class="ms"></div>
+  <button class="mi" data-a="mgo" data-t="enc">${IC.layers}Meus encartes</button>
+  <button class="mi" data-a="mgo" data-t="sol">${IC.list}Minhas solicitações</button>
+  <button class="mi" data-a="mgo" data-t="men">${ICON.pix}Mensalidade</button>
+  <button class="mi" data-a="mgo" data-t="chat">${IC.chat}Conversar com a equipe</button>
+  <div class="ms"></div>
+  <button class="mi out" data-a="sair">${ICON.logout}Sair</button></div>`;
+  m.hidden = false;
+}
+
+/* ===== modal: solicitar alteração (arquivo de preços ou print) ===== */
+function modal(html) { $("#mdl").innerHTML = `<div class="md"><div class="bk" data-a="mclose2"></div><div class="sh" role="dialog" aria-modal="true">${html}</div></div>`; }
+function fechar() { $("#mdl").innerHTML = ""; PD = null; }
+function pedModal() {
+  const o = encs().filter(e => e.tipo != "virtual"), env = PD.env;
+  modal(`<div class="row" style="align-items:flex-start;margin-bottom:14px"><span class="ci">${IC.up}</span><div class="sp" style="min-width:0"><h3>Solicitar alteração</h3><div class="sb">Envie a planilha de preços ou um print. A equipe atualiza e você acompanha: Solicitado → Em produção → Entregue.</div></div></div>
+  <label class="fl">Qual encarte?<select id="pde"${env ? " disabled" : ""}>${o.map(e => `<option value="${e.id}"${PD.enc == e.id ? " selected" : ""}>${esc(e.nome)} · ${TIPOS[e.tipo] || "Outro"}</option>`).join("")}<option value=""${!PD.enc ? " selected" : ""}>Todos os encartes</option></select></label>
+  <div class="drop" data-a="pfile" id="pdz"${env ? ' style="pointer-events:none;opacity:.6"' : ""}><b>${IC.up}</b>${PD.arqs.length ? "Adicionar outro arquivo" : "Escolher arquivo ou print"}<span class="sb">Planilha (XLSX, CSV, PDF) ou imagem · até 15 MB${matchMedia("(hover:hover)").matches ? " · arraste aqui ou cole com Ctrl+V" : ""}</span></div>
+  ${PD.arqs.length ? `<div class="upl">${PD.arqs.map((a, i) => `<div class="upf"><span class="ic">${ico(a)}</span><span class="nm">${esc(a.nome)}</span><span class="sb">${a.up ? tam(a.tam) : a.err ? "erro" : "enviando…"}</span>${env ? "" : `<button class="x" data-a="prm" data-i="${i}" aria-label="Remover">${ICON.close}</button>`}</div>`).join("")}</div>` : ""}
+  ${PD.nt ? `<label class="fl" style="margin-top:14px">Recado (opcional)<textarea id="pdo" rows="3" maxlength="3000" placeholder="Ex.: mudar só os preços da página 2">${esc(PD.obs)}</textarea></label>` : env ? "" : `<button class="lk" data-a="pnt">＋ Adicionar um recado</button>`}
+  <div class="row" style="margin-top:16px"><button class="b g" data-a="mclose2"${env ? " disabled" : ""}>Cancelar</button><span class="sp"></span><button class="b" data-a="penv"${env || (!PD.arqs.some(a => a.up) && !PD.obs.trim()) || PD.arqs.some(a => !a.up && !a.err) ? " disabled" : ""}>${env ? "Enviando…" : "Enviar solicitação"}</button></div>`);
+  const s = $("#pde"); if (s) s.onchange = () => PD.enc = s.value;
+  const o2 = $("#pdo"); if (o2) o2.oninput = () => { PD.obs = o2.value; const b = $('[data-a="penv"]'); if (b) b.disabled = (!PD.arqs.some(a => a.up) && !PD.obs.trim()) || PD.arqs.some(a => !a.up && !a.err); };
+  const z = $("#pdz"); if (z) { z.ondragover = e => { e.preventDefault(); z.classList.add("on"); }; z.ondragleave = () => z.classList.remove("on"); z.ondrop = e => { e.preventDefault(); z.classList.remove("on"); pedAdd(e.dataTransfer.files); }; }
+}
+async function pedAdd(fl) {
+  if (!PD) return;
+  for (const f of fl) {
+    if (PD.arqs.length >= 10) { toast("Envie até 10 arquivos por vez"); break; }
+    if (f.size > 15 * 1048576) { toast(`"${f.name}" passa de 15 MB`); continue; }
+    const a = { nome: f.name || "print.png", tipo: f.type, tam: f.size, up: false }; PD.arqs.push(a); pedModal();
+    try { const r = await subir(f); Object.assign(a, r, { up: true }); } catch (x) { a.err = true; toast(x.message || "Falha ao enviar o arquivo"); }
+    if (PD) pedModal();
+  }
+}
+document.addEventListener("paste", e => { if (!PD || PD.env) return; const f = [...((e.clipboardData && e.clipboardData.files) || [])]; if (f.length) { e.preventDefault(); pedAdd(f.map((x, i) => x.name && x.name != "image.png" ? x : new File([x], `print-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}${i ? "-" + i : ""}.png`, { type: x.type || "image/png" }))); } });
+
+/* ===== encarte virtual: o mesmo editor do administrador, só nos encartes do cliente ===== */
+let EVS = { eid: null, r: { prod: [], info: [] }, sujo: false, pg: 1, aba: "prod", t: null, sel: null };
+const slugify = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+function evV(e) {
+  const ev = e.ev || { pags: [], rascunho: { prod: [], info: [] } };
+  if (EVS.eid != e.id) EVS = { eid: e.id, r: JSON.parse(JSON.stringify(ev.rascunho || { prod: [], info: [] })), sujo: false, pg: 1, aba: "prod", t: null, sel: null };
+  const pend = evPend({ ev: { ...ev, rascunho: EVS.r } }) || EVS.sujo, pags = ev.pags || [], ro = bloq();
+  EVS.pg = Math.min(Math.max(1, EVS.pg), Math.max(1, pags.length));
+  const pubP = {}; ((ev.pub && ev.pub.prod) || []).forEach(p => pubP[p.id] = p);
+  let corpo;
+  if (!ev.html) corpo = `<div class="drop" data-a="evhtml" style="padding:40px 18px;margin-top:16px"><b>${ICON.plus}</b>Subir o HTML do encarte<span class="sb">O arquivo do encarte gerado pela equipe. O painel lê os produtos e otimiza as imagens.</span></div>`;
+  else if (EVS.aba == "info") corpo = `<div class="card"><div class="sb" style="margin-bottom:12px">Informações que aparecem no encarte, no botão “Informações”.</div><div id="evinf">${EVS.r.info.map((x, i) => `<div class="evinf"><input class="in" data-ei="${i}" data-k="r" value="${esc(x.r)}" placeholder="Ex.: Validade das ofertas"><input class="in" data-ei="${i}" data-k="v" value="${esc(x.v)}" placeholder="Ex.: Até 15/12 ou enquanto durar o estoque"><button class="x" data-a="evirm" data-i="${i}" aria-label="Remover">${ICON.close}</button></div>`).join("") || `<div class="empty">Nenhuma informação ainda.</div>`}</div><button class="b g sm" style="margin-top:12px" data-a="eviadd">${ICON.plus}Adicionar informação</button></div>`;
+  else {
+    const g = pags[EVS.pg - 1] || {}, L = EVS.r.prod.map((p, i) => ({ p, i })).filter(o => o.p.pg == EVS.pg);
+    const th = p => { const k = 76 / (p.w || 1); return `<span class="th2" style="width:76px;height:${Math.round(p.h * k)}px;background-image:url(${furl(g.img)});background-size:${Math.round(g.w * k)}px auto;background-position:-${Math.round(p.x * k)}px -${Math.round(p.y * k)}px">${p.img ? `<i style="background-image:url(${furl(p.img)})"></i>` : ""}</span>`; };
+    corpo = `<div class="ps2">${pags.map((x, i) => `<button class="pc2${i + 1 == EVS.pg ? " on" : ""}" data-a="evpg" data-i="${i + 1}">Página ${i + 1}</button>`).join("")}</div>
+    <div class="evg"><div class="pgv-w"><div class="pgv" style="aspect-ratio:${g.w}/${g.h};background-image:url(${furl(g.img)})">${L.map(({ p, i }) => `<button class="pbox${p.esg ? " esg" : ""}${EVS.sel == i ? " on" : ""}" data-a="evsel" data-i="${i}" style="left:${p.x / g.w * 100}%;top:${p.y / g.h * 100}%;width:${p.w / g.w * 100}%;height:${p.h / g.h * 100}%" aria-label="${esc(p.nome)}"></button>`).join("")}</div><div class="sb" style="margin-top:8px">Toque num bloco para achar o produto na lista.</div></div>
+    <div>${L.map(({ p, i }) => { const q = pubP[p.id], mud = !q || q.nome != p.nome || q.preco != p.preco || q.un != p.un || q.esg != p.esg || (q.emb || "") != (p.emb || "") || (q.img || "") != (p.img || "");
+      return `<div class="evrow${p.esg ? " esg" : ""}${EVS.sel == i ? " on" : ""}" id="evr${i}">${th(p)}<div style="min-width:0">
+      <input class="in" data-ep="${i}" data-k="nome" value="${esc(p.nome)}" placeholder="Título do produto">
+      <div class="f3"><input class="in" data-ep="${i}" data-k="preco" type="number" step="0.01" min="0" inputmode="decimal" value="${p.preco || ""}" placeholder="Preço R$"><input class="in" data-ep="${i}" data-k="un" value="${esc(p.un)}" placeholder="Unidade" maxlength="6"><input class="in" data-ep="${i}" data-k="emb" value="${esc(p.emb)}" placeholder="Embalagem"></div>
+      <div class="row" style="gap:12px;margin-top:6px"><label class="ck" style="margin:0"><input type="checkbox" data-ep="${i}" data-k="esg"${p.esg ? " checked" : ""}>Esgotado</label><button class="b g sm" data-a="evimg" data-i="${i}">${ICON.image}${p.img ? "Trocar imagem" : "Imagem"}</button>${p.img ? `<button class="b g sm" data-a="evimgx" data-i="${i}">Original</button>` : ""}<span class="sp"></span>${ev.pub && mud ? `<span class="chip pe">alterado</span>` : ""}</div></div></div>`; }).join("") || `<div class="empty">Nenhum produto nesta página.</div>`}</div></div>`;
+  }
+  const nI = EVS.r.info.length;
+  return `<div class="row"><button class="b g sm" data-a="evback">${ICON.back}Meus encartes</button></div>
+  ${ro ? `<div class="banner al" style="margin-top:14px"><div><b>Edição bloqueada</b>A mensalidade está com mais de 15 dias de atraso. Pague para voltar a editar. <button class="lk" style="padding:4px 0 0" data-a="evmen">Ver mensalidade</button></div></div>` : ""}
+  <div class="${ro ? "ro" : ""}">
+  <div class="card" style="margin-top:14px"><div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><h1>${esc(e.nome)}</h1><div class="row" style="gap:6px;margin-top:6px" id="evchip">${evChip({ ev: { ...ev, rascunho: EVS.r } })}</div></div>
+   <label class="sw2" title="Liga ou desliga o encarte para o público"><input type="checkbox" data-a="evon"${ev.ativo ? " checked" : ""}${ev.html ? "" : " disabled"}><span></span><b>${ev.ativo ? "Ligado" : "Desligado"}</b></label></div>
+   <div class="evlk"><span class="sb">${esc(linkEv(""))}</span><input class="in" id="evsl" value="${esc(ev.slug || slugify(cli().nome))}" autocapitalize="none" spellcheck="false"><button class="b g sm" data-a="evslug">Salvar link</button>${ev.slug ? `<button class="b g sm" data-a="copy" data-t="${esc(linkEv(ev.slug))}">Copiar</button><a class="b g sm" href="${esc(linkEv(ev.slug))}" target="_blank" rel="noopener">Abrir</a>` : ""}</div>
+   <div class="row" style="margin-top:14px"><button class="b g sm" data-a="evhtml">${ICON.plus}${ev.html ? "Subir novo HTML" : "Subir HTML"}</button><span class="sp"></span><span class="sb" id="evst">${EVS.sujo ? "Salvando rascunho…" : pend ? "Rascunho salvo · ainda não publicado" : ev.pub ? "Tudo publicado" : ""}</span>${ev.pub && pend ? `<button class="b dg sm" data-a="evdesc">Descartar rascunho</button>` : ""}<button class="b" data-a="evpub"${ev.html ? "" : " disabled"}>Publicar</button></div></div>
+  ${ev.html ? `<div class="stb">${[["prod", `Produtos (${EVS.r.prod.length})`], ["info", `Informações${nI ? ` (${nI})` : ""}`]].map(([k, t]) => `<button class="${EVS.aba == k ? "on" : ""}" data-a="evaba" data-s="${k}">${t}</button>`).join("")}</div>` : ""}
+  ${corpo}</div>`;
+}
+const evE = () => encs().find(x => x.id == EVS.eid);
+function evStatus() { const el = $("#evst"); if (el) el.textContent = EVS.sujo ? "Salvando rascunho…" : "Rascunho salvo · ainda não publicado"; }
+function evSalvarDepois() { EVS.sujo = true; evStatus(); clearTimeout(EVS.t); EVS.t = setTimeout(evSalvar, 1200); }
+async function evCall(path, body) { const d = await call(path, { encarteId: EVS.eid, ...body }); D.cliente.encartes = d.encartes; D.sit = d.sit; return d; }
+async function evSalvar() {
+  clearTimeout(EVS.t); if (!EVS.sujo) return;
+  try { await evCall("/cliente/ev", { rascunho: EVS.r }); EVS.sujo = false; evStatus(); const ch = $("#evchip"), e = evE(); if (ch && e) ch.innerHTML = evChip(e); }
+  catch (x) { if (x.status == 401) return; toast("Não salvou: " + x.message + (x.code == "bloqueado" ? "" : ". Tentando de novo…")); if (x.code != "bloqueado") EVS.t = setTimeout(evSalvar, 5000); }
+}
+function grab(h, k, from) {
+  const i = h.indexOf("const " + k + "=", from); if (i < 0) return null;
+  let s = i + k.length + 7; while (h[s] == " ") s++;
+  const o = h[s], cl = o == "{" ? "}" : "]"; if (o != "{" && o != "[") return null;
+  for (let j = s, d = 0, q = false; j < h.length; j++) { const ch = h[j]; if (q) { if (ch == "\\") j++; else if (ch == '"') q = false; } else if (ch == '"') q = true; else if (ch == o) d++; else if (ch == cl && --d == 0) return { s, e: j + 1, v: JSON.parse(h.slice(s, j + 1)) }; }
+  return null;
+}
+async function evImportar(f) {
+  const e = evE(); if (!e) return;
+  try {
+    toast("Lendo o encarte…");
+    const h = await f.text(), A = grab(h, "IMG", 0), B = A && grab(h, "PAGINAS", A.e), C = B && grab(h, "PRODUTOS", B.e);
+    if (!C) return toast("Esse HTML não tem a lista de produtos. Use o arquivo do encarte gerado pela equipe.");
+    const img = A.v, pags = [];
+    for (let i = 0; i < B.v.length; i++) {
+      const k = `img/paginas/pagina-${i + 1}.webp`, src = img[k]; if (!src || !/^data:/.test(src)) continue;
+      toast(`Lendo as cores e otimizando a página ${i + 1} de ${B.v.length}…`);
+      await lerCores(src, C.v.filter(p => p.pg == i + 1));
+      const bl = await (await fetch(src)).blob(), r = await subir(new File([bl], `pagina-${i + 1}.webp`, { type: bl.type || "image/webp" }));
+      img[k] = CAPI + "/f/" + r.id; pags.push({ w: B.v[i].w, h: B.v[i].h, img: r.id });
+    }
+    toast("Reduzindo as imagens dos produtos…");
+    for (const k of Object.keys(img)) if (/^img\/produtos\//.test(k) && /^data:/.test(img[k])) img[k] = await reduzir(img[k], 360);
+    const shell = h.slice(0, A.s) + JSON.stringify(img).replace(/</g, "\\u003c") + h.slice(A.e);
+    toast("Enviando o encarte…");
+    const up = await subir(new File([shell], "encarte.html", { type: "text/html" }));
+    const prod = C.v.map(p => ({ id: String(p.id), pg: p.pg, nome: p.nome || "", emb: p.emb || "", preco: +p.preco || 0, un: p.un || "", esg: !!p.esg, img: "", x: p.x, y: p.y, w: p.w, h: p.h, cb: p._cb || "", ct: p._ct || "", cf: p._cf || "" }));
+    const body = { html: up.id, pags, rascunho: { prod, info: EVS.r.info || [] } };
+    if (!(e.ev && e.ev.slug)) body.slug = slugify(cli().nome) || "encarte";
+    const eid = EVS.eid; EVS.sujo = false;
+    try { await evCall("/cliente/ev", body); } catch (x) { if (body.slug && /link/.test(x.message || "")) { body.slug += "-" + Math.random().toString(36).slice(2, 5); await evCall("/cliente/ev", body); } else throw x; }
+    EVS.eid = null; V.ev = eid; draw();
+    toast(`Encarte lido: ${prod.length} produtos em ${pags.length} páginas. Ajuste e toque em Publicar ✓`);
+  } catch (x) { toast(x.message || "Não consegui ler esse HTML"); }
+}
+function lerCores(src, prods) {
+  return new Promise(ok => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const cv = document.createElement("canvas"); cv.width = im.width; cv.height = im.height;
+        const x = cv.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+        const hx = (r, g, b) => "#" + [r, g, b].map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join("");
+        const lum = ([r, g, b]) => .299 * r + .587 * g + .114 * b, dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+        const linha = (x0, x1, y) => { y = Math.max(0, Math.min(im.height - 1, Math.round(y))); x0 = Math.max(0, Math.round(x0)); x1 = Math.min(im.width - 1, Math.round(x1)); const d = x.getImageData(x0, y, Math.max(1, x1 - x0), 1).data, L = []; for (let i = 0; i < d.length; i += 4) L.push([d[i], d[i + 1], d[i + 2]]); return L; };
+        const moda = L => { const m = {}; let best = null, n = 0; L.forEach(c => { const k = c.map(v => v >> 4).join(); (m[k] = m[k] || []).push(c); if (m[k].length > n) { n = m[k].length; best = k; } }); const g = m[best] || [[255, 255, 255]]; return [0, 1, 2].map(i => g.reduce((a, c) => a + c[i], 0) / g.length); };
+        prods.forEach(p => {
+          const yb = p.y + p.h - p.w * .05 - p.w * .1065, row = linha(p.x + p.w * .1, p.x + p.w * .9, yb).concat(linha(p.x + p.w * .1, p.x + p.w * .9, yb - p.w * .05)), bar = moda(row);
+          const longe = row.filter(c => dist(c, bar) > 160).sort((a, b) => dist(b, bar) - dist(a, bar)), txt = longe.length ? moda(longe.slice(0, Math.max(3, Math.ceil(longe.length * .35)))) : (lum(bar) > 150 ? [17, 17, 17] : [255, 255, 255]);
+          const fundo = moda(linha(p.x + p.w * .06, p.x + p.w * .94, p.y + p.h - p.w * .42));
+          p._cb = hx(...bar); p._ct = hx(...txt); p._cf = hx(...fundo);
+        });
+      } catch (e) { }
+      ok();
+    };
+    im.onerror = () => ok(); im.src = src;
+  });
+}
+function reduzir(src, max) {
+  return new Promise(ok => { const im = new Image(); im.onload = () => { if (im.width <= max) return ok(src); const k = max / im.width, cv = document.createElement("canvas"); cv.width = max; cv.height = Math.round(im.height * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); const d = cv.toDataURL("image/webp", .78); ok(d.length < src.length && d.indexOf("image/webp") > 0 ? d : src); }; im.onerror = () => ok(src); im.src = src; });
+}
+app.addEventListener("input", ev => {
+  const t = ev.target; if (!V.ev || bloq()) return;
+  if (t.dataset.ep !== undefined) { const p = EVS.r.prod[+t.dataset.ep], k = t.dataset.k; if (!p) return; p[k] = k == "esg" ? t.checked : k == "preco" ? Math.max(0, parseFloat(t.value) || 0) : t.value; if (k == "esg") { const r = $("#evr" + t.dataset.ep); if (r) r.classList.toggle("esg", t.checked); } evSalvarDepois(); }
+  else if (t.dataset.ei !== undefined) { const x = EVS.r.info[+t.dataset.ei]; if (x) { x[t.dataset.k] = t.value; evSalvarDepois(); } }
+});
+app.addEventListener("change", ev => { const t = ev.target; if (!V.ev || bloq()) return; if (t.dataset.ep !== undefined && t.type == "checkbox") { const p = EVS.r.prod[+t.dataset.ep]; if (p) { p[t.dataset.k] = t.checked; evSalvarDepois(); } } });
+
+/* ===== ações ===== */
+let armed = null;
+const confirma = (k, msg) => { if (armed == k) { armed = null; return true; } armed = k; toast(msg); setTimeout(() => { if (armed == k) armed = null; }, 3000); return false; };
+const escolherImagem = cb => { IMGCB = cb; const i = $("#ipick"); i.value = ""; i.click(); };
+let IMGCB = null, COMPM = null;
+const act = {
+  tab(b) { fecharPop(); V.tab = b.t; V.ev = null; draw(); scrollTo({ top: 0 }); if (b.t == "chat") chatSync(true, true); if (b.t == "men") setTimeout(pixDesenhar, 30); },
+  mgo(b) { act.tab(b); },
+  ngo(b) { act.tab({ t: b.t }); },
+  flt(b) { V.f = b.t; draw(); },
+  menu() { if (MK == "perfil") return fecharPop(); menu(); },
+  bell() { if (MK == "notif") return fecharPop(); bell(); },
+  mclose() { fecharPop(); },
+  mclose2() { if (PD && PD.env) return; fechar(); },
+  ptema(b) { tema(b.t); menu(); },
+  sair() { fecharPop(); sair(); },
+  copy(b) { copiar(b.t); },
+  qk(b) { const t = $("#ctx"); if (t) { t.value = b.t + ": "; t.focus(); t.dispatchEvent(new Event("input")); } },
+  pnovo(b) { if (bloq()) return toast("Solicitações bloqueadas por mensalidade em atraso"); const o = encs().filter(e => e.tipo != "virtual"); PD = { enc: b.i || (o[0] && o[0].id) || "", arqs: [], obs: "", nt: false, env: false }; pedModal(); },
+  pfile() { const i = $("#fpick"); i.value = ""; i.click(); },
+  prm(b) { PD.arqs.splice(+b.i, 1); pedModal(); },
+  pnt() { PD.nt = true; pedModal(); const o = $("#pdo"); if (o) o.focus(); },
+  async penv() {
+    if (!PD || PD.env) return; PD.env = true; pedModal();
+    try { const r = await call("/cliente/pedido", { encarteId: PD.enc, obs: PD.obs.trim(), arquivos: PD.arqs.filter(a => a.up).map(({ id, nome, tipo, tam }) => ({ id, nome, tipo, tam })) }); fechar(); D.pedidos = [r.pedido, ...peds()]; V.tab = "sol"; V.f = "all"; draw(); scrollTo({ top: 0 }); toast("Solicitação enviada ✓ Você acompanha cada etapa por aqui"); carregar().then(() => { if (!ocupado()) draw(); }).catch(() => { }); }
+    catch (x) { if (PD) { PD.env = false; pedModal(); } toast(x.message); }
+  },
+  pixcp() { if (PIXC) copiar(PIXC); },
+  comp(b) { COMPM = b.m; const i = $("#cpick"); i.value = ""; i.click(); },
+  evmen() { V.ev = null; act.tab({ t: "men" }); },
+  vev(b) { if (bloq()) return toast("Edição bloqueada por mensalidade em atraso"); V.ev = b.i; EVS.eid = null; draw(); scrollTo({ top: 0 }); },
+  async evback() { await evSalvar(); V.ev = null; V.tab = "enc"; draw(); },
+  evpg: b => { EVS.pg = +b.i; EVS.sel = null; draw(); },
+  evsel: b => { EVS.sel = +b.i; draw(); const r = $("#evr" + b.i); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); },
+  evaba: b => { EVS.aba = b.s; draw(); },
+  eviadd: () => { EVS.r.info.push({ r: "", v: "" }); draw(); const l = app.querySelectorAll("[data-ei][data-k=r]"); if (l.length) l[l.length - 1].focus(); },
+  evirm: b => { EVS.r.info.splice(+b.i, 1); evSalvarDepois(); draw(); },
+  evimg: b => escolherImagem(async f => { toast("Enviando imagem…"); try { const r = await subir(f); EVS.r.prod[+b.i].img = r.id; evSalvarDepois(); draw(); toast("Imagem trocada no rascunho ✓"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
+  evimgx: b => { EVS.r.prod[+b.i].img = ""; evSalvarDepois(); draw(); },
+  evhtml: () => { if (bloq()) return; const i = $("#hpick"); i.value = ""; i.click(); },
+  async evon() { const e = evE(), on = !(e.ev && e.ev.ativo); try { await evCall("/cliente/ev", { ativo: on }); draw(); toast(on ? (e.ev && e.ev.pub ? "Encarte ligado: já está no ar ✓" : "Ligado. Publique para o público ver") : "Encarte desligado: o link mostra “indisponível”"); } catch (x) { toast(x.message); draw(); } },
+  async evslug() { try { await evCall("/cliente/ev", { slug: $("#evsl").value }); draw(); toast("Link salvo ✓"); } catch (x) { toast(x.message); } },
+  async evpub() {
+    await evSalvar(); if (EVS.sujo) return;
+    const e = evE();
+    try {
+      if (!(e.ev && e.ev.slug)) await evCall("/cliente/ev", { slug: $("#evsl").value });
+      await evCall("/cliente/ev/publicar", {});
+      const ev = evE().ev; draw();
+      toast(ev.ativo ? "Publicado ✓ O encarte já mudou para o público" : "Publicado ✓ Ligue o encarte para o público ver");
+    } catch (x) { toast(x.message); }
+  },
+  async evdesc() { if (!confirma("evd", "Toque de novo para descartar o rascunho e voltar ao que está publicado")) return; EVS.sujo = false; clearTimeout(EVS.t); const eid = EVS.eid; try { await evCall("/cliente/ev/descartar", {}); EVS.eid = null; V.ev = eid; draw(); toast("Rascunho descartado"); } catch (x) { toast(x.message); } },
+};
+document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const f = act[b.dataset.a]; if (f) { if (b.tagName == "INPUT" && b.type == "checkbox") e.preventDefault(); f(b.dataset); } });
+document.addEventListener("keydown", e => { if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env)) fechar(); else fecharPop(); } });
+$("#fpick").onchange = ev => { if (ev.target.files.length) pedAdd([...ev.target.files]); };
+$("#hpick").onchange = ev => { const f = ev.target.files[0]; if (f) evImportar(f); };
+$("#ipick").onchange = ev => { const f = ev.target.files[0]; if (f && IMGCB) IMGCB(f); IMGCB = null; };
+$("#cpick").onchange = async ev => {
+  const f = ev.target.files[0]; if (!f || !COMPM) return;
+  try { toast("Enviando comprovante…"); const a = await subir(f); const r = await call("/cliente/comprovante", { mes: COMPM, arquivo: { id: a.id, nome: a.nome, tipo: a.tipo, tam: a.tam } }); D.sit = r.sit; await carregar(); draw(); toast("Comprovante enviado ✓ A equipe vai confirmar"); }
+  catch (x) { toast(x.message || "Não consegui enviar"); }
+};
+
+/* ===== atualização automática: chat aberto a cada 3 s; o resto a cada 30 s ===== */
+const ocupado = () => $("#mdl").innerHTML || (V.ev && EVS.sujo) || !$("#menu").hidden || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+let TICK = 0;
+setInterval(async () => {
+  if (!TK || document.hidden) return; TICK++;
+  if (V.tab == "chat" || TICK % 10 == 0) chatSync(true);
+  if (TICK % 10 == 0) { try { const a = JSON.stringify(D); await carregar(); if (JSON.stringify(D) != a && !ocupado() && !V.ev && V.tab != "chat") { draw(); if (V.tab == "men") pixDesenhar(); } else hdrOnly(); } catch (x) { } }
+}, 3000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && TK) { chatSync(true); carregar().then(() => { if (!ocupado() && !V.ev && V.tab != "chat") draw(); }).catch(() => { }); } });
+
+/* ===== início ===== */
+(() => { const s = SES.get(); if (s && s.t) iniciar(s.t).then(() => { if (!D) LG.mostrar(); }); else LG.mostrar(); })();
+</script>
+</body>
+</html>
