@@ -76,7 +76,54 @@
 #app .grid>*,.fat>*{min-width:0}.fat .file{flex-wrap:wrap}.fat .file .nm{min-width:130px}.sp3 small{white-space:normal;text-align:center;line-height:1.3}
 #app .tb{scrollbar-width:none}#app .tb::-webkit-scrollbar{display:none}
 @media(max-width:560px){#app .tb{overflow:hidden}#app .tb button{flex-direction:column;gap:3px;padding:8px 2px;font-size:11px;min-width:0;position:relative}#app .tb button .cnt{position:absolute;top:2px;right:calc(50% - 22px);min-width:17px;height:17px;font-size:10px}.hi{font-size:23px}}
+/* ===== visual da área do cliente v2: mais leve e elegante, mesma marca ===== */
+body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -6%,rgba(255,198,0,.10),transparent 70%),radial-gradient(640px 420px at -12% 18%,rgba(245,138,0,.07),transparent 70%);background-attachment:fixed}
+#app.w{max-width:1120px}
+.hero2{position:relative;overflow:hidden;border-radius:26px;border:1px solid var(--l);background:linear-gradient(135deg,rgba(255,198,0,.16),rgba(245,138,0,.05) 55%,transparent 80%),var(--c);padding:28px 24px;margin:8px 0 22px;animation:up .45s both}
+.hero2::after{content:"";position:absolute;right:-60px;top:-50px;width:240px;height:270px;background:linear-gradient(135deg,var(--y),var(--o));opacity:.13;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);pointer-events:none}
+.hero2.img{background:linear-gradient(100deg,rgba(18,18,20,.94) 30%,rgba(18,18,20,.55)),var(--bn) center/cover;border-color:rgba(255,255,255,.08)}
+.hero2.img h1,.hero2.img p{color:#f5f5f7}.hero2.img::after{opacity:.18}
+.h2t{position:relative;z-index:1;max-width:640px}
+.eyb{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--y);margin-bottom:10px}
+.hero2 h1{margin:0;font-size:clamp(24px,5.2vw,34px);letter-spacing:-.03em;line-height:1.1}
+.hero2 p{margin:10px 0 0;color:var(--m);font-size:15px;line-height:1.5}
+.h2c{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:15px;background:rgba(0,0,0,.18);border:1px solid var(--l);font-size:12px;font-weight:700;color:var(--t);backdrop-filter:blur(6px)}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--m)}.pill.ok i{background:var(--g);box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+.sh3{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:30px 0 14px}
+.sh3 h2{margin:0;font-size:19px;letter-spacing:-.02em}.sh3 span{display:block;color:var(--m);font-size:13px;margin-top:3px}
+/* encarte virtual */
+.vc{display:grid;grid-template-columns:1fr;border-radius:22px;border:1px solid var(--l);background:var(--c);overflow:hidden;margin-bottom:14px;animation:up .45s both;transition:border-color .2s}
+.vcp{background:var(--bg);display:grid;place-items:center;max-height:340px;overflow:hidden;border-bottom:1px solid var(--l)}
+.vcp img{width:100%;height:100%;max-height:340px;object-fit:cover;object-position:top;display:block}
+.vce{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--m);padding:44px 16px}.vce svg{width:34px;height:34px;color:var(--y)}.vce small{font-size:12px;font-weight:700}
+.vcb{padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.vcb h3{margin:6px 0 0;font-size:20px;letter-spacing:-.02em}
+.vca{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:14px}
+@media(min-width:760px){.vc{grid-template-columns:300px 1fr}.vcp{border-bottom:0;border-right:1px solid var(--l);max-height:none}.vcp img{max-height:420px}}
+/* feed, stories e whatsapp */
+.eg{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.ec2{display:flex;flex-direction:column;border-radius:20px;border:1px solid var(--l);background:var(--c);overflow:hidden;min-width:0;animation:up .45s both;transition:transform .2s,border-color .2s}
+.ecp{position:relative;display:grid;place-items:center;background:var(--bg);overflow:hidden;max-height:360px;border-bottom:1px solid var(--l)}
+.ecp img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .4s}
+.tpl{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:rgba(18,18,20,.72);backdrop-filter:blur(8px);color:#f5f5f7;font-size:11px;font-weight:800;letter-spacing:.04em}.tpl svg{width:14px;height:14px;color:var(--y)}
+.nfl2{position:absolute;right:10px;top:10px;height:26px;min-width:26px;padding:0 8px;border-radius:13px;background:rgba(18,18,20,.72);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.ecb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.ecb h3{margin:0;font-size:16px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl2{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.fch{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--l);color:var(--t);font-size:12px;font-weight:700;text-decoration:none;min-width:0}
+.fch span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fch svg{width:15px;height:15px;flex:none;color:var(--y)}
+.eca{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:14px}.eca .b{flex:1;justify-content:center;min-width:max-content}
+.empty2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:36px 18px;border:1px dashed var(--l);border-radius:20px;color:var(--m)}.empty2 b{color:var(--t);font-size:16px;margin-top:6px}.empty2 .ci{margin-bottom:4px}
+/* páginas do menu (solicitações, mensalidade) */
+.pgh{display:flex;align-items:center;gap:14px;margin:6px 0 18px}.pgh h1{margin:0;font-size:24px;letter-spacing:-.02em}.pgh .sb{margin-top:2px}
+.mi .mtg{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;display:inline-grid;place-items:center;font-size:11px;font-weight:800;color:#111;background:linear-gradient(135deg,var(--y),var(--o))}
+.bk2{width:42px;height:42px;flex:none;border-radius:12px;border:1px solid var(--l);background:var(--c);color:var(--t);display:grid;place-items:center}.bk2 svg{width:19px;height:19px}
+@media(hover:hover){.vc:hover,.ec2:hover{border-color:rgba(255,198,0,.45)}.ec2:hover{transform:translateY(-3px)}.ec2:hover .ecp img{transform:scale(1.03)}.fch:hover{border-color:var(--y)}.bk2:hover{border-color:var(--y)}}
+:root[data-theme=light] .pill{background:rgba(255,255,255,.7)}
+:root[data-theme=light] .hero2.img h1,:root[data-theme=light] .hero2.img p{color:#f5f5f7}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
 <header class="ah" id="hdr" hidden></header>
@@ -117,6 +164,7 @@ const IC = {
   send: _s('<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>'),
   up: _s('<path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14.5v3A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-3"/>'),
   chk: _s('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  down: _s('<path d="M12 4v11.5M7.5 11 12 15.5 16.5 11"/><path d="M4 17.5v1A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-1"/>'),
   home: _s('<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/>'),
   layers: _s('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'),
   list: _s('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>'),
@@ -181,7 +229,7 @@ function avisos() {
 const nAvisos = () => { const v = visto(); return avisos().filter(a => a.t > v).length; };
 const nChat = () => CH.m.filter(x => x.de == "adm" && x.t > (CH.lidoCli || 0)).length;
 
-/* ===== estrutura ===== */
+/* ===== estrutura: a tela inicial mostra só os encartes; solicitações, mensalidade e chat ficam no menu do perfil ===== */
 function draw() {
   if (!D) return;
   const c = cli(), na = nAvisos(), nc = nChat();
@@ -189,11 +237,13 @@ function draw() {
    <button class="ib2${V.tab == "chat" ? " on" : ""}" data-a="tab" data-t="chat" aria-label="Conversar com a equipe">${IC.chat}${nc ? `<i>${nc}</i>` : ""}</button>
    <button class="ib2" data-a="bell" aria-label="Notificações">${ICON.bell}${na ? `<i>${na}</i>` : ""}</button>
    <button class="pfb" data-a="menu" aria-haspopup="true">${avatarC()}<span class="pn">${esc(String(c.nome || "").split(" ")[0])}</span></button></div></div>`;
-  const tab = (k, t, ic, n) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}">${ic}${t}${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
-  const ab = peds().filter(p => p.status != "concluido").length;
-  const tabs = `<nav class="tb">${tab("ini", "Início", IC.home)}${tab("enc", "Encartes", IC.layers)}${tab("sol", "Solicitações", IC.list, ab)}${tab("men", "Mensalidade", ICON.pix)}</nav>`;
   if (V.ev) { const e = encs().find(x => x.id == V.ev && x.tipo == "virtual"); if (e) { app.innerHTML = evV(e); return; } V.ev = null; }
-  app.innerHTML = (V.tab == "chat" ? "" : tabs) + ({ ini: iniV, enc: encV, sol: solV, men: menV, chat: chatV })[V.tab]();
+  if (!["ini", "sol", "men", "chat"].includes(V.tab)) V.tab = "ini";
+  const head = (t, s) => `<div class="pgh"><button class="bk2" data-a="tab" data-t="ini" aria-label="Voltar ao início">${ICON.back}</button><div><h1>${t}</h1><div class="sb">${s}</div></div></div>`;
+  app.innerHTML = V.tab == "ini" ? iniV()
+    : V.tab == "sol" ? head("Minhas solicitações", "Alterações de preço e em que etapa cada uma está") + solV()
+    : V.tab == "men" ? head("Mensalidade", "Pagamento por Pix e histórico") + menV()
+    : chatV();
   if (V.tab == "chat") chatBind();
 }
 const avatarC = () => { const b = cli().banner; return `<span class="av"${b ? ` style="background-image:url(${furl(b)});background-size:cover;background-position:center"` : ""}>${b ? "" : esc(ini(cli().nome))}</span>`; };
@@ -203,19 +253,21 @@ function avisoMens() {
   if (s.atrasados && s.atrasados.length) return `<div class="banner pe"><div><b>Mensalidade atrasada</b>Para não ter o acesso limitado, pague até ${dataBR(s.bloqueioEm)}. <button class="lk" style="padding:4px 0 0" data-a="tab" data-t="men">Pagar agora</button></div></div>`;
   return "";
 }
-const ctaSol = () => `<button class="cta" data-a="pnovo"${bloq() ? " disabled" : ""}><span class="ci">${IC.up}</span><div><b>Solicitar alteração</b><small>Instagram, Stories ou WhatsApp: envie a planilha de preços ou um print</small></div><i class="chev"></i></button>`;
+const ctaSol = () => `<button class="cta" data-a="pnovo"${bloq() ? " disabled" : ""}><span class="ci">${IC.up}</span><div><b>Solicitar alteração</b><small>Feed, Stories ou WhatsApp: envie a planilha de preços ou um print</small></div><i class="chev"></i></button>`;
 
-/* ===== início ===== */
+/* ===== início: só os encartes ===== */
 function iniV() {
-  const c = cli(), s = sit(), f = s.fatura || {}, ab = peds().filter(p => p.status != "concluido"), virt = encs().filter(e => e.tipo == "virtual");
-  const fs = FST[f.status] || ["—", "nv"];
-  return `<h1 class="hi">Olá, ${esc(c.nome || "cliente")}!</h1><div class="sb">Seus encartes, solicitações e mensalidade em um só lugar.</div>
-  <div style="margin-top:16px">${avisoMens()}</div>
-  <div class="st2"><div class="stat"><b>${encs().length}</b><span>encartes</span></div><div class="stat${ab.length ? " pe" : ""}"><b>${ab.length}</b><span>em andamento</span></div><div class="stat${virt.some(e => e.ev && e.ev.ativo && e.ev.pub) ? " ok" : ""}"><b>${virt.filter(e => e.ev && e.ev.ativo && e.ev.pub).length}</b><span>virtual no ar</span></div><div class="stat ${fs[1]}"><b style="font-size:15px">${fs[0]}</b><span>mensalidade</span></div></div>
-  ${virt.length ? `<div class="sec">Encarte virtual</div><div class="grid g2">${virt.map(evCard).join("")}</div>` : ""}
-  ${encs().some(e => e.tipo != "virtual") ? ctaSol() : ""}
-  <div class="sec">Solicitações em andamento${ab.length ? `<button class="lk" style="padding:0" data-a="tab" data-t="sol">Ver todas</button>` : ""}</div>
-  ${ab.length ? `<div class="grid g2">${ab.slice(0, 4).map(pedCard).join("")}</div>` : `<div class="empty">Nenhuma solicitação em andamento.</div>`}`;
+  const c = cli(), L = encs(), virt = L.filter(e => e.tipo == "virtual"), redes = L.filter(e => e.tipo != "virtual");
+  const noAr = virt.filter(e => e.ev && e.ev.ativo && e.ev.pub).length, nArq = redes.reduce((a, e) => a + (e.arquivos || []).length, 0);
+  const s = sit(), alerta = s.bloqueado || (s.atrasados && s.atrasados.length);
+  return `<section class="hero2${c.banner ? " img" : ""}"${c.banner ? ` style="--bn:url(${furl(c.banner)})"` : ""}><div class="h2t">
+    <span class="eyb">Área do cliente</span><h1>Olá, ${esc(c.nome || "cliente")}</h1>
+    <p>Seus encartes prontos para baixar e o encarte virtual que você mesmo atualiza.</p>
+    <div class="h2c">${virt.length ? `<span class="pill${noAr ? " ok" : ""}"><i></i>${noAr ? `${noAr} virtual no ar` : "Virtual fora do ar"}</span>` : ""}${redes.length ? `<span class="pill">${redes.length} encarte${redes.length > 1 ? "s" : ""} para redes</span>` : ""}${nArq ? `<span class="pill">${nArq} arquivo${nArq > 1 ? "s" : ""} para baixar</span>` : ""}</div></div></section>
+  ${alerta ? avisoMens() : ""}
+  ${!L.length ? `<div class="empty2"><span class="ci g">${IC.layers}</span><b>Nenhum encarte ainda</b><span>Assim que a nossa equipe cadastrar seus encartes, eles aparecem aqui.</span></div>` : ""}
+  ${virt.length ? `<div class="sh3"><div><h2>Encarte virtual</h2><span>Você edita os preços e publica quando quiser</span></div></div>${virt.map(evCard).join("")}` : ""}
+  ${redes.length ? `<div class="sh3"><div><h2>Feed, Stories e WhatsApp</h2><span>Baixe as artes prontas ou peça uma alteração</span></div></div><div class="eg">${redes.map(redeCard).join("")}</div>` : ""}`;
 }
 
 /* ===== encartes ===== */
@@ -223,26 +275,31 @@ const evChip = e => { const ev = e.ev; const k = !ev || !ev.html ? ["Não config
 const evPend = e => { const ev = e.ev; if (!ev || !ev.html) return false; if (!ev.pub) return true; const pr = l => JSON.stringify((l || []).map(({ x, y, w, h, ...r }) => r)); return ev.html != ev.pub.html || pr(ev.rascunho.prod) != pr(ev.pub.prod) || JSON.stringify(ev.rascunho.info) != JSON.stringify(ev.pub.info); };
 const linkEv = s => location.href.replace(/[^/]*([?#].*)?$/, "") + "e/" + s;
 function evCard(e) {
-  const ev = e.ev || {};
-  return `<div class="card ec"><div class="tp"><span class="tpi">${ICON.globe}</span><div class="sp" style="min-width:0"><h2>${esc(e.nome)}</h2><div class="sb">Encarte virtual · ${(ev.rascunho && ev.rascunho.prod || []).length} produtos</div></div></div>
-  <div class="row" style="gap:6px">${evChip(e)}</div>
-  ${ev.slug ? `<div class="lnk2">${ICON.globe}<span>${esc(linkEv(ev.slug))}</span><button class="b g sm" data-a="copy" data-t="${esc(linkEv(ev.slug))}">Copiar</button><a class="b g sm" href="${esc(linkEv(ev.slug))}" target="_blank" rel="noopener">Abrir</a></div>` : ""}
-  <div class="ac2"><button class="b sm" data-a="vev" data-i="${e.id}"${bloq() ? " disabled" : ""}>${ICON.edit}Editar encarte</button></div></div>`;
+  const ev = e.ev || {}, pg = (ev.pags || [])[0], np = (ev.rascunho && ev.rascunho.prod || []).length;
+  return `<article class="vc"><div class="vcp">${pg && pg.img ? `<img src="${furl(pg.img)}" alt="Prévia do ${esc(e.nome)}" loading="lazy">` : `<span class="vce">${ICON.globe}<small>Ainda sem HTML</small></span>`}</div>
+  <div class="vcb"><div class="row" style="gap:6px">${evChip(e)}</div><h3>${esc(e.nome)}</h3><div class="sb">${np ? `${np} produtos · ${(ev.pags || []).length} página${(ev.pags || []).length == 1 ? "" : "s"}` : "Suba o HTML do encarte para começar"}${ev.pub ? ` · publicado ${rel(ev.pub.v)}` : ""}</div>
+  ${ev.slug ? `<div class="lnk2">${ICON.globe}<span>${esc(linkEv(ev.slug))}</span><button class="b g sm" data-a="copy" data-t="${esc(linkEv(ev.slug))}">Copiar</button></div>` : ""}
+  <div class="vca"><button class="b" data-a="vev" data-i="${e.id}"${bloq() ? " disabled" : ""}>${ICON.edit}Editar encarte</button>${ev.slug && ev.pub ? `<a class="b g" href="${esc(linkEv(ev.slug))}" target="_blank" rel="noopener">Ver como o público vê</a>` : ""}</div></div></article>`;
 }
-function encV() {
-  const L = encs();
-  if (!L.length) return `<div class="empty">Você ainda não tem encartes. Quando a nossa equipe cadastrar, eles aparecem aqui.</div>`;
-  const v = L.filter(e => e.tipo == "virtual"), o = L.filter(e => e.tipo != "virtual");
-  return `${avisoMens()}${v.length ? `<div class="sec" style="margin-top:6px">Encarte virtual · você edita e publica</div><div class="grid g2">${v.map(evCard).join("")}</div>` : ""}
-  ${o.length ? `<div class="sec">Instagram, Stories e WhatsApp · peça alterações para a equipe</div><div class="grid g2">${o.map(e => {
-    const im = (e.arquivos || []).filter(isImg), ou = (e.arquivos || []).filter(f => !isImg(f));
-    return `<div class="card ec"><div class="tp"><span class="tpi">${tipoIcon(e.tipo)}</span><div class="sp" style="min-width:0"><h2>${esc(e.nome)}</h2><div class="sb">${TIPOS[e.tipo] || "Outro"} · atualizado ${rel(e.atualizado || e.criado)}</div></div></div>
-    ${im.length ? `<div class="thumbs">${im.map(f => `<a href="${furl(f.id)}" target="_blank" rel="noopener" title="${esc(f.nome)}"><img src="${furl(f.id)}" alt="${esc(f.nome)}" loading="lazy"></a>`).join("")}</div>` : ""}
-    ${ou.length ? `<div class="files">${ou.map(fRow).join("")}</div>` : ""}
-    ${e.link ? `<div style="margin-top:10px"><a href="${esc(e.link)}" target="_blank" rel="noopener">Abrir link do encarte ↗</a></div>` : ""}
-    ${!im.length && !ou.length && !e.link ? `<div class="sb">Os arquivos prontos aparecem aqui.</div>` : ""}
-    <div class="ac2"><button class="b sm" data-a="pnovo" data-i="${e.id}"${bloq() ? " disabled" : ""}>${IC.up}Solicitar alteração</button></div></div>`;
-  }).join("")}</div>` : ""}`;
+const RAT = { stories: "9/16", instagram: "4/5", whatsapp: "4/5" };
+function redeCard(e) {
+  const fs = e.arquivos || [], im = fs.filter(isImg), capa = im[0], n = fs.length;
+  return `<article class="ec2"><a class="ecp" style="aspect-ratio:${RAT[e.tipo] || "4/5"}"${capa ? ` href="${furl(capa.id)}" target="_blank" rel="noopener"` : ""}>${capa ? `<img src="${furl(capa.id)}" alt="${esc(e.nome)}" loading="lazy">` : `<span class="vce">${tipoIcon(e.tipo)}<small>Arte em produção</small></span>`}<span class="tpl">${tipoIcon(e.tipo)}${TIPOS[e.tipo] || "Outro"}</span>${n > 1 ? `<span class="nfl2">+${n - 1}</span>` : ""}</a>
+  <div class="ecb"><h3>${esc(e.nome)}</h3><div class="sb">${n ? `${n} arquivo${n > 1 ? "s" : ""} · atualizado ${rel(e.atualizado || e.criado)}` : "Os arquivos prontos aparecem aqui"}</div>
+  ${n > 1 ? `<div class="fl2">${fs.map(f => `<a class="fch" href="${furl(f.id, 1)}" title="Baixar ${esc(f.nome)}">${ico(f)}<span>${esc(f.nome)}</span>${IC.down}</a>`).join("")}</div>` : ""}
+  ${e.link ? `<a class="lk" style="display:inline-block;padding:8px 0 0" href="${esc(e.link)}" target="_blank" rel="noopener">Abrir link do encarte ↗</a>` : ""}
+  <div class="eca">${n ? (n == 1 ? `<a class="b sm" href="${furl(fs[0].id, 1)}">${IC.down}Baixar</a>` : `<button class="b sm" data-a="bxall" data-i="${e.id}">${IC.down}Baixar todos</button>`) : ""}<button class="b g sm" data-a="pnovo" data-i="${e.id}"${bloq() ? " disabled" : ""}>${IC.up}Solicitar alteração</button></div></div></article>`;
+}
+async function baixarTodos(e) {
+  const fs = e.arquivos || []; if (!fs.length) return;
+  try {
+    if (!window.JSZip) { fs.forEach((f, i) => setTimeout(() => { const a = document.createElement("a"); a.href = furl(f.id, 1); a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }, i * 700)); return toast("Baixando os arquivos…"); }
+    const z = new JSZip(), usados = {};
+    for (let i = 0; i < fs.length; i++) { toast(`Preparando ${i + 1} de ${fs.length}…`); const b = await (await fetch(furl(fs[i].id))).blob(); let n = fs[i].nome || "arquivo"; if (usados[n]) n = n.replace(/(\.[^.]*)?$/, `-${++usados[n]}$1`); else usados[n] = 1; z.file(n, b); }
+    const blob = await z.generateAsync({ type: "blob" }), u = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = u; a.download = (slugify(e.nome) || "encarte") + ".zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
+    toast("Download pronto ✓");
+  } catch (x) { toast("Não consegui juntar os arquivos. Baixe um por um"); }
 }
 
 /* ===== solicitações com as 3 etapas ===== */
@@ -292,7 +349,7 @@ function thr() {
   let dd = ""; return CH.m.map(m => { const d = new Date(m.t).toLocaleDateString("pt-BR", { day: "2-digit", month: "long" }), sep = d != dd ? `<div class="dd">${d}</div>` : ""; dd = d; return sep + `<div class="bb${m.de == "cli" ? " me" : ""}">${m.de == "adm" && m.nome ? `<span class="who">${esc(m.nome)}</span>` : ""}${esc(m.txt)}<small>${new Date(m.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</small></div>`; }).join("");
 }
 function chatV() {
-  return `<div class="row" style="margin:6px 0 14px"><button class="b g sm" data-a="tab" data-t="ini">${ICON.back}Voltar</button><div class="sp"><h1 style="font-size:20px;margin:0">Conversar com a equipe</h1></div></div>
+  return `<div class="pgh"><button class="bk2" data-a="tab" data-t="ini" aria-label="Voltar ao início">${ICON.back}</button><div><h1>Conversar com a equipe</h1><div class="sb">Respondemos por aqui mesmo</div></div></div>
   <div class="chat"><div class="thr" id="thr" aria-live="polite">${thr()}</div>
   <div class="qk">${["Dúvida sobre meu encarte", "Problema com os preços", "Sobre a mensalidade"].map(t => `<button data-a="qk" data-t="${t}">${t}</button>`).join("")}</div>
   <form class="cmp" id="cmp"><textarea id="ctx" rows="1" maxlength="2000" placeholder="Escreva sua mensagem" aria-label="Mensagem"></textarea><button class="b" aria-label="Enviar">${IC.send}</button></form></div>`;
@@ -337,8 +394,8 @@ function menu() {
   <div class="ms"></div>
   <div class="mth">${l ? ICON.sun : ICON.moon}<span>Tema</span><div class="sg"><button class="${l ? "" : "on"}" data-a="ptema" data-t="dark">Escuro</button><button class="${l ? "on" : ""}" data-a="ptema" data-t="light">Claro</button></div></div>
   <div class="ms"></div>
-  <button class="mi" data-a="mgo" data-t="enc">${IC.layers}Meus encartes</button>
-  <button class="mi" data-a="mgo" data-t="sol">${IC.list}Minhas solicitações</button>
+  <button class="mi" data-a="mgo" data-t="ini">${IC.home}Meus encartes</button>
+  <button class="mi" data-a="mgo" data-t="sol">${IC.list}Minhas solicitações${peds().filter(p => p.status != "concluido").length ? `<span class="mtg">${peds().filter(p => p.status != "concluido").length}</span>` : ""}</button>
   <button class="mi" data-a="mgo" data-t="men">${ICON.pix}Mensalidade</button>
   <button class="mi" data-a="mgo" data-t="chat">${IC.chat}Conversar com a equipe</button>
   <div class="ms"></div>
@@ -397,7 +454,7 @@ function evV(e) {
       <div class="row" style="gap:12px;margin-top:6px"><label class="ck" style="margin:0"><input type="checkbox" data-ep="${i}" data-k="esg"${p.esg ? " checked" : ""}>Esgotado</label><button class="b g sm" data-a="evimg" data-i="${i}">${ICON.image}${p.img ? "Trocar imagem" : "Imagem"}</button>${p.img ? `<button class="b g sm" data-a="evimgx" data-i="${i}">Original</button>` : ""}<span class="sp"></span>${ev.pub && mud ? `<span class="chip pe">alterado</span>` : ""}</div></div></div>`; }).join("") || `<div class="empty">Nenhum produto nesta página.</div>`}</div></div>`;
   }
   const nI = EVS.r.info.length;
-  return `<div class="row"><button class="b g sm" data-a="evback">${ICON.back}Meus encartes</button></div>
+  return `<div class="row"><button class="b g sm" data-a="evback">${ICON.back}Voltar</button></div>
   ${ro ? `<div class="banner al" style="margin-top:14px"><div><b>Edição bloqueada</b>A mensalidade está com mais de 15 dias de atraso. Pague para voltar a editar. <button class="lk" style="padding:4px 0 0" data-a="evmen">Ver mensalidade</button></div></div>` : ""}
   <div class="${ro ? "ro" : ""}">
   <div class="card" style="margin-top:14px"><div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><h1>${esc(e.nome)}</h1><div class="row" style="gap:6px;margin-top:6px" id="evchip">${evChip({ ev: { ...ev, rascunho: EVS.r } })}</div></div>
@@ -490,7 +547,8 @@ const confirma = (k, msg) => { if (armed == k) { armed = null; return true; } ar
 const escolherImagem = cb => { IMGCB = cb; const i = $("#ipick"); i.value = ""; i.click(); };
 let IMGCB = null, COMPM = null;
 const act = {
-  tab(b) { fecharPop(); V.tab = b.t; V.ev = null; draw(); scrollTo({ top: 0 }); if (b.t == "chat") chatSync(true, true); if (b.t == "men") setTimeout(pixDesenhar, 30); },
+  bxall(b) { const e = encs().find(x => x.id == b.i); if (e) baixarTodos(e); },
+  tab(b) { fecharPop(); V.tab = b.t == "enc" ? "ini" : b.t; V.ev = null; draw(); scrollTo({ top: 0 }); if (b.t == "chat") chatSync(true, true); if (b.t == "men") setTimeout(pixDesenhar, 30); },
   mgo(b) { act.tab(b); },
   ngo(b) { act.tab({ t: b.t }); },
   flt(b) { V.f = b.t; draw(); },
@@ -515,7 +573,7 @@ const act = {
   comp(b) { COMPM = b.m; const i = $("#cpick"); i.value = ""; i.click(); },
   evmen() { V.ev = null; act.tab({ t: "men" }); },
   vev(b) { if (bloq()) return toast("Edição bloqueada por mensalidade em atraso"); V.ev = b.i; EVS.eid = null; draw(); scrollTo({ top: 0 }); },
-  async evback() { await evSalvar(); V.ev = null; V.tab = "enc"; draw(); },
+  async evback() { await evSalvar(); V.ev = null; V.tab = "ini"; draw(); },
   evpg: b => { EVS.pg = +b.i; EVS.sel = null; draw(); },
   evsel: b => { EVS.sel = +b.i; draw(); const r = $("#evr" + b.i); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); },
   evaba: b => { EVS.aba = b.s; draw(); },
