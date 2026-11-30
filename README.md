@@ -4,8 +4,8 @@ Painel para montar encartes de ofertas: lê as páginas com IA, identifica produ
 
 ## Onde usar
 
-- **Com IA (uso diário):** pelo link do Artifact no claude.ai. A leitura com IA e os downloads usam o recurso interno do Claude e só funcionam lá.
-- **GitHub Pages:** a mesma página em versão pública. Edição e visualização funcionam, mas a leitura com IA e os downloads mostram "não disponível aqui".
+- **Site público (clientes):** https://cinevegasoficial-png.github.io/bom-facil-painel/ — tudo funciona, inclusive a IA, que passa pela API em `api/` (Cloudflare Workers AI, cota gratuita diária).
+- **Artifact no claude.ai (dono):** a mesma página; ali a IA é a do Claude, pela conta de quem abre.
 
 ## Segurança
 
