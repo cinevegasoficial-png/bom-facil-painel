@@ -450,7 +450,7 @@ async function ler(){const e=E();if(busy)return;let T=pend(e);if(!T.length)retur
  T=pend(e);if(!T.length){busy=null;bar();save();draw();return toast("Não encontrei produtos nessa página")}
  try{for(const g of T){const P=e.prods.filter(p=>p.pid==g.pid);
   if(hasCache(e,g)){P.forEach(p=>aplicaC(p,e.cache[g.hash][p.id]));g.rh=g.hash;re++;save();continue}
-  if(!sm){sm=await claude.use("sample");if(!sm)throw{code:"na"}}
+  if(!sm){sm=await getAI();if(!sm)throw{code:"na"}}
   bar(`Lendo página ${e.pages.indexOf(g)+1}…`);let mc=6;try{const L=await sm.limits();if(L&&L.images)mc=Math.max(1,Math.min(L.images.maxCount,10))}catch(z){}
   const c=e.cache[g.hash]=e.cache[g.hash]||{},seen=new Set(),n=e.pages.indexOf(g)+1;
   for(let b0=0;b0<P.length;b0+=mc){const Q=P.slice(b0,b0+mc);bar(`Lendo página ${n}: produtos ${b0+1} a ${b0+Q.length} de ${P.length}…`);const im=[];for(const p of Q)im.push(await blob(e,p));
