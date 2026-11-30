@@ -1,0 +1,12 @@
+name = "bom-facil-ia"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Sites que podem usar a API (separados por vírgula)
+ALLOWED_ORIGINS = "https://cinevegasoficial-png.github.io"
+
+# Segredos (NUNCA no código): configure com
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put ACCESS_CODES   (ex.: CLIENTE1-XXXX,CLIENTE2-YYYY)
