@@ -291,7 +291,7 @@ async function setPagesOld(e,files){const fs=[...files].sort((a,b)=>a.name.local
 /* leitura com IA */
 const ASK=(P)=>`Você está lendo cards de produtos de um encarte de atacado brasileiro. Recebeu ${P.length} imagens, cada uma é um card, na ordem destes ids: ${P.map(p=>p.id).join(", ")}. Para cada imagem leia o que está escrito e devolva: nome (nome completo do produto com marca e peso), emb (embalagem, ex.: "Caixa c/ 12", "Fardo c/ 6"), preco (número em reais do preço de venda, ex.: 116.28; 0 se ilegível), un (unidade do preço: CX, UN, FD, PCT, KG ou DP), esg (true se marcado esgotado ou indisponível), vazio (true se o card não tiver produto). Responda SOMENTE um array JSON, sem texto extra e sem crases, um objeto por imagem, na mesma ordem: [{"id":"","nome":"","emb":"","preco":0,"un":"CX","esg":false,"vazio":false}]`;
 async function lerOld(){const e=E();if(busy)return;const L=e.prods.filter(p=>e.pages[p.pg-1]);if(!L.length)return toast("Sem produtos para ler");
- let sm;try{sm=await claude.use("sample")}catch(x){}if(!sm)return toast("A leitura com IA não está disponível aqui");
+ let sm;sm=await getAI();if(!sm)return toast("A leitura com IA não está disponível aqui");
  busy=new AbortController();let n=0;
  try{for(let g=1;g<=e.pages.length;g++){const P=L.filter(p=>p.pg==g);if(!P.length)continue;bar(`Lendo página ${g} de ${e.pages.length}…`);
   const im=[];for(const p of P)im.push(await blob(e,p));
@@ -350,7 +350,7 @@ ${L.map(p=>[p.id,p.nome,p.emb,p.un].join(" | ")).join("\n")}
 PLANILHA:
 ${plan}`;
 async function aplicar(){const e=E();if(busy)return;if(!(e.plan||"").trim())return toast("Envie ou cole a planilha primeiro");
- let sm;try{sm=await claude.use("sample")}catch(x){}if(!sm)return toast("A IA não está disponível aqui");
+ let sm;sm=await getAI();if(!sm)return toast("A IA não está disponível aqui");
  const L=e.prods.filter(p=>e.pages[p.pg-1]&&!p.vazio);if(!L.length)return toast("Nenhum produto para aplicar");
  busy=new AbortController();const got={},duv={},nao={};
  try{for(let i=0;i<L.length;i+=60){bar(`Aplicando preços… ${Math.min(i+60,L.length)}/${L.length}`);let j=null;
