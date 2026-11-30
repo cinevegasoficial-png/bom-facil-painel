@@ -1,11 +1,10 @@
-// API de IA do BOM FÁCIL (Cloudflare Worker).
-// O site público chama esta API; a chave da Anthropic fica guardada como
-// segredo na Cloudflare (ANTHROPIC_API_KEY) e nunca aparece no GitHub.
-// Cada cliente usa um código de acesso (lista em ACCESS_CODES, separada por vírgula).
-import Anthropic from "@anthropic-ai/sdk";
+// API de IA do BOM FÁCIL (Cloudflare Worker + Workers AI, cota gratuita da Cloudflare).
+// O site público chama esta API; nenhuma chave fica no código.
+// Opcional: códigos de acesso por cliente no segredo ACCESS_CODES (separados por vírgula).
+// Sem ACCESS_CODES, qualquer visitante do site autorizado (ALLOWED_ORIGINS) pode usar.
 
-const MODEL = "claude-opus-5-5";
-const MAX_IMAGES = 10;
+const MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
+const MAX_IMAGES = 4;
 const MAX_BODY = 20 * 1024 * 1024; // 20 MB
 const IMG_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
@@ -26,8 +25,9 @@ function json(body, status, headers) {
   return new Response(JSON.stringify(body), { status, headers: { ...headers, "Content-Type": "application/json; charset=utf-8" } });
 }
 
-function validCode(env, code) {
+function codeOk(env, code) {
   const codes = String(env.ACCESS_CODES || "").split(",").map(s => s.trim()).filter(Boolean);
+  if (!codes.length) return true; // sem códigos configurados: aberto para o site autorizado
   return !!code && codes.includes(code.trim());
 }
 
@@ -37,13 +37,15 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
 
     const url = new URL(req.url);
-    if (req.method !== "POST" || !["/ai", "/check"].includes(url.pathname)) {
+    if (req.method === "GET" && url.pathname === "/") {
+      return json({ ok: true, needsCode: !!String(env.ACCESS_CODES || "").trim(), maxImages: MAX_IMAGES }, 200, h);
+    }
+    if (req.method !== "POST" || url.pathname !== "/ai") {
       return json({ code: "not_found", message: "Rota inexistente" }, 404, h);
     }
-    if (!validCode(env, req.headers.get("X-Access-Code"))) {
+    if (!codeOk(env, req.headers.get("X-Access-Code"))) {
       return json({ code: "bad_code", message: "Código de acesso inválido" }, 401, h);
     }
-    if (url.pathname === "/check") return json({ ok: true }, 200, h);
 
     const len = +req.headers.get("Content-Length") || 0;
     if (len > MAX_BODY) return json({ code: "prompt_too_large", message: "Envio grande demais" }, 413, h);
@@ -60,32 +62,32 @@ export default {
       }
     }
 
-    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     const content = [
-      ...images.map(im => ({ type: "image", source: { type: "base64", media_type: im.media_type, data: im.data } })),
       { type: "text", text: prompt },
+      ...images.map(im => ({ type: "image_url", image_url: { url: `data:${im.media_type};base64,${im.data}` } })),
     ];
 
     try {
-      const response = await client.beta.messages.create({
-        model: MODEL,
-        max_tokens: 16000,
-        output_config: { effort: "low" },
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
-        messages: [{ role: "user", content }],
+      const out = await env.AI.run(MODEL, {
+        messages: [
+          { role: "system", content: "Você extrai dados com precisão e responde exatamente no formato pedido, sem texto extra." },
+          { role: "user", content },
+        ],
+        max_tokens: 4096,
+        temperature: 0.1,
       });
-      if (response.stop_reason === "refusal") {
-        return json({ code: "refused", message: "A IA recusou este pedido" }, 422, h);
-      }
-      const text = response.content.filter(b => b.type === "text").map(b => b.text).join("");
-      return json({ text, truncated: response.stop_reason === "max_tokens" }, 200, h);
+      const r = out && out.response;
+      const text = typeof r === "string" ? r : r == null ? "" : JSON.stringify(r);
+      return json({ text, truncated: false }, 200, h);
     } catch (e) {
-      if (e instanceof Anthropic.RateLimitError) return json({ code: "rate_limited", message: "Muitas chamadas, aguarde" }, 429, h);
-      if (e instanceof Anthropic.AuthenticationError) return json({ code: "server_key", message: "Chave da API inválida no servidor" }, 500, h);
-      if (e instanceof Anthropic.BadRequestError) return json({ code: "bad_request", message: e.message }, 400, h);
-      if (e instanceof Anthropic.APIError) return json({ code: "upstream", message: "IA indisponível no momento" }, 502, h);
-      return json({ code: "upstream", message: "Erro inesperado" }, 500, h);
+      const msg = String((e && e.message) || e);
+      if (/limit|quota|neurons|429|capacity/i.test(msg)) {
+        return json({ code: "rate_limited", message: "Cota diária da IA esgotada ou muitas chamadas. Tente mais tarde" }, 429, h);
+      }
+      if (/too large|context|token/i.test(msg)) {
+        return json({ code: "prompt_too_large", message: "Texto grande demais" }, 413, h);
+      }
+      return json({ code: "upstream", message: "IA indisponível no momento" }, 502, h);
     }
   },
 };
