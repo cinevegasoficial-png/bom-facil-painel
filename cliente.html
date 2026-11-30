@@ -8,7 +8,7 @@
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* ===== só da área do cliente (o visual base vem de app.css, o mesmo do painel do administrador) ===== */
 .hi{margin:6px 0 2px;font-size:26px;letter-spacing:-.02em}.hi+.sb{margin-bottom:4px}
@@ -122,8 +122,35 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 @media(hover:hover){.vc:hover,.ec2:hover{border-color:rgba(255,198,0,.45)}.ec2:hover{transform:translateY(-3px)}.ec2:hover .ecp img{transform:scale(1.03)}.fch:hover{border-color:var(--y)}.bk2:hover{border-color:var(--y)}}
 :root[data-theme=light] .pill{background:rgba(255,255,255,.7)}
 :root[data-theme=light] .hero2.img h1,:root[data-theme=light] .hero2.img p{color:#f5f5f7}
+/* ===== artes por seção e galeria ===== */
+.sh3 h2{display:flex;align-items:center;gap:10px}
+.shi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(255,198,0,.12);color:var(--y);flex:none}.shi svg{width:17px;height:17px}
+.shn{flex:none;font-size:12px;font-weight:800;color:var(--m);background:var(--c);border:1px solid var(--l);border-radius:12px;padding:4px 10px}
+.eg3{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+@media(min-width:760px){.eg3{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}}
+.ec3{display:flex;flex-direction:column;text-align:left;padding:0;border-radius:18px;border:1px solid var(--l);background:var(--c);color:var(--t);overflow:hidden;min-width:0;animation:up .4s both;transition:transform .2s,border-color .2s}
+.ecp3{position:relative;display:grid;place-items:center;background:var(--bg);overflow:hidden;border-bottom:1px solid var(--l);max-height:300px}
+.ecp3 img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .4s}
+.cnt3{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:13px;background:rgba(18,18,20,.74);backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:800}.cnt3 svg{width:13px;height:13px;color:var(--y)}
+.ecb3{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;min-width:0}
+.ecb3 b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ecb3 small{font-size:12px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md .sh.wide{width:min(940px,100%)}
+.glh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.glh b{display:block;font-size:17px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.glh small{display:block;color:var(--m);font-size:12px;margin-top:2px}
+.glh .ci{width:42px;height:42px;border-radius:12px}.glh .ci svg{width:20px;height:20px}
+.gla{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.gla .b{flex:1;justify-content:center;min-width:max-content}
+.glg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+@media(min-width:700px){.glg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}}
+.glt{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--l);background:var(--bg);aspect-ratio:var(--r)}
+.glo{display:block;width:100%;height:100%;padding:0;border:0;background:none}.glo img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .3s}
+.gln{position:absolute;left:7px;top:7px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:rgba(18,18,20,.74);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.glb{position:absolute;right:7px;bottom:7px;width:34px;height:34px;border-radius:11px;border:0;background:linear-gradient(135deg,var(--y),var(--o));color:#111;display:grid;place-items:center}.glb svg{width:17px;height:17px}
+.lbw{position:relative;display:grid;place-items:center;background:var(--bg);border:1px solid var(--l);border-radius:16px;overflow:hidden;margin-bottom:14px}
+.lbw img{display:block;max-width:100%;max-height:min(70vh,760px);width:auto;height:auto;object-fit:contain}
+.lbn{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:21px;border:1px solid rgba(255,255,255,.15);background:rgba(18,18,20,.7);backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center}.lbn svg{width:20px;height:20px}
+.lbn.p{left:10px}.lbn.n{right:10px}.lbn.n svg{transform:rotate(180deg)}
+@media(hover:hover){.ec3:hover{border-color:rgba(255,198,0,.5);transform:translateY(-3px)}.ec3:hover .ecp3 img,.glo:hover img{transform:scale(1.04)}.glb:hover{filter:brightness(1.08)}}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
 <header class="ah" id="hdr" hidden></header>
@@ -148,6 +175,11 @@ async function call(path, body) {
   const d = await r.json().catch(() => ({}));
   if (!r.ok) { const x = { code: d.code || "erro", message: d.message || "Erro inesperado", status: r.status }; if (r.status == 401 && TK) sair(true); throw x; }
   return d;
+}
+/* imagens sobem em WebP; se o navegador não converter, sobe o original */
+async function paraWebp(f) {
+  if (!/^image\/(png|jpe?g|bmp)$/i.test(f.type || "")) return f;
+  try { const bm = await createImageBitmap(f), c = document.createElement("canvas"); c.width = bm.width; c.height = bm.height; c.getContext("2d").drawImage(bm, 0, 0); if (bm.close) bm.close(); const b = await new Promise(ok => c.toBlob(ok, "image/webp", .9)); return b && b.type == "image/webp" ? new File([b], f.name.replace(/.[^.]+$/, "") + ".webp", { type: "image/webp" }) : f; } catch (x) { return f; }
 }
 async function subir(f) { if (f.size > 15 * 1048576) throw { message: `"${f.name}" passa de 15 MB` }; return call("/upload", { nome: f.name, tipo: f.type || "application/octet-stream", data: await b64(f) }); }
 
@@ -267,7 +299,7 @@ function iniV() {
   ${alerta ? avisoMens() : ""}
   ${!L.length ? `<div class="empty2"><span class="ci g">${IC.layers}</span><b>Nenhum encarte ainda</b><span>Assim que a nossa equipe cadastrar seus encartes, eles aparecem aqui.</span></div>` : ""}
   ${virt.length ? `<div class="sh3"><div><h2>Encarte virtual</h2><span>Você edita os preços e publica quando quiser</span></div></div>${virt.map(evCard).join("")}` : ""}
-  ${redes.length ? `<div class="sh3"><div><h2>Feed, Stories e WhatsApp</h2><span>Baixe as artes prontas ou peça uma alteração</span></div></div><div class="eg">${redes.map(redeCard).join("")}</div>` : ""}`;
+  ${redesHtml(redes)}`;
 }
 
 /* ===== encartes ===== */
@@ -281,25 +313,68 @@ function evCard(e) {
   ${ev.slug ? `<div class="lnk2">${ICON.globe}<span>${esc(linkEv(ev.slug))}</span><button class="b g sm" data-a="copy" data-t="${esc(linkEv(ev.slug))}">Copiar</button></div>` : ""}
   <div class="vca"><button class="b" data-a="vev" data-i="${e.id}"${bloq() ? " disabled" : ""}>${ICON.edit}Editar encarte</button>${ev.slug && ev.pub ? `<a class="b g" href="${esc(linkEv(ev.slug))}" target="_blank" rel="noopener">Ver como o público vê</a>` : ""}</div></div></article>`;
 }
+/* ===== artes de WhatsApp, Instagram e Stories: cartões compactos por seção; ao tocar abre a galeria ===== */
 const RAT = { stories: "9/16", instagram: "4/5", whatsapp: "4/5" };
+const SEC = [["whatsapp", "WhatsApp", "Listas e encartes para enviar no WhatsApp"], ["instagram", "Instagram", "Artes para o feed"], ["stories", "Stories", "Artes em pé para os Stories"], ["outro", "Outros", "Demais artes"]];
+const artes = e => (e.arquivos || []).filter(isImg), outros = e => (e.arquivos || []).filter(f => !isImg(f));
+function redesHtml(redes) {
+  return SEC.map(([k, t, s]) => {
+    const L = redes.filter(e => (SEC.some(x => x[0] == e.tipo) ? e.tipo : "outro") == k); if (!L.length) return "";
+    const n = L.reduce((a, e) => a + (e.arquivos || []).length, 0);
+    return `<div class="sh3"><div><h2><span class="shi">${tipoIcon(k)}</span>${t}</h2><span>${s}</span></div><span class="shn">${n} arte${n == 1 ? "" : "s"}</span></div><div class="eg3">${L.map(redeCard).join("")}</div>`;
+  }).join("");
+}
 function redeCard(e) {
-  const fs = e.arquivos || [], im = fs.filter(isImg), capa = im[0], n = fs.length;
-  return `<article class="ec2"><a class="ecp" style="aspect-ratio:${RAT[e.tipo] || "4/5"}"${capa ? ` href="${furl(capa.id)}" target="_blank" rel="noopener"` : ""}>${capa ? `<img src="${furl(capa.id)}" alt="${esc(e.nome)}" loading="lazy">` : `<span class="vce">${tipoIcon(e.tipo)}<small>Arte em produção</small></span>`}<span class="tpl">${tipoIcon(e.tipo)}${TIPOS[e.tipo] || "Outro"}</span>${n > 1 ? `<span class="nfl2">+${n - 1}</span>` : ""}</a>
-  <div class="ecb"><h3>${esc(e.nome)}</h3><div class="sb">${n ? `${n} arquivo${n > 1 ? "s" : ""} · atualizado ${rel(e.atualizado || e.criado)}` : "Os arquivos prontos aparecem aqui"}</div>
-  ${n > 1 ? `<div class="fl2">${fs.map(f => `<a class="fch" href="${furl(f.id, 1)}" title="Baixar ${esc(f.nome)}">${ico(f)}<span>${esc(f.nome)}</span>${IC.down}</a>`).join("")}</div>` : ""}
-  ${e.link ? `<a class="lk" style="display:inline-block;padding:8px 0 0" href="${esc(e.link)}" target="_blank" rel="noopener">Abrir link do encarte ↗</a>` : ""}
-  <div class="eca">${n ? (n == 1 ? `<a class="b sm" href="${furl(fs[0].id, 1)}">${IC.down}Baixar</a>` : `<button class="b sm" data-a="bxall" data-i="${e.id}">${IC.down}Baixar todos</button>`) : ""}<button class="b g sm" data-a="pnovo" data-i="${e.id}"${bloq() ? " disabled" : ""}>${IC.up}Solicitar alteração</button></div></div></article>`;
+  const im = artes(e), n = (e.arquivos || []).length, capa = im[0];
+  return `<button class="ec3" data-a="gal" data-i="${e.id}" aria-label="Abrir ${esc(e.nome)}"><span class="ecp3" style="aspect-ratio:${RAT[e.tipo] || "4/5"}">${capa ? `<img src="${furl(capa.id)}" alt="" loading="lazy" decoding="async">` : `<span class="vce">${tipoIcon(e.tipo)}<small>Em produção</small></span>`}${n > 1 ? `<span class="cnt3">${ICON.image}${n}</span>` : ""}</span>
+  <span class="ecb3"><b>${esc(e.nome)}</b><small>${n ? `${n} arte${n > 1 ? "s" : ""} · ${rel(e.atualizado || e.criado)}` : "Aguardando as artes"}</small></span></button>`;
+}
+/* galeria (modal largo) e visualização de uma arte */
+let GL = null;
+function galDraw() {
+  const e = GL && encs().find(x => x.id == GL.eid); if (!e) return fechar();
+  const im = artes(e), ou = outros(e), r = RAT[e.tipo] || "4/5";
+  if (GL.i != null && im[GL.i]) {
+    const f = im[GL.i];
+    $("#mdl").innerHTML = `<div class="md gl"><div class="bk" data-a="gclose"></div><div class="sh wide lb" role="dialog" aria-modal="true" aria-label="Arte ${GL.i + 1} de ${im.length}">
+    <div class="glh"><button class="bk2" data-a="gvolta" aria-label="Voltar para a galeria">${ICON.back}</button><div class="sp" style="min-width:0"><b>${esc(e.nome)}</b><small>Arte ${GL.i + 1} de ${im.length}</small></div><button class="x" data-a="gclose" aria-label="Fechar">${ICON.close}</button></div>
+    <div class="lbw">${im.length > 1 ? `<button class="lbn p" data-a="gnav" data-d="-1" aria-label="Arte anterior">${ICON.back}</button>` : ""}<img src="${furl(f.id)}" alt="Arte ${GL.i + 1}" style="aspect-ratio:${r}">${im.length > 1 ? `<button class="lbn n" data-a="gnav" data-d="1" aria-label="Próxima arte">${ICON.back}</button>` : ""}</div>
+    <div class="gla"><button class="b" data-a="gbx" data-f="${f.id}">${IC.down}Baixar em JPG</button></div></div></div>`;
+    return;
+  }
+  $("#mdl").innerHTML = `<div class="md gl"><div class="bk" data-a="gclose"></div><div class="sh wide" role="dialog" aria-modal="true" aria-label="${esc(e.nome)}">
+  <div class="glh"><span class="ci g">${tipoIcon(e.tipo)}</span><div class="sp" style="min-width:0"><b>${esc(e.nome)}</b><small>${TIPOS[e.tipo] || "Outro"} · ${im.length} arte${im.length == 1 ? "" : "s"} · atualizado ${rel(e.atualizado || e.criado)}</small></div><button class="x" data-a="gclose" aria-label="Fechar">${ICON.close}</button></div>
+  <div class="gla">${im.length ? `<button class="b" data-a="bxall" data-i="${e.id}">${IC.down}${im.length > 1 ? "Baixar todas em JPG" : "Baixar em JPG"}</button>` : ""}<button class="b g" data-a="pnovo" data-i="${e.id}"${bloq() ? " disabled" : ""}>${IC.up}Solicitar alteração</button></div>
+  ${im.length ? `<div class="glg" style="--r:${r}">${im.map((f, i) => `<div class="glt"><button class="glo" data-a="gver" data-n="${i}" aria-label="Ver arte ${i + 1}"><img src="${furl(f.id)}" alt="" loading="lazy" decoding="async"><span class="gln">${i + 1}</span></button><button class="glb" data-a="gbx" data-f="${f.id}" aria-label="Baixar arte ${i + 1} em JPG">${IC.down}</button></div>`).join("")}</div>`
+   : `<div class="empty2" style="margin-top:14px"><span class="ci g">${tipoIcon(e.tipo)}</span><b>Artes em produção</b><span>Assim que ficarem prontas, aparecem aqui para baixar.</span></div>`}
+  ${ou.length ? `<div class="sec" style="margin-top:20px">Outros arquivos</div><div class="fl2">${ou.map(f => `<a class="fch" href="${furl(f.id, 1)}">${ico(f)}<span>${esc(f.nome)}</span>${IC.down}</a>`).join("")}</div>` : ""}
+  ${e.link ? `<a class="lk" style="display:inline-block;margin-top:12px" href="${esc(e.link)}" target="_blank" rel="noopener">Abrir link do encarte ↗</a>` : ""}</div></div>`;
+}
+/* download sempre em JPG (converte WebP/PNG no próprio aparelho) */
+const nomeArte = (e, i) => `${slugify(e.nome) || "arte"}-${String(i + 1).padStart(2, "0")}.jpg`;
+async function paraJpg(f) {
+  const b = await (await fetch(furl(f.id))).blob();
+  if (/jpe?g/i.test(b.type)) return b;
+  let bm; try { bm = await createImageBitmap(b); } catch (x) { bm = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(b); }); }
+  const w = bm.width || bm.naturalWidth, h = bm.height || bm.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(bm, 0, 0); if (bm.close) bm.close();
+  return await new Promise(ok => c.toBlob(ok, "image/jpeg", .92));
+}
+function salvarBlob(blob, nome) { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); }
+async function baixarArte(e, fid) {
+  const im = artes(e), i = im.findIndex(f => f.id == fid); if (i < 0) return;
+  try { toast("Preparando a arte em JPG…"); salvarBlob(await paraJpg(im[i]), nomeArte(e, i)); toast("Arte baixada ✓"); } catch (x) { toast("Não consegui converter. Tente de novo"); }
 }
 async function baixarTodos(e) {
-  const fs = e.arquivos || []; if (!fs.length) return;
+  const im = artes(e); if (!im.length) return;
+  if (im.length == 1) return baixarArte(e, im[0].id);
   try {
-    if (!window.JSZip) { fs.forEach((f, i) => setTimeout(() => { const a = document.createElement("a"); a.href = furl(f.id, 1); a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }, i * 700)); return toast("Baixando os arquivos…"); }
-    const z = new JSZip(), usados = {};
-    for (let i = 0; i < fs.length; i++) { toast(`Preparando ${i + 1} de ${fs.length}…`); const b = await (await fetch(furl(fs[i].id))).blob(); let n = fs[i].nome || "arquivo"; if (usados[n]) n = n.replace(/(\.[^.]*)?$/, `-${++usados[n]}$1`); else usados[n] = 1; z.file(n, b); }
-    const blob = await z.generateAsync({ type: "blob" }), u = URL.createObjectURL(blob), a = document.createElement("a");
-    a.href = u; a.download = (slugify(e.nome) || "encarte") + ".zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
-    toast("Download pronto ✓");
-  } catch (x) { toast("Não consegui juntar os arquivos. Baixe um por um"); }
+    if (!window.JSZip) { for (let i = 0; i < im.length; i++) { toast(`Baixando ${i + 1} de ${im.length}…`); salvarBlob(await paraJpg(im[i]), nomeArte(e, i)); await new Promise(r => setTimeout(r, 600)); } return toast("Artes baixadas ✓"); }
+    const z = new JSZip();
+    for (let i = 0; i < im.length; i++) { toast(`Convertendo ${i + 1} de ${im.length} para JPG…`); z.file(nomeArte(e, i), await paraJpg(im[i])); }
+    salvarBlob(await z.generateAsync({ type: "blob" }), (slugify(e.nome) || "encarte") + ".zip");
+    toast(`${im.length} artes baixadas em JPG ✓`);
+  } catch (x) { toast("Não consegui juntar as artes. Baixe uma por uma"); }
 }
 
 /* ===== solicitações com as 3 etapas ===== */
@@ -405,7 +480,7 @@ function menu() {
 
 /* ===== modal: solicitar alteração (arquivo de preços ou print) ===== */
 function modal(html) { $("#mdl").innerHTML = `<div class="md"><div class="bk" data-a="mclose2"></div><div class="sh" role="dialog" aria-modal="true">${html}</div></div>`; }
-function fechar() { $("#mdl").innerHTML = ""; PD = null; }
+function fechar() { $("#mdl").innerHTML = ""; PD = null; GL = null; }
 function pedModal() {
   const o = encs().filter(e => e.tipo != "virtual"), env = PD.env;
   modal(`<div class="row" style="align-items:flex-start;margin-bottom:14px"><span class="ci">${IC.up}</span><div class="sp" style="min-width:0"><h3>Solicitar alteração</h3><div class="sb">Envie a planilha de preços ou um print. A equipe atualiza e você acompanha: Solicitado → Em produção → Entregue.</div></div></div>
@@ -424,7 +499,7 @@ async function pedAdd(fl) {
     if (PD.arqs.length >= 10) { toast("Envie até 10 arquivos por vez"); break; }
     if (f.size > 15 * 1048576) { toast(`"${f.name}" passa de 15 MB`); continue; }
     const a = { nome: f.name || "print.png", tipo: f.type, tam: f.size, up: false }; PD.arqs.push(a); pedModal();
-    try { const r = await subir(f); Object.assign(a, r, { up: true }); } catch (x) { a.err = true; toast(x.message || "Falha ao enviar o arquivo"); }
+    try { const r = await subir(await paraWebp(f)); Object.assign(a, r, { up: true }); } catch (x) { a.err = true; toast(x.message || "Falha ao enviar o arquivo"); }
     if (PD) pedModal();
   }
 }
@@ -547,6 +622,12 @@ const confirma = (k, msg) => { if (armed == k) { armed = null; return true; } ar
 const escolherImagem = cb => { IMGCB = cb; const i = $("#ipick"); i.value = ""; i.click(); };
 let IMGCB = null, COMPM = null;
 const act = {
+  gal(b) { GL = { eid: b.i, i: null }; galDraw(); },
+  gclose() { fechar(); },
+  gvolta() { if (GL) { GL.i = null; galDraw(); } },
+  gver(b) { if (GL) { GL.i = +b.n; galDraw(); } },
+  gnav(b) { if (!GL) return; const e = encs().find(x => x.id == GL.eid), n = artes(e).length; GL.i = (GL.i + +b.d + n) % n; galDraw(); },
+  gbx(b) { const e = GL && encs().find(x => x.id == GL.eid); if (e) baixarArte(e, b.f); },
   bxall(b) { const e = encs().find(x => x.id == b.i); if (e) baixarTodos(e); },
   tab(b) { fecharPop(); V.tab = b.t == "enc" ? "ini" : b.t; V.ev = null; draw(); scrollTo({ top: 0 }); if (b.t == "chat") chatSync(true, true); if (b.t == "men") setTimeout(pixDesenhar, 30); },
   mgo(b) { act.tab(b); },
@@ -597,7 +678,7 @@ const act = {
   async evdesc() { if (!confirma("evd", "Toque de novo para descartar o rascunho e voltar ao que está publicado")) return; EVS.sujo = false; clearTimeout(EVS.t); const eid = EVS.eid; try { await evCall("/cliente/ev/descartar", {}); EVS.eid = null; V.ev = eid; draw(); toast("Rascunho descartado"); } catch (x) { toast(x.message); } },
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const f = act[b.dataset.a]; if (f) { if (b.tagName == "INPUT" && b.type == "checkbox") e.preventDefault(); f(b.dataset); } });
-document.addEventListener("keydown", e => { if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env)) fechar(); else fecharPop(); } });
+document.addEventListener("keydown", e => { if (GL && GL.i != null && (e.key == "ArrowRight" || e.key == "ArrowLeft")) { act.gnav({ d: e.key == "ArrowRight" ? 1 : -1 }); return; } if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env)) fechar(); else fecharPop(); } });
 $("#fpick").onchange = ev => { if (ev.target.files.length) pedAdd([...ev.target.files]); };
 $("#hpick").onchange = ev => { const f = ev.target.files[0]; if (f) evImportar(f); };
 $("#ipick").onchange = ev => { const f = ev.target.files[0]; if (f && IMGCB) IMGCB(f); IMGCB = null; };
