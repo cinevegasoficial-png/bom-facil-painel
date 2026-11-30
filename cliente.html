@@ -90,8 +90,6 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 .h2c{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .pill{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:15px;background:rgba(0,0,0,.18);border:1px solid var(--l);font-size:12px;font-weight:700;color:var(--t);backdrop-filter:blur(6px)}
 .pill i{width:7px;height:7px;border-radius:50%;background:var(--m)}.pill.ok i{background:var(--g);box-shadow:0 0 0 3px rgba(52,211,153,.18)}
-.sh3{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:30px 0 14px}
-.sh3 h2{margin:0;font-size:19px;letter-spacing:-.02em}.sh3 span{display:block;color:var(--m);font-size:13px;margin-top:3px}
 /* encarte virtual */
 .vc{display:grid;grid-template-columns:1fr;border-radius:22px;border:1px solid var(--l);background:var(--c);overflow:hidden;margin-bottom:14px;animation:up .45s both;transition:border-color .2s}
 .vcp{background:var(--bg);display:grid;place-items:center;max-height:340px;overflow:hidden;border-bottom:1px solid var(--l)}
@@ -123,9 +121,6 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 :root[data-theme=light] .pill{background:rgba(255,255,255,.7)}
 :root[data-theme=light] .hero2.img h1,:root[data-theme=light] .hero2.img p{color:#f5f5f7}
 /* ===== artes por seção e galeria ===== */
-.sh3 h2{display:flex;align-items:center;gap:10px}
-.shi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(255,198,0,.12);color:var(--y);flex:none}.shi svg{width:17px;height:17px}
-.shn{flex:none;font-size:12px;font-weight:800;color:var(--m);background:var(--c);border:1px solid var(--l);border-radius:12px;padding:4px 10px}
 .eg3{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 @media(min-width:760px){.eg3{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}}
 .ec3{display:flex;flex-direction:column;text-align:left;padding:0;border-radius:18px;border:1px solid var(--l);background:var(--c);color:var(--t);overflow:hidden;min-width:0;animation:up .4s both;transition:transform .2s,border-color .2s}
@@ -149,6 +144,30 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 .lbn{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:21px;border:1px solid rgba(255,255,255,.15);background:rgba(18,18,20,.7);backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center}.lbn svg{width:20px;height:20px}
 .lbn.p{left:10px}.lbn.n{right:10px}.lbn.n svg{transform:rotate(180deg)}
 @media(hover:hover){.ec3:hover{border-color:rgba(255,198,0,.5);transform:translateY(-3px)}.ec3:hover .ecp3 img,.glo:hover img{transform:scale(1.04)}.glb:hover{filter:brightness(1.08)}}
+/* cabeçalho das seções: ícone, título e contagem alinhados */
+.sh3{display:flex;align-items:center;gap:12px;margin:36px 0 16px}
+.shi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,rgba(255,198,0,.18),rgba(245,138,0,.08));border:1px solid rgba(255,198,0,.25);color:var(--y)}.shi svg{width:20px;height:20px}
+.sht{flex:1;min-width:0}.sht h2{margin:0;font-size:18px;letter-spacing:-.02em;line-height:1.2}.sht p{margin:3px 0 0;color:var(--m);font-size:13px;line-height:1.35}
+.shn{flex:none;font-size:12px;font-weight:800;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:13px;height:26px;padding:0 11px;display:inline-flex;align-items:center}
+/* um encarte só na seção: cartão horizontal na largura toda */
+.ec4{display:grid;grid-template-columns:minmax(118px,34%) 1fr;align-items:stretch;border-radius:20px;border:1px solid var(--l);background:var(--c);overflow:hidden;animation:up .4s both;transition:border-color .2s}
+.ec4p{position:relative;display:block;padding:0;border:0;border-right:1px solid var(--l);background:var(--bg);overflow:hidden;cursor:pointer;min-height:100%}
+.ec4p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .4s}
+.ec4p{width:100%;max-width:100%}
+.ec4p .vce{position:absolute;inset:0;justify-content:center;padding:12px}
+.ec4b{display:flex;flex-direction:column;gap:4px;padding:16px;min-width:0}
+.ec4b h3{margin:0;font-size:17px;letter-spacing:-.01em;line-height:1.25}
+.ec4b .sb{font-size:12.5px}
+.ec4t{display:flex;gap:6px;margin-top:10px}
+.ec4t span{position:relative;width:38px;border-radius:8px;overflow:hidden;border:1px solid var(--l);background:var(--bg) center/cover;flex:none}
+.ec4t em{width:38px;border-radius:8px;border:1px solid var(--l);background:var(--bg);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;color:var(--m);flex:none}
+.ec4a{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:14px}.ec4a .b{flex:1;justify-content:center;min-width:max-content}
+@media(min-width:760px){.ec4{grid-template-columns:220px 1fr}.ec4a .b{flex:0 0 auto;min-width:170px}.ec4p{min-height:240px!important}.ec4b{padding:20px 22px}.ec4b h3{font-size:19px}.ec4t span,.ec4t em{width:46px}}
+@media(max-width:400px){.ec4a .b{font-size:12px;padding:8px 10px}}
+@media(hover:hover){.ec4:hover{border-color:rgba(255,198,0,.5)}.ec4:hover .ec4p img{transform:scale(1.04)}}
+/* respiro geral */
+.hero2{margin:10px 0 8px}.vc{margin-bottom:0}.eg3{gap:14px}
+@media(min-width:760px){.sh3{margin:44px 0 18px}.eg3{gap:18px}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
@@ -298,7 +317,7 @@ function iniV() {
     <div class="h2c">${virt.length ? `<span class="pill${noAr ? " ok" : ""}"><i></i>${noAr ? `${noAr} virtual no ar` : "Virtual fora do ar"}</span>` : ""}${redes.length ? `<span class="pill">${redes.length} encarte${redes.length > 1 ? "s" : ""} para redes</span>` : ""}${nArq ? `<span class="pill">${nArq} arquivo${nArq > 1 ? "s" : ""} para baixar</span>` : ""}</div></div></section>
   ${alerta ? avisoMens() : ""}
   ${!L.length ? `<div class="empty2"><span class="ci g">${IC.layers}</span><b>Nenhum encarte ainda</b><span>Assim que a nossa equipe cadastrar seus encartes, eles aparecem aqui.</span></div>` : ""}
-  ${virt.length ? `<div class="sh3"><div><h2>Encarte virtual</h2><span>Você edita os preços e publica quando quiser</span></div></div>${virt.map(evCard).join("")}` : ""}
+  ${virt.length ? secHead(ICON.globe, "Encarte virtual", "Você edita os preços e publica quando quiser") + virt.map(evCard).join("") : ""}
   ${redesHtml(redes)}`;
 }
 
@@ -321,8 +340,17 @@ function redesHtml(redes) {
   return SEC.map(([k, t, s]) => {
     const L = redes.filter(e => (SEC.some(x => x[0] == e.tipo) ? e.tipo : "outro") == k); if (!L.length) return "";
     const n = L.reduce((a, e) => a + (e.arquivos || []).length, 0);
-    return `<div class="sh3"><div><h2><span class="shi">${tipoIcon(k)}</span>${t}</h2><span>${s}</span></div><span class="shn">${n} arte${n == 1 ? "" : "s"}</span></div><div class="eg3">${L.map(redeCard).join("")}</div>`;
+    return secHead(tipoIcon(k), t, s, `<span class="shn">${n} arte${n == 1 ? "" : "s"}</span>`) + (L.length == 1 ? redeLargo(L[0]) : `<div class="eg3">${L.map(redeCard).join("")}</div>`);
   }).join("");
+}
+const secHead = (ic, t, s, extra) => `<div class="sh3"><span class="shi">${ic}</span><div class="sht"><h2>${t}</h2><p>${s}</p></div>${extra || ""}</div>`;
+/* um encarte só na seção: cartão horizontal, ocupa a largura sem ficar grande */
+function redeLargo(e) {
+  const im = artes(e), n = (e.arquivos || []).length, capa = im[0], mais = im.slice(1, 4);
+  return `<article class="ec4"><button class="ec4p" data-a="gal" data-i="${e.id}" aria-label="Ver artes de ${esc(e.nome)}" style="min-height:${e.tipo == "stories" ? 230 : 170}px">${capa ? `<img src="${furl(capa.id)}" alt="" loading="lazy" decoding="async">` : `<span class="vce">${tipoIcon(e.tipo)}<small>Em produção</small></span>`}${n > 1 ? `<span class="cnt3">${ICON.image}${n}</span>` : ""}</button>
+  <div class="ec4b"><h3>${esc(e.nome)}</h3><div class="sb">${n ? `${n} arte${n > 1 ? "s" : ""} · atualizado ${rel(e.atualizado || e.criado)}` : "Aguardando as artes"}</div>
+  ${mais.length ? `<div class="ec4t" style="aspect-ratio:auto">${mais.map(f => `<span style="background-image:url(${furl(f.id)});aspect-ratio:${RAT[e.tipo] || "4/5"}"></span>`).join("")}${im.length > 4 ? `<em style="aspect-ratio:${RAT[e.tipo] || "4/5"}">+${im.length - 4}</em>` : ""}</div>` : ""}
+  <div class="ec4a"><button class="b sm" data-a="gal" data-i="${e.id}">${ICON.image}Ver artes</button>${im.length ? `<button class="b g sm" data-a="bxall" data-i="${e.id}">${IC.down}${im.length > 1 ? "Baixar todas" : "Baixar JPG"}</button>` : ""}</div></div></article>`;
 }
 function redeCard(e) {
   const im = artes(e), n = (e.arquivos || []).length, capa = im[0];
