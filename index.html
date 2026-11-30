@@ -218,7 +218,7 @@ function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clea
 function bar(t){$("#bar").hidden=!t;if(t)$("#bt").textContent=t}
 
 /* IA e downloads: dentro do claude.ai usa o recurso do Claude; no site público usa a API do BOM FÁCIL (com código de acesso do cliente) */
-const API_URL="";
+const API_URL="https://bom-facil-ia.bom-facil-ia.workers.dev";
 const getCode=()=>{let c="";try{c=localStorage.getItem("bf_code")||""}catch(z){}if(!c){c=(prompt("Digite seu código de acesso para usar a IA:")||"").trim();if(c)try{localStorage.setItem("bf_code",c)}catch(z){}}return c};
 const b64=b=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(String(x.result).split(",")[1]);x.onerror=j;x.readAsDataURL(b)});
 function apiSample(){if(!API_URL)return null;
