@@ -207,7 +207,7 @@ const ctaSol = () => `<button class="cta" data-a="pnovo"${bloq() ? " disabled" :
 function iniV() {
   const c = cli(), s = sit(), f = s.fatura || {}, ab = peds().filter(p => p.status != "concluido"), virt = encs().filter(e => e.tipo == "virtual");
   const fs = FST[f.status] || ["—", "nv"];
-  return `<h1 class="hi">Olá, ${esc(String(c.nome || "").split(" ")[0] || "cliente")}!</h1><div class="sb">Seus encartes, solicitações e mensalidade em um só lugar.</div>
+  return `<h1 class="hi">Olá, ${esc(c.nome || "cliente")}!</h1><div class="sb">Seus encartes, solicitações e mensalidade em um só lugar.</div>
   <div style="margin-top:16px">${avisoMens()}</div>
   <div class="st2"><div class="stat"><b>${encs().length}</b><span>encartes</span></div><div class="stat${ab.length ? " pe" : ""}"><b>${ab.length}</b><span>em andamento</span></div><div class="stat${virt.some(e => e.ev && e.ev.ativo && e.ev.pub) ? " ok" : ""}"><b>${virt.filter(e => e.ev && e.ev.ativo && e.ev.pub).length}</b><span>virtual no ar</span></div><div class="stat ${fs[1]}"><b style="font-size:15px">${fs[0]}</b><span>mensalidade</span></div></div>
   ${virt.length ? `<div class="sec">Encarte virtual</div><div class="grid g2">${virt.map(evCard).join("")}</div>` : ""}
