@@ -302,7 +302,7 @@ async function lerOld(){const e=E();if(busy)return;const L=e.prods.filter(p=>e.p
  busy=null;bar()}
 
 /* gerar o HTML novo */
-async function gerar(){const e=E();let dl;try{dl=await claude.use("downloads")}catch(x){}if(!dl)return toast("Download indisponível aqui");
+async function gerar(){const e=E();let dl;dl=await getDL();if(!dl)return toast("Download indisponível aqui");
  bar("Gerando HTML…");
  try{const img={...e.rest},pgs=[],prs=[],R=[];if(e.est&&e.est.on&&!(e.live&&e.live.on))for(let i=0;i<e.pages.length;i++){bar(`Desenhando preços na página ${i+1}…`);R.push(await rend(e,i))}e.pages.forEach((g,i)=>{img[`img/paginas/pagina-${i+1}.webp`]=R[i]?R[i].toDataURL("image/webp",.9):g.src;pgs.push({w:g.w,h:g.h})});
   for(const p of e.prods){const g=e.pages[p.pg-1];if(!g||p.vazio)continue;const c=await cv(e,p,0,R[p.pg-1]);img[`img/produtos/${p.id}.webp`]=c.toDataURL("image/webp",.85);
@@ -368,7 +368,7 @@ const relPanel=e=>{const r=e.rel;if(!r)return"";const nm=id=>{const p=e.prods.fi
  return `<details class="acc" id="rl" open><summary><span>Relatório da última aplicação</span><i class="chip ${bad?"al":"ok"}">${bad?bad+" p/ conferir":"tudo certo"}</i><i class="chev"></i></summary><div class="emp"><div class="sb">${r.ok} de ${r.total} produtos com preço · ${new Date(r.quando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</div>
  ${bl("Não identificados",r.nao,o=>nm(o.id)+` <i>— ${esc(o.motivo)}</i>`)}${bl("Preços diferentes na planilha",r.duv,o=>nm(o.id)+(o.opcoes.length?` <i>— ${o.opcoes.map(esc).join(" ou ")}</i>`:""))}${bl("Preço inválido",r.inv,o=>nm(o.id)+` <i>— veio "${esc(o.valor)}"</i>`)}${bl("Variação grande (já aplicado, confira)",r.conf,o=>nm(o.id)+` <i>— ${R2(o.de)} → ${R2(o.para)}</i>`)}
  ${bad||r.conf.length?'<button class="b g" style="width:100%;margin-top:10px" data-a="relbx">⬇ Baixar relatório (CSV)</button>':""}</div></details>`};
-async function relBx(){const e=E(),r=e&&e.rel;if(!r)return;let dl;try{dl=await claude.use("downloads")}catch(x){}if(!dl)return toast("Download indisponível aqui");
+async function relBx(){const e=E(),r=e&&e.rel;if(!r)return;let dl;dl=await getDL();if(!dl)return toast("Download indisponível aqui");
  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',pr=id=>e.prods.find(x=>x.id==id)||{},rows=[["Situação","Página","Produto","Embalagem","Detalhe"]],
  add=(t,o,d)=>{const p=pr(o.id);rows.push([t,p.pg||"",p.nome||o.id,p.emb||"",d])};
  r.nao.forEach(o=>add("Não identificado",o,o.motivo));r.duv.forEach(o=>add("Preços diferentes",o,(o.opcoes||[]).join(" ou ")));r.inv.forEach(o=>add("Preço inválido",o,o.valor));r.conf.forEach(o=>add("Variação grande",o,o.de+" -> "+o.para));
@@ -600,9 +600,9 @@ const avt=(n,x)=>{const f=S.cfg&&S.cfg.foto;return `<span class="av${x?" "+x:""}
 async function fotoData(f){let bm;try{bm=await createImageBitmap(f)}catch(x){bm=await ld(await rd(f))}const w=bm.width||bm.naturalWidth,h=bm.height||bm.naturalHeight,m=Math.min(w,h),c=document.createElement("canvas");c.width=c.height=256;c.getContext("2d").drawImage(bm,(w-m)/2,(h-m)/2,m,m,0,0,256,256);if(bm.close)bm.close();return c.toDataURL("image/jpeg",.85)}
 const slug=s=>(s||"").replace(/[^\w]+/g,"-").replace(/^-+|-+$/g,"")||"encarte";
 const png=c=>new Promise(r=>c.toBlob(r,"image/png"));
-async function baixar(b){const e=E(),i=+b.i;let dl;try{dl=await claude.use("downloads")}catch(x){}if(!dl)return toast("Download indisponível aqui");bar("Gerando imagem…");
+async function baixar(b){const e=E(),i=+b.i;let dl;dl=await getDL();if(!dl)return toast("Download indisponível aqui");bar("Gerando imagem…");
  try{await dl.save({filename:`${slug(e.nome)}-pagina-${i+1}.png`,data:await png(await rend(e,i))})}catch(x){toast("Não foi possível salvar")}bar()}
-async function zip(){const e=E();let dl;try{dl=await claude.use("downloads")}catch(x){}if(!dl)return toast("Download indisponível aqui");if(!window.JSZip)return toast("ZIP indisponível. Baixe página por página");
+async function zip(){const e=E();let dl;dl=await getDL();if(!dl)return toast("Download indisponível aqui");if(!window.JSZip)return toast("ZIP indisponível. Baixe página por página");
  try{const z=new JSZip();for(let i=0;i<e.pages.length;i++){bar(`Gerando página ${i+1} de ${e.pages.length}…`);z.file(`${slug(e.nome)}-pagina-${i+1}.png`,await png(await rend(e,i)))}
   await dl.save({filename:slug(e.nome)+"-paginas.zip",data:await z.generateAsync({type:"blob"})})}catch(x){toast("Não foi possível gerar o ZIP")}bar()}
 const act={relbx(){relBx()},plsel(b){if(PM){PM.sel=b.i;planoMod()}},plok(){if(!PM)return;if(!PM.sel)return toast("Escolha um plano");fimImp(PM.sel)},plno(){if(PM)fimImp(null)},mfoto(){menu(false);act.foto()},perfil(){menu(false);view={n:"cfg"};draw()},equipe(){menu(false);view={n:"team"};draw()},tadd(){const n=$("#tn").value.trim();if(!n)return toast("Informe o nome do membro");(S.team=S.team||[]).push({id:uid(),nome:n,ct:$("#te").value.trim(),papel:$("#tf").value});save();draw();toast("Membro adicionado ✓")},trm(b){if(armed!=b.i){armed=b.i;toast("Toque de novo para remover");return setTimeout(()=>armed=null,3000)}S.team=(S.team||[]).filter(m=>m.id!=b.i);armed=null;save();draw()},sac(){fala("Olá! Preciso de ajuda com o painel.")},menu(){menu(true)},mclose(){menu(false)},mtema(b){S.cfg.tema=b.t;aplicaTema();save();hdr();menu(true);draw()},melhoria(){menu(false);fala("Olá! Gostaria de sugerir uma melhoria no painel: ")},planos(){menu(false);view={n:"plans"};draw()},sair(){menu(false);toast("O login será ativado em breve")},home(){view={n:"home"};draw()},open(b){view={n:"emp",i:b.i};draw()},ler,gerar,aplicar,baixar,zip,pmv,pok,pno,prm,pick(b){PR=b.i;const i=$("#g"+b.k);i.value="";i.click()},cfg0(){view={n:"cfg"};draw()},foto(){const i=$("#gpp");i.value="";i.click()},fotox(){S.cfg.foto="";save();draw()},tema(b){S.cfg.tema=b.t;aplicaTema();save();draw()},tab(b){view.tab=b.t;draw()},go(b){view=b.t=="pay"?{n:"pay"}:{n:"home"};draw()},
