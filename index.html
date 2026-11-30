@@ -219,13 +219,16 @@ function bar(t){$("#bar").hidden=!t;if(t)$("#bt").textContent=t}
 
 /* IA e downloads: dentro do claude.ai usa o recurso do Claude; no site público usa a API do BOM FÁCIL (com código de acesso do cliente) */
 const API_URL="https://bom-facil-ia.bom-facil-ia.workers.dev";
-const getCode=()=>{let c="";try{c=localStorage.getItem("bf_code")||""}catch(z){}if(!c){c=(prompt("Digite seu código de acesso para usar a IA:")||"").trim();if(c)try{localStorage.setItem("bf_code",c)}catch(z){}}return c};
+const getCode=()=>{try{return localStorage.getItem("bf_code")||""}catch(z){return ""}};
+const setCode=c=>{try{c?localStorage.setItem("bf_code",c):localStorage.removeItem("bf_code")}catch(z){}};
 const b64=b=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(String(x.result).split(",")[1]);x.onerror=j;x.readAsDataURL(b)});
 function apiSample(){if(!API_URL)return null;
- const sm=async(prompt,o={})=>{const code=getCode();if(!code)throw{code:"not_granted"};const images=[];for(const b of o.images||[])images.push({media_type:b.type||"image/jpeg",data:await b64(b)});
-  let r;try{r=await fetch(API_URL+"/ai",{method:"POST",headers:{"Content-Type":"application/json","X-Access-Code":code},body:JSON.stringify({prompt,images}),signal:o.signal})}catch(z){if(o.signal&&o.signal.aborted)throw z;throw{code:"offline",message:"sem conexão com a IA"}}
-  const d=await r.json().catch(()=>({}));if(!r.ok){if(d.code=="bad_code")try{localStorage.removeItem("bf_code")}catch(z){}throw{code:d.code||"upstream",message:d.message}}return{text:d.text||"",truncated:!!d.truncated}};
- sm.limits=async()=>({images:{maxCount:10}});return sm}
+ const call=async(body,signal)=>{let r;try{r=await fetch(API_URL+"/ai",{method:"POST",headers:{"Content-Type":"application/json","X-Access-Code":getCode()},body,signal})}catch(z){if(signal&&signal.aborted)throw z;throw{code:"offline",message:"sem conexão com a IA"}}return{r,d:await r.json().catch(()=>({}))}};
+ const sm=async(prompt,o={})=>{const images=[];for(const b of o.images||[])images.push({media_type:b.type||"image/jpeg",data:await b64(b)});const body=JSON.stringify({prompt,images});
+  let{r,d}=await call(body,o.signal);
+  if(r.status==401&&d.code=="bad_code"){const c=(window.prompt("Digite seu código de acesso para usar a IA:")||"").trim();if(!c){setCode("");throw{code:"bad_code"}}setCode(c);({r,d}=await call(body,o.signal));if(r.status==401)setCode("")}
+  if(!r.ok)throw{code:d.code||"upstream",message:d.message};return{text:d.text||"",truncated:!!d.truncated}};
+ sm.limits=async()=>({images:{maxCount:4}});return sm}
 async function getAI(){try{const s=await claude.use("sample");if(s)return s}catch(x){}return apiSample()}
 async function getDL(){try{const d=await claude.use("downloads");if(d)return d}catch(x){}
  return{save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}}}
