@@ -21,14 +21,14 @@
 <script src="comum.js"></script>
 <script>
 const SES = Sessao("bf_adm");
-let TK = null, D = { clientes: [], pedidos: [], config: { pix: {}, diasBloqueio: 15, planos: [] }, eu: {} }, V = { tab: "cli", cli: null, sub: "geral", sol: false }, visto = null, ED = null, CF = null, PE = null, IMGCB = null;
+let TK = null, D = { clientes: [], pedidos: [], config: { pix: {}, diasBloqueio: 15, planos: [] }, eu: {} }, V = { tab: "cli", cli: null, sub: "geral" }, visto = null, ED = null, CF = null, PE = null, IMGCB = null;
 const app = $("#app");
 const TIPOS = { instagram: "Instagram (feed)", stories: "Stories", whatsapp: "WhatsApp", virtual: "Encarte virtual", outro: "Outro" };
 const PST = { novo: ["Novo", "pe"], andamento: ["Em andamento", "info"], concluido: ["Concluído", "ok"] };
 const FST = { pago: ["Em dia", "ok"], comprovante: ["Comprovante enviado", "info"], pendente: ["Pendente", "pe"], atrasado: ["Atrasado", "al"], bloqueado: ["Bloqueado", "al"], isento: ["Sem mensalidade", "nv"] };
 const MST = { pago: ["Pago", "ok"], comprovante: ["Comprovante enviado", "info"], rejeitado: ["Comprovante recusado", "al"] };
 const MC = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const BELL = ICON.bell;
 const curYm = () => { const d = new Date(Date.now() - 3 * 36e5); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"); };
 const addYm = (ym, k) => { let [y, m] = ym.split("-").map(Number); m += k; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return y + "-" + String(m).padStart(2, "0"); };
 const cliOf = id => D.clientes.find(c => c.id == id);
@@ -37,7 +37,7 @@ const ini = n => (String(n || "?").trim()[0] || "?").toUpperCase();
 const avatar = (foto, nome, cls = "") => `<span class="av ${cls}"${foto ? ` style="background-image:url(${fileUrl(foto)})"` : ""}>${foto ? "" : esc(ini(nome))}</span>`;
 const chipF = c => { const s = c.sit || {}; const k = s.manual ? ["Bloqueado (manual)", "al"] : FST[s.fatura && s.fatura.status] || ["—", "nv"]; return `<span class="chip ${k[1]}">${k[0]}</span>`; };
 const pend = c => D.pedidos.filter(p => p.clienteId == c.id && p.status == "novo").length + Object.values(c.pagamentos || {}).filter(p => p.status == "comprovante").length;
-const fileRow = (f, rm) => `<div class="file"><span class="ic">${ico(f)}</span><span class="nm" title="${esc(f.nome)}">${esc(f.nome)}</span><span class="sb">${f.tam ? tam(f.tam) : ""}</span><a class="b g sm" href="${fileUrl(f.id)}" target="_blank" rel="noopener">Abrir</a><a class="b g sm" href="${fileUrl(f.id, 1)}">Baixar</a>${rm ? `<button class="x" data-a="${rm}" data-f="${f.id}" aria-label="Remover">✕</button>` : ""}</div>`;
+const fileRow = (f, rm) => `<div class="file"><span class="ic">${ico(f)}</span><span class="nm" title="${esc(f.nome)}">${esc(f.nome)}</span><span class="sb">${f.tam ? tam(f.tam) : ""}</span><a class="b g sm" href="${fileUrl(f.id)}" target="_blank" rel="noopener">Abrir</a><a class="b g sm" href="${fileUrl(f.id, 1)}">Baixar</a>${rm ? `<button class="x" data-a="${rm}" data-f="${f.id}" aria-label="Remover">${ICON.close}</button>` : ""}</div>`;
 
 /* ===== login e sessão ===== */
 const LG = montarLogin({ sub: "Painel do administrador", titulo: "Bem-vindo de volta", texto: "Entre com seu usuário e senha para gerenciar clientes e encartes.", rodape: "Acesso restrito a administradores",
@@ -68,8 +68,8 @@ function avisar(quieto) {
   const t = novos.length + comp.length;
   document.title = (t ? `(${t}) ` : "") + "Cinevegas · Painel do administrador";
 }
-const ocupado = () => $("#mdl").innerHTML || !$("#menu").hidden || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-const atualizar = async () => { if (!TK) return; try { await carregar(); if (!ocupado()) draw(); } catch (x) { if (x.status == 401) sair(true); } };
+const ocupado = () => $("#mdl").innerHTML || (!$("#menu").hidden && MK == "perfil") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+const atualizar = async () => { if (!TK) return; try { await carregar(); if (!ocupado()) { draw(); if (!$("#menu").hidden && MK == "notif") notif(true); } } catch (x) { if (x.status == 401) sair(true); } };
 setInterval(() => { if (!document.hidden) atualizar(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) atualizar(); });
 
@@ -77,50 +77,61 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) atua
 function draw() {
   const eu = D.eu || {}, nSol = D.clientes.reduce((a, c) => a + pend(c), 0);
   $("#hdr").innerHTML = `<div class="aw">${brandHtml("Painel do administrador")}<div class="row" style="flex-wrap:nowrap">
-   <button class="bell${nSol ? " on" : ""}" data-a="sol" aria-label="Solicitações dos clientes">${BELL}${nSol ? `<i>${nSol}</i>` : ""}</button>
-   <button class="pfb" data-a="menu" aria-haspopup="true" aria-expanded="${!$("#menu").hidden}">${avatar(eu.foto, eu.nome)}<span class="pn">${esc(String(eu.nome || "").split(" ")[0])}</span></button></div></div>`;
-  const tab = (k, t) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}">${t}</button>`;
-  const tabs = `<nav class="tb">${tab("cli", "Clientes")}${tab("fin", "Financeiro")}${tab("pla", "Planos")}${tab("aju", "Ajustes")}</nav>`;
+   <button class="bell${nSol ? " on" : ""}" data-a="bellp" aria-label="Notificações" aria-haspopup="true">${BELL}${nSol ? `<i>${nSol}</i>` : ""}</button>
+   <button class="pfb" data-a="menu" aria-haspopup="true" aria-expanded="${!$("#menu").hidden && MK == "perfil"}">${avatar(eu.foto, eu.nome)}<span class="pn">${esc(String(eu.nome || "").split(" ")[0])}</span></button></div></div>`;
+  const tab = (k, t, ic) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}">${ic}${t}</button>`;
+  const tabs = `<nav class="tb">${tab("cli", "Clientes", ICON.users)}${tab("fin", "Financeiro", ICON.chart)}</nav>`;
   if (V.tab == "cli" && V.cli && cliOf(V.cli)) { app.innerHTML = tabs + clienteV(cliOf(V.cli)); return; }
   V.cli = null;
-  app.innerHTML = tabs + ({ cli: clientesV, fin: finV, pla: planosV, aju: ajustesV })[V.tab]();
+  const volta = V.tab == "pla" || V.tab == "aju" ? `<div class="row" style="margin-bottom:14px"><button class="b g sm" data-a="tab" data-t="cli">${ICON.back}Voltar</button></div>` : "";
+  app.innerHTML = (volta || tabs) + ({ cli: clientesV, fin: finV, pla: planosV, aju: ajustesV })[V.tab]();
 }
 
-/* ===== menu do perfil ===== */
+/* ===== menu do perfil e notificações ===== */
+let MK = "";
+function fecharPop() { const m = $("#menu"); m.hidden = true; m.innerHTML = ""; MK = ""; draw(); }
 function menu(abrir) {
   const m = $("#menu"), eu = D.eu || {}, l = eu.tema == "light";
-  if (!abrir) { m.hidden = true; m.innerHTML = ""; draw(); return; }
+  if (!abrir) return fecharPop();
+  MK = "perfil";
   m.innerHTML = `<div class="bk" data-a="mclose"></div><div class="pm" role="menu">
-  <button class="mpc" data-a="pfoto"><span style="position:relative;display:inline-flex">${avatar(eu.foto, eu.nome)}<i class="cam">📷</i></span><div><b>${esc(eu.nome)}</b><small>Toque para trocar a foto</small></div></button>
+  <button class="mpc" data-a="pfoto"><span style="position:relative;display:inline-flex">${avatar(eu.foto, eu.nome)}<i class="cam">${ICON.camera}</i></span><div><b>${esc(eu.nome)}</b><small>Toque para trocar a foto</small></div></button>
   <div class="ms"></div>
-  <div class="mth"><span>Tema</span><div class="sg"><button class="${l ? "" : "on"}" data-a="ptema" data-t="dark">Escuro</button><button class="${l ? "on" : ""}" data-a="ptema" data-t="light">Claro</button></div></div>
+  <div class="mth">${l ? ICON.sun : ICON.moon}<span>Tema</span><div class="sg"><button class="${l ? "" : "on"}" data-a="ptema" data-t="dark">Escuro</button><button class="${l ? "on" : ""}" data-a="ptema" data-t="light">Claro</button></div></div>
   <div class="ms"></div>
-  <button class="mi" data-a="pnome">👤 Meu perfil</button>
-  <button class="mi" data-a="tab" data-t="aju">⚙️ Ajustes</button>
+  <button class="mi" data-a="pnome">${ICON.user}Meu perfil</button>
+  <button class="mi" data-a="tab" data-t="pla">${ICON.crown}Planos</button>
+  <button class="mi" data-a="tab" data-t="aju">${ICON.gear}Ajustes</button>
   <div class="ms"></div>
-  <button class="mi out" data-a="sair">↪ Sair</button></div>`;
+  <button class="mi out" data-a="sair">${ICON.logout}Sair</button></div>`;
   m.hidden = false;
   const b = document.querySelector(".pfb"); if (b) b.setAttribute("aria-expanded", "true");
+}
+function notif(abrir) {
+  const m = $("#menu");
+  if (!abrir) return fecharPop();
+  MK = "notif";
+  const L = [];
+  D.pedidos.filter(p => p.status == "novo").forEach(p => L.push({ t: p.criado, html: `<button class="nt" data-a="vcli" data-i="${p.clienteId}" data-s="ped"><span class="nti pe">${ICON.edit}</span><span class="ntx"><b>${esc(p.clienteNome)}</b><small>Novo pedido de alteração${p.arquivos && p.arquivos.length ? ` · ${p.arquivos.length} arquivo(s)` : ""}</small></span><span class="ntt">${quando(p.criado)}</span></button>` }));
+  D.clientes.forEach(c => Object.entries(c.pagamentos || {}).forEach(([mes, p]) => { if (p.status == "comprovante") L.push({ t: p.em, html: `<button class="nt" data-a="vcli" data-i="${c.id}" data-s="men"><span class="nti info">${ICON.pix}</span><span class="ntx"><b>${esc(c.nome)}</b><small>Comprovante de Pix · ${mesNome(mes)}</small></span><span class="ntt">${quando(p.em)}</span></button>` }); }));
+  L.sort((a, b) => b.t - a.t);
+  m.innerHTML = `<div class="bk" data-a="mclose"></div><div class="pm nf" role="dialog" aria-label="Notificações">
+  <div class="nfh"><b>Notificações</b>${L.length ? `<span class="chip pe">${L.length} nova(s)</span>` : ""}<span class="sp"></span><button class="x" data-a="mclose" aria-label="Fechar">${ICON.close}</button></div>
+  ${L.length ? `<div class="nfl">${L.map(x => x.html).join("")}</div>` : `<div class="nfe"><span class="nfi">${ICON.bell}</span><b>Tudo em dia</b><small>Por enquanto, não há notificações. Pedidos de alteração e comprovantes de Pix dos clientes aparecem aqui assim que chegarem.</small></div>`}
+  <div class="nff">${ICON.refresh}Atualiza sozinho a cada 30 segundos</div></div>`;
+  m.hidden = false;
 }
 const salvaPerfil = async ch => { const eu = D.eu || {}; await chamar("/admin/perfil", { nome: eu.nome, foto: eu.foto, tema: eu.tema, ...ch }); };
 
 /* ===== clientes ===== */
-function solV() {
-  const L = [];
-  D.pedidos.filter(p => p.status == "novo").forEach(p => L.push({ t: p.criado, html: `<div class="file" style="cursor:pointer" data-a="vcli" data-i="${p.clienteId}" data-s="ped"><span class="ic">📝</span><span class="nm">${esc(p.clienteNome)} · pedido de alteração</span><span class="sb">${quando(p.criado)}</span><span class="chip pe">Novo</span></div>` }));
-  D.clientes.forEach(c => Object.entries(c.pagamentos || {}).forEach(([m, p]) => { if (p.status == "comprovante") L.push({ t: p.em, html: `<div class="file" style="cursor:pointer" data-a="vcli" data-i="${c.id}" data-s="men"><span class="ic">💸</span><span class="nm">${esc(c.nome)} · comprovante de ${mesNome(m)}</span><span class="sb">${quando(p.em)}</span><span class="chip info">Pix</span></div>` }); }));
-  L.sort((a, b) => b.t - a.t);
-  return `<div class="card" style="margin-top:14px"><div class="row"><h2 class="sp">Solicitações</h2><button class="x" data-a="sol" aria-label="Fechar">✕</button></div><div class="files">${L.length ? L.map(x => x.html).join("") : `<div class="sb">Nada novo por aqui.</div>`}</div></div>`;
-}
 function clientesV() {
   const C = D.clientes.slice().sort((a, b) => pend(b) - pend(a) || a.nome.localeCompare(b.nome)), nSol = C.reduce((a, c) => a + pend(c), 0);
   return `<div class="row" style="justify-content:space-between"><div><h1>Clientes</h1><div class="sb">${C.length} cliente(s)${nSol ? ` · ${nSol} solicitação(ões) nova(s)` : ""}</div></div>
-  <div class="row"><button class="bell${nSol ? " on" : ""}" data-a="sol" aria-label="Ver solicitações">${BELL}${nSol ? `<i>${nSol}</i>` : ""}</button><button class="b" data-a="ncli">＋ Novo cliente</button></div></div>
-  ${V.sol ? solV() : ""}
+  <div class="row"><button class="b" data-a="ncli">${ICON.plus}Novo cliente</button></div></div>
   <div class="cg" style="margin-top:16px">${C.map((c, k) => { const n = pend(c), pl = planoOf(c);
-    return `<div class="cc2" data-a="vcli" data-i="${c.id}" style="animation-delay:${k * 40}ms"><div class="bn"${c.banner ? ` style="background-image:url(${fileUrl(c.banner)})"` : ""}>${c.banner ? "" : `<span class="ini">${esc(ini(c.nome))}</span>`}<span class="tag">${chipF(c)}</span>${n ? `<span class="pd">🔔 ${n}</span>` : ""}</div>
+    return `<div class="cc2" data-a="vcli" data-i="${c.id}" style="animation-delay:${k * 40}ms"><div class="bn"${c.banner ? ` style="background-image:url(${fileUrl(c.banner)})"` : ""}>${c.banner ? "" : `<span class="ini">${esc(ini(c.nome))}</span>`}<span class="tag">${chipF(c)}</span>${n ? `<span class="pd">${ICON.bell}${n}</span>` : ""}</div>
     <div class="cb2"><h2>${esc(c.nome)}</h2><div class="sb">${pl ? esc(pl.nome) + " · " : ""}${c.valorAtual > 0 ? R$(c.valorAtual) + "/mês" : "Sem mensalidade"} · ${(c.encartes || []).length} encarte(s)</div></div></div>`; }).join("")}
-  <button class="nwc" data-a="ncli"><div><b>＋</b>Novo cliente</div></button></div>`;
+  <button class="nwc" data-a="ncli"><div><b>${ICON.plus}</b>Novo cliente</div></button></div>`;
 }
 
 function mesesDe(c) { const L = [], cur = curYm(); let m = c.inicio || cur; if (m > cur) return [m]; for (let i = 0; m <= cur && i < 120; i++) { L.push(m); m = addYm(m, 1); } return L.reverse(); }
@@ -141,11 +152,11 @@ function clienteV(c) {
       <div class="files"><div class="file"><span class="nm">Usuário de acesso</span><b>@${esc(c.usuario)}</b></div><div class="file"><span class="nm">WhatsApp</span>${c.tel ? `<a href="https://wa.me/${esc(c.tel.length <= 11 ? "55" + c.tel : c.tel)}" target="_blank" rel="noopener">${esc(c.tel)}</a>` : `<span class="sb">—</span>`}</div>
       <div class="file"><span class="nm">Plano</span><b>${pl ? esc(pl.nome) : c.valorAtual > 0 ? "Personalizado" : "—"}</b></div><div class="file"><span class="nm">Cliente desde</span><b>${dataBR(c.criado)}</b></div></div>
       ${c.obs ? `<div class="sb" style="margin-top:12px;white-space:pre-wrap">${esc(c.obs)}</div>` : ""}</div>
-      <div class="card"><h2 style="margin-bottom:10px">Últimas solicitações</h2>${peds.slice(0, 4).map(p => `<div class="file" style="cursor:pointer" data-a="sub" data-s="ped"><span class="ic">📝</span><span class="nm">${esc(p.obs || p.encarteNome)}</span><span class="chip ${PST[p.status][1]}">${PST[p.status][0]}</span></div>`).join("") || `<div class="sb">Nenhum pedido ainda.</div>`}</div></div>`;
+      <div class="card"><h2 style="margin-bottom:10px">Últimas solicitações</h2>${peds.slice(0, 4).map(p => `<div class="file" style="cursor:pointer" data-a="sub" data-s="ped"><span class="ic">${ICON.edit}</span><span class="nm">${esc(p.obs || p.encarteNome)}</span><span class="chip ${PST[p.status][1]}">${PST[p.status][0]}</span></div>`).join("") || `<div class="sb">Nenhum pedido ainda.</div>`}</div></div>`;
   } else if (V.sub == "ped") {
     corpo = peds.length ? `<div class="grid g2">${peds.map(pedCard).join("")}</div>` : `<div class="empty">Nenhum pedido ainda. Quando o cliente enviar uma planilha, ela aparece aqui.</div>`;
   } else if (V.sub == "enc") {
-    corpo = `<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button class="b sm" data-a="nenc">＋ Encarte</button></div>` + ((c.encartes || []).map(e => {
+    corpo = `<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button class="b sm" data-a="nenc">${ICON.plus}Encarte</button></div>` + ((c.encartes || []).map(e => {
       const im = (e.arquivos || []).filter(isImg), ou = (e.arquivos || []).filter(f => !isImg(f));
       return `<div class="card"><div class="row"><div class="sp" style="min-width:0"><h2>${esc(e.nome)}</h2><div class="sb">${TIPOS[e.tipo] || "Outro"} · atualizado ${quando(e.atualizado || e.criado)}</div></div><button class="b g sm" data-a="eenc" data-i="${e.id}">Editar</button></div>
       ${im.length ? `<div class="thumbs">${im.map(f => `<a href="${fileUrl(f.id)}" target="_blank" rel="noopener" title="${esc(f.nome)}"><img src="${fileUrl(f.id)}" alt="${esc(f.nome)}" loading="lazy"></a>`).join("")}</div>` : ""}
@@ -161,11 +172,11 @@ function clienteV(c) {
     }).join("") : "";
     const px = (c.pix || []).slice(0, 8);
     corpo = c.valorAtual > 0 ? `<div class="grid g2"><div class="card"><div class="row"><h2 class="sp">Mensalidades</h2><button class="b sm" data-a="gpix" data-i="${c.id}">Gerar Pix</button></div><div class="sb" style="margin:4px 0 10px">${R$(c.valorAtual)} por mês · vence dia ${c.dia}</div><div class="files">${meses}</div></div>
-      <div class="card"><h2>Pix gerados</h2><div class="files">${px.length ? px.map(x => `<div class="file"><span class="ic">💠</span><span class="nm">${mesNome(x.mes)} · ${R$(x.valor)}</span><span class="sb">${x.por == "cliente" ? "pelo cliente" : "por você"} · ${quando(x.em)}</span></div>`).join("") : `<div class="sb">Nenhum Pix gerado ainda.</div>`}</div></div></div>`
+      <div class="card"><h2>Pix gerados</h2><div class="files">${px.length ? px.map(x => `<div class="file"><span class="ic">${ICON.pix}</span><span class="nm">${mesNome(x.mes)} · ${R$(x.valor)}</span><span class="sb">${x.por == "cliente" ? "pelo cliente" : "por você"} · ${quando(x.em)}</span></div>`).join("") : `<div class="sb">Nenhum Pix gerado ainda.</div>`}</div></div></div>`
       : `<div class="empty">Sem mensalidade. Edite o cliente e escolha um plano.</div>`;
   }
   return `<div class="row"><button class="b g sm" data-a="back">← Clientes</button></div>
-  <div class="hero"><div class="bn"${c.banner ? ` style="background-image:url(${fileUrl(c.banner)})"` : ""}>${c.banner ? "" : `<span class="ini">${esc(ini(c.nome))}</span>`}<button class="b g sm chg" data-a="cbanner" data-i="${c.id}">🖼 ${c.banner ? "Trocar banner" : "Adicionar banner"}</button></div>
+  <div class="hero"><div class="bn"${c.banner ? ` style="background-image:url(${fileUrl(c.banner)})"` : ""}>${c.banner ? "" : `<span class="ini">${esc(ini(c.nome))}</span>`}<button class="b g sm chg" data-a="cbanner" data-i="${c.id}">${ICON.image}${c.banner ? "Trocar banner" : "Adicionar banner"}</button></div>
   <div class="hb"><div class="sp" style="min-width:0"><h1>${esc(c.nome)}</h1><div class="sb">@${esc(c.usuario)}${pl ? ` · plano ${esc(pl.nome)}` : ""}</div></div>${chipF(c)}<button class="b g sm" data-a="ecli" data-i="${c.id}">Editar</button></div></div>
   ${s.bloqueado ? `<div class="banner al" style="margin-top:14px"><div><b>Cliente bloqueado</b>${s.manual ? "Bloqueio manual ativado nos dados do cliente." : `Mensalidade com mais de ${D.config.diasBloqueio} dias de atraso. Ele não consegue enviar pedidos até pagar.`}</div></div>` : s.atrasados && s.atrasados.length ? `<div class="banner pe" style="margin-top:14px"><div><b>Mensalidade atrasada</b>Se não pagar, será bloqueado em ${dataBR(s.bloqueioEm)}.</div></div>` : ""}
   <div class="st2"><div class="stat"><b>${c.valorAtual > 0 ? R$(c.valorAtual) : "—"}</b><span>${pl ? esc(pl.nome) : "mensalidade"}</span></div><div class="stat"><b>${c.valorAtual > 0 ? "dia " + c.dia : "—"}</b><span>vencimento</span></div><div class="stat${abertos ? " pe" : ""}"><b>${abertos}</b><span>pedidos em aberto</span></div><div class="stat"><b>${(c.encartes || []).length}</b><span>encartes</span></div></div>
@@ -200,7 +211,7 @@ function finV() {
    <div class="card"><span class="sb">Meta do mês</span><b class="big" style="color:var(--t)">${pct}%</b><div class="pbar"><i style="width:${Math.min(100, pct)}%"></i></div>
    <div class="lg2"><span><i class="dot" style="background:var(--g)"></i>Pagos<b>${np}</b></span><span><i class="dot" style="background:var(--y)"></i>Pendentes<b>${npe}</b></span><span><i class="dot" style="background:var(--r)"></i>Atrasados<b>${nat}</b></span><span><i class="dot" style="background:#9f1239"></i>Bloqueados<b>${nbl}</b></span><span><i class="dot" style="background:var(--b)"></i>Clientes pagantes<b>${ativos.length}</b></span></div></div></div>
   <div class="grid g2" style="margin-top:2px"><div class="card"><h2 style="margin-bottom:12px">Receita prevista por plano</h2>${porPlano.map(x => `<div class="plr"><span style="width:110px">${esc(x.nome)}</span><span class="tr"><i style="width:${x.v / mxp * 100}%"></i></span><span class="sb" style="width:120px;text-align:right">${x.n} · ${R$(x.v)}</span></div>`).join("")}</div>
-   <div class="card"><h2 style="margin-bottom:6px">Pix gerados recentemente</h2><div class="files">${pixs.slice(0, 6).map(({ c, x }) => `<div class="file" style="cursor:pointer" data-a="vcli" data-i="${c.id}" data-s="men"><span class="ic">💠</span><span class="nm">${esc(c.nome)} · ${mesNome(x.mes)}</span><span class="sb">${R$(x.valor)} · ${quando(x.em)}</span></div>`).join("") || `<div class="sb">Nenhum Pix gerado ainda.</div>`}</div></div></div>
+   <div class="card"><h2 style="margin-bottom:6px">Pix gerados recentemente</h2><div class="files">${pixs.slice(0, 6).map(({ c, x }) => `<div class="file" style="cursor:pointer" data-a="vcli" data-i="${c.id}" data-s="men"><span class="ic">${ICON.pix}</span><span class="nm">${esc(c.nome)} · ${mesNome(x.mes)}</span><span class="sb">${R$(x.valor)} · ${quando(x.em)}</span></div>`).join("") || `<div class="sb">Nenhum Pix gerado ainda.</div>`}</div></div></div>
   <div class="sec">Comprovantes para confirmar</div>
   ${comp.length ? comp.map(({ c, m, p }) => `<div class="card"><div class="row"><div class="sp"><h2>${esc(c.nome)}</h2><div class="sb">${mesNome(m)} · ${R$(p.valor || c.valorAtual)} · enviado ${quando(p.em)}</div></div><a class="b g sm" href="${fileUrl(p.arquivo.id)}" target="_blank" rel="noopener">Ver comprovante</a><button class="b ok sm" data-a="pay" data-i="${c.id}" data-m="${m}" data-x="confirmar">Confirmar</button><button class="b dg sm" data-a="pay" data-i="${c.id}" data-m="${m}" data-x="rejeitar">Recusar</button></div></div>`).join("") : `<div class="empty">Nenhum comprovante esperando.</div>`}
   <div class="grid g2"><div><div class="sec">Atrasados</div>${D.clientes.filter(c => !c.sit.bloqueado && c.sit.atrasados && c.sit.atrasados.length).map(linhaC).join("") || `<div class="empty">Ninguém atrasado.</div>`}</div>
@@ -212,7 +223,7 @@ function planosV() {
   if (!PE) PE = JSON.parse(JSON.stringify(D.config.planos || []));
   const sujo = JSON.stringify(PE) != JSON.stringify(D.config.planos || []);
   const inp = (i, k, v, l, m) => `<label class="fl" style="margin:0">${l}<input class="in" inputmode="${m || "decimal"}" data-pe="${i}" data-k="${k}" value="${esc(v)}"></label>`;
-  return `<div class="row" style="justify-content:space-between"><div><h1>Planos</h1><div class="sb">Preços que você escolhe ao cadastrar cada cliente</div></div><div class="row"><button class="b g" data-a="npla">＋ Novo plano</button><button class="b" data-a="spla"${sujo ? "" : " disabled"}>Salvar planos</button></div></div>
+  return `<div class="row" style="justify-content:space-between"><div><h1>Planos</h1><div class="sb">Preços que você escolhe ao cadastrar cada cliente</div></div><div class="row"><button class="b g" data-a="npla">${ICON.plus}Novo plano</button><button class="b" data-a="spla"${sujo ? "" : " disabled"}>Salvar planos</button></div></div>
   <div class="plg" style="margin-top:16px">${PE.map((p, i) => { const n = D.clientes.filter(c => c.plano == p.id).length;
     return `<div class="pl${p.dest ? " dst" : ""}"><div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><div class="row" style="gap:6px"><b style="font-size:17px">${esc(p.nome || "Sem nome")}</b>${p.dest ? `<span class="tg2">MAIS ESCOLHIDO</span>` : ""}</div><div class="sb">${esc(p.para)}</div></div><div class="pv"><b>${R$(p.preco).replace(",00", "")}</b><span>/mês</span></div></div>
     <div class="pst"><div><b>${p.cred}</b><span>créditos</span></div><div><b>${p.mem}</b><span>membros</span></div><div><b>${n}</b><span>clientes</span></div></div>
@@ -245,7 +256,7 @@ function cliForm(c) {
   CF = c ? { id: c.id, plano: c.plano || (c.valorAtual > 0 ? "custom" : ""), banner: c.banner || "" } : { plano: ((D.config.planos || []).find(p => p.dest) || (D.config.planos || [])[0] || {}).id || "", banner: "" };
   c = c || { dia: 10, inicio: curYm() };
   modal(`<h3>${CF.id ? "Editar cliente" : "Novo cliente"}</h3><div class="sb" style="margin-bottom:16px">Acesso, plano e banner</div>
-  <div class="bn" id="cfb" style="border-radius:16px;margin-bottom:14px;cursor:pointer;${CF.banner ? `background-image:url(${fileUrl(CF.banner)})` : ""}" data-a="cfban">${CF.banner ? "" : `<span class="sb" style="font-weight:800">🖼 Toque para adicionar um banner</span>`}</div>
+  <div class="bn" id="cfb" style="border-radius:16px;margin-bottom:14px;cursor:pointer;${CF.banner ? `background-image:url(${fileUrl(CF.banner)})` : ""}" data-a="cfban">${CF.banner ? "" : `<span class="sb" style="font-weight:800">${ICON.image}Toque para adicionar um banner</span>`}</div>
   <label class="fl">Nome da empresa<input class="in" id="cn" value="${esc(c.nome)}" placeholder="Ex.: Mercado Bom Preço"></label>
   <div class="f2"><label class="fl">Usuário de acesso<input class="in" id="cu" value="${esc(c.usuario)}" autocapitalize="none" placeholder="ex.: bompreco"></label><label class="fl">${CF.id ? "Nova senha (opcional)" : "Senha"}<input class="in" id="cs" type="text" autocomplete="off" placeholder="${CF.id ? "Vazio = manter" : "Senha do cliente"}"></label></div>
   <label class="fl">WhatsApp (com DDD)<input class="in" id="ct" value="${esc(c.tel)}" inputmode="tel" placeholder="11999999999"></label>
@@ -267,7 +278,7 @@ function encForm(e) {
   <label class="fl">Nome<input class="in" id="en" value="${esc(ED.nome)}" placeholder="Ex.: Ofertas da semana · Stories"></label>
   <label class="fl">Link (opcional)<input class="in" id="el" value="${esc(ED.link)}" placeholder="https://… (ex.: encarte virtual publicado)"></label>
   <div class="fl" style="margin-bottom:6px">Arquivos</div><div class="files" id="efl">${lst()}</div>
-  <div class="drop" data-a="epick" style="margin-top:10px"><b>＋</b>Adicionar imagens ou arquivos<span class="sb">PNG, JPG, HTML, PDF… até 15 MB cada</span></div>
+  <div class="drop" data-a="epick" style="margin-top:10px"><b>${ICON.plus}</b>Adicionar imagens ou arquivos<span class="sb">PNG, JPG, HTML, PDF… até 15 MB cada</span></div>
   <div class="row" style="margin-top:16px">${ED.id ? `<button class="b dg" data-a="denc">Excluir</button>` : ""}<span class="sp"></span><button class="b g" data-a="mclose">Cancelar</button><button class="b" data-a="senc">Salvar</button></div>`);
   ED._lst = () => { const el = $("#efl"); if (el) el.innerHTML = lst(); };
 }
@@ -288,18 +299,18 @@ let armed = null;
 const confirma = (k, msg) => { if (armed == k) { armed = null; return true; } armed = k; toast(msg); setTimeout(() => { if (armed == k) armed = null; }, 3000); return false; };
 const escolherImagem = cb => { IMGCB = cb; const i = $("#ipick"); i.value = ""; i.click(); };
 const ACT = {
-  sair: () => { $("#menu").hidden = true; sair(); },
-  menu: () => menu($("#menu").hidden),
+  sair: () => { $("#menu").hidden = true; MK = ""; sair(); },
+  menu: () => menu(MK != "perfil"),
+  bellp: () => notif(MK != "notif"),
   mclose: () => { if (!$("#menu").hidden) menu(false); else fechar(); },
   async ptema(b) { D.eu.tema = b.t; tema(); menu(true); try { await salvaPerfil({ tema: b.t }); menu(true); } catch (x) { } },
   pfoto: () => escolherImagem(async f => { toast("Enviando foto…"); try { const r = await enviarArquivo(f, TK); await salvaPerfil({ foto: r.id }); toast("Foto atualizada ✓"); if (!$("#menu").hidden) menu(true); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
-  pnome() { $("#menu").hidden = true; const eu = D.eu || {}; modal(`<h3>Meu perfil</h3><div class="sb" style="margin-bottom:16px">Seu nome e sua foto no painel</div><div class="row" style="margin-bottom:14px">${avatar(eu.foto, eu.nome, "")}<button class="b g sm" data-a="pfoto">${eu.foto ? "Trocar foto" : "Adicionar foto"}</button>${eu.foto ? `<button class="b dg sm" data-a="pfotox">Remover</button>` : ""}</div><label class="fl">Nome<input class="in" id="mn" value="${esc(eu.nome)}"></label><div class="sb" style="margin-bottom:14px">Usuário de acesso: ${esc(eu.usuario)}</div><div class="row"><span class="sp"></span><button class="b g" data-a="mclose">Cancelar</button><button class="b" data-a="spnome">Salvar</button></div>`); },
+  pnome() { $("#menu").hidden = true; MK = ""; const eu = D.eu || {}; modal(`<h3>Meu perfil</h3><div class="sb" style="margin-bottom:16px">Seu nome e sua foto no painel</div><div class="row" style="margin-bottom:14px">${avatar(eu.foto, eu.nome, "")}<button class="b g sm" data-a="pfoto">${eu.foto ? "Trocar foto" : "Adicionar foto"}</button>${eu.foto ? `<button class="b dg sm" data-a="pfotox">Remover</button>` : ""}</div><label class="fl">Nome<input class="in" id="mn" value="${esc(eu.nome)}"></label><div class="sb" style="margin-bottom:14px">Usuário de acesso: ${esc(eu.usuario)}</div><div class="row"><span class="sp"></span><button class="b g" data-a="mclose">Cancelar</button><button class="b" data-a="spnome">Salvar</button></div>`); },
   async spnome() { try { await salvaPerfil({ nome: $("#mn").value }); fechar(); toast("Perfil salvo ✓"); } catch (x) { } },
   async pfotox() { try { await salvaPerfil({ foto: "" }); fechar(); toast("Foto removida"); } catch (x) { } },
-  tab: b => { $("#menu").hidden = true; V.tab = b.t; V.cli = null; draw(); scrollTo(0, 0); },
-  sol: () => { V.tab = "cli"; V.cli = null; V.sol = !V.sol; draw(); },
+  tab: b => { $("#menu").hidden = true; MK = ""; V.tab = b.t; V.cli = null; draw(); scrollTo(0, 0); },
   back: () => { V.cli = null; draw(); },
-  vcli: b => { V.tab = "cli"; V.cli = b.i; V.sub = b.s || "geral"; V.sol = false; draw(); scrollTo(0, 0); },
+  vcli: b => { $("#menu").hidden = true; MK = ""; V.tab = "cli"; V.cli = b.i; V.sub = b.s || "geral"; draw(); scrollTo(0, 0); },
   sub: b => { V.sub = b.s; draw(); },
   ncli: () => cliForm(),
   ecli: b => cliForm(cliOf(b.i)),
