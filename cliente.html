@@ -308,7 +308,8 @@ async function chatSync(quiet, lido) {
   if (!TK) return;
   try { const n = await call("/cliente/chat", { lido: !!lido || V.tab == "chat" }); const mud = JSON.stringify(n) != JSON.stringify(CH); CH = n; if (mud) { if (V.tab == "chat") { chatPinta(); hdrOnly(); } else hdrOnly(); } } catch (x) { if (!quiet) toast(x.message); }
 }
-function hdrOnly() { if (!D) return; const t = app.innerHTML; const sv = { tab: V.tab }; const keep = document.activeElement && document.activeElement.id; const h = $("#hdr"); const tmp = document.createElement("div"); draw.hdr = true; /* só o cabeçalho */ const na = nAvisos(), nc = nChat(); h.querySelectorAll(".ib2")[0].innerHTML = IC.chat + (nc ? `<i>${nc}</i>` : ""); h.querySelectorAll(".ib2")[1].innerHTML = ICON.bell + (na ? `<i>${na}</i>` : ""); }
+/* atualiza só os números do cabeçalho (chat e sininho), sem redesenhar a tela */
+function hdrOnly() { const b = $("#hdr") && $("#hdr").querySelectorAll(".ib2"); if (!D || !b || b.length < 2) return; const na = nAvisos(), nc = nChat(); b[0].innerHTML = IC.chat + (nc ? `<i>${nc}</i>` : ""); b[1].innerHTML = ICON.bell + (na ? `<i>${na}</i>` : ""); }
 
 /* ===== notificações e menu ===== */
 function fecharPop() { const m = $("#menu"); m.hidden = true; m.innerHTML = ""; MK = ""; }
