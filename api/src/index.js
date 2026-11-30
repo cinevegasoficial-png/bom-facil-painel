@@ -104,6 +104,18 @@ const cleanFiles = a => (Array.isArray(a) ? a : []).slice(0, 30)
   .map(f => ({ id: str(f && f.id, 40), nome: str(f && f.nome, 160), tipo: str(f && f.tipo, 100), tam: +(f && f.tam) || 0 }))
   .filter(f => /^[a-z0-9]{6,40}$/.test(f.id));
 
+/* ---------- chat (cada cliente em chat:<id>; resumo para o administrador em "chats") ---------- */
+const chatGet = async (env, id) => { const c = await env.DB.get("chat:" + id, "json"); return c && Array.isArray(c.m) ? c : { m: [], lidoCli: 0, lidoAdm: 0 }; };
+async function chatPut(env, id, ch, ev) {
+  await env.DB.put("chat:" + id, JSON.stringify(ch));
+  const ix = (await env.DB.get("chats", "json")) || {}, x = ix[id] || { novasAdm: 0, novasCli: 0 };
+  if (ev.txt) { x.ult = Date.now(); x.txt = ev.txt.slice(0, 120); x.de = ev.de; if (ev.nome) x.nome = ev.nome; if (ev.de === "cli") x.novasAdm = (x.novasAdm || 0) + 1; else x.novasCli = (x.novasCli || 0) + 1; }
+  if (ev.lidoAdm) x.novasAdm = 0;
+  if (ev.lidoCli) x.novasCli = 0;
+  ix[id] = x;
+  await env.DB.put("chats", JSON.stringify(ix));
+}
+
 /* ---------- rotas ---------- */
 export default {
   async fetch(req, env) {
@@ -160,6 +172,17 @@ export default {
         return json({ token, role: sess.r, nome: sess.nome }, 200, h);
       }
 
+      /* login da área do cliente (rota própria, separada do login do administrador) */
+      if (p === "/cliente/login") {
+        const u = str(body.usuario, 60).toLowerCase(), s = String(body.senha || "");
+        if (!u || !s) return fail("bad_login", "Informe usuário e senha", 400, h);
+        const db = await getDB(env), c = db.clientes.find(x => x.usuario === u);
+        if (!(c && c.senhaHash && c.senhaHash === await sha("bf-cli|" + c.id + "|" + s))) { await new Promise(r => setTimeout(r, 700)); return fail("bad_login", "Usuário ou senha incorretos", 401, h); }
+        const token = rid(32);
+        await env.DB.put("sess:" + token, JSON.stringify({ r: "cli", id: c.id, nome: c.nome }), { expirationTtl: SESSION_TTL });
+        return json({ token, role: "cli", nome: c.nome }, 200, h);
+      }
+
       const sess = await session(env, req);
       if (!sess) return fail("no_session", "Faça login novamente", 401, h);
 
@@ -183,6 +206,19 @@ export default {
       /* ===== área do cliente ===== */
       if (p.startsWith("/cliente/")) {
         if (sess.r !== "cli") return fail("forbidden", "Acesso negado", 403, h);
+        /* chat do cliente com a equipe (guardado à parte, em chat:<id>) */
+        if (p === "/cliente/chat" || p === "/cliente/chat/enviar") {
+          const ch = await chatGet(env, sess.id);
+          if (p === "/cliente/chat/enviar") {
+            const txt = str(body.txt, 2000);
+            if (!txt) return fail("bad_request", "Escreva uma mensagem", 400, h);
+            ch.m.push({ id: rid(8), de: "cli", txt, t: Date.now() }); ch.m = ch.m.slice(-500);
+            await chatPut(env, sess.id, ch, { nome: sess.nome, de: "cli", txt });
+          } else if (body.lido && ch.m.some(x => x.de === "adm" && x.t > (ch.lidoCli || 0))) {
+            ch.lidoCli = Date.now(); await chatPut(env, sess.id, ch, { lidoCli: true });
+          }
+          return json({ m: ch.m, lidoAdm: ch.lidoAdm || 0, lidoCli: ch.lidoCli || 0 }, 200, h);
+        }
         const db = await getDB(env), c = db.clientes.find(x => x.id === sess.id);
         if (!c) return fail("no_session", "Cliente não encontrado", 401, h);
 
@@ -219,6 +255,54 @@ export default {
           c.pix = [{ mes, valor: valorDe(c, db.config), em: Date.now(), por: "cliente" }, ...(c.pix || [])].slice(0, 36);
           await putDB(env, db);
           return json({ ok: true }, 200, h);
+        }
+        /* encarte virtual: o próprio cliente edita, publica, descarta, liga/desliga (só os encartes dele) */
+        if (p.startsWith("/cliente/ev")) {
+          const e = (c.encartes || []).find(x => x.id === body.encarteId && x.tipo === "virtual");
+          if (!e) return fail("not_found", "Encarte não encontrado", 404, h);
+          if (situacao(c, db.config).bloqueado) return fail("bloqueado", "Edição bloqueada por mensalidade em atraso. Pague para liberar.", 403, h);
+          const ev = e.ev = e.ev || { slug: "", ativo: false, html: "", pags: [], rascunho: { prod: [], info: [] }, pub: null };
+          const fid = v => /^[a-z0-9]{6,40}$/.test(v || "") ? v : "";
+          const hex = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : "";
+          if (p === "/cliente/ev") {
+            if (body.slug !== undefined) {
+              const s = str(body.slug, 60).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+              if (s.length < 3) return fail("bad_request", "O link precisa de pelo menos 3 letras ou números", 400, h);
+              const usado = db.clientes.some(k => (k.encartes || []).some(x => x !== e && x.ev && x.ev.slug === s));
+              if (usado) return fail("bad_request", "Esse link já é usado por outro encarte", 400, h);
+              ev.slug = s;
+            }
+            if (body.ativo !== undefined) ev.ativo = !!body.ativo;
+            if (body.html !== undefined) {
+              if (!fid(body.html)) return fail("bad_request", "Arquivo do encarte inválido", 400, h);
+              ev.html = body.html;
+              ev.pags = (Array.isArray(body.pags) ? body.pags : []).slice(0, 80).map(g => ({ w: +g.w || 0, h: +g.h || 0, img: fid(g.img) }));
+            }
+            if (body.rascunho) {
+              const r = body.rascunho;
+              ev.rascunho = {
+                prod: (Array.isArray(r.prod) ? r.prod : []).slice(0, 1500).map(x => ({
+                  id: str(x && x.id, 40), pg: parseInt(x && x.pg) || 1, nome: str(x && x.nome, 160), emb: str(x && x.emb, 80),
+                  preco: Math.max(0, Math.round((parseFloat(x && x.preco) || 0) * 100) / 100), un: str(x && x.un, 6),
+                  esg: !!(x && x.esg), img: fid(x && x.img),
+                  cb: hex(x && x.cb), ct: hex(x && x.ct), cf: hex(x && x.cf),
+                  x: +(x && x.x) || 0, y: +(x && x.y) || 0, w: +(x && x.w) || 0, h: +(x && x.h) || 0,
+                })).filter(x => x.id),
+                info: (Array.isArray(r.info) ? r.info : []).slice(0, 40).map(x => ({ r: str(x && x.r, 60), v: str(x && x.v, 400) })).filter(x => x.r || x.v),
+              };
+            }
+            ev.editado = Date.now(); ev.editadoPor = "cliente";
+          } else if (p === "/cliente/ev/publicar") {
+            if (!ev.html) return fail("bad_request", "Suba o HTML do encarte primeiro", 400, h);
+            if (!ev.slug) return fail("bad_request", "Defina o link do encarte", 400, h);
+            ev.pub = { html: ev.html, pags: ev.pags, prod: ev.rascunho.prod, info: ev.rascunho.info, v: Date.now(), por: "cliente" };
+          } else if (p === "/cliente/ev/descartar") {
+            if (!ev.pub) return fail("bad_request", "Ainda não há versão publicada", 400, h);
+            ev.html = ev.pub.html; ev.pags = ev.pub.pags || ev.pags;
+            ev.rascunho = { prod: ev.pub.prod, info: ev.pub.info };
+          } else return fail("not_found", "Rota inexistente", 404, h);
+          await putDB(env, db);
+          return json({ ok: true, encartes: c.encartes || [], sit: situacao(c, db.config) }, 200, h);
         }
         return fail("not_found", "Rota inexistente", 404, h);
       }
@@ -390,6 +474,25 @@ export default {
           };
           await putDB(env, db);
           return out();
+        }
+        /* chat com os clientes (rotas novas, para a tela de conversas do administrador) */
+        if (p === "/admin/chats") {
+          const ix = (await env.DB.get("chats", "json")) || {};
+          return json({ chats: Object.entries(ix).map(([id, x]) => ({ clienteId: id, ...x })).sort((a, b) => (b.ult || 0) - (a.ult || 0)) }, 200, h);
+        }
+        if (p === "/admin/chat" || p === "/admin/chat/enviar") {
+          const id = str(body.clienteId, 40);
+          if (!cli(id)) return fail("not_found", "Cliente não encontrado", 404, h);
+          const ch = await chatGet(env, id);
+          if (p === "/admin/chat/enviar") {
+            const txt = str(body.txt, 2000);
+            if (!txt) return fail("bad_request", "Escreva uma mensagem", 400, h);
+            ch.m.push({ id: rid(8), de: "adm", nome: sess.nome, txt, t: Date.now() }); ch.m = ch.m.slice(-500);
+            await chatPut(env, id, ch, { nome: cli(id).nome, de: "adm", txt });
+          } else if (body.lido && ch.m.some(x => x.de === "cli" && x.t > (ch.lidoAdm || 0))) {
+            ch.lidoAdm = Date.now(); await chatPut(env, id, ch, { lidoAdm: true });
+          }
+          return json({ m: ch.m, lidoAdm: ch.lidoAdm || 0, lidoCli: ch.lidoCli || 0 }, 200, h);
         }
         return fail("not_found", "Rota inexistente", 404, h);
       }
