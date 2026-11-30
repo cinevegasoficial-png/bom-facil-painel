@@ -125,6 +125,19 @@ export default {
         return new Response(value, { headers: { ...h, "Content-Type": (metadata && metadata.t) || "application/octet-stream", "Content-Disposition": `${disp}; filename*=UTF-8''${encodeURIComponent(nome)}`, "Cache-Control": "public, max-age=31536000, immutable" } });
       }
 
+      // encarte virtual publicado (público, leve: só os dados da versão publicada)
+      if (req.method === "GET" && p.startsWith("/pub/")) {
+        const slug = decodeURIComponent(p.slice(5)).toLowerCase();
+        const H = { ...h, "Cache-Control": "public, max-age=10" };
+        const db = await getDB(env);
+        let achou = null;
+        for (const c of db.clientes) for (const e of (c.encartes || [])) if (e.ev && e.ev.slug === slug) achou = { c, e };
+        if (!achou) return json({ ativo: false, motivo: "nao_existe" }, 404, H);
+        const ev = achou.e.ev;
+        if (!ev.ativo || !ev.pub || !ev.pub.html) return json({ ativo: false, motivo: "desligado", nome: achou.c.nome }, 200, H);
+        return json({ ativo: true, nome: achou.c.nome, titulo: achou.e.nome, html: ev.pub.html, v: ev.pub.v, prod: ev.pub.prod.map(({ x, y, w, h: hh, pg, ...r }) => r), info: ev.pub.info }, 200, H);
+      }
+
       if (req.method !== "POST") return fail("not_found", "Rota inexistente", 404, h);
       if ((+req.headers.get("Content-Length") || 0) > MAX_BODY) return fail("too_large", "Arquivo grande demais (máx. 15 MB)", 413, h);
       let body = {};
@@ -312,6 +325,53 @@ export default {
           const sumiu = [...usados].find(id => !L.some(x => x.id === id));
           if (sumiu) return fail("bad_request", "Há clientes nesse plano. Troque o plano deles antes de excluir", 400, h);
           db.config.planos = L;
+          await putDB(env, db);
+          return out();
+        }
+        /* encarte virtual: rascunho, publicar, descartar, liga/desliga */
+        if (p.startsWith("/admin/ev")) {
+          const c = cli(body.clienteId), e = c && (c.encartes || []).find(x => x.id === body.encarteId);
+          if (!e) return fail("not_found", "Encarte não encontrado", 404, h);
+          const ev = e.ev = e.ev || { slug: "", ativo: false, html: "", pags: [], rascunho: { prod: [], info: [] }, pub: null };
+          const fid = v => /^[a-z0-9]{6,40}$/.test(v || "") ? v : "";
+          const hex = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : "";
+          if (p === "/admin/ev") {
+            if (body.slug !== undefined) {
+              const s = str(body.slug, 60).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+              if (s.length < 3) return fail("bad_request", "O link precisa de pelo menos 3 letras ou números", 400, h);
+              const usado = db.clientes.some(k => (k.encartes || []).some(x => x !== e && x.ev && x.ev.slug === s));
+              if (usado) return fail("bad_request", "Esse link já é usado por outro encarte", 400, h);
+              ev.slug = s;
+            }
+            if (body.ativo !== undefined) ev.ativo = !!body.ativo;
+            if (body.html !== undefined) {
+              if (!fid(body.html)) return fail("bad_request", "Arquivo do encarte inválido", 400, h);
+              ev.html = body.html;
+              ev.pags = (Array.isArray(body.pags) ? body.pags : []).slice(0, 80).map(g => ({ w: +g.w || 0, h: +g.h || 0, img: fid(g.img) }));
+            }
+            if (body.rascunho) {
+              const r = body.rascunho;
+              ev.rascunho = {
+                prod: (Array.isArray(r.prod) ? r.prod : []).slice(0, 1500).map(x => ({
+                  id: str(x && x.id, 40), pg: parseInt(x && x.pg) || 1, nome: str(x && x.nome, 160), emb: str(x && x.emb, 80),
+                  preco: Math.max(0, Math.round((parseFloat(x && x.preco) || 0) * 100) / 100), un: str(x && x.un, 6),
+                  esg: !!(x && x.esg), img: fid(x && x.img),
+                  cb: hex(x && x.cb), ct: hex(x && x.ct), cf: hex(x && x.cf),
+                  x: +(x && x.x) || 0, y: +(x && x.y) || 0, w: +(x && x.w) || 0, h: +(x && x.h) || 0,
+                })).filter(x => x.id),
+                info: (Array.isArray(r.info) ? r.info : []).slice(0, 40).map(x => ({ r: str(x && x.r, 60), v: str(x && x.v, 400) })).filter(x => x.r || x.v),
+              };
+            }
+            ev.editado = Date.now();
+          } else if (p === "/admin/ev/publicar") {
+            if (!ev.html) return fail("bad_request", "Suba o HTML do encarte primeiro", 400, h);
+            if (!ev.slug) return fail("bad_request", "Defina o link do encarte", 400, h);
+            ev.pub = { html: ev.html, pags: ev.pags, prod: ev.rascunho.prod, info: ev.rascunho.info, v: Date.now() };
+          } else if (p === "/admin/ev/descartar") {
+            if (!ev.pub) return fail("bad_request", "Ainda não há versão publicada", 400, h);
+            ev.html = ev.pub.html; ev.pags = ev.pub.pags || ev.pags;
+            ev.rascunho = { prod: ev.pub.prod, info: ev.pub.info };
+          } else return fail("not_found", "Rota inexistente", 404, h);
           await putDB(env, db);
           return out();
         }

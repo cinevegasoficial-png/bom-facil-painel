@@ -9,3 +9,5 @@
 - Servidor em `api/` (Cloudflare Worker `bom-facil-ia`, KV `DB`). Publicar: `cd api; npx wrangler deploy`.
 - Pix: o código copia e cola é gerado no navegador com a chave salva em Ajustes. Não há reconhecimento automático do pagamento (exigiria um serviço de pagamento); o cliente envia comprovante e o administrador confirma.
 - Administradores ficam em `ADMINS` (hash SHA-256 de `bf-admin|usuario|senha`) em `api/src/index.js`. Nunca coloque senhas em texto.
+- Encarte virtual: em cada encarte do tipo "virtual" o ADM sobe o HTML gerado no painel com IA (formato IMG/PAGINAS/PRODUTOS, carrossel #trk com blocos .hs). O painel lê os produtos, lê as cores de cada bloco na própria imagem, separa as páginas em arquivos e guarda rascunho (ev.rascunho) e versão publicada (ev.pub). Sem layout predefinido: cada cliente tem o seu modelo.
+- Página pública leve: e/index.html (link bonito /e/<slug> via 404.html). Busca /pub/<slug> no servidor, aplica os dados no PRODUTOS do modelo e só desenha por cima o que mudou (preço, título, imagem, esgotado), com as cores do encarte. Atualiza a cada 30 s. Liga/desliga em ev.ativo.

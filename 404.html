@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Página não encontrada</title>
+<script>
+// Links bonitos dos encartes: /e/nome-do-cliente  ->  /e/?nome-do-cliente
+(function () {
+  var p = location.pathname, i = p.indexOf("/e/");
+  if (i >= 0) {
+    var slug = p.slice(i + 3).replace(/\/+$/, "");
+    if (slug && slug.indexOf("/") < 0) location.replace(p.slice(0, i + 3) + "?" + slug + location.hash);
+  }
+})();
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f6;color:#18181b;font-family:system-ui,sans-serif;text-align:center;padding:24px}b{display:block;font-size:20px;margin-bottom:6px}span{color:#6b6b76}</style>
+</head>
+<body><div><b>Página não encontrada</b><span>Confira o link que você recebeu.</span></div></body>
+</html>

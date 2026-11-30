@@ -18,6 +18,7 @@
 <div id="toast" role="status"></div>
 <input type="file" id="fpick" multiple hidden>
 <input type="file" id="ipick" accept="image/*" hidden>
+<input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
 <script src="comum.js"></script>
 <script>
 const SES = Sessao("bf_adm");
@@ -68,7 +69,7 @@ function avisar(quieto) {
   const t = novos.length + comp.length;
   document.title = (t ? `(${t}) ` : "") + "Cinevegas · Painel do administrador";
 }
-const ocupado = () => $("#mdl").innerHTML || (!$("#menu").hidden && MK == "perfil") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+const ocupado = () => $("#mdl").innerHTML || (V.ev && EVS.sujo) || (!$("#menu").hidden && MK == "perfil") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 const atualizar = async () => { if (!TK) return; try { await carregar(); if (!ocupado()) { draw(); if (!$("#menu").hidden && MK == "notif") notif(true); } } catch (x) { if (x.status == 401) sair(true); } };
 setInterval(() => { if (!document.hidden) atualizar(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) atualizar(); });
@@ -81,6 +82,7 @@ function draw() {
    <button class="pfb" data-a="menu" aria-haspopup="true" aria-expanded="${!$("#menu").hidden && MK == "perfil"}">${avatar(eu.foto, eu.nome)}<span class="pn">${esc(String(eu.nome || "").split(" ")[0])}</span></button></div></div>`;
   const tab = (k, t, ic) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}">${ic}${t}</button>`;
   const tabs = `<nav class="tb">${tab("cli", "Clientes", ICON.users)}${tab("fin", "Financeiro", ICON.chart)}</nav>`;
+  if (V.tab == "cli" && V.cli && cliOf(V.cli) && V.ev) { const c = cliOf(V.cli), e = (c.encartes || []).find(x => x.id == V.ev); if (e) { app.innerHTML = evV(c, e); evBind(); return; } V.ev = null; }
   if (V.tab == "cli" && V.cli && cliOf(V.cli)) { app.innerHTML = tabs + clienteV(cliOf(V.cli)); return; }
   V.cli = null;
   const volta = V.tab == "pla" || V.tab == "aju" ? `<div class="row" style="margin-bottom:14px"><button class="b g sm" data-a="tab" data-t="cli">${ICON.back}Voltar</button></div>` : "";
@@ -159,6 +161,7 @@ function clienteV(c) {
     corpo = `<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button class="b sm" data-a="nenc">${ICON.plus}Encarte</button></div>` + ((c.encartes || []).map(e => {
       const im = (e.arquivos || []).filter(isImg), ou = (e.arquivos || []).filter(f => !isImg(f));
       return `<div class="card"><div class="row"><div class="sp" style="min-width:0"><h2>${esc(e.nome)}</h2><div class="sb">${TIPOS[e.tipo] || "Outro"} · atualizado ${quando(e.atualizado || e.criado)}</div></div><button class="b g sm" data-a="eenc" data-i="${e.id}">Editar</button></div>
+      ${e.tipo == "virtual" ? `<div class="evbox"><div class="sp" style="min-width:0">${evChip(e)}<div class="sb" style="margin-top:6px">${e.ev && e.ev.slug ? esc(linkEv(e.ev.slug)) : "Suba o HTML do encarte para começar"}</div></div><button class="b sm" data-a="vev" data-i="${e.id}">${ICON.edit}Abrir editor</button></div>` : ""}
       ${im.length ? `<div class="thumbs">${im.map(f => `<a href="${fileUrl(f.id)}" target="_blank" rel="noopener" title="${esc(f.nome)}"><img src="${fileUrl(f.id)}" alt="${esc(f.nome)}" loading="lazy"></a>`).join("")}</div>` : ""}
       ${ou.length ? `<div class="files">${ou.map(f => fileRow(f)).join("")}</div>` : ""}
       ${e.link ? `<div style="margin-top:10px"><a href="${esc(e.link)}" target="_blank" rel="noopener">Abrir link do encarte ↗</a></div>` : ""}
@@ -184,6 +187,117 @@ function clienteV(c) {
   ${corpo}
   <div style="margin-top:28px"><button class="b dg sm" data-a="dcli" data-i="${c.id}">Excluir cliente</button></div>`;
 }
+
+/* ===== encarte virtual: editor ===== */
+let EVS = { eid: null, cid: null, r: { prod: [], info: [] }, sujo: false, pg: 1, aba: "prod", t: null, sel: null };
+const linkEv = s => location.href.replace(/[^/]*([?#].*)?$/, "") + "e/" + s;
+const slugify = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+const evPend = e => { const ev = e.ev; if (!ev || !ev.html) return false; if (!ev.pub) return true; const pr = l => JSON.stringify((l || []).map(({ x, y, w, h, ...r }) => r)); return ev.html != ev.pub.html || pr(ev.rascunho.prod) != pr(ev.pub.prod) || JSON.stringify(ev.rascunho.info) != JSON.stringify(ev.pub.info); };
+const evChip = e => { const ev = e.ev; const k = !ev || !ev.html ? ["Não configurado", "nv"] : !ev.pub ? ["Não publicado", "pe"] : ev.ativo ? ["No ar", "ok"] : ["Desligado", "nv"]; return `<span class="chip ${k[1]}">${k[0]}</span>${ev && ev.pub && evPend(e) ? ` <span class="chip pe">Rascunho</span>` : ""}`; };
+function grab(h, k, from) {
+  const i = h.indexOf("const " + k + "=", from); if (i < 0) return null;
+  let s = i + k.length + 7; while (h[s] == " ") s++;
+  const o = h[s], cl = o == "{" ? "}" : "]"; if (o != "{" && o != "[") return null;
+  for (let j = s, d = 0, q = false; j < h.length; j++) { const ch = h[j]; if (q) { if (ch == "\\") j++; else if (ch == '"') q = false; } else if (ch == '"') q = true; else if (ch == o) d++; else if (ch == cl && --d == 0) return { s, e: j + 1, v: JSON.parse(h.slice(s, j + 1)) }; }
+  return null;
+}
+function evV(c, e) {
+  const ev = e.ev || { pags: [], rascunho: { prod: [], info: [] } };
+  if (EVS.eid != e.id) EVS = { eid: e.id, cid: c.id, r: JSON.parse(JSON.stringify(ev.rascunho || { prod: [], info: [] })), sujo: false, pg: 1, aba: "prod", t: null, sel: null };
+  const pend = evPend({ ev: { ...ev, rascunho: EVS.r } }) || EVS.sujo, pags = ev.pags || [];
+  EVS.pg = Math.min(Math.max(1, EVS.pg), Math.max(1, pags.length));
+  const pubP = {}; ((ev.pub && ev.pub.prod) || []).forEach(p => pubP[p.id] = p);
+  let corpo;
+  if (!ev.html) corpo = `<div class="drop" data-a="evhtml" style="padding:40px 18px;margin-top:16px"><b>${ICON.plus}</b>Subir o HTML do encarte<span class="sb">O arquivo gerado aqui no Claude. O painel lê os produtos e otimiza as imagens.</span></div>`;
+  else if (EVS.aba == "info") corpo = `<div class="card"><div class="sb" style="margin-bottom:12px">Informações que aparecem no encarte, no botão “Informações”. Crie os campos que esse cliente precisar.</div><div id="evinf">${EVS.r.info.map((x, i) => `<div class="evinf"><input class="in" data-ei="${i}" data-k="r" value="${esc(x.r)}" placeholder="Ex.: Validade das ofertas"><input class="in" data-ei="${i}" data-k="v" value="${esc(x.v)}" placeholder="Ex.: Até 15/12 ou enquanto durar o estoque"><button class="x" data-a="evirm" data-i="${i}" aria-label="Remover">${ICON.close}</button></div>`).join("") || `<div class="sb">Nenhuma informação ainda.</div>`}</div><button class="b g sm" data-a="eviadd" style="margin-top:12px">${ICON.plus}Adicionar informação</button></div>`;
+  else {
+    const g = pags[EVS.pg - 1] || {}, L = EVS.r.prod.map((p, i) => ({ p, i })).filter(o => o.p.pg == EVS.pg);
+    const th = p => { const k = 76 / (p.w || 1); return `<span class="th2" style="width:76px;height:${Math.round(p.h * k)}px;background-image:url(${fileUrl(g.img)});background-size:${Math.round(g.w * k)}px auto;background-position:-${Math.round(p.x * k)}px -${Math.round(p.y * k)}px">${p.img ? `<i style="background-image:url(${fileUrl(p.img)})"></i>` : ""}</span>`; };
+    corpo = `<div class="ps2">${pags.map((x, i) => `<button class="pc2${i + 1 == EVS.pg ? " on" : ""}" data-a="evpg" data-i="${i + 1}">Página ${i + 1}</button>`).join("")}</div>
+    <div class="evg"><div class="pgv-w"><div class="pgv" style="aspect-ratio:${g.w}/${g.h};background-image:url(${fileUrl(g.img)})">${L.map(({ p, i }) => `<button class="pbox${p.esg ? " esg" : ""}${EVS.sel == i ? " on" : ""}" data-a="evsel" data-i="${i}" style="left:${p.x / g.w * 100}%;top:${p.y / g.h * 100}%;width:${p.w / g.w * 100}%;height:${p.h / g.h * 100}%" aria-label="${esc(p.nome)}"></button>`).join("")}</div><div class="sb" style="margin-top:8px">Toque num bloco para achar o produto na lista.</div></div>
+    <div>${L.map(({ p, i }) => { const q = pubP[p.id], mud = !q || q.nome != p.nome || q.preco != p.preco || q.un != p.un || q.esg != p.esg || (q.emb || "") != (p.emb || "") || (q.img || "") != (p.img || "");
+      return `<div class="evrow${p.esg ? " esg" : ""}${EVS.sel == i ? " on" : ""}" id="evr${i}">${th(p)}<div style="min-width:0">
+      <input class="in" data-ep="${i}" data-k="nome" value="${esc(p.nome)}" placeholder="Título do produto">
+      <div class="f3"><input class="in" data-ep="${i}" data-k="preco" type="number" step="0.01" min="0" inputmode="decimal" value="${p.preco || ""}" placeholder="Preço R$"><input class="in" data-ep="${i}" data-k="un" value="${esc(p.un)}" placeholder="Unidade" maxlength="6"><input class="in" data-ep="${i}" data-k="emb" value="${esc(p.emb)}" placeholder="Embalagem"></div>
+      <div class="row" style="gap:12px;margin-top:6px"><label class="ck" style="margin:0"><input type="checkbox" data-ep="${i}" data-k="esg"${p.esg ? " checked" : ""}>Esgotado</label><button class="b g sm" data-a="evimg" data-i="${i}">${ICON.image}${p.img ? "Trocar imagem" : "Imagem"}</button>${p.img ? `<button class="b g sm" data-a="evimgx" data-i="${i}">Original</button>` : ""}<span class="sp"></span>${ev.pub && mud ? `<span class="chip pe">alterado</span>` : ""}</div></div></div>`; }).join("") || `<div class="empty">Nenhum produto nesta página.</div>`}</div></div>`;
+  }
+  const nI = EVS.r.info.length;
+  return `<div class="row"><button class="b g sm" data-a="evback">${ICON.back}${esc(c.nome)}</button></div>
+  <div class="card" style="margin-top:14px"><div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><h1>${esc(e.nome)}</h1><div class="row" style="gap:6px;margin-top:6px" id="evchip">${evChip({ ev: { ...ev, rascunho: EVS.r } })}</div></div>
+   <label class="sw2" title="Liga ou desliga o encarte para o público"><input type="checkbox" data-a="evon"${ev.ativo ? " checked" : ""}${ev.html ? "" : " disabled"}><span></span><b>${ev.ativo ? "Ligado" : "Desligado"}</b></label></div>
+   <div class="evlk"><span class="sb">${esc(linkEv(""))}</span><input class="in" id="evsl" value="${esc(ev.slug || slugify(c.nome))}" autocapitalize="none" spellcheck="false"><button class="b g sm" data-a="evslug">Salvar link</button>${ev.slug ? `<button class="b g sm" data-a="copy" data-t="${esc(linkEv(ev.slug))}">Copiar</button><a class="b g sm" href="${esc(linkEv(ev.slug))}" target="_blank" rel="noopener">Abrir</a>` : ""}</div>
+   <div class="row" style="margin-top:14px"><button class="b g sm" data-a="evhtml">${ICON.plus}${ev.html ? "Subir novo HTML" : "Subir HTML"}</button><span class="sp"></span><span class="sb" id="evst">${EVS.sujo ? "Salvando rascunho…" : pend ? "Rascunho salvo · ainda não publicado" : ev.pub ? "Tudo publicado" : ""}</span>${ev.pub && pend ? `<button class="b dg sm" data-a="evdesc">Descartar rascunho</button>` : ""}<button class="b" data-a="evpub"${ev.html ? "" : " disabled"}>Publicar</button></div></div>
+  ${ev.html ? `<div class="stb">${[["prod", `Produtos (${EVS.r.prod.length})`], ["info", `Informações${nI ? ` (${nI})` : ""}`]].map(([k, t]) => `<button class="${EVS.aba == k ? "on" : ""}" data-a="evaba" data-s="${k}">${t}</button>`).join("")}</div>` : ""}
+  ${corpo}`;
+}
+function evBind() { }
+function evStatus() { const el = $("#evst"); if (el) el.textContent = EVS.sujo ? "Salvando rascunho…" : "Rascunho salvo · ainda não publicado"; }
+function evSalvarDepois() { EVS.sujo = true; evStatus(); clearTimeout(EVS.t); EVS.t = setTimeout(evSalvar, 1200); }
+async function evSalvar() {
+  clearTimeout(EVS.t); if (!EVS.sujo) return;
+  try { const d = await api("/admin/ev", { clienteId: EVS.cid, encarteId: EVS.eid, rascunho: EVS.r }, TK); D = d; avisar(true); EVS.sujo = false; evStatus(); const ch = $("#evchip"); const e = (cliOf(EVS.cid).encartes || []).find(x => x.id == EVS.eid); if (ch && e) ch.innerHTML = evChip(e); }
+  catch (x) { if (x.status == 401) return sair(true); toast("Não salvou: " + x.message + ". Tentando de novo…"); EVS.t = setTimeout(evSalvar, 5000); }
+}
+async function evImportar(f) {
+  const c = cliOf(EVS.cid), e = (c.encartes || []).find(x => x.id == EVS.eid);
+  try {
+    toast("Lendo o encarte…");
+    const h = await f.text(), A = grab(h, "IMG", 0), B = A && grab(h, "PAGINAS", A.e), C = B && grab(h, "PRODUTOS", B.e);
+    if (!C) return toast("Esse HTML não tem a lista de produtos. Use um encarte gerado no painel com IA.");
+    const img = A.v, pags = [];
+    for (let i = 0; i < B.v.length; i++) {
+      const k = `img/paginas/pagina-${i + 1}.webp`, src = img[k]; if (!src || !/^data:/.test(src)) continue;
+      toast(`Lendo as cores e otimizando a página ${i + 1} de ${B.v.length}…`);
+      await lerCores(src, C.v.filter(p => p.pg == i + 1));
+      const bl = await (await fetch(src)).blob(), r = await enviarArquivo(new File([bl], `pagina-${i + 1}.webp`, { type: bl.type || "image/webp" }), TK);
+      img[k] = API_URL + "/f/" + r.id; pags.push({ w: B.v[i].w, h: B.v[i].h, img: r.id });
+    }
+    toast("Reduzindo as imagens dos produtos…");
+    for (const k of Object.keys(img)) if (/^img\/produtos\//.test(k) && /^data:/.test(img[k])) img[k] = await reduzir(img[k], 360);
+    const shell = h.slice(0, A.s) + JSON.stringify(img).replace(/</g, "\\u003c") + h.slice(A.e);
+    toast("Enviando o encarte…");
+    const up = await enviarArquivo(new File([shell], "encarte.html", { type: "text/html" }), TK);
+    const prod = C.v.map(p => ({ id: String(p.id), pg: p.pg, nome: p.nome || "", emb: p.emb || "", preco: +p.preco || 0, un: p.un || "", esg: !!p.esg, img: "", x: p.x, y: p.y, w: p.w, h: p.h, cb: p._cb || "", ct: p._ct || "", cf: p._cf || "" }));
+    const body = { clienteId: c.id, encarteId: e.id, html: up.id, pags, rascunho: { prod, info: EVS.r.info || [] } };
+    if (!(e.ev && e.ev.slug)) body.slug = slugify(c.nome) || "encarte";
+    EVS.eid = null; EVS.sujo = false;
+    try { await chamar("/admin/ev", body); } catch (x) { if (body.slug && /link/.test(x.message || "")) { body.slug += "-" + Math.random().toString(36).slice(2, 5); await chamar("/admin/ev", body); } else throw x; }
+    toast(`Encarte lido: ${prod.length} produtos em ${pags.length} páginas. Ajuste e toque em Publicar ✓`);
+  } catch (x) { toast(x.message || "Não consegui ler esse HTML"); }
+}
+// lê, na própria imagem da página, a cor da barra de preço, do texto dela e do fundo de cada produto
+function lerCores(src, prods) {
+  return new Promise(ok => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const cv = document.createElement("canvas"); cv.width = im.width; cv.height = im.height;
+        const x = cv.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+        const hx = (r, g, b) => "#" + [r, g, b].map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join("");
+        const lum = ([r, g, b]) => .299 * r + .587 * g + .114 * b, dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+        const linha = (x0, x1, y) => { y = Math.max(0, Math.min(im.height - 1, Math.round(y))); x0 = Math.max(0, Math.round(x0)); x1 = Math.min(im.width - 1, Math.round(x1)); const d = x.getImageData(x0, y, Math.max(1, x1 - x0), 1).data, L = []; for (let i = 0; i < d.length; i += 4) L.push([d[i], d[i + 1], d[i + 2]]); return L; };
+        const moda = L => { const m = {}; let best = null, n = 0; L.forEach(c => { const k = c.map(v => v >> 4).join(); (m[k] = m[k] || []).push(c); if (m[k].length > n) { n = m[k].length; best = k; } }); const g = m[best] || [[255, 255, 255]]; return [0, 1, 2].map(i => g.reduce((a, c) => a + c[i], 0) / g.length); };
+        prods.forEach(p => {
+          const yb = p.y + p.h - p.w * .05 - p.w * .1065, row = linha(p.x + p.w * .1, p.x + p.w * .9, yb).concat(linha(p.x + p.w * .1, p.x + p.w * .9, yb - p.w * .05)), bar = moda(row);
+          const longe = row.filter(c => dist(c, bar) > 160).sort((a, b) => dist(b, bar) - dist(a, bar)), txt = longe.length ? moda(longe.slice(0, Math.max(3, Math.ceil(longe.length * .35)))) : (lum(bar) > 150 ? [17, 17, 17] : [255, 255, 255]);
+          const fundo = moda(linha(p.x + p.w * .06, p.x + p.w * .94, p.y + p.h - p.w * .42));
+          p._cb = hx(...bar); p._ct = hx(...txt); p._cf = hx(...fundo);
+        });
+      } catch (e) { }
+      ok();
+    };
+    im.onerror = () => ok(); im.src = src;
+  });
+}
+function reduzir(src, max) {
+  return new Promise(ok => { const im = new Image(); im.onload = () => { if (im.width <= max) return ok(src); const k = max / im.width, cv = document.createElement("canvas"); cv.width = max; cv.height = Math.round(im.height * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); const d = cv.toDataURL("image/webp", .78); ok(d.length < src.length && d.indexOf("image/webp") > 0 ? d : src); }; im.onerror = () => ok(src); im.src = src; });
+}
+app.addEventListener("input", ev => {
+  const t = ev.target;
+  if (t.dataset.ep !== undefined) { const p = EVS.r.prod[+t.dataset.ep], k = t.dataset.k; if (!p) return; p[k] = k == "esg" ? t.checked : k == "preco" ? Math.max(0, parseFloat(t.value) || 0) : t.value; if (k == "esg") { const r = $("#evr" + t.dataset.ep); if (r) r.classList.toggle("esg", t.checked); } evSalvarDepois(); }
+  else if (t.dataset.ei !== undefined) { const x = EVS.r.info[+t.dataset.ei]; if (x) { x[t.dataset.k] = t.value; evSalvarDepois(); } }
+});
+app.addEventListener("change", ev => { const t = ev.target; if ((t.dataset.ep !== undefined && t.type == "checkbox") || t.tagName == "SELECT" && t.dataset.ep !== undefined) { const p = EVS.r.prod[+t.dataset.ep]; if (p) { p[t.dataset.k] = t.type == "checkbox" ? t.checked : t.value; evSalvarDepois(); } } });
 
 /* ===== financeiro ===== */
 function finV() {
@@ -334,6 +448,29 @@ const ACT = {
   async pdel(b) { if (!confirma("pd" + b.i, "Toque de novo para excluir o pedido")) return; try { await chamar("/admin/pedido/excluir", { id: b.i }); } catch (x) { } },
   async pay(b) { if (b.x == "limpar" && !confirma("pl" + b.i + b.m, "Toque de novo para desfazer o pagamento")) return; try { await chamar("/admin/pagamento", { clienteId: b.i, mes: b.m, acao: b.x }); toast(b.x == "confirmar" ? "Pagamento confirmado ✓" : b.x == "rejeitar" ? "Comprovante recusado" : "Pagamento desfeito"); } catch (x) { } },
   gpix: b => pixModal(cliOf(b.i)),
+  vev: b => { V.ev = b.i; EVS.eid = null; draw(); scrollTo(0, 0); },
+  async evback() { await evSalvar(); V.ev = null; V.sub = "enc"; draw(); },
+  evpg: b => { EVS.pg = +b.i; EVS.sel = null; draw(); },
+  evsel: b => { EVS.sel = +b.i; draw(); const r = $("#evr" + b.i); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); },
+  evaba: b => { EVS.aba = b.s; draw(); },
+  eviadd: () => { EVS.r.info.push({ r: "", v: "" }); draw(); const l = app.querySelectorAll("[data-ei][data-k=r]"); if (l.length) l[l.length - 1].focus(); },
+  evirm: b => { EVS.r.info.splice(+b.i, 1); evSalvarDepois(); draw(); },
+  evimg: b => escolherImagem(async f => { toast("Enviando imagem…"); try { const r = await enviarArquivo(f, TK); EVS.r.prod[+b.i].img = r.id; evSalvarDepois(); draw(); toast("Imagem trocada no rascunho ✓"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
+  evimgx: b => { EVS.r.prod[+b.i].img = ""; evSalvarDepois(); draw(); },
+  evhtml: () => { const i = $("#hpick"); i.value = ""; i.click(); },
+  async evon() { const e = (cliOf(EVS.cid).encartes || []).find(x => x.id == EVS.eid), on = !(e.ev && e.ev.ativo); try { await chamar("/admin/ev", { clienteId: EVS.cid, encarteId: EVS.eid, ativo: on }); toast(on ? (e.ev && e.ev.pub ? "Encarte ligado: já está no ar ✓" : "Ligado. Publique para o público ver") : "Encarte desligado: o link mostra “indisponível”"); } catch (x) { } },
+  async evslug() { try { await chamar("/admin/ev", { clienteId: EVS.cid, encarteId: EVS.eid, slug: $("#evsl").value }); toast("Link salvo ✓"); } catch (x) { } },
+  async evpub() {
+    await evSalvar(); if (EVS.sujo) return;
+    const e = (cliOf(EVS.cid).encartes || []).find(x => x.id == EVS.eid);
+    try {
+      if (!(e.ev && e.ev.slug)) await chamar("/admin/ev", { clienteId: EVS.cid, encarteId: EVS.eid, slug: $("#evsl").value });
+      EVS.eid = null; await chamar("/admin/ev/publicar", { clienteId: EVS.cid, encarteId: e.id });
+      const ev = (cliOf(EVS.cid || V.cli).encartes || []).find(x => x.id == e.id).ev;
+      toast(ev.ativo ? "Publicado ✓ O encarte já mudou para o público" : "Publicado ✓ Ligue o encarte para o público ver");
+    } catch (x) { }
+  },
+  async evdesc() { if (!confirma("evd", "Toque de novo para descartar o rascunho e voltar ao que está publicado")) return; EVS.sujo = false; clearTimeout(EVS.t); const cid = EVS.cid, eid = EVS.eid; EVS.eid = null; try { await chamar("/admin/ev/descartar", { clienteId: cid, encarteId: eid }); toast("Rascunho descartado"); } catch (x) { } },
   npla: () => { PE.push({ id: "", nome: "Novo plano", para: "", preco: 0, cred: 0, mem: 1 }); draw(); const d = app.querySelectorAll(".pl details"); if (d.length) d[d.length - 1].open = true; },
   dpla: b => { PE.splice(+b.i, 1); draw(); },
   async spla() { try { await chamar("/admin/planos", { planos: PE }); PE = null; draw(); toast("Planos salvos ✓"); } catch (x) { } },
@@ -352,6 +489,7 @@ $("#fpick").onchange = async ev => {
   for (let i = 0; i < fs.length; i++) { toast(`Enviando ${i + 1} de ${fs.length}…`); try { ED.arquivos.push(await enviarArquivo(fs[i], TK)); ED._lst(); } catch (x) { toast(x.message || "Falha ao enviar " + fs[i].name); } }
   toast("Arquivos enviados. Toque em Salvar ✓");
 };
+$("#hpick").onchange = ev => { const f = ev.target.files[0]; if (f) evImportar(f); };
 $("#ipick").onchange = ev => { const f = ev.target.files[0]; if (f && IMGCB) IMGCB(f); IMGCB = null; };
 
 const s0 = SES.get();
