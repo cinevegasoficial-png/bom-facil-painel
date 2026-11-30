@@ -2,13 +2,11 @@ name = "bom-facil-ia"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
-# IA da própria Cloudflare (cota gratuita diária da conta)
-[ai]
-binding = "AI"
+# Armazenamento dos dados do painel (clientes, pedidos, arquivos, mensalidades)
+[[kv_namespaces]]
+binding = "DB"
+id = "1229e86e82ac47ffa5c54cadad837a9d"
 
 [vars]
 # Sites que podem usar a API (separados por vírgula)
 ALLOWED_ORIGINS = "https://cinevegasoficial-png.github.io"
-
-# Opcional: exigir código de acesso por cliente
-#   npx wrangler secret put ACCESS_CODES   (ex.: CLIENTE1-XXXX,CLIENTE2-YYYY)

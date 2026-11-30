@@ -1,16 +1,14 @@
-# BOM FÁCIL · Painel
+# BOM FÁCIL · Painel do administrador
 
-Painel para montar encartes de ofertas: lê as páginas com IA, identifica produtos e preços, gera as imagens e permite publicar preços ao vivo.
+Painel para gerenciar os clientes e seus encartes: recebe os pedidos de alteração de preço (planilha + observação), os comprovantes de Pix das mensalidades e bloqueia quem passa de 15 dias de atraso. Não usa IA: as alterações com IA são feitas no painel do claude.ai.
 
 ## Onde usar
 
-- **Site público (clientes):** https://cinevegasoficial-png.github.io/bom-facil-painel/ — tudo funciona, inclusive a IA, que passa pela API em `api/` (Cloudflare Workers AI, cota gratuita diária).
-- **Artifact no claude.ai (dono):** a mesma página; ali a IA é a do Claude, pela conta de quem abre.
-
-## Segurança
-
-Nenhuma chave fica no código. A chave do serviço de dados (publicação ao vivo) é digitada no painel e fica salva só no navegador de quem usa.
+- **Painel do administrador:** https://cinevegasoficial-png.github.io/bom-facil-painel/
+- **Painel com IA (claude.ai):** veja `ARTIFACT_URL.txt`.
 
 ## Arquivos
 
-- `index.html`: o painel completo (um único arquivo).
+- `index.html`: painel do administrador.
+- `app.css`, `comum.js`: estilo e funções comuns (login, envio de arquivos, Pix copia e cola).
+- `api/`: servidor (Cloudflare Worker `bom-facil-ia`) que guarda clientes, pedidos, arquivos e mensalidades no KV `DB`.
