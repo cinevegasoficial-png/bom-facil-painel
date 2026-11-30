@@ -484,9 +484,19 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-a]")
 document.addEventListener("keydown", e => { if (e.key == "Escape") { if (!$("#menu").hidden) menu(false); else if ($("#mdl").innerHTML) fechar(); } });
 app.addEventListener("input", e => { const t = e.target, i = t.dataset.pe; if (i === undefined || !PE) return; const k = t.dataset.k, p = PE[+i]; p[k] = k == "dest" ? t.checked : (k == "nome" || k == "para") ? t.value : parseFloat(String(t.value).replace(",", ".")) || 0; const s = app.querySelector("[data-a=spla]"); if (s) s.disabled = false; });
 app.addEventListener("change", e => { if (e.target.dataset.pe !== undefined && e.target.type == "checkbox") draw(); });
+/* artes do encarte: imagens viram WebP antes de subir (o cliente baixa em JPG); se o navegador não converter, sobe o original */
+async function paraWebp(f) {
+  if (!/^image\/(png|jpe?g|bmp)$/i.test(f.type || "")) return f;
+  try {
+    const bm = await createImageBitmap(f), c = document.createElement("canvas"); c.width = bm.width; c.height = bm.height;
+    c.getContext("2d").drawImage(bm, 0, 0); if (bm.close) bm.close();
+    const b = await new Promise(ok => c.toBlob(ok, "image/webp", .9));
+    return b && b.type == "image/webp" ? new File([b], f.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" }) : f;
+  } catch (x) { return f; }
+}
 $("#fpick").onchange = async ev => {
   const fs = [...ev.target.files]; if (!fs.length || !ED) return;
-  for (let i = 0; i < fs.length; i++) { toast(`Enviando ${i + 1} de ${fs.length}…`); try { ED.arquivos.push(await enviarArquivo(fs[i], TK)); ED._lst(); } catch (x) { toast(x.message || "Falha ao enviar " + fs[i].name); } }
+  for (let i = 0; i < fs.length; i++) { toast(`Enviando ${i + 1} de ${fs.length}…`); try { ED.arquivos.push(await enviarArquivo(await paraWebp(fs[i]), TK)); ED._lst(); } catch (x) { toast(x.message || "Falha ao enviar " + fs[i].name); } }
   toast("Arquivos enviados. Toque em Salvar ✓");
 };
 $("#hpick").onchange = ev => { const f = ev.target.files[0]; if (f) evImportar(f); };
