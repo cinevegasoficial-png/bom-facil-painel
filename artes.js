@@ -60,6 +60,7 @@
 .bfa-it .in{margin:0 0 6px;padding:9px 10px;font-size:15px}
 .bfa-f3{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.6fr) minmax(0,1.3fr);gap:6px}
 .bfa-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bfa-sp{flex:1}
+.bfa-esg{margin:0;font-size:14px;padding:8px 12px 8px 4px;min-height:40px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.bfa-esg input{width:22px;height:22px;accent-color:#f58a00}
 .bfa-duv .in{border-color:rgba(255,170,0,.7)!important;box-shadow:0 0 0 3px rgba(255,170,0,.14)}
 .bfa-tag{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:20px;padding:2px 8px}
 .bfa-tag.dv{color:#f5a000;background:rgba(255,170,0,.12)}.bfa-tag.md{color:#34d399;background:rgba(52,211,153,.12)}.bfa-tag.es{color:var(--m);background:var(--c2)}
