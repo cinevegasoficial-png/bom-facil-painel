@@ -72,10 +72,17 @@
   /* preço a partir do texto lido. Preço de encarte sempre tem centavos: "262,65", "1.262,65", "262 65" (centavos
      menores/levantados) ou "26265" (vírgula sumiu). Tira o "R$" da frente (o OCR às vezes lê "R5", "RS", "R8"). */
   function precoDe(s) {
-    let t = String(s || "").replace(/[oO]/g, "0").replace(/([\d,.])[|lI]|[|lI]([\d,.])/g, (a, b, c) => b ? b + "1" : "1" + c);
-    t = t.replace(/r\s*[$s58]?\s*[:;.]?\s*(?=\d)/gi, " ").replace(/\$/g, " ").replace(/[^\d,.\s]/g, " ");
+    let t = String(s || "");
+    /* tira "R$" / "R$:" (e "R5", "RS", "R8" colados no número) e a unidade (CX, FD, UN…) */
+    t = t.replace(/r\s*\$\s*[:;.]?/gi, " ").replace(/\br\s*[s58]\s*[:;.]?\s*(?=[\dOoIl|])/gi, " ").replace(/\$/g, " ");
+    t = t.replace(/\b(cx|fd|un|und|pct|kg|dp|lt)\b/gi, " ");
+    /* letras que o OCR confunde com dígitos, só quando grudadas em número */
+    const L2D = { O: "0", o: "0", I: "1", l: "1", "|": "1", S: "5", s: "5", B: "8" };
+    for (let k = 0; k < 2; k++) t = t.replace(/([\d,.])([OoIl|SsB])|([OoIl|SsB])([\d,.])/g, (a, b, c, d, e) => b ? b + L2D[c] : L2D[d] + e);
+    t = t.replace(/[^\d,.\s]/g, " ");
     const out = [];
-    const re = /(\d{1,3}(?:\.\d{3})+|\d+)\s?[,.]\s?(\d{2})(?!\d)/g; let m;
+    /* centavos: os 2 primeiros dígitos depois da vírgula (um 3º dígito é sujeira, ex.: o "CX" lido como "0") */
+    const re = /(\d{1,3}(?:\.\d{3})+|\d+)\s?[,.]\s?(\d{2})/g; let m;
     while ((m = re.exec(t))) out.push({ v: parseFloat(m[1].replace(/\./g, "") + "." + m[2]), forte: true });
     if (!out.length) {
       const g = t.match(/\d+/g) || [];
