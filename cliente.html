@@ -678,7 +678,7 @@ async function aplicarPaginas(ordem, trocas) {
   const img = A.v, PG = B.v, PR = C.v, novaImg = {}, pos = {};
   ordem.forEach((o, i) => pos[o] = i + 1);
   /* 1. páginas trocadas: mesma medida da antiga (os produtos continuam no lugar), em WebP, com recortes e cores novos */
-  const ids = {}, LEIT = []; let k = 0; const tot = Object.keys(trocas).length;
+  const ids = {}, LEIT = []; let k = 0, SEMMUD = 0; const tot = Object.keys(trocas).length;
   for (const o of Object.keys(trocas).map(Number)) {
     k++; toast(`Preparando a página nova ${k} de ${tot}…`);
     const g = PG[o - 1] || old[o - 1], bm = await abrirImg(trocas[o]), c = document.createElement("canvas"); c.width = g.w; c.height = g.h;
