@@ -373,7 +373,6 @@
             /* número separado pela forma (o voto que mais vale quando a contagem de dígitos bate) */
             for (const corte of [110, 170]) { const L = await lerNumeroForma(w, modo, fonte, area, corte); if (L) L.forEach(o => votos.push({ ...o, peso: o.forma ? 3 : 1 })); }
             await tenta(110, "7"); await tenta(70, "7", true); await tenta(160, "7", true);
-            if (window.BFDBG) window.BFDBG.push({ id: p.id, area, txts: txts.slice(), votos: votos.slice() });
             if (votos.length) {
               const ant = +p.ant || 0, cont = {};
               votos.forEach(o => { const k = o.v.toFixed(2), pe = o.peso || 1; cont[k] = cont[k] || { v: o.v, n: 0, f: 0, c: 0, forma: 0 }; cont[k].n += pe; if (o.forte) cont[k].f += pe; if (o.forma) cont[k].forma++; cont[k].c += o.conf; });
