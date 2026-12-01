@@ -420,7 +420,10 @@
               for (const [ct, em] of [[110, 6], ["meio", 12]]) { try { const { data: d } = await w.recognize(recorteBin(fonte, g, ct == "meio" ? 80 : 64, ct, em)); const s = (d.text || "").replace(/\s+/g, " ").trim(), c = +d.confidence || 0; if (s.replace(/[^a-zà-ú]/gi, "").length >= 2 && (!melhor || c > melhor.c)) melhor = { s, c }; } catch (x) { } }
               if (melhor && !RXE.test(nrm(melhor.s)) && !/esgotado|validade/.test(nrm(melhor.s))) { rel.push(melhor.s); rc += melhor.c; }
             }
-            if (rel.length) { const tg = rel.join(" "); if (tg.replace(/[^a-zà-ú]/gi, "").length >= 3) { t = tg; cf = rc / rel.length; sel = []; } }
+            if (rel.length) { const tg = rel.join(" "); if (tg.replace(/[^a-zà-ú]/gi, "").length >= 3) { t = tg; cf = rc / rel.length; sel = [];
+              /* área do nome = as linhas achadas, na largura útil do bloco (para redesenhar o nome no lugar certo) */
+              const ax0 = Math.min(...geo.map(g => g[0]), p.x + p.w * .04), ax1 = Math.max(...geo.map(g => g[0] + g[2]), p.x + p.w * .96), ay0 = Math.min(...geo.map(g => g[1])), ay1 = Math.max(...geo.map(g => g[1] + g[3]));
+              r.at = prende([ax0, ay0, ax1 - ax0, ay1 - ay0], [p.x, p.y, p.w, p.h]).map(Math.round); } }
           }
           if (sel.length) {
             t = sel.map(txtL).join(" "); cf = sel.reduce((a, l) => a + confL(l), 0) / sel.length;
