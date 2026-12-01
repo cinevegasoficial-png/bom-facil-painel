@@ -269,6 +269,41 @@
     return out;
   }
   /* lê de novo só o que mudou em cada bloco (página trocada): prods trazem { precisa: { preco, nome, emb } } */
+  /* linhas de texto logo acima da faixa do preço, achadas pelos pixels: sobe linha a linha, pula o resto da faixa do preço,
+     e para quando o fundo muda (outra faixa, a foto) ou quando aparece um vão grande / texto de outro tamanho. Até 3 linhas. */
+  function linhasGeo(fonte, p, ap) {
+    const x0 = Math.round(p.x + p.w * .03), x1 = Math.round(p.x + p.w * .97), W = x1 - x0, top = Math.round(Math.max(p.y, ap[1] - p.h * .5)), bot = Math.round(ap[1]);
+    if (W < 10 || bot - top < 6) return [];
+    const d = fonte.getContext("2d", { willReadFrequently: true }).getImageData(x0, top, W, bot - top).data, Hh = bot - top;
+    const row = y => { const L = []; for (let x = 0; x < W; x += 2) { const o = (y * W + x) * 4; L.push([d[o], d[o + 1], d[o + 2]]); } return L; };
+    const bgP = (() => { const L = []; for (let y = Math.round(ap[1] + ap[3] * .1); y < ap[1] + ap[3] * .9; y += 2) { const o = ((Math.min(fonte.height - 1, y)) * fonte.width + Math.round(ap[0] + 2)) * 4; } return null; })();
+    let y = Hh - 1, zona = null; const tinta = new Array(Hh).fill(0);
+    /* pula linhas que ainda são da faixa do preço (mesma cor do fundo da faixa) */
+    const corFaixa = moda(row(Hh - 1));
+    while (y > 0 && dist(moda(row(y)), corFaixa) < 60 && Hh - y < p.h * .2) y--;
+    zona = moda(row(y)); let fim = y;
+    for (; y >= 0; y--) {
+      const L = row(y), m = moda(L);
+      if (dist(m, zona) > 90) break; /* fundo mudou: acabou a área do nome */
+      tinta[y] = L.filter(c => dist(c, zona) > 120).length / L.length;
+    }
+    const ini = y + 1, linhas = []; let cur = null;
+    for (let k = fim; k >= ini; k--) { if (tinta[k] > .015) { if (!cur) { cur = { b: k, t: k }; linhas.push(cur); } else cur.t = k; } else cur = null; }
+    const boas = linhas.filter(l => l.b - l.t + 1 >= 3);
+    if (!boas.length) return [];
+    const sel = [boas[0]], h0 = boas[0].b - boas[0].t + 1;
+    for (let i = 1; i < boas.length && sel.length < 3; i++) {
+      const l = boas[i], h = l.b - l.t + 1, gap = sel[sel.length - 1].t - l.b - 1;
+      if (gap > Math.max(2, h0 * 1.6) || h / h0 > 1.7 || h / h0 < .55) break;
+      sel.push(l);
+    }
+    /* começo e fim do texto na horizontal */
+    return sel.reverse().map(l => {
+      let a = W, b = 0; for (let yy = l.t; yy <= l.b; yy++) for (let x = 0; x < W; x++) { const o = (yy * W + x) * 4; if (dist([d[o], d[o + 1], d[o + 2]], zona) > 120) { if (x < a) a = x; if (x > b) b = x; } }
+      const h = l.b - l.t + 1, pad = Math.max(2, Math.round(h * .45));
+      return prende([x0 + a - pad, top + l.t - pad, b - a + 1 + pad * 2, h + pad * 2], [p.x, p.y, p.w, p.h]);
+    }).filter(r => r[2] > 6 && r[3] > 4);
+  }
   /* corrige palavras lidas com o vocabulário do próprio encarte (marcas e nomes se repetem: "Caroto" -> "Garoto") */
   function lev(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1; let p = Array.from({ length: b.length + 1 }, (_, i) => i);
