@@ -642,9 +642,12 @@ function nota(A, B) {
 }
 function casarPrecos(prods, linhas) {
   const T = linhas.map(l => tokens(l.nome));
+  /* cada linha da planilha serve a um produto só: liga primeiro os pares mais parecidos */
+  const pares = []; prods.forEach((p, i) => { const A = tokens(p.nome); T.forEach((B, j) => { const v = nota(A, B); if (v >= .3) pares.push([v, i, j]); }); });
+  pares.sort((a, b) => b[0] - a[0]); const liga = {}, usada = new Set();
+  pares.forEach(([v, i, j]) => { if (liga[i] || usada.has(j)) return; liga[i] = [j, v]; usada.add(j); });
   return prods.map((p, i) => {
-    const A = tokens(p.nome); let best = -1, bs = 0;
-    T.forEach((B, j) => { const v = nota(A, B); if (v > bs) { bs = v; best = j; } });
+    const best = liga[i] ? liga[i][0] : -1, bs = liga[i] ? liga[i][1] : 0;
     const l = best >= 0 ? linhas[best] : null, novo = l ? l.preco : 0, igual = l && Math.abs(novo - (+p.preco || 0)) < .005;
     const st = !l || bs < .4 ? "nao" : igual ? "igual" : bs >= .6 ? "alt" : "dup";
     return { i, ri: best, nota: bs, novo, st, sel: st == "alt" };
