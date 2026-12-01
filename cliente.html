@@ -682,6 +682,16 @@ async function aplicarPaginas(ordem, trocas) {
     const tmp = P.map(p => ({ x: p.x, y: p.y, w: p.w, h: p.h, ap: area[p.id] && area[p.id].ap, at: area[p.id] && area[p.id].at, ref: p })), du = c.toDataURL("image/webp", .9);
     await lerCores(du, tmp); if (window.BFAreas) { try { await BFAreas.coresNasAreas(du, tmp); } catch (x) { } }
     tmp.forEach(t => { if (t._cb) { t.ref.cb = t._cb; t.ref.ct = t._ct; t.ref.cf = t._cf; } });
+    /* lê de novo cada produto da página nova: nome, preço, embalagem e unidade */
+    if (window.BFAreas) { try {
+      const lido = await BFAreas.lerTextos(c, P.map(p => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, ap: area[p.id] && area[p.id].ap, at: area[p.id] && area[p.id].at })), (i, n) => toast(`Lendo os produtos da página nova${tot > 1 ? " " + k : ""}: ${i} de ${n}…`));
+      lido.forEach(l => { const p = P.find(q => q.id == l.id); if (!p) return; const t = document.createElement("canvas"), s = Math.min(1, 110 / p.w); t.width = Math.round(p.w * s); t.height = Math.round(p.h * s); t.getContext("2d").drawImage(c, p.x, p.y, p.w, p.h, 0, 0, t.width, t.height); LEIT.push({ ...l, pg: o, th: t.toDataURL("image/jpeg", .82) }); });
+    } catch (x) { } }
+  }
+  /* conferência: o que foi lido nas páginas novas, antes de aplicar */
+  if (LEIT.length) {
+    const ok = await revisarLeitura(LEIT);
+    ok.forEach(a => { const p = EVS.r.prod.find(q => q.id == a.id), q = PR.find(x => x.id == a.id); ["nome", "preco", "emb", "un"].forEach(k => { if (a[k] === undefined) return; if (p) p[k] = a[k]; if (q) q[k] = a[k]; }); });
   }
   /* 2. nova ordem: renumera as imagens das páginas, a lista de páginas e a página de cada produto */
   Object.keys(img).forEach(kk => { if (!/^img\/paginas\/pagina-\d+\.webp$/.test(kk)) novaImg[kk] = img[kk]; });
