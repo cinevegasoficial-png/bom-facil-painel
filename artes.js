@@ -85,6 +85,8 @@
 .bfa-sug{grid-column:2/-1;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--m);padding:8px 10px;border-radius:10px;background:var(--c2)}.bfa-sug b{color:var(--t)}
 .bfa-flt{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.bfa-flt button{border:1px solid var(--l);background:var(--c);color:var(--m);font-weight:700;font-size:13px;padding:7px 12px;border-radius:20px;cursor:pointer}.bfa-flt button.on{color:#111;background:var(--y);border-color:var(--y)}
 .bfa-drop{display:block;width:100%;padding:34px 18px;border:1.5px dashed var(--l);border-radius:18px;background:var(--c);color:var(--t);text-align:center;font-weight:800;cursor:pointer}.bfa-drop small{display:block;color:var(--m);font-weight:600;margin-top:6px}
+.bfa-opc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;text-align:left;margin:4px 0 14px}.bfa-opc>div{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px;border-radius:16px;border:1px solid var(--l);background:var(--c2)}.bfa-opc>div.on{border-color:rgba(255,198,0,.5);background:linear-gradient(160deg,rgba(255,198,0,.08),transparent 60%),var(--c2)}.bfa-opc b{font-size:15px}.bfa-opc small{color:var(--m);font-size:12.5px;line-height:1.45}
+.bfa-txt{padding:14px;border:1px solid var(--l);border-radius:16px;background:var(--c);margin-bottom:12px}.bfa-txt h4{margin:0 0 10px;font-size:14px}.bfa-txt label{display:block;font-size:12px;color:var(--m);font-weight:700;margin-top:8px}.bfa-txt .in{margin:4px 0 0;padding:9px 10px;font-size:15px}
 .bfa-ban{padding:12px 14px;border-radius:14px;margin-bottom:14px;font-size:13.5px;border:1px solid rgba(255,198,0,.35);background:rgba(255,198,0,.07)}`;
   let cssOk = false;
   function estilos() {
@@ -147,7 +149,9 @@
   function rrect(g, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   const mudouNome = p => (p.nome || "") !== ((p.o && p.o.nome) || "");
   const mudouPreco = p => Math.abs((+p.preco || 0) - (+(p.o && p.o.preco) || 0)) > .004 || (p.un || "") !== ((p.o && p.o.un) || "");
-  const mudou = p => mudouNome(p) || mudouPreco(p) || p.esg;
+  const mudouEmb = p => (p.emb || "") !== ((p.o && p.o.emb) || "");
+  const mudou = p => mudouNome(p) || mudouPreco(p) || p.esg || (!!(p.ref && p.ref.q) && mudouEmb(p));
+  const txtMudou = t => (t.v || "") !== (t.o || "");
   function quebra(g, txt, larg) {
     const ws = String(txt).split(/\s+/).filter(Boolean), L = []; let cur = "";
     ws.forEach(w => { const t = cur ? cur + " " + w : w; if (cur && g.measureText(t).width > larg) { L.push(cur); cur = w; } else cur = t; }); if (cur) L.push(cur); return L;
@@ -394,8 +398,9 @@
     const bx = document.querySelector(`.bfa-bx[data-v="${CSS.escape(p.id)}"]`); if (bx) { bx.classList.toggle("esg", !!p.esg); bx.classList.toggle("mud", S.ar.ok && mudou(p)); }
   }
   function textoStatus() {
-    const n = todos().filter(o => mudou(o.p)).length;
+    const n = todos().filter(o => mudou(o.p)).length, nt = (S.ar.txt || []).filter(txtMudou).length;
     if (S.sujo) return "Salvando…";
+    if (nt && !n) return `${nt} texto${nt == 1 ? "" : "s"} alterado${nt == 1 ? "" : "s"} · toque em Gerar artes`;
     if (!n) return S.ar.ger && S.ar.ger.length ? "Artes geradas · baixe na galeria" : "Nenhuma alteração ainda";
     return `${n} produto${n == 1 ? "" : "s"} alterado${n == 1 ? "" : "s"} · toque em Gerar artes`;
   }
@@ -406,11 +411,13 @@
     const head = `<div class="bfa-hd"><button class="bfa-x" data-b="fechar" aria-label="Fechar">${IC.back}</button><div style="min-width:0;flex:1"><h2>${esc(e.nome || "Artes")}</h2><small>Alterar valores e nomes das artes</small></div></div>`;
     let corpo = "", pe = "";
     if (ro) corpo += `<div class="bfa-ban">Edição bloqueada: a mensalidade está com mais de 15 dias de atraso.</div>`;
-    if (!arts().length) corpo += `<div class="bfa-hero"><div class="ic">${IC.scan}</div><h3>Ainda não há artes</h3><p>Quando as artes deste encarte forem enviadas, você poderá alterar os valores e nomes por aqui.</p></div>`;
-    else if (sit == "inicio" || sit == "trocou") corpo += `<div class="bfa-hero"><div class="ic">${IC.scan}</div><h3>${sit == "trocou" ? "As artes foram trocadas" : "Vamos ler as suas artes"}</h3>
-      <p>${sit == "trocou" ? "Este encarte recebeu artes novas. Leia de novo para alterar os valores nelas." : "O sistema encontra cada produto nas artes e lê o nome, o preço e a embalagem. Depois é só conferir e começar a alterar."}</p>
-      <div class="bfa-steps"><div><b>1. Leitura</b>Acha os blocos e lê os textos de cada produto.</div><div><b>2. Conferência</b>Você corrige o que precisar e ajusta os blocos.</div><div><b>3. Alterar</b>Edite ou suba a planilha e gere as artes novas.</div></div>
-      <button class="b" data-b="ler"${ro ? " disabled" : ""}>${IC.scan}Ler as ${arts().length} arte${arts().length == 1 ? "" : "s"}</button><div class="bfa-hint">Leva alguns segundos por arte. Nada é enviado para fora: a leitura roda no seu navegador.</div></div>`;
+    const htmls = (e.arquivos || []).filter(f => /html/i.test(f.tipo || "") || /\.html?$/i.test(f.nome || ""));
+    if (!S.ar.base.length || sit == "inicio" || sit == "trocou") corpo += `<div class="bfa-hero"><div class="ic">${IC.scan}</div><h3>${sit == "trocou" ? "As artes foram trocadas" : "Vamos preparar as suas artes"}</h3>
+      <p>${sit == "trocou" ? "Este encarte recebeu artes novas. Prepare de novo para alterar os valores nelas." : "Escolha como as artes chegam. Depois é só editar ou subir a planilha e gerar as artes novas."}</p>
+      <div class="bfa-opc"><div class="on"><span class="bfa-tag md">Recomendado</span><b>HTML editável</b><small>O arquivo da arte em HTML. Nomes e preços são lidos exatos, sem erro de leitura, e as artes novas saem no próprio design.</small>
+        <button class="b" data-b="html"${ro ? " disabled" : ""}>${IC.up}Subir o HTML</button>${htmls.map(f => `<button class="b g sm" data-b="htmlarq" data-v="${esc(f.id)}"${ro ? " disabled" : ""}>Usar ${esc(f.nome || "o HTML deste encarte")}</button>`).join("")}</div>
+      ${arts().length ? `<div><b>Imagens</b><small>Lê as ${arts().length} arte${arts().length == 1 ? "" : "s"} em imagem: acha os produtos e lê os textos. Precisa conferir a leitura.</small><button class="b g" data-b="ler"${ro ? " disabled" : ""}>${IC.scan}Ler as imagens</button></div>` : ""}</div>
+      <div class="bfa-hint">Tudo roda no seu navegador.</div></div>`;
     else {
       const conf = sit == "conf";
       if (S.i >= S.ar.base.length) S.i = 0;
@@ -437,7 +444,9 @@
       <div class="bfa-row" style="margin-top:2px"><b style="font-size:12px;color:var(--m)">#${k + 1}</b>${conf ? (dv.nome || dv.preco ? `<span class="bfa-tag dv">confira</span>` : "") : `<label class="ck bfa-esg"><input type="checkbox" data-p="${esc(p.id)}" data-k="esg"${p.esg ? " checked" : ""}${ro ? " disabled" : ""}>Esgotado</label>${mudouNome(p) || mudouPreco(p) ? `<span class="bfa-tag md">alterado</span>` : ""}${!p.at && mudouNome(p) ? `<span class="bfa-tag dv">sem área do nome</span>` : ""}`}<span class="bfa-sp"></span>${!conf && (mudouNome(p) || mudouPreco(p)) ? `<button class="b g sm" data-b="desfaz" data-v="${esc(p.id)}"${ro ? " disabled" : ""}>${IC.undo}Original</button>` : ""}</div></div></div>`; }).join("") || `<div class="bfa-hint">Nenhum produto nesta arte. Use <b>Desenhar bloco</b> para marcar os produtos.</div>`;
     const tools = conf ? `<div class="bfa-tools"><button class="b g sm" data-b="dw"${ro ? " disabled" : ""}>${IC.pen}${S.dw ? "Cancelar desenho" : "Desenhar bloco"}</button>${S.sel ? `<button class="b g sm" data-b="apaga"${ro ? " disabled" : ""}>${IC.del}Apagar bloco</button><button class="b g sm" data-b="relebloco"${ro ? " disabled" : ""}>${IC.scan}Ler este bloco de novo</button>` : ""}</div><div class="bfa-hint">${S.dw ? "Arraste na arte para marcar o produto inteiro (foto, nome e preço)." : "Toque num bloco para achar o produto na lista."}</div>`
       : `<div class="bfa-hint">Verde = alterado. Toque num bloco para achar o produto. Só o que mudou é redesenhado, no mesmo lugar e nas cores da arte.</div>`;
-    return seletor + `<div class="bfa-g"><div class="bfa-pv"><div class="bfa-cv${S.dw ? " dw" : ""}" id="bfacv" style="aspect-ratio:${b.w}/${b.h};background-image:url(${src})">${caixas}</div>${tools}</div><div class="bfa-l">${lista}</div></div>`;
+    const tx = !conf && S.ar.html ? (S.ar.txt || []).map((t, i) => ({ t, i })).filter(o => o.t.m == b.m) : [];
+    const textos = tx.length ? `<div class="bfa-txt"><h4>Textos da arte</h4>${tx.map(({ t, i }) => `<label>${esc(t.label)}${txtMudou(t) ? ` <span class="bfa-tag md">alterado</span>` : ""}</label><input class="in" data-t="${i}" value="${esc(t.v)}"${ro ? " disabled" : ""}>`).join("")}</div>` : "";
+    return seletor + `<div class="bfa-g"><div class="bfa-pv"><div class="bfa-cv${S.dw ? " dw" : ""}" id="bfacv" style="aspect-ratio:${b.w}/${b.h};background-image:url(${src})">${caixas}</div>${tools}</div><div class="bfa-l">${textos}${lista}</div></div>`;
   }
   function telaPlanilha() {
     const P = S.prc;
@@ -542,7 +551,87 @@
     } catch (x) { S.prc = null; toast(x.message || "Não consegui ler a planilha"); }
     desenha();
   }
+  /* ===== HTML editável: importar e gerar ===== */
+  const daUrl = u => fetch(u).then(r => r.blob());
+  async function paraWebp(dataUrl) {
+    const im = await carregaImg(dataUrl), c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0);
+    return { c, blob: await new Promise(ok => c.toBlob(ok, "image/webp", .93)) };
+  }
+  async function textoHtml() {
+    if (S.htmlTxt && S.htmlTxt.id == S.ar.html) return S.htmlTxt.t;
+    const t = await (await fetch(S.cfg.furl(S.ar.html))).text(); S.htmlTxt = { id: S.ar.html, t }; return t;
+  }
+  async function importarHtml(fonte) {
+    try {
+      ocupado("Abrindo o HTML…", "Lendo os modelos e os produtos");
+      let html, hid, nomeArq;
+      if (typeof fonte == "string") { hid = fonte; const f0 = (S.e.arquivos || []).find(f => f.id == fonte); nomeArq = f0 && f0.nome; html = await (await fetch(S.cfg.furl(fonte))).text(); }
+      else { html = await fonte.text(); nomeArq = fonte.name; ocupado("Enviando o HTML…"); hid = (await S.cfg.subir(new File([html], fonte.name || "arte.html", { type: "text/html" }))).id; }
+      if (!/contenteditable|data-modelo/i.test(html)) throw { message: "Esse HTML não tem áreas editáveis (contenteditable). Use o HTML editável da arte" };
+      ocupado("Lendo o HTML…", "Achando os modelos e os produtos pela posição na arte");
+      const res = await comHtml(html, async fala => {
+        const an = (await fala({ bf: "analisar" })).r;
+        if (!an.prods.length) throw { message: "Não achei preços editáveis nesse HTML" };
+        const imgs = [];
+        for (let i = 0; i < an.modelos.length; i++) { ocupado("Preparando as artes…", `Modelo ${i + 1} de ${an.modelos.length}`, i / an.modelos.length); imgs.push(await fala({ bf: "render", m: i, mods: {} })); }
+        return { an, imgs };
+      });
+      const { an, imgs } = res, base = [], novos = [];
+      for (let i = 0; i < an.modelos.length; i++) {
+        ocupado("Salvando as artes…", `Modelo ${i + 1} de ${an.modelos.length}`, i / an.modelos.length);
+        const { c, blob } = await paraWebp(imgs[i].url), M = an.modelos[i];
+        const nome = String(M.nome || `arte-${i + 1}`).replace(/[^\wÀ-ú -]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + ".webp";
+        const up = await S.cfg.subir(new File([blob], nome, { type: "image/webp" }));
+        novos.push({ id: up.id, nome, tipo: "image/webp", tam: blob.size });
+        const k = c.width / (M.w || c.width);
+        const prods = an.prods.filter(p => p.m == i).map((p, j) => { const sc = a => a ? a.map(v => Math.round(v * k)) : null;
+          return { id: `h${i}-${j}`, x: Math.round(p.x * k), y: Math.round(p.y * k), w: Math.round(p.w * k), h: Math.round(p.h * k), ap: sc(p.ap), at: sc(p.at), nome: p.nome, emb: p.emb, preco: +p.preco || 0, un: p.un, esg: false, cb: "", ct: "", cf: "", ref: p.ref, o: { nome: p.nome, emb: p.emb, preco: +p.preco || 0, un: p.un } }; });
+        base.push({ id: up.id, w: c.width, h: c.height, m: i, prods });
+      }
+      /* as artes para baixar passam a ser os modelos do HTML (outros arquivos, como PDF, continuam) */
+      const arquivos = novos.concat((S.e.arquivos || []).filter(f => !isImg(f)));
+      S.ar = { html: hid, base, txt: an.txt.map(t => ({ ...t, o: t.v })), orig: clone(arquivos), ger: [], gerado: 0, ok: true }; S.i = 0; S.sel = null; S.aba = "prod"; S.htmlTxt = { id: hid, t: html };
+      ocupado("Salvando…", "", 1); await salvar({ arquivos });
+      const n = base.reduce((a, b) => a + b.prods.length, 0);
+      toast(`${an.modelos.length} arte${an.modelos.length > 1 ? "s" : ""} e ${n} produtos lidos do HTML ✓ Confira a lista e comece a alterar`);
+    } catch (x) { toast(x.message || "Não consegui ler esse HTML"); }
+    ocupado(null); desenha();
+  }
+  async function gerarHtml() {
+    const orig = S.ar.orig || [], novos = [], ger = [];
+    const muda = b => b.prods.some(mudou) || (S.ar.txt || []).some(t => t.m == b.m && txtMudou(t));
+    const alvo = S.ar.base.map((b, i) => muda(b) ? i : -1).filter(i => i >= 0);
+    if (!alvo.length) return { arquivos: clone(orig), ger: S.ar.base.map(b => b.id), n: 0 };
+    const html = await textoHtml();
+    const imgs = await comHtml(html, async fala => {
+      const R = {};
+      for (let k = 0; k < alvo.length; k++) {
+        const b = S.ar.base[alvo[k]]; ocupado("Gerando as artes…", `Arte ${k + 1} de ${alvo.length}`, k / alvo.length);
+        const prods = b.prods.filter(p => mudouNome(p) || mudouPreco(p) || mudouEmb(p)).map(p => ({ ref: p.ref, nome: mudouNome(p) ? p.nome : null, preco: mudouPreco(p) ? +p.preco : null, un: (p.un || "") !== (p.o.un || "") ? p.un : null, emb: mudouEmb(p) ? p.emb : null }));
+        const txt = (S.ar.txt || []).filter(t => t.m == b.m && txtMudou(t)).map(t => ({ path: t.path, v: t.v }));
+        R[alvo[k]] = await fala({ bf: "render", m: b.m, mods: { prods, txt } });
+      }
+      return R;
+    });
+    for (const i of alvo) {
+      const b = S.ar.base[i], { c } = await paraWebp(imgs[i].url), g = c.getContext("2d");
+      const k = c.width / b.w; const copia = document.createElement("canvas"); copia.width = c.width; copia.height = c.height; copia.getContext("2d").drawImage(c, 0, 0);
+      b.prods.forEach(p => { if (p.esg) desenharEsgotado(g, copia, { ...p, x: p.x * k, y: p.y * k, w: p.w * k, h: p.h * k, cb: p.cb || "#f58a00" }); });
+      const bl = await new Promise(ok => c.toBlob(ok, "image/webp", .93)), f0 = orig.find(f => f.id == b.id) || { nome: `arte-${i + 1}.webp` };
+      const up = await S.cfg.subir(new File([bl], f0.nome || `arte-${i + 1}.webp`, { type: "image/webp" }));
+      novos[i] = { id: up.id, nome: f0.nome || `arte-${i + 1}.webp`, tipo: "image/webp", tam: bl.size };
+    }
+    const arquivos = orig.map(f => { const i = S.ar.base.findIndex(b => b.id == f.id); return i >= 0 && novos[i] ? novos[i] : f; });
+    return { arquivos, ger: S.ar.base.map((b, i) => novos[i] ? novos[i].id : b.id), n: novos.filter(Boolean).length };
+  }
   async function gerar() {
+    if (S.ar.html) {
+      if (S.sujo) await salvar();
+      try { const r = await gerarHtml(); S.ar.ger = r.ger; S.ar.gerado = Date.now(); ocupado("Salvando…", "", 1); await salvar({ arquivos: r.arquivos });
+        toast(r.n ? `${r.n} arte${r.n > 1 ? "s" : ""} gerada${r.n > 1 ? "s" : ""} ✓ Já estão prontas para baixar` : "Nenhuma alteração: as artes continuam as originais"); }
+      catch (x) { toast(x.message || "Não consegui gerar as artes"); }
+      ocupado(null); desenha(); return;
+    }
     if (S.sujo) await salvar();
     const at = S.e.arquivos || [], orig = S.ar.orig && S.ar.orig.length ? S.ar.orig : at, novos = [], ger = [];
     try {
