@@ -203,13 +203,21 @@
     /* apaga a tinta ligada à borda (canto arredondado da faixa, fundo de fora) */
     const pilha = []; for (let x = 0; x < W; x++) { pilha.push(x, (H - 1) * W + x); } for (let y = 0; y < H; y++) { pilha.push(y * W, y * W + W - 1); }
     while (pilha.length) { const k = pilha.pop(); if (!ink[k]) continue; ink[k] = 0; const x = k % W, y = (k / W) | 0; if (x > 0) pilha.push(k - 1); if (x < W - 1) pilha.push(k + 1); if (y > 0) pilha.push(k - W); if (y < H - 1) pilha.push(k + W); }
-    /* figuras: faixas de colunas com tinta */
-    const F = []; let cur = null;
-    for (let x = 0; x < W; x++) {
-      let t = -1, b = -1; for (let y = 0; y < H; y++) if (ink[y * W + x]) { if (t < 0) t = y; b = y; }
-      if (t >= 0) { if (!cur) { cur = { x0: x, x1: x, t, b }; F.push(cur); } else { cur.x1 = x; cur.t = Math.min(cur.t, t); cur.b = Math.max(cur.b, b); } } else cur = null;
+    /* componentes ligados (cada pedaço de tinta) */
+    const lab = new Int32Array(W * H), C = [];
+    for (let k0 = 0; k0 < W * H; k0++) {
+      if (!ink[k0] || lab[k0]) continue;
+      const id = C.length + 1, cc = { x0: W, x1: 0, t: H, b: 0, n: 0 }, st = [k0]; lab[k0] = id;
+      while (st.length) { const k = st.pop(), x = k % W, y = (k / W) | 0; cc.n++; if (x < cc.x0) cc.x0 = x; if (x > cc.x1) cc.x1 = x; if (y < cc.t) cc.t = y; if (y > cc.b) cc.b = y;
+        for (const v of [x > 0 ? k - 1 : -1, x < W - 1 ? k + 1 : -1, y > 0 ? k - W : -1, y < H - 1 ? k + W : -1]) if (v >= 0 && ink[v] && !lab[v]) { lab[v] = id; st.push(v); } }
+      C.push(cc);
     }
-    const fig = F.filter(f => f.x1 - f.x0 >= 1 && f.b - f.t >= 2); if (!fig.length) return null;
+    /* pedaços de uma mesma figura (os dois pontos de ":", o "$") viram uma figura só: os que se sobrepõem na horizontal */
+    const comps = C.filter(c => c.n >= 6).sort((p, q) => p.x0 - q.x0), fig = [];
+    comps.forEach(c => { const f = fig[fig.length - 1], w = Math.min(c.x1 - c.x0, f ? f.x1 - f.x0 : 0) + 1;
+      if (f && Math.min(c.x1, f.x1) - Math.max(c.x0, f.x0) + 1 > w * .5) { f.x0 = Math.min(f.x0, c.x0); f.x1 = Math.max(f.x1, c.x1); f.t = Math.min(f.t, c.t); f.b = Math.max(f.b, c.b); f.k++; }
+      else fig.push({ x0: c.x0, x1: c.x1, t: c.t, b: c.b, k: 1 }); });
+    if (!fig.length) return null;
     fig.forEach(f => f.h = f.b - f.t + 1);
     const Hm = Math.max(...fig.map(f => f.h)), alta = f => f.h >= Hm * .78;
     /* melhor sequência de figuras altas, aceitando entre elas só figuras baixas na parte de baixo (vírgula/ponto) */
