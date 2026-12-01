@@ -179,6 +179,70 @@
     const m = document.createElement("canvas"); m.width = c.width + 24; m.height = c.height + 24; const mg = m.getContext("2d"); mg.fillStyle = "#fff"; mg.fillRect(0, 0, m.width, m.height); mg.drawImage(c, 12, 12);
     return m;
   }
+  /* separa o número do preço pela forma: binariza a área, apaga o que encosta na borda (cantos da faixa),
+     acha as figuras (colunas com tinta) e fica com a sequência das mais altas (os dígitos); "R$" e "CX" são menores.
+     A vírgula é a figura baixinha entre os dígitos: os dígitos depois dela são os centavos. */
+  function numeroPorForma(fonte, r, corte) {
+    const s = Math.min(8, Math.max(1, 120 / Math.max(1, r[3]))), W = Math.max(1, Math.round(r[2] * s)), H = Math.max(1, Math.round(r[3] * s));
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(fonte, r[0], r[1], r[2], r[3], 0, 0, W, H);
+    const a = g.getImageData(0, 0, W, H).data, borda = [];
+    for (let x = 0; x < W; x += 2) { borda.push([a[x * 4], a[x * 4 + 1], a[x * 4 + 2]]); const o = ((H - 1) * W + x) * 4; borda.push([a[o], a[o + 1], a[o + 2]]); }
+    for (let y = 0; y < H; y += 2) { let o = y * W * 4; borda.push([a[o], a[o + 1], a[o + 2]]); o += (W - 1) * 4; borda.push([a[o], a[o + 1], a[o + 2]]); }
+    const bg = moda(borda), ink = new Uint8Array(W * H);
+    for (let i = 0, j = 0; i < a.length; i += 4, j++) ink[j] = dist([a[i], a[i + 1], a[i + 2]], bg) > corte ? 1 : 0;
+    /* apaga a tinta ligada à borda (canto arredondado da faixa, fundo de fora) */
+    const pilha = []; for (let x = 0; x < W; x++) { pilha.push(x, (H - 1) * W + x); } for (let y = 0; y < H; y++) { pilha.push(y * W, y * W + W - 1); }
+    while (pilha.length) { const k = pilha.pop(); if (!ink[k]) continue; ink[k] = 0; const x = k % W, y = (k / W) | 0; if (x > 0) pilha.push(k - 1); if (x < W - 1) pilha.push(k + 1); if (y > 0) pilha.push(k - W); if (y < H - 1) pilha.push(k + W); }
+    /* figuras: faixas de colunas com tinta */
+    const F = []; let cur = null;
+    for (let x = 0; x < W; x++) {
+      let t = -1, b = -1; for (let y = 0; y < H; y++) if (ink[y * W + x]) { if (t < 0) t = y; b = y; }
+      if (t >= 0) { if (!cur) { cur = { x0: x, x1: x, t, b }; F.push(cur); } else { cur.x1 = x; cur.t = Math.min(cur.t, t); cur.b = Math.max(cur.b, b); } } else cur = null;
+    }
+    const fig = F.filter(f => f.x1 - f.x0 >= 1 && f.b - f.t >= 2); if (!fig.length) return null;
+    fig.forEach(f => f.h = f.b - f.t + 1);
+    const Hm = Math.max(...fig.map(f => f.h)), alta = f => f.h >= Hm * .78;
+    /* melhor sequência de figuras altas, aceitando entre elas só figuras baixas na parte de baixo (vírgula/ponto) */
+    let best = null;
+    for (let i = 0; i < fig.length; i++) {
+      if (!alta(fig[i])) continue; const seq = [fig[i]];
+      for (let j = i + 1; j < fig.length; j++) {
+        const f = fig[j], ult = seq[seq.length - 1], gap = f.x0 - ult.x1;
+        if (gap > Hm * .55) break;
+        if (alta(f)) seq.push(f);
+        else if (f.h < Hm * .45 && f.t > fig[i].t + Hm * .45) seq.push(f); /* vírgula */
+        else break;
+      }
+      while (seq.length && !alta(seq[seq.length - 1])) seq.pop();
+      const n = seq.filter(alta).length; if (!best || n > best.filter(alta).length) best = seq;
+    }
+    if (!best) return null;
+    const dig = best.filter(alta), sep = best.map((f, i) => !alta(f) ? i : -1).filter(i => i >= 0);
+    const cents = sep.length ? best.slice(sep[sep.length - 1] + 1).filter(alta).length : 0;
+    /* imagem só do número, preto no branco, com margem */
+    const x0 = Math.max(0, best[0].x0 - 4), x1 = Math.min(W - 1, best[best.length - 1].x1 + 4), t0 = Math.max(0, Math.min(...best.map(f => f.t)) - 4), b0 = Math.min(H - 1, Math.max(...best.map(f => f.b)) + 4);
+    const m = document.createElement("canvas"), M = 24; m.width = x1 - x0 + 1 + M * 2; m.height = b0 - t0 + 1 + M * 2;
+    const mg = m.getContext("2d"), im = mg.createImageData(m.width, m.height), d = im.data; d.fill(255);
+    for (let y = t0; y <= b0; y++) for (let x = x0; x <= x1; x++) if (ink[y * W + x]) { const o = ((y - t0 + M) * m.width + (x - x0 + M)) * 4; d[o] = d[o + 1] = d[o + 2] = 0; }
+    mg.putImageData(im, 0, 0);
+    return { img: m, nDig: dig.length, cents };
+  }
+  /* lê o número separado: os dígitos lidos têm que bater com as figuras; a vírgula vem da forma */
+  async function lerNumeroForma(w, modo, fonte, area, corte) {
+    const f = numeroPorForma(fonte, area, corte); if (!f || f.nDig < 2) return null;
+    const out = [];
+    for (const so of [true, false]) {
+      try {
+        await modo("7"); if (so) await w.setParameters({ tessedit_char_whitelist: "0123456789,." });
+        const { data: d } = await w.recognize(f.img);
+        let t = String(d.text || "").replace(/[oO]/g, "0").replace(/[lI|!\]\[]/g, "1").replace(/[sS]/g, "5").replace(/[bB]/g, "8");
+        const dg = t.replace(/\D/g, "");
+        if (dg.length == f.nDig && f.cents == 2) out.push({ v: parseFloat(dg.slice(0, -2) + "." + dg.slice(-2)), forte: true, forma: true, conf: +d.confidence || 0 });
+        else { const p = precoDe(t)[0]; if (p) out.push({ ...p, conf: +d.confidence || 0 }); }
+      } catch (x) { } finally { if (so) { try { await w.setParameters({ tessedit_char_whitelist: "" }); } catch (x) { } } }
+    }
+    return out;
+  }
   /* lê de novo só o que mudou em cada bloco (página trocada): prods trazem { precisa: { preco, nome, emb } } */
   async function lerTextos(fonte, prods, aviso) {
     await carrega(TESS); if (!detectarAreas.w) detectarAreas.w = await Tesseract.createWorker("por");
