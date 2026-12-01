@@ -207,6 +207,140 @@
     return c;
   }
 
+  /* ===== HTML editável (artes feitas em HTML, com áreas contenteditable) =====
+     O HTML roda isolado num iframe sem acesso ao painel (sandbox, sem mesma origem). Este "motor" é posto dentro dele:
+     acha os modelos (artes) e os produtos pela POSIÇÃO na arte (nome acima do preço, quantidade ao lado), troca os textos
+     e devolve a imagem de cada modelo. Funciona com qualquer design: não precisa de blocos. */
+  function MOTOR() {
+    var raiz = function () { return document.body; };
+    function caminho(el, top) { var p = []; while (el && el !== top) { var par = el.parentElement; if (!par) return null; p.unshift(Array.prototype.indexOf.call(par.children, el)); el = par; } return p.join("/"); }
+    function pega(top, p) { if (p == null || p === "") return null; var el = top; String(p).split("/").forEach(function (i) { el = el && el.children[+i]; }); return el || null; }
+    function rc(el, M) { var a = el.getBoundingClientRect(), b = M.getBoundingClientRect(), k = M.offsetWidth / (b.width || 1); return { x: (a.left - b.left) * k, y: (a.top - b.top) * k, w: a.width * k, h: a.height * k }; }
+    function une(L) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; L.forEach(function (r) { if (!r) return; x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
+    function sobreX(a, b) { return Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x); }
+    function sobreY(a, b) { return Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); }
+    var txt = function (el) { return String(el.innerText || el.textContent || "").replace(/ /g, " ").trim(); };
+    /* modelos: caixas com tamanho de arte (9:16, 4:5, 1:1, 3:4, 2:3) que têm texto editável; ou data-modelo */
+    function modelos() {
+      var M = Array.prototype.slice.call(document.querySelectorAll("[data-modelo]"));
+      if (!M.length) {
+        var ed = document.querySelectorAll("[contenteditable]"), cand = [];
+        document.querySelectorAll("body *").forEach(function (el) {
+          var w = el.offsetWidth, h = el.offsetHeight; if (w < 300 || h < 300) return; var r = w / h;
+          if (![9 / 16, 4 / 5, 1, 3 / 4, 2 / 3, 16 / 9].some(function (v) { return Math.abs(r - v) / v < .03; })) return;
+          for (var i = 0; i < ed.length; i++) if (el.contains(ed[i])) { cand.push(el); return; }
+        });
+        M = cand.filter(function (el) { return !cand.some(function (o) { return o !== el && o.contains(el); }); });
+        if (!M.length && ed.length) { var a = ed[0]; while (a && a !== document.body && !Array.prototype.every.call(ed, function (e) { return a.contains(e); })) a = a.parentElement; M = [a || document.body]; }
+      }
+      return M;
+    }
+    var RX = { cent: /^[,.]\s?\d{2}$/, int: /^\d{1,5}$/, full: /^(r\$\s*:?\s*)?\d{1,3}(\.\d{3})*[,.]\d{2}$/i, qtd: /^\d{1,4}\s*[a-z]{0,4}$/i, un: /^(cx|fd|un|und|pct|kg|dp|lt|sc|pc)$/i };
+    function analisar() {
+      var out = { modelos: [], prods: [], txt: [] };
+      modelos().forEach(function (M, mi) {
+        var W = M.offsetWidth, H = M.offsetHeight, top = M;
+        out.modelos.push({ w: W, h: H, path: caminho(M, raiz()), nome: M.getAttribute("data-modelo") || M.id || ("Arte " + (mi + 1)) });
+        var E = Array.prototype.slice.call(M.querySelectorAll("[contenteditable]")).filter(function (el) { return !el.parentElement.closest("[contenteditable]") && el.offsetWidth; })
+          .map(function (el) { return { el: el, t: txt(el), r: rc(el, M) }; });
+        var ints = E.filter(function (e) { return RX.int.test(e.t); }), cents = E.filter(function (e) { return RX.cent.test(e.t); }), usados = new Set(), grupos = [];
+        /* preço em duas partes: inteiro + centavos logo à direita */
+        ints.forEach(function (a) {
+          var b = null, best = 1e9;
+          cents.forEach(function (c) { if (usados.has(c)) return; var gap = c.r.x - (a.r.x + a.r.w); if (gap > -a.r.h * .3 && gap < a.r.h * .8 && sobreY(a.r, c.r) > 0) { if (gap < best) { best = gap; b = c; } } });
+          if (b) { usados.add(a); usados.add(b); grupos.push({ pi: a, pc: b, r: une([a.r, b.r]) }); }
+        });
+        E.forEach(function (e) { if (!usados.has(e) && RX.full.test(e.t)) { usados.add(e); grupos.push({ pf: e, r: e.r }); } });
+        /* unidade do preço (CX, FD…): texto curto perto do preço, editável ou não */
+        var todos = Array.prototype.slice.call(M.querySelectorAll("*")).filter(function (el) { return !el.children.length || el.children.length == 1 && el.children[0].tagName == "SMALL"; });
+        grupos.forEach(function (g) {
+          var cx = { x: g.r.x - g.r.h * .2, y: g.r.y - g.r.h * .3, w: g.r.w + g.r.h * 1.6, h: g.r.h * 1.6 };
+          var u = todos.find(function (el) { var t = txt(el); if (!RX.un.test(t)) return false; var r = rc(el, M); return sobreX(r, cx) > 0 && sobreY(r, cx) > 0; });
+          if (u) { g.u = u; g.ur = rc(u, M); }
+          var c = g.pi ? g.pi.el.parentElement : g.pf.el.parentElement; g.caixa = rc(c, M);
+        });
+        /* nomes e quantidades: ligados ao preço mais próximo na mesma coluna */
+        var resto = E.filter(function (e) { return !usados.has(e); });
+        var qtds = resto.filter(function (e) { return RX.qtd.test(e.t) && /\d/.test(e.t); }), nomes = resto.filter(function (e) { return qtds.indexOf(e) < 0 && (e.t.match(/[a-zà-ú]/gi) || []).length >= 4; });
+        var liga = function (L, custo) { var pares = []; L.forEach(function (e, i) { grupos.forEach(function (g, j) { var v = custo(e, g); if (v != null) pares.push([v, i, j]); }); }); pares.sort(function (a, b) { return a[0] - b[0]; }); var A = {}, B = {}; pares.forEach(function (p) { if (A[p[1]] != null || B[p[2]] != null) return; A[p[1]] = p[2]; B[p[2]] = p[1]; }); return B; };
+        var nomeDe = liga(nomes, function (e, g) { var ov = sobreX(e.r, g.caixa); if (ov < Math.min(e.r.w, g.caixa.w) * .3) return null; var dy = g.caixa.y - (e.r.y + e.r.h); return dy >= -e.r.h * .5 ? dy : (e.r.y - (g.caixa.y + g.caixa.h)) * 1.6 + 400; });
+        var qtdDe = liga(qtds, function (e, g) { var ov = sobreX(e.r, g.caixa); if (ov < Math.min(e.r.w, g.caixa.w) * .2) return null; return Math.abs((e.r.y + e.r.h / 2) - (g.caixa.y + g.caixa.h / 2)); });
+        /* fundo do produto (cartão) para o esgotado: elemento sem texto que contém o produto inteiro */
+        var fundos = Array.prototype.slice.call(M.querySelectorAll("*")).filter(function (el) { return !txt(el) && el.offsetWidth > 40 && el.tagName != "IMG" && el.tagName != "svg"; }).map(function (el) { return { el: el, r: rc(el, M) }; });
+        grupos.forEach(function (g, j) {
+          var n = nomeDe[j] != null ? nomes[nomeDe[j]] : null, q = qtdDe[j] != null ? qtds[qtdDe[j]] : null;
+          var u0 = une([g.caixa, n && n.r, q && q.r]);
+          var f = fundos.filter(function (o) { var r = o.r; return r.x <= u0.x + 4 && r.y <= u0.y + 4 && r.x + r.w >= u0.x + u0.w - 4 && r.y + r.h >= u0.y + u0.h - 4 && r.w * r.h < u0.w * u0.h * 3 && r.w < W * .9; }).sort(function (a, b) { return a.r.w * a.r.h - b.r.w * b.r.h; })[0];
+          var area = f ? f.r : { x: u0.x - 8, y: u0.y - 8, w: u0.w + 16, h: u0.h + 16 };
+          var ql = q && q.el.closest("[class]") && q.el.closest("[class]").parentElement ? (function () { var par = q.el.parentElement; while (par && par !== M) { var lb = Array.prototype.slice.call(par.children).find(function (c) { return !c.contains(q.el) && /[a-z]/i.test(txt(c)) && txt(c).length <= 8; }); if (lb) return txt(lb); par = par.parentElement; } return ""; })() : "";
+          var preco = g.pi ? parseFloat((g.pi.t + "." + g.pc.t.replace(/\D/g, ""))) : parseFloat(g.pf.t.replace(/[^\d,.]/g, "").replace(/\.(?=\d{3})/g, "").replace(",", "."));
+          out.prods.push({ m: mi, nome: n ? n.t.replace(/\s*\n\s*/g, " ") : "", preco: preco || 0, un: g.u ? txt(g.u).toUpperCase() : "", emb: q ? (ql ? ql + " " : "") + q.t.replace(/(\d)([a-z])/i, "$1 $2") : "",
+            x: Math.round(area.x), y: Math.round(area.y), w: Math.round(area.w), h: Math.round(area.h),
+            ap: [g.r.x, g.r.y, g.r.w, g.r.h].map(Math.round), at: n ? [n.r.x, n.r.y, n.r.w, n.r.h].map(Math.round) : null,
+            ref: { n: n ? caminho(n.el, top) : "", pi: g.pi ? caminho(g.pi.el, top) : "", pc: g.pc ? caminho(g.pc.el, top) : "", pf: g.pf ? caminho(g.pf.el, top) : "", u: g.u ? caminho(g.u, top) : "", q: q ? caminho(q.el, top) : "", ql: ql } });
+          [n, q].forEach(function (x) { if (x) usados.add(x); });
+        });
+        /* os outros textos editáveis da arte (validade, endereço, contato, selo…) */
+        E.filter(function (e) { return !usados.has(e) && e.t; }).forEach(function (e) {
+          var t = e.t, lb = /^\d{1,2}\/\d{1,2}/.test(t) ? "Data da validade" : /v[aá]lid/i.test(t) ? "Título da validade" : /rua|av\.|avenida|cep|bairro/i.test(t) ? "Endereço" : /contato|whats|\(\d{2}\)|link/i.test(t) ? "Contato" : "Texto";
+          out.txt.push({ m: mi, path: caminho(e.el, top), label: lb, v: t });
+        });
+      });
+      return out;
+    }
+    /* aplica as trocas e devolve a imagem do modelo */
+    function cabe(el, w0, h0) { var fs = parseFloat(getComputedStyle(el).fontSize), lh = parseFloat(getComputedStyle(el).lineHeight), k = 1; for (var i = 0; i < 24 && (el.scrollHeight > h0 * 1.06 + 2 || el.scrollWidth > w0 * 1.03 + 2); i++) { k *= .95; el.style.fontSize = fs * k + "px"; if (lh) el.style.lineHeight = lh * k + "px"; } }
+    function poeTexto(el, v) { if (!el) return; var sm = el.querySelector("small"); if (sm && el.firstChild && el.firstChild.nodeType == 3) { var m = String(v).match(/^\s*(\d[\d.,]*)\s*(.*)$/); if (m && (!m[2] || m[2].toUpperCase() == sm.textContent.trim().toUpperCase())) { el.firstChild.nodeValue = m[1]; return; } } el.textContent = v; }
+    function aplicar(M, mods) {
+      (mods.prods || []).forEach(function (p) {
+        var r = p.ref || {};
+        if (p.nome != null) { var n = pega(M, r.n); if (n) { var w0 = n.offsetWidth, h0 = n.offsetHeight; n.textContent = p.nome; cabe(n, w0, h0); } }
+        if (p.preco != null) {
+          var s = (+p.preco).toFixed(2).split("."), int = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+          if (r.pi) { var a = pega(M, r.pi), b = pega(M, r.pc); if (a) a.textContent = int; if (b) b.textContent = "," + s[1]; [a, b].forEach(function (x) { if (x) x.dispatchEvent(new Event("input", { bubbles: true })); }); }
+          else if (r.pf) { var f = pega(M, r.pf); if (f) { f.textContent = f.textContent.replace(/\d{1,3}(\.\d{3})*[,.]\d{2}/, int + "," + s[1]); f.dispatchEvent(new Event("input", { bubbles: true })); } }
+        }
+        if (p.un != null) { var u = pega(M, r.u); if (u) { u.textContent = p.un; u.dispatchEvent(new Event("input", { bubbles: true })); } }
+        if (p.emb != null) { var q = pega(M, r.q); if (q) { var v = String(p.emb); if (r.ql && v.toUpperCase().indexOf(r.ql.toUpperCase()) == 0) v = v.slice(r.ql.length).trim(); poeTexto(q, v.replace(/(\d)\s+([a-z])/i, "$1$2")); q.dispatchEvent(new Event("input", { bubbles: true })); } }
+      });
+      (mods.txt || []).forEach(function (t) { var el = pega(M, t.path); if (el) { var w0 = el.offsetWidth, h0 = el.offsetHeight; el.textContent = t.v; el.dispatchEvent(new Event("input", { bubbles: true })); cabe(el, w0 * 1.15, h0 * 1.1); } });
+    }
+    function carregaH2C() { return new Promise(function (ok, no) { if (window.html2canvas) return ok(); var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+    function pronto() { return Promise.all([document.fonts ? document.fonts.ready : 0, Promise.all(Array.prototype.map.call(document.images, function (i) { return i.complete ? 0 : new Promise(function (ok) { i.onload = i.onerror = ok; }); }))]).then(function () { return new Promise(function (ok) { setTimeout(ok, 350); }); }); }
+    window.addEventListener("message", function (ev) {
+      var d = ev.data || {}; if (!d.bf) return;
+      var responde = function (r) { parent.postMessage(Object.assign({ bfr: d.id }, r), "*"); };
+      pronto().then(function () {
+        if (d.bf == "analisar") return responde({ ok: true, r: analisar() });
+        if (d.bf == "render") {
+          var M = modelos()[d.m]; if (!M) return responde({ erro: "Modelo não encontrado" });
+          document.querySelectorAll("[contenteditable]").forEach(function (e) { e.blur(); });
+          aplicar(M, d.mods || {});
+          return pronto().then(carregaH2C).then(function () { return html2canvas(M, { scale: 1, backgroundColor: null, useCORS: true, logging: false }); })
+            .then(function (c) { responde({ ok: true, url: c.toDataURL("image/png"), w: c.width, h: c.height }); });
+        }
+      }).catch(function (e) { responde({ erro: String(e && e.message || e) }); });
+    });
+    parent.postMessage({ bfpronto: 1 }, "*");
+  }
+  /* abre o HTML isolado e conversa com o motor */
+  function comHtml(html, fn) {
+    return new Promise((ok, no) => {
+      const f = document.createElement("iframe"); f.setAttribute("sandbox", "allow-scripts"); f.setAttribute("aria-hidden", "true");
+      f.style.cssText = "position:fixed;left:-20000px;top:0;width:2400px;height:3000px;border:0;opacity:0;pointer-events:none";
+      const motor = "<script>(" + MOTOR.toString() + ")();<\/script>";
+      const doc = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, () => motor + "</body>") : html + motor;
+      let n = 0; const esp = {};
+      const fala = (msg) => new Promise((ok2, no2) => { const id = ++n; esp[id] = { ok2, no2 }; f.contentWindow.postMessage(Object.assign({ id }, msg), "*"); setTimeout(() => { if (esp[id]) { delete esp[id]; no2({ message: "O HTML demorou demais para responder" }); } }, 60000); });
+      const ouve = ev => { if (ev.source !== f.contentWindow) return; const d = ev.data || {};
+        if (d.bfpronto) { Promise.resolve(fn(fala)).then(ok, no).finally(() => { window.removeEventListener("message", ouve); f.remove(); }); return; }
+        if (d.bfr && esp[d.bfr]) { const e = esp[d.bfr]; delete esp[d.bfr]; d.erro ? e.no2({ message: d.erro }) : e.ok2(d); } };
+      window.addEventListener("message", ouve);
+      setTimeout(() => { if (f.isConnected && !n) { window.removeEventListener("message", ouve); f.remove(); no({ message: "Não consegui abrir esse HTML" }); } }, 45000);
+      f.srcdoc = doc; document.body.appendChild(f);
+    });
+  }
+
   /* ===== estado do editor ===== */
   let S = null;
   const arts = () => (S.e.arquivos || []).filter(isImg);
