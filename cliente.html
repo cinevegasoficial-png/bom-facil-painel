@@ -707,6 +707,29 @@ async function aplicarPaginas(ordem, trocas) {
   clearTimeout(EVS.t); EVS.sujo = false;
   await evCall("/cliente/ev", { html: hu.id, pags, rascunho: EVS.r });
 }
+/* tela de conferência da leitura: antes → depois em cada campo, já preenchido e editável */
+let RVW = null;
+function revisarLeitura(L) {
+  return new Promise(res => {
+    RVW = { res, itens: L.map(l => { const p = EVS.r.prod.find(q => q.id == l.id) || {}, antes = { nome: p.nome || "", preco: +p.preco || 0, emb: p.emb || "", un: p.un || "" };
+      const novo = { nome: l.nome || antes.nome, preco: l.preco != null ? l.preco : antes.preco, emb: l.emb || antes.emb, un: l.un || antes.un };
+      const mud = ["nome", "preco", "emb", "un"].some(k => String(novo[k]) != String(antes[k]));
+      return { id: l.id, th: l.th, antes, novo, lidos: ["nome", "preco", "emb", "un"].filter(k => l[k] != null), sel: mud && (l.nome || l.preco != null) }; }) };
+    rvwDraw();
+  });
+}
+function rvwDraw() {
+  if (!RVW) return; const L = RVW.itens, n = L.filter(i => i.sel).length, mud = L.filter(i => ["nome", "preco", "emb", "un"].some(k => String(i.novo[k]) != String(i.antes[k]))).length;
+  const campo = (i, k, rot, tipo) => { const v = i.novo[k], a = i.antes[k], dif = String(v) != String(a);
+    return `<label class="rvf${dif ? " dif" : ""}"><span>${rot}</span><input class="in" data-rv="${L.indexOf(i)}" data-k="${k}" value="${esc(k == "preco" ? (+v || 0).toFixed(2) : v)}"${tipo ? ` type="${tipo}" step="0.01" min="0" inputmode="decimal"` : ""}${k == "un" ? ' maxlength="6"' : ""}>${dif ? `<small>antes: ${esc(k == "preco" ? R$(a) : a || "—")}</small>` : ""}</label>`; };
+  modal(`<div class="glh"><span class="ci g">${ICON.edit}</span><div class="sp" style="min-width:0"><b>Conferir a leitura da página nova</b><small>${L.length} produtos lidos · ${mud} com mudança. Corrija o que precisar e toque em Aplicar.</small></div></div>
+  <div class="rvl">${L.map((i, x) => `<div class="rvi${i.sel ? " on" : ""}"><label class="rvc"><input type="checkbox" data-rvs="${x}"${i.sel ? " checked" : ""}></label><img src="${i.th}" alt=""><div class="rvg">${campo(i, "nome", "Nome")}<div class="rv3">${campo(i, "preco", "Preço R$", "number")}${campo(i, "emb", "Embalagem")}${campo(i, "un", "Un.")}</div>${i.lidos.length ? "" : `<div class="sb" style="font-size:12px">Não consegui ler este bloco: os dados atuais foram mantidos.</div>`}</div></div>`).join("")}</div>
+  <div class="row" style="margin-top:16px"><button class="b g" data-a="rvno">Manter os dados atuais</button><span class="sp"></span><button class="b" data-a="rvok">Aplicar ${n} produto${n == 1 ? "" : "s"}</button></div>`);
+  $("#mdl .sh").classList.add("wide");
+}
+function rvwFim(aplicar) { if (!RVW) return; const r = RVW; RVW = null; fechar(); r.res(aplicar ? r.itens.filter(i => i.sel).map(i => ({ id: i.id, ...i.novo, preco: Math.max(0, Math.round((parseFloat(i.novo.preco) || 0) * 100) / 100) })) : []); }
+document.addEventListener("input", ev => { const t = ev.target; if (!RVW || t.dataset.rv === undefined) return; const i = RVW.itens[+t.dataset.rv]; if (!i) return; i.novo[t.dataset.k] = t.dataset.k == "preco" ? t.value : t.value; if (!i.sel) { i.sel = true; const c = document.querySelector(`[data-rvs="${t.dataset.rv}"]`); if (c) c.checked = true; c && c.closest(".rvi").classList.add("on"); } const f = t.closest(".rvf"); if (f) f.classList.toggle("dif", String(t.dataset.k == "preco" ? (+t.value || 0) : t.value) != String(i.antes[t.dataset.k])); const b = $('[data-a="rvok"]'), n = RVW.itens.filter(x => x.sel).length; if (b) b.textContent = `Aplicar ${n} produto${n == 1 ? "" : "s"}`; });
+document.addEventListener("change", ev => { const t = ev.target; if (!RVW || t.dataset.rvs === undefined) return; const i = RVW.itens[+t.dataset.rvs]; if (!i) return; i.sel = t.checked; t.closest(".rvi").classList.toggle("on", t.checked); const b = $('[data-a="rvok"]'), n = RVW.itens.filter(x => x.sel).length; if (b) b.textContent = `Aplicar ${n} produto${n == 1 ? "" : "s"}`; });
 /* botão rápido: trocar só a página aberta */
 let PGF = null;
 async function evTrocarPagina(f) {
