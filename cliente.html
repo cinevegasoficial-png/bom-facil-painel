@@ -168,6 +168,22 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 /* respiro geral */
 .hero2{margin:10px 0 8px}.vc{margin-bottom:0}.eg3{gap:14px}
 @media(min-width:760px){.sh3{margin:44px 0 18px}.eg3{gap:18px}}
+/* ===== atualizar preços pela planilha ===== */
+.prc0{display:grid;gap:16px}.prc0>div:first-of-type{min-width:0}.prc0 h3{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}.prc0 p{margin:0;line-height:1.5}
+@media(min-width:760px){.prc0{grid-template-columns:auto 1fr;align-items:start}.prc0 .drop{grid-column:1/-1}}
+.prc0 .drop{padding:30px 16px}.prc0 .drop b svg{width:26px;height:26px}
+.prl{display:flex;flex-direction:column;gap:8px;margin-bottom:84px}
+.pri{display:grid;grid-template-columns:22px auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--l);background:var(--c);cursor:pointer;transition:border-color .2s}
+.pri input{width:18px;height:18px;margin:0;accent-color:var(--y)}.pri .prx{width:18px}
+.pri .th2{border-radius:8px;flex:none}
+.prn{min-width:0}.prn b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prn small{display:block;color:var(--m);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.prp{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}.prp s{color:var(--m);font-size:12px}.prp b{font-family:ui-monospace,monospace;font-size:15px}.prp .chip{font-size:9px;padding:3px 7px}
+.pri.on{border-color:rgba(255,198,0,.55);background:linear-gradient(90deg,rgba(255,198,0,.06),transparent 60%),var(--c)}
+.pri.dup{border-style:dashed}.pri.nao,.pri.igual{cursor:default;opacity:.8}
+.prf{position:sticky;bottom:12px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--l);background:rgba(27,27,31,.94);backdrop-filter:blur(12px);margin-top:-72px}
+:root[data-theme=light] .prf{background:rgba(255,255,255,.94)}
+@media(max-width:560px){.pri{grid-template-columns:20px auto minmax(0,1fr);row-gap:6px}.prp{grid-column:3;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}.prf .b{width:100%;justify-content:center}}
+@media(hover:hover){.pri:not(.nao):not(.igual):hover{border-color:rgba(255,198,0,.45)}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
@@ -181,6 +197,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <input type="file" id="ipick" accept="image/*" hidden>
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
 <input type="file" id="cpick" accept="image/*,.pdf" hidden>
+<input type="file" id="ppick" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf" hidden>
 <script src="comum.js"></script>
 <script>
 /* ===== conexão: área do cliente usa rotas próprias (/cliente/...), separadas das do administrador ===== */
@@ -533,6 +550,94 @@ async function pedAdd(fl) {
 }
 document.addEventListener("paste", e => { if (!PD || PD.env) return; const f = [...((e.clipboardData && e.clipboardData.files) || [])]; if (f.length) { e.preventDefault(); pedAdd(f.map((x, i) => x.name && x.name != "image.png" ? x : new File([x], `print-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}${i ? "-" + i : ""}.png`, { type: x.type || "image/png" }))); } });
 
+/* ===== atualizar preços por planilha (sem IA): lê nome e preço de cada linha, acha o produto pelo nome e mostra para conferir ===== */
+let PRC = null;
+const nrm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const carregaScript = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no({ message: "Não consegui carregar o leitor de planilhas. Verifique a internet" }); document.head.appendChild(s); });
+const XLSX_URL = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", PDF_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+const PRECO_RE = /(?:R\$\s*:?\s*)?(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2}|\d+\.\d{2})(?!\d)/g;
+const numBR = s => { s = String(s).replace(/R\$\s*:?/i, "").trim(); if (/,\d{2}$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); const n = parseFloat(s); return isFinite(n) ? n : 0; };
+/* transforma a planilha em linhas { nome, preco } */
+async function lerPlanilha(f) {
+  const n = (f.name || "").toLowerCase(), out = [];
+  const daLinha = (txt) => { const m = [...String(txt).matchAll(PRECO_RE)]; if (!m.length) return; const preco = numBR(m[m.length - 1][1]); if (!(preco > 0 && preco < 100000)) return;
+    let nome = String(txt); m.forEach(x => nome = nome.replace(x[0], " ")); nome = nome.replace(/[|;\t]+/g, " ").replace(/\b\d{5,}\b/g, " ").replace(/\s+/g, " ").trim();
+    if ((nome.match(/[a-zà-ú]/gi) || []).length >= 3) out.push({ nome, preco, linha: String(txt).replace(/\s+/g, " ").trim().slice(0, 160) }); };
+  if (/\.(xlsx|xls|xlsm|ods)$/.test(n)) {
+    await carregaScript(XLSX_URL);
+    const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+    for (const sn of wb.SheetNames) {
+      const R = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: "" });
+      let cN = -1, cP = -1;
+      for (let i = 0; i < Math.min(R.length, 15) && cN < 0; i++) { const r = R[i].map(v => nrm(v)); const a = r.findIndex(v => /descri|produto|nome|item/.test(v)), b = r.findIndex(v => /preco|valor|venda|r\$/.test(v)); if (a >= 0 && b >= 0) { cN = a; cP = b; } }
+      R.forEach(r => {
+        if (cN >= 0) { const nome = String(r[cN] || "").trim(), v = r[cP], preco = typeof v == "number" ? v : numBR(v); if (nome && /[a-zà-ú]{3}/i.test(nome) && preco > 0 && preco < 100000) out.push({ nome, preco: Math.round(preco * 100) / 100, linha: r.filter(x => x !== "").join(" | ").slice(0, 160) }); return; }
+        const txt = r.filter(x => x !== "").map(v => typeof v == "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(2).replace(".", ",")) : String(v)).join(" | "); if (txt) daLinha(txt);
+      });
+    }
+  } else if (/\.pdf$/.test(n) || f.type == "application/pdf") {
+    await carregaScript(PDF_URL); pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const doc = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+    for (let i = 1; i <= doc.numPages; i++) { const c = await (await doc.getPage(i)).getTextContent(), L = {}; c.items.forEach(t => { const y = Math.round(t.transform[5] / 3); (L[y] = L[y] || []).push([t.transform[4], t.str]); }); Object.keys(L).map(Number).sort((a, b) => b - a).forEach(y => daLinha(L[y].sort((a, b) => a[0] - b[0]).map(x => x[1]).join(" "))); }
+  } else {
+    const bf = await f.arrayBuffer(); let t; try { t = new TextDecoder("utf-8", { fatal: true }).decode(bf); } catch (x) { t = new TextDecoder("windows-1252").decode(bf); }
+    t.split(/\r?\n/).forEach(daLinha);
+  }
+  return out;
+}
+/* comparação de nomes sem IA: palavras em comum, com peso para pesos/medidas (400g, 5kg, 2l) */
+const PARADAS = new Set(["de", "da", "do", "das", "dos", "com", "c", "e", "em", "cx", "caixa", "fd", "fardo", "un", "und", "unid", "pct", "pacote", "dp", "display", "kg2"]);
+function tokens(s) {
+  s = nrm(s).replace(/(\d)\s*,\s*(\d)/g, "$1.$2").replace(/(\d+(?:\.\d+)?)\s*(kg|g|gr|grs|ml|l|lt|lts|un|und|m)\b/g, (m, a, u) => a + ({ gr: "g", grs: "g", lt: "l", lts: "l", und: "un" }[u] || u));
+  return s.split(/[^a-z0-9.]+/).map(w => w.replace(/^\.+|\.+$/g, "")).filter(w => w.length >= 2 && !PARADAS.has(w));
+}
+function nota(A, B) {
+  if (!A.length || !B.length) return 0;
+  let hit = 0; const usados = new Set();
+  A.forEach(a => { let best = 0, bi = -1; B.forEach((b, j) => { if (usados.has(j)) return; const v = a == b ? 1 : (a.length >= 3 && b.length >= 3 && (a.startsWith(b) || b.startsWith(a))) ? .8 : 0; if (v > best) { best = v; bi = j; } }); if (bi >= 0) { usados.add(bi); hit += best; } });
+  let s = 2 * hit / (A.length + B.length);
+  const nA = A.filter(w => /\d/.test(w)), nB = B.filter(w => /\d/.test(w));
+  if (nA.length && nB.length) s = nA.some(w => nB.includes(w)) ? Math.min(1, s + .12) : s * .55;
+  return s;
+}
+function casarPrecos(prods, linhas) {
+  const T = linhas.map(l => tokens(l.nome));
+  return prods.map((p, i) => {
+    const A = tokens(p.nome); let best = -1, bs = 0;
+    T.forEach((B, j) => { const v = nota(A, B); if (v > bs) { bs = v; best = j; } });
+    const l = best >= 0 ? linhas[best] : null, novo = l ? l.preco : 0, igual = l && Math.abs(novo - (+p.preco || 0)) < .005;
+    const st = !l || bs < .4 ? "nao" : igual ? "igual" : bs >= .6 ? "alt" : "dup";
+    return { i, ri: best, nota: bs, novo, st, sel: st == "alt" };
+  });
+}
+function prcV(e) {
+  const ev = e.ev || {}, pags = ev.pags || [];
+  if (!PRC || PRC.eid != e.id) PRC = { eid: e.id, res: null, f: "alt", esg: false, arq: "", lendo: false };
+  if (!PRC.res) return `<div class="card prc0"><span class="ci">${ICON.sheet}</span><div><h3>Atualizar preços pela planilha</h3><p class="sb">Envie a planilha com os preços atuais. O site encontra cada produto pelo nome, troca o preço no rascunho e mostra tudo para você conferir antes de aplicar. Depois é só tocar em <b style="color:var(--t)">Publicar</b>.</p></div>
+    <div class="drop" data-a="prcfile" id="prcdz"><b>${PRC.lendo ? "…" : IC.up}</b>${PRC.lendo ? "Lendo a planilha…" : "Escolher a planilha de preços"}<span class="sb">XLSX, XLS, CSV, PDF com texto ou TXT${matchMedia("(hover:hover)").matches ? " · ou arraste aqui" : ""}</span></div></div>`;
+  const R = PRC.res, c = k => R.filter(r => r.st == k).length, nSel = R.filter(r => r.sel).length, L = PRC.f == "all" ? R : R.filter(r => r.st == PRC.f);
+  const th = p => { const g = pags[p.pg - 1] || {}, k = 52 / (p.w || 1); return `<span class="th2" style="width:52px;height:${Math.round(p.h * k)}px;background-image:url(${furl(g.img)});background-size:${Math.round(g.w * k)}px auto;background-position:-${Math.round(p.x * k)}px -${Math.round(p.y * k)}px">${p.img ? `<i style="background-image:url(${furl(p.img)})"></i>` : ""}</span>`; };
+  const ST = { alt: ["Alterar", "pe"], dup: ["Conferir", "pr"], igual: ["Sem mudança", "nv"], nao: ["Não achado", "al"] };
+  return `<div class="card prc1"><div class="row"><span class="ci g">${ICON.sheet}</span><div class="sp" style="min-width:0"><b>${esc(PRC.arq)}</b><div class="sb">${PRC.linhas} linhas com preço · ${R.length} produtos no encarte</div></div><button class="b g sm" data-a="prcfile">Trocar arquivo</button></div>
+  <div class="flt" style="margin:14px 0 0">${[["alt", "Alterar"], ["dup", "Conferir"], ["igual", "Sem mudança"], ["nao", "Não achados"], ["all", "Todos"]].map(([k, t]) => `<button class="${PRC.f == k ? "on" : ""}" data-a="prcflt" data-t="${k}">${t}<em>${k == "all" ? R.length : c(k)}</em></button>`).join("")}</div></div>
+  ${PRC.f == "dup" && c("dup") ? `<div class="sb" style="margin:-4px 0 10px">Nomes parecidos, mas não iguais. Confira e marque os que estão certos.</div>` : ""}
+  <div class="prl">${L.map(r => { const p = EVS.r.prod[r.i], l = r.ri >= 0 ? PRC.linhas_[r.ri] : null, s = ST[r.st];
+    return `<label class="pri ${r.st}${r.sel ? " on" : ""}">${r.st == "alt" || r.st == "dup" ? `<input type="checkbox" data-prc="${r.i}"${r.sel ? " checked" : ""}>` : `<span class="prx"></span>`}${th(p)}<span class="prn"><b>${esc(p.nome || "Produto sem nome")}</b><small>${l ? "Planilha: " + esc(l.nome) : "Não está na planilha"}</small></span>
+    <span class="prp">${l && r.st != "nao" ? `<s>${R$(p.preco)}</s><b>${R$(r.novo)}</b>` : `<b class="sb">${R$(p.preco)}</b>`}<i class="chip ${s[1]}">${s[0]}</i></span></label>`; }).join("") || `<div class="empty">Nada nesta lista.</div>`}</div>
+  <div class="prf"><label class="ck" style="margin:0"><input type="checkbox" data-a="prcesg"${PRC.esg ? " checked" : ""}>Marcar como esgotado os ${c("nao")} que não estão na planilha</label><span class="sp"></span><button class="b" data-a="prcapl"${nSel || (PRC.esg && c("nao")) ? "" : " disabled"}>Aplicar ${nSel} preço${nSel == 1 ? "" : "s"}</button></div>`;
+}
+async function prcLer(f) {
+  const e = evE(); if (!e || !PRC) return;
+  PRC.lendo = true; draw();
+  try {
+    const L = await lerPlanilha(f);
+    if (!L.length) throw { message: "Não achei nomes com preço nessa planilha. Use XLSX, CSV ou PDF com texto (PDF escaneado não funciona)" };
+    PRC = { ...PRC, lendo: false, arq: f.name || "planilha", linhas: L.length, linhas_: L, res: casarPrecos(EVS.r.prod, L), f: "alt" };
+    const n = PRC.res.filter(r => r.st == "alt").length; if (!n) PRC.f = PRC.res.some(r => r.st == "dup") ? "dup" : "all";
+    draw(); toast(`Planilha lida: ${n} preço${n == 1 ? "" : "s"} para alterar. Confira e toque em Aplicar`);
+  } catch (x) { PRC.lendo = false; draw(); toast(x.message || "Não consegui ler esse arquivo. Se tiver senha, salve sem senha como XLSX ou CSV"); }
+}
+
 /* ===== encarte virtual: o mesmo editor do administrador, só nos encartes do cliente ===== */
 let EVS = { eid: null, r: { prod: [], info: [] }, sujo: false, pg: 1, aba: "prod", t: null, sel: null };
 const slugify = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
@@ -544,6 +649,7 @@ function evV(e) {
   const pubP = {}; ((ev.pub && ev.pub.prod) || []).forEach(p => pubP[p.id] = p);
   let corpo;
   if (!ev.html) corpo = `<div class="drop" data-a="evhtml" style="padding:40px 18px;margin-top:16px"><b>${ICON.plus}</b>Subir o HTML do encarte<span class="sb">O arquivo do encarte gerado pela equipe. O painel lê os produtos e otimiza as imagens.</span></div>`;
+  else if (EVS.aba == "prc") corpo = prcV(e);
   else if (EVS.aba == "info") corpo = `<div class="card"><div class="sb" style="margin-bottom:12px">Informações que aparecem no encarte, no botão “Informações”.</div><div id="evinf">${EVS.r.info.map((x, i) => `<div class="evinf"><input class="in" data-ei="${i}" data-k="r" value="${esc(x.r)}" placeholder="Ex.: Validade das ofertas"><input class="in" data-ei="${i}" data-k="v" value="${esc(x.v)}" placeholder="Ex.: Até 15/12 ou enquanto durar o estoque"><button class="x" data-a="evirm" data-i="${i}" aria-label="Remover">${ICON.close}</button></div>`).join("") || `<div class="empty">Nenhuma informação ainda.</div>`}</div><button class="b g sm" style="margin-top:12px" data-a="eviadd">${ICON.plus}Adicionar informação</button></div>`;
   else {
     const g = pags[EVS.pg - 1] || {}, L = EVS.r.prod.map((p, i) => ({ p, i })).filter(o => o.p.pg == EVS.pg);
@@ -564,7 +670,7 @@ function evV(e) {
    <label class="sw2" title="Liga ou desliga o encarte para o público"><input type="checkbox" data-a="evon"${ev.ativo ? " checked" : ""}${ev.html ? "" : " disabled"}><span></span><b>${ev.ativo ? "Ligado" : "Desligado"}</b></label></div>
    <div class="evlk"><span class="sb">${esc(linkEv(""))}</span><input class="in" id="evsl" value="${esc(ev.slug || slugify(cli().nome))}" autocapitalize="none" spellcheck="false"><button class="b g sm" data-a="evslug">Salvar link</button>${ev.slug ? `<button class="b g sm" data-a="copy" data-t="${esc(linkEv(ev.slug))}">Copiar</button><a class="b g sm" href="${esc(linkEv(ev.slug))}" target="_blank" rel="noopener">Abrir</a>` : ""}</div>
    <div class="row" style="margin-top:14px"><button class="b g sm" data-a="evhtml">${ICON.plus}${ev.html ? "Subir novo HTML" : "Subir HTML"}</button><span class="sp"></span><span class="sb" id="evst">${EVS.sujo ? "Salvando rascunho…" : pend ? "Rascunho salvo · ainda não publicado" : ev.pub ? "Tudo publicado" : ""}</span>${ev.pub && pend ? `<button class="b dg sm" data-a="evdesc">Descartar rascunho</button>` : ""}<button class="b" data-a="evpub"${ev.html ? "" : " disabled"}>Publicar</button></div></div>
-  ${ev.html ? `<div class="stb">${[["prod", `Produtos (${EVS.r.prod.length})`], ["info", `Informações${nI ? ` (${nI})` : ""}`]].map(([k, t]) => `<button class="${EVS.aba == k ? "on" : ""}" data-a="evaba" data-s="${k}">${t}</button>`).join("")}</div>` : ""}
+  ${ev.html ? `<div class="stb">${[["prod", `Produtos (${EVS.r.prod.length})`], ["prc", "Atualizar preços"], ["info", `Informações${nI ? ` (${nI})` : ""}`]].map(([k, t]) => `<button class="${EVS.aba == k ? "on" : ""}" data-a="evaba" data-s="${k}">${t}</button>`).join("")}</div>` : ""}
   ${corpo}</div>`;
 }
 const evE = () => encs().find(x => x.id == EVS.eid);
@@ -686,6 +792,15 @@ const act = {
   evpg: b => { EVS.pg = +b.i; EVS.sel = null; draw(); },
   evsel: b => { EVS.sel = +b.i; draw(); const r = $("#evr" + b.i); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); },
   evaba: b => { EVS.aba = b.s; draw(); },
+  prcfile() { if (bloq()) return; const i = $("#ppick"); i.value = ""; i.click(); },
+  prcflt(b) { if (PRC) { PRC.f = b.t; draw(); } },
+  prcesg() { if (PRC) { PRC.esg = !PRC.esg; draw(); } },
+  prcapl() {
+    if (!PRC || !PRC.res || bloq()) return; let n = 0, m = 0;
+    PRC.res.forEach(r => { const p = EVS.r.prod[r.i]; if (!p) return; if (r.sel) { p.preco = r.novo; n++; } else if (PRC.esg && r.st == "nao" && !p.esg) { p.esg = true; m++; } });
+    PRC.res = null; EVS.aba = "prod"; evSalvarDepois(); draw(); scrollTo({ top: 0, behavior: "smooth" });
+    toast(`${n} preço${n == 1 ? "" : "s"} atualizado${n == 1 ? "" : "s"}${m ? ` · ${m} marcado${m == 1 ? "" : "s"} como esgotado` : ""} no rascunho. Confira e toque em Publicar`);
+  },
   eviadd: () => { EVS.r.info.push({ r: "", v: "" }); draw(); const l = app.querySelectorAll("[data-ei][data-k=r]"); if (l.length) l[l.length - 1].focus(); },
   evirm: b => { EVS.r.info.splice(+b.i, 1); evSalvarDepois(); draw(); },
   evimg: b => escolherImagem(async f => { toast("Enviando imagem…"); try { const r = await subir(f); EVS.r.prod[+b.i].img = r.id; evSalvarDepois(); draw(); toast("Imagem trocada no rascunho ✓"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
@@ -708,6 +823,11 @@ const act = {
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const f = act[b.dataset.a]; if (f) { if (b.tagName == "INPUT" && b.type == "checkbox") e.preventDefault(); f(b.dataset); } });
 document.addEventListener("keydown", e => { if (GL && GL.i != null && (e.key == "ArrowRight" || e.key == "ArrowLeft")) { act.gnav({ d: e.key == "ArrowRight" ? 1 : -1 }); return; } if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env)) fechar(); else fecharPop(); } });
 $("#fpick").onchange = ev => { if (ev.target.files.length) pedAdd([...ev.target.files]); };
+$("#ppick").onchange = ev => { const f = ev.target.files[0]; if (f) prcLer(f); };
+document.addEventListener("change", ev => { const t = ev.target; if (t.dataset && t.dataset.prc !== undefined && PRC && PRC.res) { const r = PRC.res.find(x => x.i == +t.dataset.prc); if (r) { r.sel = t.checked; const l = t.closest(".pri"); if (l) l.classList.toggle("on", t.checked); const n = PRC.res.filter(x => x.sel).length, b = $('[data-a="prcapl"]'); if (b) { b.textContent = `Aplicar ${n} preço${n == 1 ? "" : "s"}`; b.disabled = !(n || (PRC.esg && PRC.res.some(x => x.st == "nao"))); } } } });
+document.addEventListener("dragover", e => { const z = e.target.closest && e.target.closest("#prcdz"); if (z) { e.preventDefault(); z.classList.add("on"); } });
+document.addEventListener("dragleave", e => { const z = e.target.closest && e.target.closest("#prcdz"); if (z) z.classList.remove("on"); });
+document.addEventListener("drop", e => { const z = e.target.closest && e.target.closest("#prcdz"); if (z) { e.preventDefault(); z.classList.remove("on"); const f = e.dataTransfer.files[0]; if (f) prcLer(f); } });
 $("#hpick").onchange = ev => { const f = ev.target.files[0]; if (f) evImportar(f); };
 $("#ipick").onchange = ev => { const f = ev.target.files[0]; if (f && IMGCB) IMGCB(f); IMGCB = null; };
 $("#cpick").onchange = async ev => {
