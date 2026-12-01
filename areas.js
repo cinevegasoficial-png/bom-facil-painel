@@ -219,7 +219,8 @@
       else fig.push({ x0: c.x0, x1: c.x1, t: c.t, b: c.b, k: 1 }); });
     if (!fig.length) return null;
     fig.forEach(f => f.h = f.b - f.t + 1);
-    const Hm = Math.max(...fig.map(f => f.h)), alta = f => f.h >= Hm * .78;
+    /* altura dos dígitos: a mediana das figuras grandes (o "$" passa um pouco da linha e não pode ser a régua) */
+    const mx = Math.max(...fig.map(f => f.h)), gr = fig.filter(f => f.h >= mx * .7).map(f => f.h).sort((p, q) => p - q), Hm = gr[gr.length >> 1], alta = f => f.h >= Hm * .82 && f.h <= Hm * 1.25;
     /* melhor sequência de figuras altas, aceitando entre elas só figuras baixas na parte de baixo (vírgula/ponto) */
     let best = null;
     for (let i = 0; i < fig.length; i++) {
