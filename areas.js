@@ -53,9 +53,9 @@
     const im = await new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = no; i.src = src; });
     const W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const ctx = cv.getContext("2d", { willReadFrequently: true }); ctx.drawImage(im, 0, 0); const P = px(ctx, W, H);
-    /* OCR numa cópia ampliada (texto pequeno é lido melhor) */
-    const k = Math.min(2.2, Math.max(1, 2200 / W)), big = document.createElement("canvas"); big.width = Math.round(W * k); big.height = Math.round(H * k);
-    big.getContext("2d").drawImage(im, 0, 0, big.width, big.height);
+    /* OCR numa cópia ampliada e em tons de cinza com mais contraste (lê melhor texto pequeno e texto branco sobre cor) */
+    const k = Math.min(3, Math.max(1, 3000 / W)), big = document.createElement("canvas"); big.width = Math.round(W * k); big.height = Math.round(H * k);
+    const bg2 = big.getContext("2d"); bg2.filter = "grayscale(1) contrast(1.4)"; bg2.drawImage(im, 0, 0, big.width, big.height);
     if (!detectarAreas.w) detectarAreas.w = await Tesseract.createWorker("por");
     const modo = async m => { try { await detectarAreas.w.setParameters({ tessedit_pageseg_mode: m }); } catch (x) { } };
     const ler = async (cnv, sx, ox, oy) => { const { data } = await detectarAreas.w.recognize(cnv); return (data.words || []).filter(w => w.text && w.text.trim()).map(w => ({ text: w.text.trim(), conf: w.confidence, bbox: { x0: w.bbox.x0 / sx + ox, y0: w.bbox.y0 / sx + oy, x1: w.bbox.x1 / sx + ox, y1: w.bbox.y1 / sx + oy } })); };
