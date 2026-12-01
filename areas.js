@@ -284,7 +284,7 @@
             const votos = [], txts = [];
             const tenta = async (corte, m, so) => {
               try {
-                await modo(m); if (so) await w.setParameters({ tessedit_char_whitelist: "0123456789,.R$: " });
+                await modo(m); if (so) await w.setParameters({ tessedit_char_whitelist: "0123456789,.R$:CXFDUNKGPTLcxfdunkgptl " });
                 const { data: d } = await w.recognize(recorteBin(fonte, area, m == "6" ? 70 : 90, corte));
                 const t = d.text || ""; txts.push(t);
                 const lin = t.split(/\n+/).map(precoDe).filter(x => x.length);
