@@ -148,7 +148,15 @@
         await modo("6"); const { data } = await w.recognize(b);
         const W = (data.words || []).filter(x => x.text && x.text.trim()).map(x => ({ text: x.text.trim(), conf: x.confidence, bbox: { x0: x.bbox.x0 / s + p.x, y0: x.bbox.y0 / s + p.y, x1: x.bbox.x1 / s + p.x, y1: x.bbox.y1 / s + p.y } }));
         const linhas = []; W.forEach(x => { const l = linhas.find(l => mesmaLinha(l[0], x)); l ? l.push(x) : linhas.push([x]); }); linhas.forEach(l => l.sort((a, b) => a.bbox.x0 - b.bbox.x0));
-        if (q.emb) for (const l of linhas) { const t = nrm(l.map(x => x.text).join(" ")), m = t.match(/\b(caixa|cx|fardos?|fd|pacote|pct|display|dp|saco)\b\s*(?:c\/|com|:|-)?\s*(\d{1,4})\b/); if (m) { r.emb = (EMB[m[1]] || "Caixa") + " c/ " + m[2]; r.unEmb = UNS[m[1].replace(/s$/, "")]; break; } }
+        if (q.emb) {
+          /* embalagem: lê o bloco também em cores (texto branco sobre cor some no cinza) e aceita letra grudada ("OCAIXA:27") */
+          const b2 = document.createElement("canvas"); b2.width = b.width; b2.height = b.height; b2.getContext("2d").drawImage(fonte, p.x, p.y, p.w, p.h, 0, 0, b2.width, b2.height);
+          const { data: d2 } = await w.recognize(b2);
+          const txts = linhas.map(l => l.map(x => x.text).join(" ")).concat(String(d2.text || "").split(/\n+/)).map(nrm);
+          const RX = /(caixa|cx|fardos?|fd|pacote|pct|display|dp|saco)\s*(c\/|com|:|-)?\s*(\d{1,4})\b/;
+          const achados = txts.map(t => t.match(RX)).filter(Boolean).sort((a, b) => (b[2] ? 1 : 0) - (a[2] ? 1 : 0));
+          const m = achados[0]; if (m) { r.emb = (EMB[m[1]] || "Caixa") + " c/ " + m[3]; r.unEmb = UNS[m[1].replace(/s$/, "")]; }
+        }
         /* preço: só a área do preço, em uma linha */
         if (q.preco) {
           let txt = "";
