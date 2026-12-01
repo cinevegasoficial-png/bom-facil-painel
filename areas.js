@@ -229,7 +229,7 @@
         const f = fig[j], ult = seq[seq.length - 1], gap = f.x0 - ult.x1;
         if (gap > Hm * .55) break;
         if (alta(f)) seq.push(f);
-        else if (f.h < Hm * .45 && f.t > fig[i].t + Hm * .45) seq.push(f); /* vírgula */
+        else if (f.k == 1 && f.h < Hm * .66 && f.t > fig[i].t + Hm * .5 && f.b > fig[i].t + Hm * .85) seq.push(f); /* vírgula ou ponto */
         else break;
       }
       while (seq.length && !alta(seq[seq.length - 1])) seq.pop();
