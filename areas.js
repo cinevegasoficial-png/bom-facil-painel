@@ -74,12 +74,16 @@
         const r = une(grupo), c = cores(P, r, lim), a = faixa(P, r, c.bg, lim);
         p.ap = a.map(Math.round); p._cb = hx(c.bg); p._ct = hx(c.tx); achou++;
         /* nome: linhas do bloco com palavras do nome do produto (fora da linha do preço) */
-        const alvo = new Set(tok(p.nome)), linhas = [];
+        /* nome: linhas com palavras do nome ou da embalagem/tamanho; depois cresce até a faixa onde estão */
+        const alvo = new Set(tok((p.nome || "") + " " + (p.emb || ""))), linhas = [];
         dentro.filter(w => !grupo.includes(w) && /[a-zà-ú]{2}/i.test(w.text)).forEach(w => { const l = linhas.find(l => mesmaLinha(l[0], w)); l ? l.push(w) : linhas.push([w]); });
         const boas = linhas.filter(l => l.some(w => { const t = tok(w.text)[0]; return t && [...alvo].some(a => a.startsWith(t.slice(0, 4)) || t.startsWith(a.slice(0, 4))); }));
         if (boas.length) {
-          const rt = une(boas.flat()), ct = cores(P, rt, lim);
-          p.at = [rt[0] - 3, rt[1] - 2, rt[2] + 6, rt[3] + 4].map(Math.round); p._cf = hx(ct.bg);
+          const rt = une(boas.flat()), ct = cores(P, rt, lim), fx = faixa(P, rt, ct.bg, lim);
+          /* não deixa o nome invadir a área do preço */
+          const cruza = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+          const at = cruza(fx, p.ap) ? [rt[0] - 3, rt[1] - 2, rt[2] + 6, rt[3] + 4] : fx;
+          p.at = at.map(Math.round); p._cf = hx(ct.bg);
         }
       }
       if (aviso) aviso();
