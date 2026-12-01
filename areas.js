@@ -75,9 +75,9 @@
       let pw = nums.find(w => Math.abs(numero(w.text) - (+p.preco || 0)) < .015) || nums.sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0))[0];
       if (pw) {
         const grupo = dentro.filter(w => w === pw || (mesmaLinha(w, pw) && (ehUnidade(w.text) || numero(w.text) != null || /^\d+$/.test(w.text)) && Math.abs((w.bbox.x0 + w.bbox.x1) / 2 - (pw.bbox.x0 + pw.bbox.x1) / 2) < p.w * .6));
-        const r = une(grupo), c = cores(P, r, lim), a = faixa(P, r, c.bg, lim);
-        p.ap = a.map(Math.round); p._cb = hx(c.bg); p._ct = hx(c.tx); achou++;
-        /* nome: linhas do bloco com palavras do nome do produto (fora da linha do preço) */
+        const r = une(grupo), c = cores(P, r, lim), a = prende(faixa(P, r, c.bg, lim), lim);
+        /* só aceita se parecer uma faixa de preço: dentro do bloco, não muito alta e com fundo diferente do texto */
+        if (a[2] > 8 && a[3] > 6 && a[3] <= p.h * .34 && a[2] >= p.w * .18 && dist(c.bg, c.tx) > 120) { p.ap = a.map(Math.round); p._cb = hx(c.bg); p._ct = hx(c.tx); achou++; }
         /* nome: linhas com palavras do nome ou da embalagem/tamanho; depois cresce até a faixa onde estão */
         const alvo = new Set(tok((p.nome || "") + " " + (p.emb || ""))), linhas = [];
         dentro.filter(w => !grupo.includes(w) && /[a-zà-ú]{2}/i.test(w.text)).forEach(w => { const l = linhas.find(l => mesmaLinha(l[0], w)); l ? l.push(w) : linhas.push([w]); });
