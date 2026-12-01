@@ -117,13 +117,65 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
     }
     var chave = "bfv:" + (L.slug || "");
     function ultimo() { try { return sessionStorage.getItem(chave) || ""; } catch (e) { return ""; } }
-    function abrir(u, alvo) {
+    /* abre o WhatsApp; se o navegador barrar a janela nova (iPhone depois de uma espera), abre na mesma aba */
+    function vai(u) { var w = null; try { w = wo.call(window, u, "_blank"); } catch (e) { } if (!w) location.href = u; }
+    function abrir(u) {
       var V = lista();
-      if (V.length == 1) return wo.call(window, troca(u, V[0].tel), alvo || "_blank");
-      escolher(V, function (v) { try { sessionStorage.setItem(chave, v.tel); } catch (e) { } wo.call(window, troca(u, v.tel), "_blank"); });
+      if (!V.length) return vai(u);
+      if (V.length == 1) return vai(troca(u, V[0].tel));
+      escolher(V, function (v) { try { sessionStorage.setItem(chave, v.tel); } catch (e) { } vai(troca(u, v.tel)); });
       return null;
     }
-    window.open = function (u) { if (ehWa(u) && lista().length) return abrir(String(u), arguments[1]); return wo.apply(window, arguments); };
+    /* ===== pedido: texto organizado, com emojis, montado a partir do carrinho do encarte (sem imagem) ===== */
+    function brl(v) { return "R$ " + (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    var UNP = { CX: ["caixa", "caixas"], FD: ["fardo", "fardos"], UN: ["unidade", "unidades"], UND: ["unidade", "unidades"], PCT: ["pacote", "pacotes"], DP: ["display", "displays"], KG: ["kg", "kg"], LT: ["litro", "litros"], SC: ["saco", "sacos"] };
+    function pedidoTxt() {
+      try {
+        if (typeof cart !== "object" || !cart || typeof PRODUTOS === "undefined") return null;
+        var ids = Object.keys(cart).filter(function (i) { return cart[i] > 0; }); if (!ids.length) return null;
+        var achar = function (i) { return PRODUTOS.filter(function (p) { return String(p.id) === String(i); })[0]; };
+        var linha = "━━━━━━━━━━━━━━━━", nm = (window._nm || "").trim(), loja = String(L.nome || "").trim().toUpperCase();
+        var t = "🛒 *PEDIDO" + (loja ? " · " + loja : "") + "*\n" + (nm ? "👤 Cliente: *" + nm + "*\n" : "") + linha + "\n";
+        var tot = 0, qt = {}, n = 0;
+        ids.forEach(function (i) {
+          var p = achar(i); if (!p) return; var q = +cart[i] || 0, s = (+p.preco || 0) * q, un = String(p.un || "").toUpperCase(); n++; tot += s;
+          qt[un] = (qt[un] || 0) + q;
+          t += "\n*" + n + ".* " + p.nome + "\n      " + q + " " + (un ? un.toLowerCase() + " " : "") + "× " + brl(p.preco) + " = *" + brl(s) + "*" + (p.emb ? "\n      📦 _" + p.emb + "_" : "") + "\n";
+        });
+        if (!n) return null;
+        var resumo = Object.keys(qt).map(function (u) { var w = UNP[u]; return qt[u] + " " + (w ? w[qt[u] == 1 ? 0 : 1] : (u ? u.toLowerCase() : "un.")); }).join(" · ");
+        t += "\n" + linha + "\n💰 *TOTAL: " + brl(tot) + "*\n🧾 _" + n + (n == 1 ? " item" : " itens") + (resumo ? " · " + resumo : "") + "_\n";
+        var c = window._cli;
+        if (window._first === true && c) {
+          t += "\n🎉 *Primeira compra*\n";
+          var lugar = [c.bairro, c.cidade].filter(Boolean).join(" · ");
+          if (lugar) t += "📍 " + lugar + "\n"; if (c.cep) t += "📮 CEP " + c.cep + "\n"; if (c.cel) t += "📱 " + c.cel + "\n";
+        } else if (window._first === false) t += "\n🤝 _Já sou cliente_\n";
+        return t + "\n✅ Aguardo a confirmação. Obrigado!";
+      } catch (e) { return null; }
+    }
+    function comPedido(u) {
+      var m = u.match(/[?&]text=([^&]*)/i); if (!m) return u;
+      var t = ""; try { t = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { return u; }
+      if (!/total/i.test(t)) return u; var novo = pedidoTxt(); if (!novo) return u;
+      return u.replace(/([?&]text=)[^&]*/i, "$1" + encodeURIComponent(novo));
+    }
+    function enviarTexto(t) {
+      var msg = pedidoTxt() || t || "";
+      if (typeof wa === "function") return wa(msg);
+      var num = typeof WHATSAPP !== "undefined" ? String(WHATSAPP).replace(/\D/g, "") : "";
+      abrir("https://wa.me/" + num + "?text=" + encodeURIComponent(msg));
+    }
+    window.open = function (u) { if (ehWa(u)) return abrir(comPedido(String(u))); return wo.apply(window, arguments); };
+    /* o encarte tentava mandar uma imagem pelo "Compartilhar" do celular: agora o pedido vai direto, só em texto */
+    try {
+      var sh0 = navigator.share ? navigator.share.bind(navigator) : null;
+      Object.defineProperty(navigator, "canShare", { configurable: true, value: function (d) { return !!(d && d.files); } });
+      Object.defineProperty(navigator, "share", { configurable: true, value: function (d) {
+        if (d && d.files) { enviarTexto(d.text); return Promise.resolve(); }
+        return sh0 ? sh0(d) : Promise.reject(new Error("share"));
+      } });
+    } catch (e) { }
     document.addEventListener("click", function (e) {
       var a = e.target && e.target.closest && e.target.closest("a[href]"); if (!a || !ehWa(a.getAttribute("href")) || !lista().length) return;
       e.preventDefault(); e.stopPropagation(); abrir(a.href, a.target);
