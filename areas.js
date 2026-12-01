@@ -282,8 +282,8 @@
   function corrige(t, V) {
     return t.split(" ").map(w => {
       const m = w.match(/^([^A-Za-zÀ-ú0-9]*)(.*?)([^A-Za-zÀ-ú0-9]*)$/), k = nrm(m[2]).replace(/[^a-z0-9]/g, "");
-      if (k.length < 4 || /^\d/.test(k) || V.has(k)) return w;
-      const max = k.length >= 7 ? 2 : 1; let best = null, bd = max + 1;
+      if (k.length < 5 || /^\d/.test(k) || V.has(k)) return w;
+      const max = 1; let best = null, bd = max + 1;
       for (const [v, n] of V) { if (Math.abs(v.length - k.length) > max) continue; const d = lev(k, v, max) - (v[0] == k[0] ? .3 : 0) - Math.min(.2, n * .05); if (d < bd) { bd = d; best = v; } }
       return best && bd <= max - .25 ? m[1] + best + m[3] : w;
     }).join(" ");
