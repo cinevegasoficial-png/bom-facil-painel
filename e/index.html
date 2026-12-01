@@ -75,9 +75,10 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
     + 'PRODUTOS.filter(function(p){return p.pg==k+1}).forEach(function(p,i){var h=hs[i];if(!h)return;h.querySelectorAll(".lv").forEach(function(n){n.remove()});var r=p.h/p.w,o=L.orig[p.id]||{};'
     + 'if(p._img){var im=mk("lv lv-img","top:3cqw;height:"+((r-.63)*100)+"cqw");im.style.backgroundImage="url("+L.api+"/f/"+p._img+")";h.appendChild(im)}'
     + 'var AP=Array.isArray(p.ap)&&p.ap.length==4?p.ap:null,AT=Array.isArray(p.at)&&p.at.length==4?p.at:null,pc=function(a){return "left:"+((a[0]-p.x)/p.w*100)+"%;top:"+((a[1]-p.y)/p.h*100)+"%;width:"+(a[2]/p.w*100)+"%;height:"+(a[3]/p.h*100)+"%"},cw=function(v){return v/p.w*100};'
-    + 'if(p.nome!==o.nome||(p.emb||"")!==(o.emb||"")){var cf=p._cf||"#ffffff",tc=claro(cf)?"#111":"#fff";'
-    + 'if(AT){var tw=cw(AT[2]),th=cw(AT[3]),tx=(p.nome||"")+(p.emb?" "+p.emb:""),fz=cabeT(p.nome,p.emb,tw,th),ta=mk("lv lv-ta",pc(AT)+";background:"+cf+";color:"+tc+";font-size:"+fz+"cqw;border-radius:"+Math.min(th*.18,2)+"cqw"),tb=document.createElement("b");tb.textContent=p.nome||"";ta.appendChild(tb);if(p.emb){var ts=document.createElement("small");ts.textContent=p.emb;ta.appendChild(ts)}h.appendChild(ta)}'
-    + 'else{var t=mk("lv lv-tt","background:"+cf+";color:"+tc),b=document.createElement("b");b.textContent=p.nome||"";t.appendChild(b);if(p.emb){var sm=document.createElement("small");sm.textContent=p.emb;t.appendChild(sm)}h.appendChild(t)}}'
+    /* nome trocado: só o nome (a quantidade da caixa/fardo já aparece na arte, em cima do preço) */
+    + 'if(p.nome!==o.nome){var cf=p._cf||"#ffffff",tc=claro(cf)?"#111":"#fff";'
+    + 'if(AT){var tw=cw(AT[2]),th=cw(AT[3]),fz=cabeT(p.nome,"",tw,th),ta=mk("lv lv-ta",pc(AT)+";background:"+cf+";color:"+tc+";font-size:"+fz+"cqw;border-radius:"+Math.min(th*.18,2)+"cqw"),tb=document.createElement("b");tb.textContent=p.nome||"";ta.appendChild(tb);h.appendChild(ta)}'
+    + 'else{var t=mk("lv lv-tt","background:"+cf+";color:"+tc),b=document.createElement("b");b.textContent=p.nome||"";t.appendChild(b);h.appendChild(t)}}'
     + 'if(p.preco>0&&(p.preco!==o.preco||(p.un||"")!==(o.un||""))){var cb=p._cb||"#fc7a03",ct=p._ct||"#fff";'
     + 'if(AP){var aw=cw(AP[2]),ah=cw(AP[3]),fp=cabeP(fm(p.preco),p.un,aw,ah),pa=mk("lv lv-pa",pc(AP)+";background:"+cb+";color:"+ct+";font-size:"+fp+"cqw;border-radius:"+Math.min(ah*.22,3)+"cqw");pa.innerHTML="<i>R$</i><b>"+fm(p.preco)+"</b><u></u>";pa.lastChild.textContent=p.un||"";h.appendChild(pa)}'
     + 'else{var pt=mk("lv lv-pt","background:"+cb+";color:"+ct);pt.innerHTML="<i>R$:</i><b>"+fm(p.preco)+"</b><u></u>";pt.lastChild.textContent=p.un||"";h.appendChild(pt)}}'
