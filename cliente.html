@@ -678,7 +678,10 @@ async function aplicarPaginas(ordem, trocas) {
     ids[o] = up.id;
     const P = EVS.r.prod.filter(p => p.pg == o);
     for (const p of P) { const kk = `img/produtos/${p.id}.webp`; if (!(kk in img) || !(p.w > 0 && p.h > 0)) continue; const cc = document.createElement("canvas"), s = Math.min(1, 360 / p.w); cc.width = Math.round(p.w * s); cc.height = Math.round(p.h * s); cc.getContext("2d").drawImage(c, p.x, p.y, p.w, p.h, 0, 0, cc.width, cc.height); img[kk] = cc.toDataURL("image/webp", .8); }
-    const tmp = P.map(p => ({ x: p.x, y: p.y, w: p.w, h: p.h, ref: p })); await lerCores(c.toDataURL("image/webp", .9), tmp); tmp.forEach(t => { if (t._cb) { t.ref.cb = t._cb; t.ref.ct = t._ct; t.ref.cf = t._cf; } });
+    const area = {}; PR.forEach(q => area[q.id] = q);
+    const tmp = P.map(p => ({ x: p.x, y: p.y, w: p.w, h: p.h, ap: area[p.id] && area[p.id].ap, at: area[p.id] && area[p.id].at, ref: p })), du = c.toDataURL("image/webp", .9);
+    await lerCores(du, tmp); if (window.BFAreas) { try { await BFAreas.coresNasAreas(du, tmp); } catch (x) { } }
+    tmp.forEach(t => { if (t._cb) { t.ref.cb = t._cb; t.ref.ct = t._ct; t.ref.cf = t._cf; } });
   }
   /* 2. nova ordem: renumera as imagens das páginas, a lista de páginas e a página de cada produto */
   Object.keys(img).forEach(kk => { if (!/^img\/paginas\/pagina-\d+\.webp$/.test(kk)) novaImg[kk] = img[kk]; });
