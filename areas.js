@@ -171,7 +171,7 @@
   const EMB = { caixa: "Caixa", cx: "Caixa", fardo: "Fardo", fd: "Fardo", pacote: "Pacote", pct: "Pacote", display: "Display", dp: "Display", saco: "Saco", fardos: "Fardo" };
   const limpaPal = t => String(t).replace(/^[^\wÀ-ú$]+|[^\wÀ-ú%/]+$/g, "");
   /* "ACHOC TODDYNHO 200ML LEITE" -> "Achoc Toddynho 200ml Leite" (medidas em minúsculo, CX30/FD12 em maiúsculo) */
-  const titulo = s => s.split(/\s+/).filter(Boolean).map(w => { const l = w.toLowerCase(); if (/^(cx|fd|dp|pct)\d+$/.test(l)) return l.toUpperCase(); if (/\d/.test(l)) return l; if (/^(de|da|do|das|dos|com|e|em|ou|c\/)$/.test(l)) return l; return l.charAt(0).toUpperCase() + l.slice(1); }).join(" ").replace(/^./, c => c.toUpperCase());
+  const titulo = s => s.split(/\s+/).filter(Boolean).map(w => { const l = w.toLowerCase(); if (/^(cx|fd|dp|pct)\d+$/.test(l)) return l.toUpperCase(); if (/\d/.test(l)) return l; if (/^(de|da|do|das|dos|com|e|em|ou|c\/)$/.test(l)) return l; return l.charAt(0).toUpperCase() + l.slice(1); }).join(" ").replace(/^./, c => c.toUpperCase()).replace(/\/([a-zà-ú])/g, (a, c) => "/" + c.toUpperCase());
   /* recorta uma área e deixa o texto preto no fundo branco (lê muito melhor texto claro sobre cor) */
   function recorteBin(fonte, r, alvoH, corte, escMax) {
     corte = corte || 110;
@@ -316,7 +316,7 @@
     return V;
   }
   /* palavras comuns de encarte (o vocabulário do próprio encarte entra junto) */
-  const BASE = "achocolatado biscoito bisc recheado recheio salgadinho salgadinhos refrigerante refri chocolate morango baunilha laranja guarana limao uva abacaxi maracuja cola original integral leite sache caixa fardo pacote bombons garoto nestle lacta cream cracker coco sabores sortidos tradicional cafe acucar arroz feijao macarrao oleo farinha tempero detergente sabao amaciante desinfetante papel higienico fralda shampoo condicionador sabonete creme dental margarina manteiga queijo presunto mortadela salsicha frango carne iogurte suco agua mineral cerveja energetico panettone wafer pipoca amendoim castanha bala chiclete pirulito goma gelatina pudim mistura bolo torrada rosquinha amanteigado maisena maizena milho ervilha extrato molho tomate atum sardinha maionese ketchup mostarda vinagre azeite".split(" ");
+  const BASE = "gotas sabor flocos crocante achocolatado biscoito bisc recheado recheio salgadinho salgadinhos refrigerante refri chocolate morango baunilha laranja guarana limao uva abacaxi maracuja cola original integral leite sache caixa fardo pacote bombons garoto nestle lacta cream cracker coco sabores sortidos tradicional cafe acucar arroz feijao macarrao oleo farinha tempero detergente sabao amaciante desinfetante papel higienico fralda shampoo condicionador sabonete creme dental margarina manteiga queijo presunto mortadela salsicha frango carne iogurte suco agua mineral cerveja energetico panettone wafer pipoca amendoim castanha bala chiclete pirulito goma gelatina pudim mistura bolo torrada rosquinha amanteigado maisena maizena milho ervilha extrato molho tomate atum sardinha maionese ketchup mostarda vinagre azeite".split(" ");
   /* medidas e códigos que o OCR erra sempre igual: 400c/4006 -> 400g, cxi2 -> CX12, cx3o -> CX30 */
   const medida = w => w.replace(/^(\d{2,4})[cC]$/, "$1g").replace(/^(\d{1,3}0)6$/, "$1g").replace(/^(\d+)(rnl|mi|m1)$/i, "$1ml").replace(/^(cx|fd|dp)([\dioIlO]+)$/i, (a, b, c) => b + c.replace(/[iIl]/g, "1").replace(/[oO]/g, "0"));
   function corrige(t, V) {
@@ -326,7 +326,7 @@
       if (k.length < 5 || /^\d/.test(k) || V.has(k)) return w;
       const max = 1; let best = null, bd = max + 1;
       for (const [v, n] of V) { if (Math.abs(v.length - k.length) > max) continue; const d = lev(k, v, max) - (v[0] == k[0] ? .3 : 0) - Math.min(.2, n * .05); if (d < bd) { bd = d; best = v; } }
-      return best && bd <= max - .25 ? m[1] + best + m[3] : w;
+      return best && bd <= max ? m[1] + best + m[3] : w;
     }).join(" ");
   }
   async function lerTextos(fonte, prods, aviso, nomes) {
