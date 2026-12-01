@@ -829,6 +829,34 @@ function evV(e) {
   ${ev.html ? `<div class="stb">${[["prod", `Produtos (${EVS.r.prod.length})`], ["prc", "Atualizar preços"], ["info", `Informações${nI ? ` (${nI})` : ""}`]].map(([k, t]) => `<button class="${EVS.aba == k ? "on" : ""}" data-a="evaba" data-s="${k}">${t}</button>`).join("")}</div>` : ""}
   ${corpo}</div>`;
 }
+/* ===== WhatsApp do encarte: um número vai direto; dois ou mais, o cliente escolhe por quem quer ser atendido ===== */
+let VND = null;
+const telLimpo = s => { let d = String(s || "").replace(/\D/g, ""); if (d.length == 10 || d.length == 11) d = "55" + d; return d; };
+const telBonito = s => { const d = String(s || "").replace(/\D/g, ""), m = d.match(/^55(\d{2})(\d{4,5})(\d{4})$/); return m ? `(${m[1]}) ${m[2]}-${m[3]}` : d; };
+const iniciais = n => String(n || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
+function wppV(e) {
+  if (!VND || VND.eid != e.id) VND = { eid: e.id, L: ((e.ev && e.ev.vend) || []).map(v => ({ nome: v.nome || "", tel: telBonito(v.tel), foto: v.foto || "" })), sujo: false, salv: false };
+  const L = VND.L, n = L.filter(v => telLimpo(v.tel).length >= 12).length;
+  const modo = n >= 2 ? ["Escolha do vendedor", "Antes de abrir a conversa, o cliente vê os vendedores e escolhe por quem quer ser atendido."]
+    : n == 1 ? ["Direto no WhatsApp", "O botão do WhatsApp do encarte abre direto a conversa com este número. Adicione mais um para o cliente poder escolher."]
+    : ["Número do arquivo", "Sem número aqui, o encarte usa o WhatsApp que já veio no arquivo do encarte."];
+  return `<div class="card">
+   <div class="row" style="align-items:flex-start;gap:12px"><span class="ci g">${IC.wpp}</span><div class="sp" style="min-width:0"><b>Atendimento pelo WhatsApp</b><div class="sb">Vale na hora para todos os botões de WhatsApp do encarte, sem precisar publicar.</div></div></div>
+   <div class="vmd"><span class="chip ${n ? "ok" : "nv"}">${modo[0]}</span><small>${modo[1]}</small></div>
+   <div class="vls">${L.map((v, i) => `<div class="vdr">
+     <button class="vav" data-a="vfoto" data-i="${i}" aria-label="Foto de ${esc(v.nome || "vendedor")}" style="${v.foto ? `background-image:url(${furl(v.foto)})` : ""}">${v.foto ? "" : `<span>${esc(iniciais(v.nome))}</span>`}<i>${ICON.image}</i></button>
+     <div class="vin"><input class="in" data-vi="${i}" data-k="nome" value="${esc(v.nome)}" placeholder="Nome (ex.: Ana · Vendas)" maxlength="40"><input class="in" data-vi="${i}" data-k="tel" value="${esc(v.tel)}" placeholder="WhatsApp com DDD" inputmode="tel" maxlength="20"></div>
+     <div class="vac">${v.foto ? `<button class="x" data-a="vfotox" data-i="${i}" aria-label="Tirar foto" title="Tirar foto">${ICON.image}</button>` : ""}<button class="x" data-a="vrm" data-i="${i}" aria-label="Remover">${ICON.close}</button></div></div>`).join("") || `<div class="empty">Nenhum número cadastrado.</div>`}</div>
+   <div class="row" style="margin-top:14px"><button class="b g sm" data-a="vadd"${L.length >= 12 ? " disabled" : ""}>${ICON.plus}${L.length ? "Adicionar vendedor" : "Adicionar número"}</button><span class="sp"></span><button class="b" data-a="vsalva" id="vsalva"${VND.sujo && !VND.salv ? "" : " disabled"}>${VND.salv ? "Salvando…" : "Salvar atendimento"}</button></div>
+   ${L.length >= 2 ? `<div class="vpv"><small>Como o cliente vê</small><div class="vpc"><b>Por quem deseja ser atendido?</b>${L.slice(0, 4).map(v => `<div class="vpi"><span class="vav sm" style="${v.foto ? `background-image:url(${furl(v.foto)})` : ""}">${v.foto ? "" : esc(iniciais(v.nome))}</span><span>${esc(v.nome || "Vendedor")}</span></div>`).join("")}</div></div>` : ""}
+  </div>`;
+}
+async function fotoQuadrada(f) {
+  const bm = await abrirImg(f), w = bm.width || bm.naturalWidth, h = bm.height || bm.naturalHeight, s = Math.min(w, h), c = document.createElement("canvas"); c.width = c.height = 256;
+  c.getContext("2d").drawImage(bm, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 256, 256); if (bm.close) bm.close();
+  const b = await new Promise(ok => c.toBlob(ok, "image/webp", .85)); return new File([b], "vendedor.webp", { type: "image/webp" });
+}
+function vndSujo() { VND.sujo = true; const b = $("#vsalva"); if (b) b.disabled = false; }
 const evE = () => encs().find(x => x.id == EVS.eid);
 function evStatus() { const el = $("#evst"); if (el) el.textContent = EVS.sujo ? "Salvando rascunho…" : "Rascunho salvo · ainda não publicado"; }
 function evSalvarDepois() { EVS.sujo = true; evStatus(); clearTimeout(EVS.t); EVS.t = setTimeout(evSalvar, 1200); }
