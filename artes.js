@@ -449,7 +449,9 @@
       pcancela: () => { S.prc = null; desenha(); },
       paplica: () => {
         if (ro || !S.prc) return; const P = todos(); let n = 0, m = 0;
-        S.prc.res.forEach(r => { const p = P[r.i] && P[r.i].p; if (!p) return; if (r.sel) { p.preco = r.novo; n++; } if (r.nomeSel && r.sug) { p.nome = r.sug; m++; } });
+        S.prc.res.forEach(r => { const p = P[r.i] && P[r.i].p; if (!p) return; if (r.sel) { p.preco = r.novo; n++; } if (r.nomeSel && r.sug) { p.nome = r.sug; m++; }
+          /* lembra esta ligação produto ↔ linha da planilha para as próximas planilhas */
+          if ((r.sel || r.nomeSel) && r.ri >= 0) { const k = nrm(S.prc.linhas[r.ri].nome).replace(/[^a-z0-9]/g, ""); p.ali = [k, ...(p.ali || []).filter(x => x != k)].slice(0, 6); } });
         S.prc = null; S.aba = "prod"; salvarDepois(); desenha(); window.scrollTo(0, 0);
         toast(`${n} preço${n == 1 ? "" : "s"}${m ? ` e ${m} nome${m == 1 ? "" : "s"}` : ""} alterado${n + m == 1 ? "" : "s"}. Confira e toque em Gerar artes`);
       },
