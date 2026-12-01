@@ -269,7 +269,27 @@
     return out;
   }
   /* lê de novo só o que mudou em cada bloco (página trocada): prods trazem { precisa: { preco, nome, emb } } */
-  async function lerTextos(fonte, prods, aviso) {
+  /* corrige palavras lidas com o vocabulário do próprio encarte (marcas e nomes se repetem: "Caroto" -> "Garoto") */
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1; let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) { const q = [i]; let mn = i; for (let j = 1; j <= b.length; j++) { q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1)); mn = Math.min(mn, q[j]); } if (mn > max) return max + 1; p = q; }
+    return p[b.length];
+  }
+  function vocabDe(nomes) {
+    const V = new Map(); (nomes || []).forEach(n => String(n || "").split(/[\s/]+/).forEach(w => { const k = nrm(w).replace(/[^a-z0-9]/g, ""); if (k.length >= 3 && /[a-z]/.test(k)) V.set(k, (V.get(k) || 0) + 1); }));
+    return V;
+  }
+  function corrige(t, V) {
+    return t.split(" ").map(w => {
+      const m = w.match(/^([^A-Za-zÀ-ú0-9]*)(.*?)([^A-Za-zÀ-ú0-9]*)$/), k = nrm(m[2]).replace(/[^a-z0-9]/g, "");
+      if (k.length < 4 || /^\d/.test(k) || V.has(k)) return w;
+      const max = k.length >= 7 ? 2 : 1; let best = null, bd = max + 1;
+      for (const [v, n] of V) { if (Math.abs(v.length - k.length) > max) continue; const d = lev(k, v, max) - (v[0] == k[0] ? .3 : 0) - Math.min(.2, n * .05); if (d < bd) { bd = d; best = v; } }
+      return best && bd <= max - .25 ? m[1] + best + m[3] : w;
+    }).join(" ");
+  }
+  async function lerTextos(fonte, prods, aviso, nomes) {
+    const vocab = nomes && nomes.length ? vocabDe(nomes) : null;
     await carrega(TESS); if (!detectarAreas.w) detectarAreas.w = await Tesseract.createWorker("por");
     const w = detectarAreas.w, modo = async m => { try { await w.setParameters({ tessedit_pageseg_mode: m }); } catch (x) { } };
     const out = []; let n = 0;
