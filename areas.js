@@ -115,6 +115,52 @@
     const L = C.v.map(p => { const q = m[p.id]; if (!q) return p; const o = { ...p, ap: q.ap }; if (q.at) o.at = q.at; return o; });
     return h.slice(0, C.s) + JSON.stringify(L).replace(/</g, "\\u003c") + h.slice(C.e);
   }
+  /* ===== lê de novo os textos de cada bloco (página trocada): nome, preço, unidade e embalagem ===== */
+  const UNS = { cx: "CX", caixa: "CX", fd: "FD", fardo: "FD", un: "UN", und: "UN", unid: "UN", pct: "PCT", pacote: "PCT", kg: "KG", dp: "DP", display: "DP", lt: "LT" };
+  const EMB = { caixa: "Caixa", cx: "Caixa", fardo: "Fardo", fd: "Fardo", pacote: "Pacote", pct: "Pacote", display: "Display", dp: "Display", saco: "Saco", fardos: "Fardo" };
+  const limpaPal = t => String(t).replace(/^[^\wÀ-ú$]+|[^\wÀ-ú%/]+$/g, "");
+  /* "ACHOC TODDYNHO 200ML LEITE" -> "Achoc Toddynho 200ml Leite" (medidas em minúsculo, CX30/FD12 em maiúsculo) */
+  const titulo = s => s.split(/\s+/).filter(Boolean).map(w => { const l = w.toLowerCase(); if (/^(cx|fd|dp|pct)\d+$/.test(l)) return l.toUpperCase(); if (/\d/.test(l)) return l; if (/^(de|da|do|das|dos|com|e|em|ou|c\/)$/.test(l)) return l; return l.charAt(0).toUpperCase() + l.slice(1); }).join(" ").replace(/^./, c => c.toUpperCase());
+  async function lerTextos(fonte, prods, aviso) {
+    await carrega(TESS); if (!detectarAreas.w) detectarAreas.w = await Tesseract.createWorker("por");
+    try { await detectarAreas.w.setParameters({ tessedit_pageseg_mode: "6" }); } catch (x) { }
+    const out = [];
+    for (const p of prods) {
+      try {
+        const s = Math.min(3.2, Math.max(1.6, 900 / p.w)), b = document.createElement("canvas"); b.width = Math.round(p.w * s); b.height = Math.round(p.h * s);
+        const g = b.getContext("2d"); g.filter = "grayscale(1) contrast(1.45)"; g.drawImage(fonte, p.x, p.y, p.w, p.h, 0, 0, b.width, b.height);
+        const { data } = await detectarAreas.w.recognize(b);
+        const W = (data.words || []).filter(w => w.text && w.text.trim()).map(w => ({ text: w.text.trim(), conf: w.confidence, bbox: { x0: w.bbox.x0 / s + p.x, y0: w.bbox.y0 / s + p.y, x1: w.bbox.x1 / s + p.x, y1: w.bbox.y1 / s + p.y } }));
+        const em = (w, a) => a && (w.bbox.x0 + w.bbox.x1) / 2 > a[0] && (w.bbox.x0 + w.bbox.x1) / 2 < a[0] + a[2] && (w.bbox.y0 + w.bbox.y1) / 2 > a[1] && (w.bbox.y0 + w.bbox.y1) / 2 < a[1] + a[3];
+        const r = { id: p.id };
+        /* preço: número com centavos, de preferência dentro da área do preço */
+        const nums = W.filter(w => numero(w.text) != null), noPreco = nums.filter(w => em(w, p.ap));
+        const pw = (noPreco.length ? noPreco : nums).sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0))[0];
+        if (pw) { r.preco = numero(pw.text); r.cp = pw.conf;
+          const u = W.filter(w => w !== pw && mesmaLinha(w, pw)).map(w => UNS[limpaPal(w.text).toLowerCase().replace(/[^a-z]/g, "")]).find(Boolean)
+            || UNS[(String(pw.text).toLowerCase().match(/[a-z]{2,4}$/) || [""])[0]];
+          if (u) r.un = u; }
+        /* embalagem: "CAIXA: 27", "FARDO 12", "Caixa c/ 30" */
+        const linhas = []; W.forEach(w => { const l = linhas.find(l => mesmaLinha(l[0], w)); l ? l.push(w) : linhas.push([w]); });
+        linhas.forEach(l => l.sort((a, b) => a.bbox.x0 - b.bbox.x0));
+        let lEmb = null;
+        for (const l of linhas) { const t = nrm(l.map(w => w.text).join(" ")), m = t.match(/\b(caixa|cx|fardos?|fd|pacote|pct|display|dp|saco)\b\s*(?:c\/|com|:|-)?\s*(\d{1,4})\b/);
+          if (m) { r.emb = (EMB[m[1]] || "Caixa") + " c/ " + m[2]; if (!r.un) r.un = UNS[m[1].replace(/s$/, "")] || r.un; lEmb = l; break; } }
+        /* nome: texto dentro da área do nome; sem área, as linhas de texto que não são preço, embalagem nem "esgotado" */
+        const fora = l => l === lEmb || (pw && l.includes(pw)) || /esgotado|validade|oferta/.test(nrm(l.map(w => w.text).join(" ")));
+        let nomeW = p.at ? W.filter(w => em(w, p.at)) : [];
+        if (!nomeW.length) nomeW = linhas.filter(l => !fora(l) && l.some(w => /[a-zà-ú]{3}/i.test(w.text)) && l.reduce((a, w) => a + (w.bbox.y1 - w.bbox.y0), 0) / l.length < p.h * .12).flat();
+        nomeW = nomeW.filter(w => /[a-z0-9à-ú]/i.test(w.text) && !(lEmb && lEmb.includes(w)) && w !== pw);
+        if (nomeW.length) { nomeW.sort((a, b) => (Math.round(a.bbox.y0 / 8) - Math.round(b.bbox.y0 / 8)) || (a.bbox.x0 - b.bbox.x0));
+          const t = nomeW.map(w => limpaPal(w.text)).filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+          if (t.length >= 3) { r.nome = titulo(t); r.cn = nomeW.reduce((a, w) => a + w.conf, 0) / nomeW.length; } }
+        out.push(r);
+      } catch (x) { out.push({ id: p.id }); }
+      if (aviso) aviso(out.length, prods.length);
+    }
+    try { await detectarAreas.w.setParameters({ tessedit_pageseg_mode: "3" }); } catch (x) { }
+    return out;
+  }
   /* página trocada com o mesmo layout: relê as cores dentro das áreas já conhecidas (sem OCR) */
   async function coresNasAreas(src, prods) {
     const alvo = prods.filter(p => Array.isArray(p.ap) && p.ap.length == 4); if (!alvo.length) return;
