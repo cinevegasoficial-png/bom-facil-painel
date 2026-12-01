@@ -26,16 +26,17 @@
     return { bg, tx };
   }
   /* cresce o retângulo do texto até as bordas da faixa colorida onde ele está (ex.: a barra do preço) */
-  function faixa(P, r, bg, lim, tx) {
+  function faixa(P, r, bg, lim) {
     let [x0, y0, x1, y1] = [r[0], r[1], r[0] + r[2], r[1] + r[3]];
-    /* um pixel "pertence à faixa" se tem a cor do fundo ou a cor do próprio texto (assim outras linhas de texto da faixa não travam o crescimento) */
-    const ok = (ax, ay, bx, by) => { let n = 0, s = 0, f = 0; const passo = Math.max(1, Math.round(Math.max(bx - ax, by - ay) / 30)); for (let x = ax, y = ay; x <= bx && y <= by; ax == bx ? y += passo : x += passo) { n++; const c = P(x, y); if (dist(c, bg) < 70) { s++; f++; } else if (tx && dist(c, tx) < 110) s++; } return n && s / n > .82 && f / n > .45; };
-    for (let i = 0; i < 400; i++) { let mud = false;
-      if (x0 > lim[0] && ok(x0 - 1, y0, x0 - 1, y1)) { x0--; mud = true; }
-      if (x1 < lim[0] + lim[2] - 1 && ok(x1 + 1, y0, x1 + 1, y1)) { x1++; mud = true; }
-      if (y0 > lim[1] && ok(x0, y0 - 1, x1, y0 - 1)) { y0--; mud = true; }
-      if (y1 < lim[1] + lim[3] - 1 && ok(x0, y1 + 1, x1, y1 + 1)) { y1++; mud = true; }
-      if (!mud) break; }
+    /* uma linha/coluna pertence à faixa se pelo menos 30% dela tem a cor do fundo da faixa
+       (linhas com texto sempre deixam espaço entre as letras; fora da faixa a cor é outra) */
+    const fr = (ax, ay, bx, by) => { let n = 0, s = 0; const passo = Math.max(1, Math.round(Math.max(bx - ax, by - ay) / 40)); for (let x = ax, y = ay; x <= bx && y <= by; ax == bx ? y += passo : x += passo) { n++; if (dist(P(x, y), bg) < 70) s++; } return n ? s / n : 0; };
+    for (let volta = 0; volta < 2; volta++) {
+      while (y0 > lim[1] && fr(x0, y0 - 1, x1, y0 - 1) > .3) y0--;
+      while (y1 < lim[1] + lim[3] - 1 && fr(x0, y1 + 1, x1, y1 + 1) > .3) y1++;
+      while (x0 > lim[0] && fr(x0 - 1, y0, x0 - 1, y1) > .3) x0--;
+      while (x1 < lim[0] + lim[2] - 1 && fr(x1 + 1, y0, x1 + 1, y1) > .3) x1++;
+    }
     const a = [x0, y0, x1 - x0, y1 - y0];
     /* se a "faixa" virou quase o bloco inteiro, o fundo é o do cartão: fica só o texto com folga */
     if (a[2] * a[3] > lim[2] * lim[3] * .55) return [r[0] - 4, r[1] - 3, r[2] + 8, r[3] + 6];
