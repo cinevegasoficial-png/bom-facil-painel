@@ -481,19 +481,40 @@
     const k = Math.min(3, Math.max(1, 3000 / Math.max(W, H * .6)));
     const ler = async (filtro, m) => { const b = document.createElement("canvas"); b.width = Math.round(W * k); b.height = Math.round(H * k); const g = b.getContext("2d"); g.filter = filtro; g.drawImage(im, 0, 0, b.width, b.height); await modo(m); const { data } = await w.recognize(b); return (data.words || []).filter(x => x.text && x.text.trim()).map(x => ({ text: x.text.trim(), conf: x.confidence, bbox: { x0: x.bbox.x0 / k, y0: x.bbox.y0 / k, x1: x.bbox.x1 / k, y1: x.bbox.y1 / k } })); };
     if (aviso) aviso("Procurando os preços na arte…");
-    let words = await ler("grayscale(1) contrast(1.4)", "11");
-    const a2 = await ler("grayscale(1) invert(1) contrast(1.4)", "11"); /* texto claro sobre cor aparece melhor invertido */
-    words = words.concat(a2);
-    /* candidatos a preço: número com centavos (junta "R$" e "CX" vizinhos na mesma linha) */
-    const nums = words.filter(x => precoDe(x.text).some(o => o.forte) && /\d[,.]\d{2}/.test(x.text.replace(/[oO]/g, "0")));
+    /* faixas coloridas: regiões da mesma cor, retangulares e mais largas que altas (numa cópia reduzida) */
+    const f = Math.min(1, 700 / W), w2 = Math.max(1, Math.round(W * f)), h2 = Math.max(1, Math.round(H * f)), sc = document.createElement("canvas"); sc.width = w2; sc.height = h2;
+    const sg = sc.getContext("2d", { willReadFrequently: true }); sg.drawImage(im, 0, 0, w2, h2); const sd = sg.getImageData(0, 0, w2, h2).data;
+    const seen = new Uint8Array(w2 * h2), cand = [], minA = w2 * h2 * .0006, maxA = w2 * h2 * .06;
+    const corDe = q => [sd[q * 4], sd[q * 4 + 1], sd[q * 4 + 2]];
+    for (let q0 = 0; q0 < w2 * h2; q0 += 3) {
+      if (seen[q0]) continue; const c0 = corDe(q0); if (Math.min(...c0) > 225 || Math.max(...c0) < 35) { seen[q0] = 1; continue; } /* fundo branco/preto não é faixa */
+      const st = [q0]; seen[q0] = 1; let n = 0, x0 = w2, x1 = 0, y0 = h2, y1 = 0;
+      while (st.length) { const q = st.pop(), x = q % w2, y = (q / w2) | 0; n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        for (const v of [x > 0 ? q - 1 : -1, x < w2 - 1 ? q + 1 : -1, y > 0 ? q - w2 : -1, y < h2 - 1 ? q + w2 : -1]) if (v >= 0 && !seen[v] && dist(corDe(v), c0) < 70) { seen[v] = 1; st.push(v); } }
+      const bw0 = x1 - x0 + 1, bh0 = y1 - y0 + 1, ar = bw0 / bh0;
+      if (n >= minA && n <= maxA && ar >= 1.8 && ar <= 14 && bh0 >= 6 && n / (bw0 * bh0) >= .5) cand.push({ ap: [x0 / f, y0 / f, bw0 / f, bh0 / f].map(Math.round), c: c0 });
+    }
+    /* lê o texto de cada faixa: as que têm número com centavos são as do preço */
     let A = [];
-    nums.forEach(nw => {
-      const hh = nw.bbox.y1 - nw.bbox.y0, linha = words.filter(x => x === nw || (mesmaLinha(x, nw) && Math.abs((x.bbox.x0 + x.bbox.x1) / 2 - (nw.bbox.x0 + nw.bbox.x1) / 2) < hh * 6 && (ehUnidade(x.text) || /r\$|rs/i.test(x.text))));
-      const r = une(linha), lim = prende([r[0] - hh * 4, r[1] - hh * 1.6, r[2] + hh * 8, r[3] + hh * 3.2], [0, 0, W, H]), c = cores(P, r, lim);
-      let a = faixa(P, r, c.bg, lim);
-      if (a[2] * a[3] > lim[2] * lim[3] * .5) a = [r[0] - hh * .4, r[1] - hh * .3, r[2] + hh * .8, r[3] + hh * .6];
-      A.push({ ap: prende(a, [0, 0, W, H]).map(Math.round), v: precoDe(nw.text).find(o => o.forte).v, hh });
-    });
+    for (let i = 0; i < cand.length; i++) {
+      const a = cand[i].ap; if (aviso && i % 6 == 0) aviso(`Lendo as faixas da arte (${i + 1} de ${cand.length})…`);
+      try { await modo("7"); const { data: d } = await w.recognize(recorteBin(cv, a, 90)); const t = String(d.text || ""), pr = precoDe(t);
+        const dg = (t.match(/\d/g) || []).length;
+        if (pr.length && (/\d\s?[,.]\s?\d{2}/.test(t.replace(/[oO]/g, "0")) || dg >= 3) && !/caixa|fardo|pacote|display|validade/i.test(nrm(t))) A.push({ ap: a, v: pr[0].v, hh: a[3] });
+      } catch (x) { }
+    }
+    /* completa a grade: faixa da mesma cor e tamanho das de preço, alinhada com uma linha de preços, também é preço
+       (a leitura rápida pode falhar numa ou outra; a leitura detalhada vem depois) */
+    if (A.length >= 2) {
+      const md = L => { const s = L.slice().sort((a, b) => a - b); return s[s.length >> 1]; };
+      const cP = cand.filter(c => A.some(a => a.ap === c.ap)), mw0 = md(A.map(a => a.ap[2])), mh0 = md(A.map(a => a.ap[3])), cor0 = cP.length ? cP[0].c : null;
+      cand.forEach(c => {
+        if (A.some(a => a.ap === c.ap)) return; const a = c.ap;
+        const tam = Math.abs(a[2] - mw0) < mw0 * .15 && Math.abs(a[3] - mh0) < mh0 * .2, cor = !cor0 || cP.some(x => dist(x.c, c.c) < 70);
+        const linha = A.some(b => Math.abs((b.ap[1] + b.ap[3] / 2) - (a[1] + a[3] / 2)) < mh0 * .5);
+        if (tam && cor && linha) A.push({ ap: a, v: 0, hh: a[3] });
+      });
+    }
     /* tira repetidos (a mesma faixa achada nas duas leituras) */
     const iou = (a, b) => { const x0 = Math.max(a[0], b[0]), y0 = Math.max(a[1], b[1]), x1 = Math.min(a[0] + a[2], b[0] + b[2]), y1 = Math.min(a[1] + a[3], b[1] + b[3]); const i = Math.max(0, x1 - x0) * Math.max(0, y1 - y0); return i / Math.min(a[2] * a[3], b[2] * b[3]); };
     A.sort((a, b) => b.ap[2] * b.ap[3] - a.ap[2] * a.ap[3]);
@@ -519,5 +540,5 @@
     return out;
   }
   async function fimOCR() { if (detectarAreas.w) { try { await detectarAreas.w.terminate(); } catch (x) { } detectarAreas.w = null; } }
-  window.BFAreas = { detectarAreas, comAreas, coresNasAreas, lerTextos, diferenca, fimOCR };
+  window.BFAreas = { detectarAreas, detectarBlocos, comAreas, coresNasAreas, lerTextos, diferenca, fimOCR };
 })();
