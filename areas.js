@@ -72,7 +72,7 @@
   /* preço a partir do texto lido. Preço de encarte sempre tem centavos: "262,65", "1.262,65", "262 65" (centavos
      menores/levantados) ou "26265" (vírgula sumiu). Tira o "R$" da frente (o OCR às vezes lê "R5", "RS", "R8"). */
   function precoDe(s) {
-    let t = String(s || "").replace(/[oO]/g, "0").replace(/[|lI](?=[\d,.])|(?<=[\d,.])[|lI]/g, "1");
+    let t = String(s || "").replace(/[oO]/g, "0").replace(/([\d,.])[|lI]|[|lI]([\d,.])/g, (a, b, c) => b ? b + "1" : "1" + c);
     t = t.replace(/r\s*[$s58]?\s*[:;.]?\s*(?=\d)/gi, " ").replace(/\$/g, " ").replace(/[^\d,.\s]/g, " ");
     const out = [];
     const re = /(\d{1,3}(?:\.\d{3})+|\d+)\s?[,.]\s?(\d{2})(?!\d)/g; let m;
