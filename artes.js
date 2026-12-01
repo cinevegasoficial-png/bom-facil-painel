@@ -41,10 +41,11 @@
 .bfa-arts button.on{border-color:var(--y);background:linear-gradient(90deg,rgba(255,198,0,.08),transparent),var(--c)}
 .bfa-arts img{width:30px;height:38px;object-fit:cover;border-radius:6px}.bfa-arts em{font-style:normal;font-size:11px;color:var(--m)}
 .bfa-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:860px){.bfa-g{grid-template-columns:1fr}}
+/* computador: a arte acompanha a lista ao lado; celular: arte em cima (menor) e a lista rola normalmente embaixo */
 .bfa-pv{position:sticky;top:76px}
-.bfa-cv{position:relative;width:100%;border-radius:14px;overflow:hidden;background:var(--c2) center/100% 100% no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}
-.bfa-cv.dw{cursor:crosshair}.bfa-cv.dw .bfa-bx{pointer-events:none}
+@media(max-width:860px){.bfa-g{grid-template-columns:1fr}.bfa-pv{position:static}.bfa-cv{max-width:min(100%,460px);margin:0 auto}}
+.bfa-cv{position:relative;width:100%;border-radius:14px;overflow:hidden;background:var(--c2) center/100% 100% no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.25);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.bfa-cv.dw{cursor:crosshair;touch-action:none}.bfa-cv.dw .bfa-bx{pointer-events:none}
 .bfa-bx{position:absolute;border:2px solid rgba(255,198,0,.85);border-radius:6px;background:rgba(255,198,0,.06);cursor:pointer;transition:background .15s,border-color .15s;padding:0}
 .bfa-bx:hover{background:rgba(255,198,0,.16)}.bfa-bx.on{border-color:#fff;background:rgba(255,198,0,.24);box-shadow:0 0 0 3px rgba(255,198,0,.6)}
 .bfa-bx.esg{border-color:rgba(160,160,170,.9);background:rgba(120,120,130,.25)}.bfa-bx.mud{border-color:#34d399}
