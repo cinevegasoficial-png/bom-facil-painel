@@ -1,0 +1,92 @@
+/* BOM FÁCIL · áreas de preço e nome dentro de cada bloco do encarte virtual
+   Lê o texto das páginas com OCR que roda no próprio navegador (Tesseract, gratuito, sem IA paga)
+   e grava em cada produto onde fica o preço (ap) e o nome (at), em pixels da página: [x, y, largura, altura].
+   Se o HTML já trouxer ap/at, usa direto. Se não achar num bloco, o bloco fica sem área e vale o desenho padrão. */
+(function () {
+  const TESS = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+  const carrega = src => new Promise((ok, no) => { if (window.Tesseract) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("ocr")); document.head.appendChild(s); });
+  const nrm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const hx = c => "#" + c.map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join("");
+  const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  const lum = c => .299 * c[0] + .587 * c[1] + .114 * c[2];
+  const moda = L => { const m = {}; let best = null, n = 0; L.forEach(c => { const k = c.map(v => v >> 4).join(); (m[k] = m[k] || []).push(c); if (m[k].length > n) { n = m[k].length; best = k; } }); const g = m[best] || [[255, 255, 255]]; return [0, 1, 2].map(i => g.reduce((a, c) => a + c[i], 0) / g.length); };
+  const numero = t => { const m = String(t).replace(/[oO]/g, "0").match(/(\d{1,3}(?:\.\d{3})*|\d+)[,.](\d{2})/); return m ? parseFloat(m[1].replace(/\./g, "") + "." + m[2]) : null; };
+  const ehUnidade = t => /^(r\$:?|\$|rs:?|cx|un|und|fd|pct|kg|dp|lt|c\/\d+)$/i.test(String(t).replace(/[^\w$/:]/g, ""));
+  const tok = s => nrm(s).split(/[^a-z0-9]+/).filter(w => w.length >= 3);
+
+  function px(ctx, W, H) { const d = ctx.getImageData(0, 0, W, H).data; return (x, y) => { x = Math.max(0, Math.min(W - 1, x | 0)); y = Math.max(0, Math.min(H - 1, y | 0)); const o = (y * W + x) * 4; return [d[o], d[o + 1], d[o + 2]]; }; }
+  /* cor de fundo em volta de um retângulo e cor do texto dentro dele */
+  function cores(P, r, lim) {
+    const anel = [], pad = 3;
+    for (let x = r[0] - pad; x <= r[0] + r[2] + pad; x += 2) { anel.push(P(x, r[1] - pad)); anel.push(P(x, r[1] + r[3] + pad)); }
+    for (let y = r[1] - pad; y <= r[1] + r[3] + pad; y += 2) { anel.push(P(r[0] - pad, y)); anel.push(P(r[0] + r[2] + pad, y)); }
+    const bg = moda(anel), dentro = [];
+    for (let y = r[1]; y < r[1] + r[3]; y += 2) for (let x = r[0]; x < r[0] + r[2]; x += 2) { const c = P(x, y); if (dist(c, bg) > 140) dentro.push(c); }
+    const tx = dentro.length > 6 ? moda(dentro) : (lum(bg) > 150 ? [17, 17, 17] : [255, 255, 255]);
+    return { bg, tx };
+  }
+  /* cresce o retângulo do texto até as bordas da faixa colorida onde ele está (ex.: a barra do preço) */
+  function faixa(P, r, bg, lim) {
+    let [x0, y0, x1, y1] = [r[0], r[1], r[0] + r[2], r[1] + r[3]];
+    const ok = (ax, ay, bx, by) => { let n = 0, s = 0; const passo = Math.max(1, Math.round(Math.max(bx - ax, by - ay) / 30)); for (let x = ax, y = ay; x <= bx && y <= by; ax == bx ? y += passo : x += passo) { n++; if (dist(P(x, y), bg) < 70) s++; } return n && s / n > .82; };
+    for (let i = 0; i < 400; i++) { let mud = false;
+      if (x0 > lim[0] && ok(x0 - 1, y0, x0 - 1, y1)) { x0--; mud = true; }
+      if (x1 < lim[0] + lim[2] - 1 && ok(x1 + 1, y0, x1 + 1, y1)) { x1++; mud = true; }
+      if (y0 > lim[1] && ok(x0, y0 - 1, x1, y0 - 1)) { y0--; mud = true; }
+      if (y1 < lim[1] + lim[3] - 1 && ok(x0, y1 + 1, x1, y1 + 1)) { y1++; mud = true; }
+      if (!mud) break; }
+    const a = [x0, y0, x1 - x0, y1 - y0];
+    /* se a "faixa" virou quase o bloco inteiro, o fundo é o do cartão: fica só o texto com folga */
+    if (a[2] * a[3] > lim[2] * lim[3] * .55) return [r[0] - 4, r[1] - 3, r[2] + 8, r[3] + 6];
+    return a;
+  }
+  const une = W => { const x0 = Math.min(...W.map(w => w.bbox.x0)), y0 = Math.min(...W.map(w => w.bbox.y0)), x1 = Math.max(...W.map(w => w.bbox.x1)), y1 = Math.max(...W.map(w => w.bbox.y1)); return [x0, y0, x1 - x0, y1 - y0]; };
+  const mesmaLinha = (a, b) => Math.min(a.bbox.y1, b.bbox.y1) - Math.max(a.bbox.y0, b.bbox.y0) > Math.min(a.bbox.y1 - a.bbox.y0, b.bbox.y1 - b.bbox.y0) * .4;
+
+  /* src: imagem da página (data URL ou endereço); prods: produtos da página com x, y, w, h (pixels da página).
+     Preenche p.ap, p.at e as cores p._cb (fundo do preço), p._ct (texto do preço), p._cf (fundo do nome). Devolve quantos achou. */
+  async function detectarAreas(src, prods, aviso) {
+    const falta = prods.filter(p => !(Array.isArray(p.ap) && p.ap.length == 4)); if (!falta.length) return 0;
+    await carrega(TESS);
+    const im = await new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    const W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d", { willReadFrequently: true }); ctx.drawImage(im, 0, 0); const P = px(ctx, W, H);
+    /* OCR numa cópia ampliada (texto pequeno é lido melhor) */
+    const k = Math.min(2.2, Math.max(1, 2200 / W)), big = document.createElement("canvas"); big.width = Math.round(W * k); big.height = Math.round(H * k);
+    big.getContext("2d").drawImage(im, 0, 0, big.width, big.height);
+    if (!detectarAreas.w) detectarAreas.w = await Tesseract.createWorker("por");
+    const { data } = await detectarAreas.w.recognize(big);
+    const words = (data.words || []).filter(w => w.text && w.text.trim()).map(w => ({ text: w.text.trim(), conf: w.confidence, bbox: { x0: w.bbox.x0 / k, y0: w.bbox.y0 / k, x1: w.bbox.x1 / k, y1: w.bbox.y1 / k } }));
+    let achou = 0;
+    for (const p of falta) {
+      const lim = [p.x, p.y, p.w, p.h], dentro = words.filter(w => { const cx = (w.bbox.x0 + w.bbox.x1) / 2, cy = (w.bbox.y0 + w.bbox.y1) / 2; return cx > p.x && cx < p.x + p.w && cy > p.y && cy < p.y + p.h; });
+      if (!dentro.length) continue;
+      /* preço: o número que bate com o preço do produto; senão o maior número com centavos do bloco */
+      const nums = dentro.filter(w => numero(w.text) != null);
+      let pw = nums.find(w => Math.abs(numero(w.text) - (+p.preco || 0)) < .015) || nums.sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0))[0];
+      if (pw) {
+        const grupo = dentro.filter(w => w === pw || (mesmaLinha(w, pw) && (ehUnidade(w.text) || numero(w.text) != null || /^\d+$/.test(w.text)) && Math.abs((w.bbox.x0 + w.bbox.x1) / 2 - (pw.bbox.x0 + pw.bbox.x1) / 2) < p.w * .6));
+        const r = une(grupo), c = cores(P, r, lim), a = faixa(P, r, c.bg, lim);
+        p.ap = a.map(Math.round); p._cb = hx(c.bg); p._ct = hx(c.tx); achou++;
+        /* nome: linhas do bloco com palavras do nome do produto (fora da linha do preço) */
+        const alvo = new Set(tok(p.nome)), linhas = [];
+        dentro.filter(w => !grupo.includes(w) && /[a-zà-ú]{2}/i.test(w.text)).forEach(w => { const l = linhas.find(l => mesmaLinha(l[0], w)); l ? l.push(w) : linhas.push([w]); });
+        const boas = linhas.filter(l => l.some(w => { const t = tok(w.text)[0]; return t && [...alvo].some(a => a.startsWith(t.slice(0, 4)) || t.startsWith(a.slice(0, 4))); }));
+        if (boas.length) {
+          const rt = une(boas.flat()), ct = cores(P, rt, lim);
+          p.at = [rt[0] - 3, rt[1] - 2, rt[2] + 6, rt[3] + 4].map(Math.round); p._cf = hx(ct.bg);
+        }
+      }
+      if (aviso) aviso();
+    }
+    return achou;
+  }
+  /* coloca ap/at dos produtos no PRODUTOS do HTML do encarte (o resto do arquivo fica igual) */
+  function comAreas(h, C, prods) {
+    const m = {}; prods.forEach(p => { if (p.ap) m[p.id] = p; });
+    const L = C.v.map(p => { const q = m[p.id]; if (!q) return p; const o = { ...p, ap: q.ap }; if (q.at) o.at = q.at; return o; });
+    return h.slice(0, C.s) + JSON.stringify(L).replace(/</g, "\\u003c") + h.slice(C.e);
+  }
+  async function fimOCR() { if (detectarAreas.w) { try { await detectarAreas.w.terminate(); } catch (x) { } detectarAreas.w = null; } }
+  window.BFAreas = { detectarAreas, comAreas, fimOCR };
+})();
