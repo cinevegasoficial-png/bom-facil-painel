@@ -86,14 +86,29 @@
           const rt = une(boas.flat()), ct = cores(P, rt, lim), fx = faixa(P, rt, ct.bg, lim);
           /* não deixa o nome invadir a área do preço */
           const cruza = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
-          const at = cruza(fx, p.ap) ? [rt[0] - 3, rt[1] - 2, rt[2] + 6, rt[3] + 4] : fx;
-          p.at = at.map(Math.round); p._cf = hx(ct.bg);
+          const at = prende(p.ap && cruza(fx, p.ap) ? [rt[0] - 3, rt[1] - 2, rt[2] + 6, rt[3] + 4] : fx, lim);
+          if (at[3] <= p.h * .45 && at[2] >= p.w * .25) { p.at = at.map(Math.round); p._cf = hx(ct.bg); }
         }
       }
       if (aviso) aviso();
     }
-    return achou;
+    /* padrão do layout: se a maioria dos blocos da página tem o preço (ou o nome) no mesmo lugar, usa esse lugar
+       nos blocos que o OCR não achou e corrige os que ficaram fora do padrão */
+    const padrao = (campo, cor) => {
+      const ok = falta.filter(p => p[campo]); if (ok.length < 3) return;
+      const rel = p => [(p[campo][0] - p.x) / p.w, (p[campo][1] - p.y) / p.h, p[campo][2] / p.w, p[campo][3] / p.h];
+      const R = ok.map(rel), m = [0, 1, 2, 3].map(i => R.map(r => r[i]).sort((a, b) => a - b)[R.length >> 1]);
+      const dev = r => Math.max(...r.map((v, i) => Math.abs(v - m[i])));
+      if (R.filter(r => dev(r) < .06).length / R.length < .6) return; /* blocos diferentes entre si: não força padrão */
+      falta.forEach(p => { if (p[campo] && dev(rel(p)) < .1) return;
+        p[campo] = prende([p.x + m[0] * p.w, p.y + m[1] * p.h, m[2] * p.w, m[3] * p.h], [p.x, p.y, p.w, p.h]).map(Math.round); cor(p); });
+    };
+    padrao("ap", p => { const c = corDentro(P, p.ap); p._cb = hx(c.bg); p._ct = hx(c.tx); });
+    padrao("at", p => { p._cf = hx(corDentro(P, p.at).bg); });
+    return falta.filter(p => p.ap).length;
   }
+  const prende = (a, lim) => { const x0 = Math.max(a[0], lim[0]), y0 = Math.max(a[1], lim[1]), x1 = Math.min(a[0] + a[2], lim[0] + lim[2]), y1 = Math.min(a[1] + a[3], lim[1] + lim[3]); return [x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0)]; };
+  function corDentro(P, r) { const L = []; for (let y = r[1]; y < r[1] + r[3]; y += 2) for (let x = r[0]; x < r[0] + r[2]; x += 2) L.push(P(x, y)); const bg = moda(L), far = L.filter(c => dist(c, bg) > 140); return { bg, tx: far.length > 6 ? moda(far) : (lum(bg) > 150 ? [17, 17, 17] : [255, 255, 255]) }; }
   /* coloca ap/at dos produtos no PRODUTOS do HTML do encarte (o resto do arquivo fica igual) */
   function comAreas(h, C, prods) {
     const m = {}; prods.forEach(p => { if (p.ap) m[p.id] = p; });
