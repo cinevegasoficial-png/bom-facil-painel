@@ -282,8 +282,8 @@
     while (y > 0 && dist(moda(row(y)), corFaixa) < 60 && Hh - y < p.h * .2) y--;
     zona = moda(row(y)); let fim = y;
     for (; y >= 0; y--) {
-      const L = row(y), m = moda(L);
-      if (dist(m, zona) > 90) break; /* fundo mudou: acabou a área do nome */
+      const L = row(y), fundo = L.filter(c => dist(c, zona) < 60).length / L.length;
+      if (fundo < .15) break; /* quase nada da cor do fundo: outra faixa ou a foto, acabou a área do nome */
       tinta[y] = L.filter(c => dist(c, zona) > 120).length / L.length;
     }
     const ini = y + 1, linhas = []; let cur = null;
