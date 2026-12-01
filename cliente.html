@@ -714,7 +714,7 @@ async function aplicarPaginas(ordem, trocas) {
         const dp = a.ap ? BFAreas.diferenca(xv, xn, a.ap) : 1, dn = a.at ? BFAreas.diferenca(xv, xn, a.at) : 1;
         ler.push({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, ap: a.ap, at: a.at, ant: +p.preco || 0, precisa: { preco: dp > .04, nome: dn > .04, emb: true } }); });
       if (ler.length) {
-        const lido = await BFAreas.lerTextos(c, ler, (i, n) => toast(`Lendo ${n} produto${n > 1 ? "s" : ""} que mudaram na página nova${tot > 1 ? " " + k : ""}: ${i} de ${n}…`));
+        const lido = await BFAreas.lerTextos(c, ler, (i, n) => toast(`Lendo ${n} produto${n > 1 ? "s" : ""} que mudaram na página nova${tot > 1 ? " " + k : ""}: ${i} de ${n}…`), EVS.r.prod.map(q => q.nome));
         lido.forEach(l => { const p = P.find(q => q.id == l.id); if (!p) return; const t = document.createElement("canvas"), s = Math.min(1, 110 / p.w); t.width = Math.round(p.w * s); t.height = Math.round(p.h * s); t.getContext("2d").drawImage(c, p.x, p.y, p.w, p.h, 0, 0, t.width, t.height); LEIT.push({ ...l, pg: o, th: t.toDataURL("image/jpeg", .82) }); });
       }
       SEMMUD += P.length - ler.length;
