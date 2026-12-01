@@ -195,8 +195,11 @@
     const a = g.getImageData(0, 0, W, H).data, borda = [];
     for (let x = 0; x < W; x += 2) { borda.push([a[x * 4], a[x * 4 + 1], a[x * 4 + 2]]); const o = ((H - 1) * W + x) * 4; borda.push([a[o], a[o + 1], a[o + 2]]); }
     for (let y = 0; y < H; y += 2) { let o = y * W * 4; borda.push([a[o], a[o + 1], a[o + 2]]); o += (W - 1) * 4; borda.push([a[o], a[o + 1], a[o + 2]]); }
-    const bg = moda(borda), ink = new Uint8Array(W * H);
-    for (let i = 0, j = 0; i < a.length; i += 4, j++) ink[j] = dist([a[i], a[i + 1], a[i + 2]], bg) > corte ? 1 : 0;
+    const bg = moda(borda), ink = new Uint8Array(W * H), longe = [];
+    for (let i = 0; i < a.length; i += 16) { const q = [a[i], a[i + 1], a[i + 2]]; if (dist(q, bg) > 110) longe.push(q); }
+    /* corte no meio do caminho entre o fundo e a cor do texto: letras finas, sem grudar uma na outra */
+    const tx = longe.length > 10 ? moda(longe) : null, lim = tx ? Math.max(corte * .6, dist(tx, bg) * (corte > 140 ? .62 : .5)) : corte;
+    for (let i = 0, j = 0; i < a.length; i += 4, j++) ink[j] = dist([a[i], a[i + 1], a[i + 2]], bg) > lim ? 1 : 0;
     /* apaga a tinta ligada à borda (canto arredondado da faixa, fundo de fora) */
     const pilha = []; for (let x = 0; x < W; x++) { pilha.push(x, (H - 1) * W + x); } for (let y = 0; y < H; y++) { pilha.push(y * W, y * W + W - 1); }
     while (pilha.length) { const k = pilha.pop(); if (!ink[k]) continue; ink[k] = 0; const x = k % W, y = (k / W) | 0; if (x > 0) pilha.push(k - 1); if (x < W - 1) pilha.push(k + 1); if (y > 0) pilha.push(k - W); if (y < H - 1) pilha.push(k + W); }
@@ -301,12 +304,12 @@
               /* "R$" lido como dígito na frente (ex.: 5262,65): também concorre sem o primeiro dígito */
               Object.values(cont).forEach(o => { if (o.v >= 100) { const s = o.v.toFixed(2), v2 = parseFloat(s.slice(1)); if (v2 > 0) { const k = v2.toFixed(2); cont[k] = cont[k] || { v: v2, n: 0, f: 0, c: 0, fraco: 1 }; } } });
               const perto = v => ant > 0 && v >= ant / 2.5 && v <= ant * 2.5;
-              const nota = o => o.n * 2 + o.f + o.c / 400 + (perto(o.v) ? 1.5 : 0) + (o.fraco && perto(o.v) && !Object.values(cont).some(x => x.n >= 3 && !perto(x.v)) ? .8 : 0);
+              const nota = o => o.n * 2 + o.f + o.forma * 2 + o.c / 400 + (perto(o.v) ? 2 : 0) + (o.fraco && perto(o.v) && !Object.values(cont).some(x => x.n >= 4 && !perto(x.v)) ? .8 : 0);
               const best = Object.values(cont).sort((a, b) => nota(b) - nota(a))[0];
               if (best && (best.n || perto(best.v))) {
                 r.preco = best.v;
                 /* confira: poucas leituras concordaram, ou o valor ficou muito longe do preço anterior */
-                if (best.n < 3 || (ant > 0 && !perto(best.v))) r.duv = { ...(r.duv || {}), preco: true };
+                if (!(best.forma >= 2 || (best.forma >= 1 && best.n >= 5) || best.n >= 6) || (ant > 0 && !perto(best.v))) r.duv = { ...(r.duv || {}), preco: true };
               }
             }
             const tu = nrm(txts[0] || "");
