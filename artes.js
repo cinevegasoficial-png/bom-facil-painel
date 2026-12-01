@@ -373,19 +373,26 @@
     try {
       const L = await lerPlanilha(f);
       if (!L.length) throw { message: "Não achei nomes com preço nessa planilha. Use XLSX, CSV ou PDF com texto" };
-      const T = L.map(l => tokens(l.nome)), P = todos();
-      /* cada linha da planilha serve a um produto só: liga primeiro os pares mais parecidos */
-      const pares = []; P.forEach((o, i) => { const A = tokens(o.p.nome); T.forEach((B, j) => { const v = nota(A, B); if (v >= .3) pares.push([v, i, j]); }); });
+      const T = L.map(l => tokens(l.nome)), P = todos(), chave = s => nrm(s).replace(/[^a-z0-9]/g, "");
+      /* mesma linha repetida na planilha com preços diferentes: não dá para saber qual vale */
+      const precosPor = {}; L.forEach(l => { const k = chave(l.nome); (precosPor[k] = precosPor[k] || new Set()).add(l.preco.toFixed(2)); });
+      /* cada linha da planilha serve a um produto só: primeiro as ligações já aprovadas antes (memória),
+         depois os pares mais parecidos */
+      const pares = []; P.forEach((o, i) => { const A = tokens(o.p.nome), mem = new Set(o.p.ali || []); T.forEach((B, j) => { const v = mem.has(chave(L[j].nome)) ? 2 : nota(A, B); if (v >= .3) pares.push([v, i, j]); }); });
       pares.sort((a, b) => b[0] - a[0]); const liga = {}, usada = new Set();
       pares.forEach(([v, i, j]) => { if (liga[i] || usada.has(j)) return; liga[i] = [j, v]; usada.add(j); });
       const res = P.map((o, i) => {
-        const p = o.p, best = liga[i] ? liga[i][0] : -1, bs = liga[i] ? liga[i][1] : 0;
-        const l = best >= 0 ? L[best] : null, novo = l ? l.preco : 0, igual = l && Math.abs(novo - (+p.preco || 0)) < .005;
-        let st = !l || bs < .4 ? "nao" : bs >= .6 ? (igual ? "igual" : "alt") : "dup";
-        /* nome diferente na planilha (outra gramatura, outra escrita): sugere trocar o nome também */
-        const sug = l && st != "nao" && nrm(l.nome).replace(/[^a-z0-9]/g, "") != nrm(p.nome).replace(/[^a-z0-9]/g, "") ? titulo(l.nome) : "";
+        const p = o.p, best = liga[i] ? liga[i][0] : -1, bs = liga[i] ? liga[i][1] : 0, memo = bs >= 2;
+        const l = best >= 0 ? L[best] : null, novo = l ? l.preco : 0, ant = +p.preco || 0, igual = l && Math.abs(novo - ant) < .005;
+        let st = !l || bs < .4 ? "nao" : bs >= .6 ? (igual ? "igual" : "alt") : "dup", aviso = "";
+        /* nome diferente na planilha (outra gramatura, outra escrita): sugere trocar o nome também (não quando já é ligação aprovada) */
+        const sug = l && st != "nao" && !memo && chave(l.nome) != chave(p.nome) ? titulo(l.nome) : "";
         if (st == "igual" && sug) st = "alt";
-        return { i, ri: best, novo, st, sel: st == "alt" && !igual, sug, nomeSel: false };
+        if (l && st != "nao") {
+          if (precosPor[chave(l.nome)].size > 1) { st = "dup"; aviso = "Aparece mais de uma vez na planilha com preços diferentes"; }
+          else if (ant > 0 && !igual && (novo > ant * 1.5 || novo < ant / 1.5)) { st = "dup"; aviso = `Variação grande: ${novo > ant ? "+" : "−"}${Math.round(Math.abs(novo - ant) / ant * 100)}%. Confira se o preço está certo`; }
+        }
+        return { i, ri: best, novo, st, sel: st == "alt" && !igual, sug, nomeSel: false, aviso, memo };
       });
       S.prc = { arq: f.name || "planilha", n: L.length, linhas: L, res, f: res.some(r => r.st == "alt") ? "alt" : "all" };
     } catch (x) { S.prc = null; toast(x.message || "Não consegui ler a planilha"); }
