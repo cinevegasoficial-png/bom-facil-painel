@@ -561,7 +561,7 @@ const numBR = s => { s = String(s).replace(/R\$\s*:?/i, "").trim(); if (/,\d{2}$
 async function lerPlanilha(f) {
   const n = (f.name || "").toLowerCase(), out = [];
   const daLinha = (txt) => { const m = [...String(txt).matchAll(PRECO_RE)]; if (!m.length) return; const preco = numBR(m[m.length - 1][1]); if (!(preco > 0 && preco < 100000)) return;
-    let nome = String(txt); m.forEach(x => nome = nome.replace(x[0], " ")); nome = nome.replace(/[|;\t]+/g, " ").replace(/\b\d{5,}\b/g, " ").replace(/\s+/g, " ").trim();
+    let nome = String(txt); m.forEach(x => nome = nome.replace(x[0], " ")); nome = nome.replace(/[|;\t]+/g, " ").replace(/\b\d{5,}\b/g, " ").replace(/\s+/g, " ").trim().replace(/^\d{3,}\s+/, "");
     if ((nome.match(/[a-zà-ú]/gi) || []).length >= 3) out.push({ nome, preco, linha: String(txt).replace(/\s+/g, " ").trim().slice(0, 160) }); };
   if (/\.(xlsx|xls|xlsm|ods)$/.test(n)) {
     await carregaScript(XLSX_URL);
