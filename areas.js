@@ -44,6 +44,46 @@
   }
   const une = W => { const x0 = Math.min(...W.map(w => w.bbox.x0)), y0 = Math.min(...W.map(w => w.bbox.y0)), x1 = Math.max(...W.map(w => w.bbox.x1)), y1 = Math.max(...W.map(w => w.bbox.y1)); return [x0, y0, x1 - x0, y1 - y0]; };
   const mesmaLinha = (a, b) => Math.min(a.bbox.y1, b.bbox.y1) - Math.max(a.bbox.y0, b.bbox.y0) > Math.min(a.bbox.y1 - a.bbox.y0, b.bbox.y1 - b.bbox.y0) * .4;
+  /* linhas de texto (listas de palavras): altura, centro, confiança, topo e base */
+  const altL = l => l.reduce((a, w) => a + (w.bbox.y1 - w.bbox.y0), 0) / l.length;
+  const cyL = l => l.reduce((a, w) => a + (w.bbox.y0 + w.bbox.y1) / 2, 0) / l.length;
+  const confL = l => l.reduce((a, w) => a + (+w.conf || 0), 0) / l.length;
+  const topL = l => Math.min(...l.map(w => w.bbox.y0)), botL = l => Math.max(...l.map(w => w.bbox.y1));
+  const txtL = l => l.map(w => w.text).join(" ");
+  const RXE = /\b(caixa|cx|fardos?|fd|pacote|pct|display|dp|saco)\b\s*(c\/|com|:|-)?\s*\d/;
+  /* o nome do produto: a linha boa mais perto do preço e as vizinhas do mesmo tamanho (até 3 linhas).
+     Deixa de fora o texto da foto (outro tamanho ou longe), a embalagem ("Caixa: 50"), validade e esgotado. */
+  function linhasDoNome(L, ay) {
+    const C = L.filter(l => { const t = nrm(txtL(l)); return confL(l) >= 35 && t.replace(/[^a-z]/g, "").length >= 2 && !RXE.test(t) && !/esgotado|validade|oferta|r\$/.test(t) && !l.some(w => numero(w.text) != null); });
+    if (!C.length) return [];
+    const perto = (a, b) => Math.abs(cyL(a) - ay) - Math.abs(cyL(b) - ay);
+    C.sort(perto);
+    const seed = C.find(l => confL(l) >= 55 && txtL(l).replace(/[^a-zà-ú]/gi, "").length >= 3) || C[0], h = altL(seed), sel = [seed];
+    for (let mudou = true; mudou && sel.length < 3;) {
+      mudou = false; const t = Math.min(...sel.map(topL)), b = Math.max(...sel.map(botL));
+      for (const l of C) {
+        if (sel.includes(l)) continue;
+        const gap = topL(l) >= b - h * .3 ? topL(l) - b : t - botL(l);
+        if (gap > -h * .3 && gap < h * 1.1 && Math.abs(altL(l) - h) / h < .35 && confL(l) >= 45) { sel.push(l); mudou = true; break; }
+      }
+    }
+    return sel.sort((a, b) => topL(a) - topL(b));
+  }
+  /* preço a partir do texto lido. Preço de encarte sempre tem centavos: "262,65", "1.262,65", "262 65" (centavos
+     menores/levantados) ou "26265" (vírgula sumiu). Tira o "R$" da frente (o OCR às vezes lê "R5", "RS", "R8"). */
+  function precoDe(s) {
+    let t = String(s || "").replace(/[oO]/g, "0").replace(/[|lI](?=[\d,.])|(?<=[\d,.])[|lI]/g, "1");
+    t = t.replace(/r\s*[$s58]?\s*[:;.]?\s*(?=\d)/gi, " ").replace(/\$/g, " ").replace(/[^\d,.\s]/g, " ");
+    const out = [];
+    const re = /(\d{1,3}(?:\.\d{3})+|\d+)\s?[,.]\s?(\d{2})(?!\d)/g; let m;
+    while ((m = re.exec(t))) out.push({ v: parseFloat(m[1].replace(/\./g, "") + "." + m[2]), forte: true });
+    if (!out.length) {
+      const g = t.match(/\d+/g) || [];
+      if (g.length >= 2 && g[g.length - 1].length == 2 && g[g.length - 2].length <= 4) out.push({ v: parseFloat(g[g.length - 2] + "." + g[g.length - 1]), forte: false });
+      else { const u = g.filter(x => x.length >= 3 && x.length <= 6).sort((a, b) => b.length - a.length)[0]; if (u) out.push({ v: parseFloat(u.slice(0, -2) + "." + u.slice(-2)), forte: false }); }
+    }
+    return out.filter(o => o.v > 0 && o.v < 100000);
+  }
 
   /* src: imagem da página (data URL ou endereço); prods: produtos da página com x, y, w, h (pixels da página).
      Preenche p.ap, p.at e as cores p._cb (fundo do preço), p._ct (texto do preço), p._cf (fundo do nome). Devolve quantos achou. */
