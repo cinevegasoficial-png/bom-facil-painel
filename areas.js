@@ -204,11 +204,41 @@
         }
         /* preço: só a área do preço, em uma linha */
         if (q.preco) {
-          let txt = "";
-          if (p.ap) { await modo("7"); const { data: d } = await w.recognize(recorteBin(fonte, p.ap, 90)); txt = d.text || ""; }
-          let v = numero(txt.replace(/\s+/g, ""));
-          if (v == null) { const nums = W.filter(x => numero(x.text) != null).sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0)); if (nums[0]) { v = numero(nums[0].text); txt = nums[0].text + " " + W.filter(x => mesmaLinha(x, nums[0])).map(x => x.text).join(" "); } }
-          if (v != null) { r.preco = v; const u = (nrm(txt).match(/\b(cx|fd|un|und|pct|kg|dp|lt)\b/) || nrm(txt).match(/\d(cx|fd|un|pct|kg|dp)\b/) || [])[1]; if (u) r.un = UNS[u]; }
+          /* área do preço: se o bloco não tem, usa a linha do maior número com centavos do bloco */
+          let area = p.ap;
+          if (!area) { const nums = W.filter(x => numero(x.text) != null).sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0)); if (nums[0]) { const lw = W.filter(x => mesmaLinha(x, nums[0])), u = une(lw); area = prende([u[0] - 6, u[1] - 4, u[2] + 12, u[3] + 8], [p.x, p.y, p.w, p.h]); } }
+          if (area) {
+            /* lê a mesma área de 5 jeitos (cortes de cor diferentes, linha única e bloco, só números) e vota.
+               Uma leitura errada isolada ("R$" virando "5", vírgula sumindo) perde para as que concordam. */
+            const votos = [], txts = [];
+            const tenta = async (corte, m, so) => {
+              try {
+                await modo(m); if (so) await w.setParameters({ tessedit_char_whitelist: "0123456789,.R$: " });
+                const { data: d } = await w.recognize(recorteBin(fonte, area, m == "6" ? 70 : 90, corte));
+                const t = d.text || ""; txts.push(t);
+                const lin = t.split(/\n+/).map(precoDe).filter(x => x.length);
+                const c = lin.flat(); if (c.length) { const f = c.filter(x => x.forte); votos.push({ v: (f[0] || c[0]).v, forte: !!f.length, conf: +d.confidence || 0 }); }
+              } catch (x) { } finally { if (so) { try { await w.setParameters({ tessedit_char_whitelist: "" }); } catch (x) { } } }
+            };
+            await tenta(110, "7"); await tenta(70, "7", true); await tenta(160, "7", true); await tenta(110, "6", true); await tenta(110, "7", true);
+            if (votos.length) {
+              const ant = +p.ant || 0, cont = {};
+              votos.forEach(o => { const k = o.v.toFixed(2); cont[k] = cont[k] || { v: o.v, n: 0, f: 0, c: 0 }; cont[k].n++; if (o.forte) cont[k].f++; cont[k].c += o.conf; });
+              /* "R$" lido como dígito na frente (ex.: 5262,65): também concorre sem o primeiro dígito */
+              Object.values(cont).forEach(o => { if (o.v >= 100) { const s = o.v.toFixed(2), v2 = parseFloat(s.slice(1)); if (v2 > 0) { const k = v2.toFixed(2); cont[k] = cont[k] || { v: v2, n: 0, f: 0, c: 0, fraco: 1 }; } } });
+              const perto = v => ant > 0 && v >= ant / 2.5 && v <= ant * 2.5;
+              const nota = o => o.n * 2 + o.f + o.c / 400 + (perto(o.v) ? 1.5 : 0) + (o.fraco && perto(o.v) && !Object.values(cont).some(x => x.n >= 3 && !perto(x.v)) ? .8 : 0);
+              const best = Object.values(cont).sort((a, b) => nota(b) - nota(a))[0];
+              if (best && (best.n || perto(best.v))) {
+                r.preco = best.v;
+                /* confira: poucas leituras concordaram, ou o valor ficou muito longe do preço anterior */
+                if (best.n < 3 || (ant > 0 && !perto(best.v))) r.duv = { ...(r.duv || {}), preco: true };
+              }
+            }
+            const tu = nrm(txts[0] || "");
+            const u = (tu.match(/\b(cx|fd|un|und|pct|kg|dp|lt)\b/) || tu.match(/\d(cx|fd|un|pct|kg|dp)\b/) || [])[1]; if (u) r.un = UNS[u];
+          }
+          if (r.preco == null) r.duv = { ...(r.duv || {}), preco: true };
         }
         if (!r.un && r.unEmb) r.un = r.unEmb; delete r.unEmb;
         /* nome: só a área do nome */
