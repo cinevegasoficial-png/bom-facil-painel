@@ -243,12 +243,29 @@
         if (!r.un && r.unEmb) r.un = r.unEmb; delete r.unEmb;
         /* nome: só a área do nome */
         if (q.nome) {
-          let t = "";
-          if (p.at) { await modo("6"); const { data: d } = await w.recognize(recorteBin(fonte, p.at, 110)); t = (d.text || "").replace(/\s+/g, " ").trim(); }
-          if (!t) { const fora = l => /esgotado|validade|oferta/.test(nrm(l.map(x => x.text).join(" "))) || l.some(x => numero(x.text) != null) || /\b(caixa|fardo|cx|fd|pct|display)\b\s*[:c\/]?\s*\d/.test(nrm(l.map(x => x.text).join(" ")));
-            t = linhas.filter(l => !fora(l) && l.some(x => /[a-zà-ú]{3}/i.test(x.text))).flat().map(x => x.text).join(" "); }
-          t = t.split(" ").map(limpaPal).filter(x => x && /[a-z0-9à-ú]/i.test(x)).join(" ");
-          if (t.replace(/[^a-zà-ú]/gi, "").length >= 3) r.nome = titulo(t);
+          /* 1. acha as linhas do nome: as que estão dentro da área do nome (se houver), coladas no preço */
+          const ay = p.ap ? p.ap[1] + p.ap[3] / 2 : (() => { const n = W.filter(x => numero(x.text) != null).sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0))[0]; return n ? (n.bbox.y0 + n.bbox.y1) / 2 : p.y + p.h; })();
+          const naArea = l => { if (!p.at) return true; const cx = l.reduce((a, x) => a + (x.bbox.x0 + x.bbox.x1) / 2, 0) / l.length, cy = cyL(l); return cx > p.at[0] && cx < p.at[0] + p.at[2] && cy > p.at[1] && cy < p.at[1] + p.at[3]; };
+          const foraPreco = l => !p.ap || !(cyL(l) > p.ap[1] && cyL(l) < p.ap[1] + p.ap[3]);
+          let sel = linhasDoNome(linhas.filter(l => naArea(l) && foraPreco(l)), ay);
+          if (!sel.length && p.at) sel = linhasDoNome(linhas.filter(foraPreco), ay);
+          let t = "", cf = 0;
+          if (sel.length) {
+            t = sel.map(txtL).join(" "); cf = sel.reduce((a, l) => a + confL(l), 0) / sel.length;
+            /* 2. relê só essas linhas, ampliadas e em preto no branco, uma por vez (pega letra pequena e "200G") */
+            const x0 = p.at ? p.at[0] : p.x + p.w * .03, x1 = p.at ? p.at[0] + p.at[2] : p.x + p.w * .97, rel = []; let rc = 0;
+            for (const l of sel) {
+              const h = altL(l), rr = prende([x0, topL(l) - h * .28, x1 - x0, botL(l) - topL(l) + h * .56], [p.x, p.y, p.w, p.h]);
+              await modo("7"); const { data: d } = await w.recognize(recorteBin(fonte, rr, 64));
+              const s = (d.text || "").replace(/\s+/g, " ").trim(); rel.push(s); rc += +d.confidence || 0;
+            }
+            rc /= sel.length; const t2 = rel.join(" ");
+            /* fica com a leitura mais confiável; se as duas forem fracas, marca para conferir */
+            if (t2.replace(/[^a-zà-ú]/gi, "").length >= 3 && (rc >= cf - 5 || t.replace(/[^a-zà-ú]/gi, "").length < 3)) { t = t2; cf = rc; }
+          }
+          t = t.split(" ").map(limpaPal).filter(x => x && /[a-z0-9à-ú]/i.test(x) && !/^[^aeiouà-ú\d]{4,}$/i.test(x)).join(" ");
+          if (t.replace(/[^a-zà-ú]/gi, "").length >= 3) { r.nome = titulo(t); if (cf < 70) r.duv = { ...(r.duv || {}), nome: true }; }
+          else r.duv = { ...(r.duv || {}), nome: true };
         }
       } catch (x) { }
       out.push(r); if (aviso) aviso(++n, prods.length);
