@@ -173,14 +173,16 @@
   /* "ACHOC TODDYNHO 200ML LEITE" -> "Achoc Toddynho 200ml Leite" (medidas em minúsculo, CX30/FD12 em maiúsculo) */
   const titulo = s => s.split(/\s+/).filter(Boolean).map(w => { const l = w.toLowerCase(); if (/^(cx|fd|dp|pct)\d+$/.test(l)) return l.toUpperCase(); if (/\d/.test(l)) return l; if (/^(de|da|do|das|dos|com|e|em|ou|c\/)$/.test(l)) return l; return l.charAt(0).toUpperCase() + l.slice(1); }).join(" ").replace(/^./, c => c.toUpperCase());
   /* recorta uma área e deixa o texto preto no fundo branco (lê muito melhor texto claro sobre cor) */
-  function recorteBin(fonte, r, alvoH, corte) {
+  function recorteBin(fonte, r, alvoH, corte, escMax) {
     corte = corte || 110;
-    const s = Math.min(6, Math.max(1.5, alvoH / Math.max(1, r[3]))), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(r[2] * s)); c.height = Math.max(1, Math.round(r[3] * s));
+    const s = Math.min(escMax || 6, Math.max(1.5, alvoH / Math.max(1, r[3]))), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(r[2] * s)); c.height = Math.max(1, Math.round(r[3] * s));
     const g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(fonte, r[0], r[1], r[2], r[3], 0, 0, c.width, c.height);
     const d = g.getImageData(0, 0, c.width, c.height), a = d.data, borda = [];
     for (let x = 0; x < c.width; x += 3) { borda.push([a[x * 4], a[x * 4 + 1], a[x * 4 + 2]]); const o = ((c.height - 1) * c.width + x) * 4; borda.push([a[o], a[o + 1], a[o + 2]]); }
     for (let y = 0; y < c.height; y += 3) { let o = y * c.width * 4; borda.push([a[o], a[o + 1], a[o + 2]]); o += (c.width - 1) * 4; borda.push([a[o], a[o + 1], a[o + 2]]); }
     const bg = moda(borda);
+    /* "meio": corta no meio do caminho entre o fundo e a cor do texto (letra pequena não vira borrão) */
+    if (corte == "meio") { const L = []; for (let i = 0; i < a.length; i += 16) { const q = [a[i], a[i + 1], a[i + 2]]; if (dist(q, bg) > 110) L.push(q); } corte = L.length > 10 ? dist(moda(L), bg) * .5 : 110; }
     for (let i = 0; i < a.length; i += 4) { const v = dist([a[i], a[i + 1], a[i + 2]], bg) > corte ? 0 : 255; a[i] = a[i + 1] = a[i + 2] = v; }
     g.putImageData(d, 0, 0);
     const m = document.createElement("canvas"); m.width = c.width + 24; m.height = c.height + 24; const mg = m.getContext("2d"); mg.fillStyle = "#fff"; mg.fillRect(0, 0, m.width, m.height); mg.drawImage(c, 12, 12);
@@ -222,29 +224,33 @@
     /* altura dos dígitos: a mediana das figuras grandes (o "$" passa um pouco da linha e não pode ser a régua) */
     const mx = Math.max(...fig.map(f => f.h)), gr = fig.filter(f => f.h >= mx * .7).map(f => f.h).sort((p, q) => p - q), Hm = gr[gr.length >> 1], alta = f => f.h >= Hm * .82 && f.h <= Hm * 1.25;
     /* melhor sequência de figuras altas, aceitando entre elas só figuras baixas na parte de baixo (vírgula/ponto) */
+    /* largura típica de um dígito (figuras de um pedaço só); figura bem mais larga = dígitos grudados */
+    const ws = fig.filter(f => alta(f) && f.k == 1).map(f => f.x1 - f.x0 + 1).sort((p, q) => p - q), medW = ws.length ? ws[ws.length >> 1] : Hm * .8;
+    const qtd = f => Math.max(1, Math.round((f.x1 - f.x0 + 1) / medW));
     let best = null;
     for (let i = 0; i < fig.length; i++) {
-      if (!alta(fig[i])) continue; const seq = [fig[i]];
+      if (!alta(fig[i]) || fig[i].k > 1) continue; const seq = [fig[i]]; /* número nunca começa com figura de vários pedaços ("$:") */
       for (let j = i + 1; j < fig.length; j++) {
         const f = fig[j], ult = seq[seq.length - 1], gap = f.x0 - ult.x1;
+        if (f.h < Hm * .2) continue; /* sujeira */
         if (gap > Hm * .55) break;
         if (alta(f)) seq.push(f);
         else if (f.k == 1 && f.h < Hm * .66 && f.t > fig[i].t + Hm * .5 && f.b > fig[i].t + Hm * .85) seq.push(f); /* vírgula ou ponto */
         else break;
       }
       while (seq.length && !alta(seq[seq.length - 1])) seq.pop();
-      const n = seq.filter(alta).length; if (!best || n > best.filter(alta).length) best = seq;
+      const n = seq.filter(alta).reduce((s, f) => s + qtd(f), 0); if (!best || n > best.n) { best = seq; best.n = n; }
     }
     if (!best) return null;
     const dig = best.filter(alta), sep = best.map((f, i) => !alta(f) ? i : -1).filter(i => i >= 0);
-    const cents = sep.length ? best.slice(sep[sep.length - 1] + 1).filter(alta).length : 0;
+    const nDig = dig.reduce((s, f) => s + qtd(f), 0), cents = sep.length ? best.slice(sep[sep.length - 1] + 1).filter(alta).reduce((s, f) => s + qtd(f), 0) : 0;
     /* imagem só do número, preto no branco, com margem */
     const x0 = Math.max(0, best[0].x0 - 4), x1 = Math.min(W - 1, best[best.length - 1].x1 + 4), t0 = Math.max(0, Math.min(...best.map(f => f.t)) - 4), b0 = Math.min(H - 1, Math.max(...best.map(f => f.b)) + 4);
     const m = document.createElement("canvas"), M = 24; m.width = x1 - x0 + 1 + M * 2; m.height = b0 - t0 + 1 + M * 2;
     const mg = m.getContext("2d"), im = mg.createImageData(m.width, m.height), d = im.data; d.fill(255);
     for (let y = t0; y <= b0; y++) for (let x = x0; x <= x1; x++) if (ink[y * W + x]) { const o = ((y - t0 + M) * m.width + (x - x0 + M)) * 4; d[o] = d[o + 1] = d[o + 2] = 0; }
     mg.putImageData(im, 0, 0);
-    return { img: m, nDig: dig.length, cents };
+    return { img: m, nDig, cents };
   }
   /* lê o número separado: os dígitos lidos têm que bater com as figuras; a vírgula vem da forma */
   async function lerNumeroForma(w, modo, fonte, area, corte) {
@@ -351,8 +357,10 @@
             const x0 = p.at ? p.at[0] : p.x + p.w * .03, x1 = p.at ? p.at[0] + p.at[2] : p.x + p.w * .97, rel = []; let rc = 0;
             for (const l of sel) {
               const h = altL(l), rr = prende([x0, topL(l) - h * .28, x1 - x0, botL(l) - topL(l) + h * .56], [p.x, p.y, p.w, p.h]);
-              await modo("7"); const { data: d } = await w.recognize(recorteBin(fonte, rr, 64));
-              const s = (d.text || "").replace(/\s+/g, " ").trim(); rel.push(s); rc += +d.confidence || 0;
+              /* duas versões da linha (corte normal e corte fino bem ampliado): fica a mais confiável */
+              let melhor = null; await modo("7");
+              for (const [ct, em] of [[110, 6], ["meio", 12]]) { try { const { data: d } = await w.recognize(recorteBin(fonte, rr, ct == "meio" ? 80 : 64, ct, em)); const s = (d.text || "").replace(/\s+/g, " ").trim(), c = +d.confidence || 0; if (s.replace(/[^a-zà-ú]/gi, "").length >= 2 && (!melhor || c > melhor.c)) melhor = { s, c }; } catch (x) { } }
+              rel.push(melhor ? melhor.s : ""); rc += melhor ? melhor.c : 0;
             }
             rc /= sel.length; const t2 = rel.join(" ");
             /* fica com a leitura mais confiável; se as duas forem fracas, marca para conferir */
