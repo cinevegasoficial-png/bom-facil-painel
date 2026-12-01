@@ -258,8 +258,9 @@
         /* unidade do preço (CX, FD…): texto curto perto do preço, editável ou não */
         var todos = Array.prototype.slice.call(M.querySelectorAll("*")).filter(function (el) { return !el.children.length || el.children.length == 1 && el.children[0].tagName == "SMALL"; });
         grupos.forEach(function (g) {
-          var cx = { x: g.r.x - g.r.h * .2, y: g.r.y - g.r.h * .3, w: g.r.w + g.r.h * 1.6, h: g.r.h * 1.6 };
-          var u = todos.find(function (el) { var t = txt(el); if (!RX.un.test(t)) return false; var r = rc(el, M); return sobreX(r, cx) > 0 && sobreY(r, cx) > 0; });
+          /* só na faixa do preço (à direita/abaixo dos centavos), nunca dentro da quantidade ("10 UN") */
+          var cx = { x: g.r.x, y: g.r.y, w: g.r.w + g.r.h * 1.6, h: g.r.h };
+          var u = todos.find(function (el) { var t = txt(el); if (!RX.un.test(t)) return false; var ce = el.closest("[contenteditable]"); if (ce && ce !== el) return false; var r = rc(el, M); return sobreX(r, cx) > 0 && sobreY(r, cx) > r.h * .5; });
           if (u) { g.u = u; g.ur = rc(u, M); }
           var c = g.pi ? g.pi.el.parentElement : g.pf.el.parentElement; g.caixa = rc(c, M);
         });
