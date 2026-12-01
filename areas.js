@@ -248,7 +248,16 @@
           const naArea = l => { if (!p.at) return true; const cx = l.reduce((a, x) => a + (x.bbox.x0 + x.bbox.x1) / 2, 0) / l.length, cy = cyL(l); return cx > p.at[0] && cx < p.at[0] + p.at[2] && cy > p.at[1] && cy < p.at[1] + p.at[3]; };
           const foraPreco = l => !p.ap || !(cyL(l) > p.ap[1] && cyL(l) < p.ap[1] + p.ap[3]);
           let sel = linhasDoNome(linhas.filter(l => naArea(l) && foraPreco(l)), ay);
-          if (!sel.length && p.at) sel = linhasDoNome(linhas.filter(foraPreco), ay);
+          if (!sel.length && p.at) {
+            /* nada no cinza (ex.: texto claro sobre cor): lê a área do nome em preto no branco e escolhe as linhas dali */
+            try {
+              const s = Math.min(6, Math.max(1.5, 110 / Math.max(1, p.at[3]))); await modo("6"); const { data: d } = await w.recognize(recorteBin(fonte, p.at, 110));
+              const W2 = (d.words || []).filter(x => x.text && x.text.trim()).map(x => ({ text: x.text.trim(), conf: x.confidence, bbox: { x0: (x.bbox.x0 - 12) / s + p.at[0], y0: (x.bbox.y0 - 12) / s + p.at[1], x1: (x.bbox.x1 - 12) / s + p.at[0], y1: (x.bbox.y1 - 12) / s + p.at[1] } }));
+              const L2 = []; W2.forEach(x => { const l = L2.find(l => mesmaLinha(l[0], x)); l ? l.push(x) : L2.push([x]); }); L2.forEach(l => l.sort((a, b) => a.bbox.x0 - b.bbox.x0));
+              sel = linhasDoNome(L2, ay);
+            } catch (x) { }
+          }
+          if (!sel.length) sel = linhasDoNome(linhas.filter(foraPreco), ay);
           let t = "", cf = 0;
           if (sel.length) {
             t = sel.map(txtL).join(" "); cf = sel.reduce((a, l) => a + confL(l), 0) / sel.length;
