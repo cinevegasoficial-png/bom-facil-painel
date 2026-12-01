@@ -87,6 +87,15 @@
     const L = C.v.map(p => { const q = m[p.id]; if (!q) return p; const o = { ...p, ap: q.ap }; if (q.at) o.at = q.at; return o; });
     return h.slice(0, C.s) + JSON.stringify(L).replace(/</g, "\\u003c") + h.slice(C.e);
   }
+  /* página trocada com o mesmo layout: relê as cores dentro das áreas já conhecidas (sem OCR) */
+  async function coresNasAreas(src, prods) {
+    const alvo = prods.filter(p => Array.isArray(p.ap) && p.ap.length == 4); if (!alvo.length) return;
+    const im = await new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    const W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d", { willReadFrequently: true }); ctx.drawImage(im, 0, 0); const P = px(ctx, W, H);
+    const dentro = r => { const L = []; for (let y = r[1]; y < r[1] + r[3]; y += 2) for (let x = r[0]; x < r[0] + r[2]; x += 2) L.push(P(x, y)); const bg = moda(L), far = L.filter(c => dist(c, bg) > 140); return { bg, tx: far.length > 6 ? moda(far) : (lum(bg) > 150 ? [17, 17, 17] : [255, 255, 255]) }; };
+    alvo.forEach(p => { const c = dentro(p.ap); p._cb = hx(c.bg); p._ct = hx(c.tx); if (Array.isArray(p.at) && p.at.length == 4) p._cf = hx(dentro(p.at).bg); });
+  }
   async function fimOCR() { if (detectarAreas.w) { try { await detectarAreas.w.terminate(); } catch (x) { } detectarAreas.w = null; } }
   window.BFAreas = { detectarAreas, comAreas, fimOCR };
 })();
