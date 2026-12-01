@@ -709,7 +709,7 @@ async function aplicarPaginas(ordem, trocas) {
   }
   /* conferência: o que foi lido nas páginas novas, antes de aplicar */
   if (LEIT.length) {
-    const ok = await revisarLeitura(LEIT);
+    const ok = await revisarLeitura(LEIT, SEMMUD);
     ok.forEach(a => { const p = EVS.r.prod.find(q => q.id == a.id), q = PR.find(x => x.id == a.id); ["nome", "preco", "emb", "un"].forEach(k => { if (a[k] === undefined) return; if (p) p[k] = a[k]; if (q) q[k] = a[k]; }); });
   }
   /* 2. nova ordem: renumera as imagens das páginas, a lista de páginas e a página de cada produto */
