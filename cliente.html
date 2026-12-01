@@ -798,12 +798,16 @@ async function evImportar(f) {
       const k = `img/paginas/pagina-${i + 1}.webp`, src = img[k]; if (!src || !/^data:/.test(src)) continue;
       toast(`Lendo as cores e otimizando a página ${i + 1} de ${B.v.length}…`);
       await lerCores(src, C.v.filter(p => p.pg == i + 1));
+      /* onde ficam o preço e o nome em cada bloco (qualquer layout); se não conseguir, segue como antes */
+      if (window.BFAreas) { toast(`Lendo preços e nomes da página ${i + 1} de ${B.v.length} (alguns segundos)…`); try { await BFAreas.detectarAreas(src, C.v.filter(p => p.pg == i + 1)); } catch (x) { } }
       const bl = await (await fetch(src)).blob(), r = await subir(new File([bl], `pagina-${i + 1}.webp`, { type: bl.type || "image/webp" }));
       img[k] = CAPI + "/f/" + r.id; pags.push({ w: B.v[i].w, h: B.v[i].h, img: r.id });
     }
+    if (window.BFAreas) BFAreas.fimOCR();
     toast("Reduzindo as imagens dos produtos…");
     for (const k of Object.keys(img)) if (/^img\/produtos\//.test(k) && /^data:/.test(img[k])) img[k] = await reduzir(img[k], 360);
-    const shell = h.slice(0, A.s) + JSON.stringify(img).replace(/</g, "\\u003c") + h.slice(A.e);
+    const h2 = window.BFAreas ? BFAreas.comAreas(h, C, C.v) : h;
+    const shell = h2.slice(0, A.s) + JSON.stringify(img).replace(/</g, "\\u003c") + h2.slice(A.e);
     toast("Enviando o encarte…");
     const up = await subir(new File([shell], "encarte.html", { type: "text/html" }));
     const prod = C.v.map(p => ({ id: String(p.id), pg: p.pg, nome: p.nome || "", emb: p.emb || "", preco: +p.preco || 0, un: p.un || "", esg: !!p.esg, img: "", x: p.x, y: p.y, w: p.w, h: p.h, cb: p._cb || "", ct: p._ct || "", cf: p._cf || "" }));
