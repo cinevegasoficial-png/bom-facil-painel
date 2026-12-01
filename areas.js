@@ -174,7 +174,7 @@
     for (let x = 0; x < c.width; x += 3) { borda.push([a[x * 4], a[x * 4 + 1], a[x * 4 + 2]]); const o = ((c.height - 1) * c.width + x) * 4; borda.push([a[o], a[o + 1], a[o + 2]]); }
     for (let y = 0; y < c.height; y += 3) { let o = y * c.width * 4; borda.push([a[o], a[o + 1], a[o + 2]]); o += (c.width - 1) * 4; borda.push([a[o], a[o + 1], a[o + 2]]); }
     const bg = moda(borda);
-    for (let i = 0; i < a.length; i += 4) { const v = dist([a[i], a[i + 1], a[i + 2]], bg) > 110 ? 0 : 255; a[i] = a[i + 1] = a[i + 2] = v; }
+    for (let i = 0; i < a.length; i += 4) { const v = dist([a[i], a[i + 1], a[i + 2]], bg) > corte ? 0 : 255; a[i] = a[i + 1] = a[i + 2] = v; }
     g.putImageData(d, 0, 0);
     const m = document.createElement("canvas"); m.width = c.width + 24; m.height = c.height + 24; const mg = m.getContext("2d"); mg.fillStyle = "#fff"; mg.fillRect(0, 0, m.width, m.height); mg.drawImage(c, 12, 12);
     return m;
