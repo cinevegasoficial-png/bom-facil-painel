@@ -846,7 +846,7 @@ function evV(e) {
 let VND = null;
 const telLimpo = s => { let d = String(s || "").replace(/\D/g, ""); if (d.length == 10 || d.length == 11) d = "55" + d; return d; };
 const telBonito = s => { const d = String(s || "").replace(/\D/g, ""), m = d.match(/^55(\d{2})(\d{4,5})(\d{4})$/); return m ? `(${m[1]}) ${m[2]}-${m[3]}` : d; };
-const iniciais = n => String(n || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
+const iniciais = n => String(n || "").trim().split(/\s+/).filter(w => /^[a-z0-9À-ÿ]/i.test(w)).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
 function wppV(e) {
   if (!VND || VND.eid != e.id) VND = { eid: e.id, L: ((e.ev && e.ev.vend) || []).map(v => ({ nome: v.nome || "", tel: telBonito(v.tel), foto: v.foto || "" })), sujo: false, salv: false };
   const L = VND.L, n = L.filter(v => telLimpo(v.tel).length >= 12).length;
