@@ -315,8 +315,13 @@
     const V = new Map(); (nomes || []).forEach(n => String(n || "").split(/[\s/]+/).forEach(w => { const k = nrm(w).replace(/[^a-z0-9]/g, ""); if (k.length >= 3 && /[a-z]/.test(k)) V.set(k, (V.get(k) || 0) + 1); }));
     return V;
   }
+  /* palavras comuns de encarte (o vocabulário do próprio encarte entra junto) */
+  const BASE = "achocolatado biscoito bisc recheado recheio salgadinho salgadinhos refrigerante refri chocolate morango baunilha laranja guarana limao uva abacaxi maracuja cola original integral leite sache caixa fardo pacote bombons garoto nestle lacta cream cracker coco sabores sortidos tradicional cafe acucar arroz feijao macarrao oleo farinha tempero detergente sabao amaciante desinfetante papel higienico fralda shampoo condicionador sabonete creme dental margarina manteiga queijo presunto mortadela salsicha frango carne iogurte suco agua mineral cerveja energetico panettone wafer pipoca amendoim castanha bala chiclete pirulito goma gelatina pudim mistura bolo torrada rosquinha amanteigado maisena maizena milho ervilha extrato molho tomate atum sardinha maionese ketchup mostarda vinagre azeite".split(" ");
+  /* medidas e códigos que o OCR erra sempre igual: 400c/4006 -> 400g, cxi2 -> CX12, cx3o -> CX30 */
+  const medida = w => w.replace(/^(\d{2,4})[cC]$/, "$1g").replace(/^(\d{1,3}0)6$/, "$1g").replace(/^(\d+)(rnl|mi|m1)$/i, "$1ml").replace(/^(cx|fd|dp)([\dioIlO]+)$/i, (a, b, c) => b + c.replace(/[iIl]/g, "1").replace(/[oO]/g, "0"));
   function corrige(t, V) {
-    return t.split(" ").map(w => {
+    if (!V) V = new Map(); if (!V.__base) { BASE.forEach(b => { if (!V.has(b)) V.set(b, 1); }); V.__base = 1; }
+    return t.split(" ").map(medida).map(w => {
       const m = w.match(/^([^A-Za-zÀ-ú0-9]*)(.*?)([^A-Za-zÀ-ú0-9]*)$/), k = nrm(m[2]).replace(/[^a-z0-9]/g, "");
       if (k.length < 5 || /^\d/.test(k) || V.has(k)) return w;
       const max = 1; let best = null, bd = max + 1;
