@@ -221,6 +221,7 @@
               } catch (x) { } finally { if (so) { try { await w.setParameters({ tessedit_char_whitelist: "" }); } catch (x) { } } }
             };
             await tenta(110, "7"); await tenta(70, "7", true); await tenta(160, "7", true); await tenta(110, "6", true); await tenta(110, "7", true);
+            if (window.BFDBG) window.BFDBG.push({ id: p.id, area, txts: txts.slice(), votos: votos.slice() });
             if (votos.length) {
               const ant = +p.ant || 0, cont = {};
               votos.forEach(o => { const k = o.v.toFixed(2); cont[k] = cont[k] || { v: o.v, n: 0, f: 0, c: 0 }; cont[k].n++; if (o.forte) cont[k].f++; cont[k].c += o.conf; });
