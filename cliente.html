@@ -593,8 +593,9 @@ function tokens(s) {
 }
 function nota(A, B) {
   if (!A.length || !B.length) return 0;
-  let hit = 0; const usados = new Set();
-  A.forEach(a => { let best = 0, bi = -1; B.forEach((b, j) => { if (usados.has(j)) return; const v = a == b ? 1 : (a.length >= 3 && b.length >= 3 && (a.startsWith(b) || b.startsWith(a))) ? .8 : 0; if (v > best) { best = v; bi = j; } }); if (bi >= 0) { usados.add(bi); hit += best; } });
+  let hit = 0, palavras = 0; const usados = new Set();
+  A.forEach(a => { let best = 0, bi = -1; B.forEach((b, j) => { if (usados.has(j)) return; const v = a == b ? 1 : (a.length >= 3 && b.length >= 3 && (a.startsWith(b) || b.startsWith(a))) ? .8 : 0; if (v > best) { best = v; bi = j; } }); if (bi >= 0) { usados.add(bi); hit += best; if (!/\d/.test(a)) palavras += best; } });
+  if (!palavras) return 0; /* só o peso (ex.: 1kg) igual não basta: precisa ter palavra do nome em comum */
   let s = 2 * hit / (A.length + B.length);
   const nA = A.filter(w => /\d/.test(w)), nB = B.filter(w => /\d/.test(w));
   if (nA.length && nB.length) s = nA.some(w => nB.includes(w)) ? Math.min(1, s + .12) : s * .55;
