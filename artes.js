@@ -1,0 +1,463 @@
+/* BOM FÁCIL · artes de redes sociais (WhatsApp, Stories, Feed)
+   Igual ao encarte web, mas o resultado são imagens para baixar:
+   1. lê as artes (acha os blocos de produto, preço, nome e embalagem: areas.js, OCR no navegador, sem IA paga)
+   2. conferência com ajuste (corrigir textos, apagar ou desenhar blocos)
+   3. editar produtos e atualizar preços/nomes por planilha
+   4. "Gerar artes": redesenha só o que mudou, nas cores da arte, e as artes novas viram as de baixar (a original fica guardada)
+   Uso: BFArte.abrir({ e, furl, subir, salvar, toast, bloq, quem }) — salvar({ ar, arquivos? }) devolve o encarte atualizado. */
+(function () {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nrm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const brl = v => "R$ " + (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fm = v => (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const isImg = f => /^image\//.test(f.tipo || "") || /\.(png|jpe?g|webp|gif)$/i.test(f.nome || "");
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const IC = {
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    scan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>',
+    sheet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M12 9v6M9 12h6"/></svg>',
+    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+    undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+    chk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',
+  };
+  /* ===== estilos (usa as cores do app: --bg, --c, --c2, --l, --t, --m, --y) ===== */
+  const CSS = `.bfa{position:fixed;inset:0;z-index:900;background:var(--bg);color:var(--t);overflow:auto;-webkit-overflow-scrolling:touch;animation:bfaIn .22s ease-out}
+@keyframes bfaIn{from{opacity:0;transform:translateY(8px)}}
+.bfa *{box-sizing:border-box}.bfa svg{width:18px;height:18px;flex:none}
+.bfa-hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 18px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--l)}
+.bfa-hd h2{margin:0;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bfa-hd small{display:block;color:var(--m);font-size:12px;font-weight:600}
+.bfa-x{width:38px;height:38px;border-radius:12px;border:1px solid var(--l);background:var(--c2);color:var(--t);display:grid;place-items:center;cursor:pointer;flex:none}
+.bfa-w{max-width:1180px;margin:0 auto;padding:18px 18px 120px}
+.bfa-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;border-bottom:1px solid var(--l)}
+.bfa-tabs button{border:0;background:none;color:var(--m);font-weight:800;padding:10px 4px;margin-right:14px;border-bottom:2px solid transparent;white-space:nowrap;cursor:pointer;display:flex;gap:6px;align-items:center}
+.bfa-tabs button.on{color:var(--t);border-color:var(--y)}
+.bfa-arts{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.bfa-arts button{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:12px;border:1px solid var(--l);background:var(--c);color:var(--t);font-weight:700;font-size:13px;cursor:pointer}
+.bfa-arts button.on{border-color:var(--y);background:linear-gradient(90deg,rgba(255,198,0,.08),transparent),var(--c)}
+.bfa-arts img{width:30px;height:38px;object-fit:cover;border-radius:6px}.bfa-arts em{font-style:normal;font-size:11px;color:var(--m)}
+.bfa-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.bfa-g{grid-template-columns:1fr}}
+.bfa-pv{position:sticky;top:76px}
+.bfa-cv{position:relative;width:100%;border-radius:14px;overflow:hidden;background:var(--c2) center/100% 100% no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}
+.bfa-cv.dw{cursor:crosshair}.bfa-cv.dw .bfa-bx{pointer-events:none}
+.bfa-bx{position:absolute;border:2px solid rgba(255,198,0,.85);border-radius:6px;background:rgba(255,198,0,.06);cursor:pointer;transition:background .15s,border-color .15s;padding:0}
+.bfa-bx:hover{background:rgba(255,198,0,.16)}.bfa-bx.on{border-color:#fff;background:rgba(255,198,0,.24);box-shadow:0 0 0 3px rgba(255,198,0,.6)}
+.bfa-bx.esg{border-color:rgba(160,160,170,.9);background:rgba(120,120,130,.25)}.bfa-bx.mud{border-color:#34d399}
+.bfa-bx i{position:absolute;top:2px;left:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#111;color:#ffc600;font:800 11px/18px system-ui;font-style:normal;text-align:center}
+.bfa-rect{position:absolute;border:2px dashed #fff;background:rgba(255,255,255,.12);border-radius:6px;pointer-events:none}
+.bfa-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.bfa-hint{color:var(--m);font-size:12.5px;margin-top:8px;line-height:1.45}
+.bfa-l{display:grid;gap:10px}
+.bfa-it{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:12px;border:1px solid var(--l);border-radius:16px;background:var(--c);transition:border-color .15s}
+.bfa-it.on{border-color:var(--y)}.bfa-it.esg .bfa-th{filter:grayscale(1);opacity:.55}
+.bfa-th{width:62px;border-radius:8px;background-repeat:no-repeat;background-color:var(--c2);cursor:pointer}
+.bfa-it .in{margin:0 0 6px;padding:9px 10px;font-size:15px}
+.bfa-f3{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.6fr) minmax(0,1.3fr);gap:6px}
+.bfa-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bfa-sp{flex:1}
+.bfa-duv .in{border-color:rgba(255,170,0,.7)!important;box-shadow:0 0 0 3px rgba(255,170,0,.14)}
+.bfa-tag{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:20px;padding:2px 8px}
+.bfa-tag.dv{color:#f5a000;background:rgba(255,170,0,.12)}.bfa-tag.md{color:#34d399;background:rgba(52,211,153,.12)}.bfa-tag.es{color:var(--m);background:var(--c2)}
+.bfa-ft{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--l)}
+.bfa-ft>div{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bfa-ft small{color:var(--m);font-size:13px}
+.bfa-hero{max-width:640px;margin:30px auto;text-align:center;padding:30px 22px;border:1px solid var(--l);border-radius:22px;background:radial-gradient(circle at 50% 0,rgba(255,198,0,.08),transparent 60%),var(--c)}
+.bfa-hero .ic{width:58px;height:58px;border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--y),var(--o,#f58a00));color:#111}.bfa-hero .ic svg{width:28px;height:28px}
+.bfa-hero h3{margin:0 0 8px;font-size:20px}.bfa-hero p{color:var(--m);margin:0 auto 18px;max-width:480px;line-height:1.5}
+.bfa-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px;text-align:left}
+.bfa-steps div{padding:12px;border-radius:14px;background:var(--c2);font-size:12.5px;color:var(--m)}.bfa-steps b{display:block;color:var(--t);font-size:13px;margin-bottom:3px}
+@media(max-width:560px){.bfa-steps{grid-template-columns:1fr}.bfa-f3{grid-template-columns:1fr 1fr}.bfa-f3 .in:last-child{grid-column:1/-1}}
+.bfa-busy{position:fixed;inset:0;z-index:950;display:grid;place-items:center;background:rgba(10,10,14,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.bfa-busy>div{width:min(360px,calc(100% - 40px));padding:22px;border-radius:20px;background:var(--c);border:1px solid var(--l);text-align:center}
+.bfa-busy b{display:block;margin:12px 0 6px}.bfa-busy small{color:var(--m)}
+.bfa-bar{height:6px;border-radius:6px;background:var(--c2);overflow:hidden;margin-top:14px}.bfa-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--y),var(--o,#f58a00));transition:width .3s}
+.bfa-spin{width:34px;height:34px;margin:0 auto;border-radius:50%;border:3px solid var(--c2);border-top-color:var(--y);animation:bfaSp 1s linear infinite}@keyframes bfaSp{to{transform:rotate(360deg)}}
+.bfa-pr{display:grid;gap:8px}
+.bfa-pi{display:grid;grid-template-columns:22px 52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--l);border-radius:14px;background:var(--c)}
+.bfa-pi.on{border-color:rgba(255,198,0,.55)}.bfa-pi .nm{min-width:0}.bfa-pi .nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bfa-pi .nm small{display:block;color:var(--m);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bfa-pi .vl{text-align:right}.bfa-pi .vl s{display:block;color:var(--m);font-size:12px}.bfa-pi .vl b{font-family:ui-monospace,monospace}
+.bfa-sug{grid-column:2/-1;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--m);padding:8px 10px;border-radius:10px;background:var(--c2)}.bfa-sug b{color:var(--t)}
+.bfa-flt{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.bfa-flt button{border:1px solid var(--l);background:var(--c);color:var(--m);font-weight:700;font-size:13px;padding:7px 12px;border-radius:20px;cursor:pointer}.bfa-flt button.on{color:#111;background:var(--y);border-color:var(--y)}
+.bfa-drop{display:block;width:100%;padding:34px 18px;border:1.5px dashed var(--l);border-radius:18px;background:var(--c);color:var(--t);text-align:center;font-weight:800;cursor:pointer}.bfa-drop small{display:block;color:var(--m);font-weight:600;margin-top:6px}
+.bfa-ban{padding:12px 14px;border-radius:14px;margin-bottom:14px;font-size:13.5px;border:1px solid rgba(255,198,0,.35);background:rgba(255,198,0,.07)}`;
+  let cssOk = false;
+  function estilos() {
+    if (cssOk) return; cssOk = true;
+    const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s);
+    if (!document.querySelector('link[data-bfa-font]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.bfaFont = "1"; l.href = "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap"; document.head.appendChild(l); }
+  }
+
+  /* ===== planilha (sem IA): igual à do encarte virtual ===== */
+  const carregaScript = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no({ message: "Não consegui carregar o leitor de planilhas. Verifique a internet" }); document.head.appendChild(s); });
+  const XLSX_URL = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", PDF_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  const PRECO_RE = /(?:R\$\s*:?\s*)?(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2}|\d+\.\d{2})(?!\d)/g;
+  const numBR = s => { s = String(s).replace(/R\$\s*:?/i, "").trim(); if (/,\d{2}$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); const n = parseFloat(s); return isFinite(n) ? n : 0; };
+  async function lerPlanilha(f) {
+    const n = (f.name || "").toLowerCase(), out = [];
+    const daLinha = txt => { const m = [...String(txt).matchAll(PRECO_RE)]; if (!m.length) return; const preco = numBR(m[m.length - 1][1]); if (!(preco > 0 && preco < 100000)) return;
+      let nome = String(txt); m.forEach(x => nome = nome.replace(x[0], " ")); nome = nome.replace(/[|;\t]+/g, " ").replace(/\b\d{5,}\b/g, " ").replace(/\s+/g, " ").trim().replace(/^\d{3,}\s+/, "");
+      if ((nome.match(/[a-zà-ú]/gi) || []).length >= 3) out.push({ nome, preco }); };
+    if (/\.(xlsx|xls|xlsm|ods)$/.test(n)) {
+      await carregaScript(XLSX_URL);
+      const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+      for (const sn of wb.SheetNames) {
+        const R = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: "" }); let cN = -1, cP = -1;
+        for (let i = 0; i < Math.min(R.length, 15) && cN < 0; i++) { const r = R[i].map(v => nrm(v)); const a = r.findIndex(v => /descri|produto|nome|item/.test(v)), b = r.findIndex(v => /preco|valor|venda|r\$/.test(v)); if (a >= 0 && b >= 0) { cN = a; cP = b; } }
+        R.forEach(r => {
+          if (cN >= 0) { const nome = String(r[cN] || "").trim(), v = r[cP], preco = typeof v == "number" ? v : numBR(v); if (nome && /[a-zà-ú]{3}/i.test(nome) && preco > 0 && preco < 100000) out.push({ nome, preco: Math.round(preco * 100) / 100 }); return; }
+          const txt = r.filter(x => x !== "").map(v => typeof v == "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(2).replace(".", ",")) : String(v)).join(" | "); if (txt) daLinha(txt);
+        });
+      }
+    } else if (/\.pdf$/.test(n) || f.type == "application/pdf") {
+      await carregaScript(PDF_URL); pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const doc = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+      for (let i = 1; i <= doc.numPages; i++) { const c = await (await doc.getPage(i)).getTextContent(), L = {}; c.items.forEach(t => { const y = Math.round(t.transform[5] / 3); (L[y] = L[y] || []).push([t.transform[4], t.str]); }); Object.keys(L).map(Number).sort((a, b) => b - a).forEach(y => daLinha(L[y].sort((a, b) => a[0] - b[0]).map(x => x[1]).join(" "))); }
+    } else {
+      const bf = await f.arrayBuffer(); let t; try { t = new TextDecoder("utf-8", { fatal: true }).decode(bf); } catch (x) { t = new TextDecoder("windows-1252").decode(bf); }
+      t.split(/\r?\n/).forEach(daLinha);
+    }
+    return out;
+  }
+  const PARADAS = new Set(["de", "da", "do", "das", "dos", "com", "c", "e", "em", "cx", "caixa", "fd", "fardo", "un", "und", "unid", "pct", "pacote", "dp", "display"]);
+  function tokens(s) {
+    s = nrm(s).replace(/(\d)\s*,\s*(\d)/g, "$1.$2").replace(/(\d+(?:\.\d+)?)\s*(kg|g|gr|grs|ml|l|lt|lts|un|und|m)\b/g, (m, a, u) => a + ({ gr: "g", grs: "g", lt: "l", lts: "l", und: "un" }[u] || u));
+    return s.split(/[^a-z0-9.]+/).map(w => w.replace(/^\.+|\.+$/g, "")).filter(w => w.length >= 2 && !PARADAS.has(w));
+  }
+  function nota(A, B) {
+    if (!A.length || !B.length) return 0; let hit = 0, palavras = 0; const usados = new Set();
+    A.forEach(a => { let best = 0, bi = -1; B.forEach((b, j) => { if (usados.has(j)) return; const v = a == b ? 1 : (a.length >= 3 && b.length >= 3 && (a.startsWith(b) || b.startsWith(a))) ? .8 : 0; if (v > best) { best = v; bi = j; } }); if (bi >= 0) { usados.add(bi); hit += best; if (!/\d/.test(a)) palavras += best; } });
+    if (!palavras) return 0;
+    let s = 2 * hit / (A.length + B.length); const nA = A.filter(w => /\d/.test(w)), nB = B.filter(w => /\d/.test(w));
+    if (nA.length && nB.length) s = nA.some(w => nB.includes(w)) ? Math.min(1, s + .12) : s * .55;
+    return s;
+  }
+  /* nome da planilha arrumado para a arte ("ACHOC. TODDYNHO 200ML" -> "Achoc. Toddynho 200ml") */
+  const titulo = s => String(s || "").trim().split(/\s+/).map(w => { const l = w.toLowerCase(); if (/^(cx|fd|dp|pct)\d+$/.test(l)) return l.toUpperCase(); if (/\d/.test(l)) return l; if (/^(de|da|do|das|dos|com|e|em|ou|c\/)$/.test(l)) return l; return l.charAt(0).toUpperCase() + l.slice(1); }).join(" ").replace(/^./, c => c.toUpperCase());
+
+  /* ===== desenho das artes novas: só o que mudou, no lugar e nas cores da arte ===== */
+  const carregaImg = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => no({ message: "Não consegui abrir a imagem da arte" }); i.src = src; });
+  const claro = c => { if (!/^#[0-9a-f]{6}$/i.test(c || "")) return true; const n = parseInt(c.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 150; };
+  const FONTE = 'Montserrat, "Arial Black", Arial, sans-serif';
+  function rrect(g, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  const mudouNome = p => (p.nome || "") !== ((p.o && p.o.nome) || "");
+  const mudouPreco = p => Math.abs((+p.preco || 0) - (+(p.o && p.o.preco) || 0)) > .004 || (p.un || "") !== ((p.o && p.o.un) || "");
+  const mudou = p => mudouNome(p) || mudouPreco(p) || p.esg;
+  function quebra(g, txt, larg) {
+    const ws = String(txt).split(/\s+/).filter(Boolean), L = []; let cur = "";
+    ws.forEach(w => { const t = cur ? cur + " " + w : w; if (cur && g.measureText(t).width > larg) { L.push(cur); cur = w; } else cur = t; }); if (cur) L.push(cur); return L;
+  }
+  function desenharNome(g, p) {
+    const a = p.at; if (!a) return;
+    const cf = p.cf || "#ffffff", tc = claro(cf) ? "#141414" : "#ffffff", txt = String(p.nome || "").toUpperCase();
+    g.fillStyle = cf; rrect(g, a[0], a[1], a[2], a[3], Math.min(a[3] * .18, 8)); g.fill();
+    let f = a[3] * .5, L = [];
+    for (let i = 0; i < 40; i++) { g.font = `900 ${f}px ${FONTE}`; L = quebra(g, txt, a[2] * .92); const maior = Math.max(...L.map(l => g.measureText(l).width)); if (L.length * f * 1.12 <= a[3] * .9 && maior <= a[2] * .94) break; f *= .93; }
+    g.fillStyle = tc; g.textAlign = "center"; g.textBaseline = "middle";
+    const lh = f * 1.12, y0 = a[1] + a[3] / 2 - (L.length - 1) * lh / 2;
+    L.forEach((l, i) => g.fillText(l, a[0] + a[2] / 2, y0 + i * lh));
+  }
+  function desenharPreco(g, p) {
+    const a = p.ap; if (!a || !(p.preco > 0)) return;
+    const cb = p.cb || "#fc7a03", ct = p.ct || "#ffffff", pr = fm(p.preco), un = String(p.un || "").toUpperCase();
+    g.fillStyle = cb; rrect(g, a[0], a[1], a[2], a[3], Math.min(a[3] * .3, a[2] * .08)); g.fill();
+    const med = (t, k) => { g.font = `900 ${100 * k}px ${FONTE}`; return g.measureText(t).width / 100; };
+    const wR = med("R$:", .58), wP = med(pr, 1), wU = un ? med(un, .55) : 0, gap = .2, tot = wR + gap + wP + (un ? gap + wU : 0);
+    const f = Math.min(a[3] * .7, a[2] * .9 / tot);
+    let x = a[0] + a[2] / 2 - tot * f / 2; const y = a[1] + a[3] / 2 + f * .04;
+    g.fillStyle = ct; g.textAlign = "left"; g.textBaseline = "middle";
+    g.font = `900 ${f * .58}px ${FONTE}`; g.fillText("R$:", x, y); x += (wR + gap) * f;
+    g.font = `900 ${f}px ${FONTE}`; g.fillText(pr, x, y); x += (wP + gap) * f;
+    if (un) { g.font = `900 ${f * .55}px ${FONTE}`; g.fillText(un, x, y); }
+  }
+  function desenharEsgotado(g, img, p) {
+    const { x, y, w, h } = p, r = Math.min(w, h) * .06;
+    g.save(); rrect(g, x, y, w, h, r); g.clip();
+    try { g.filter = `blur(${Math.max(2, w * .011)}px) grayscale(1)`; g.drawImage(img, x - 8, y - 8, w + 16, h + 16, x - 8, y - 8, w + 16, h + 16); } catch (e) { }
+    g.filter = "none";
+    const rg = g.createRadialGradient(x + w / 2, y + h / 2, 0, x + w / 2, y + h / 2, Math.max(w, h) * .7);
+    rg.addColorStop(0, "rgba(255,255,255,.86)"); rg.addColorStop(.38, "rgba(255,255,255,.62)"); rg.addColorStop(1, "rgba(246,246,248,.48)");
+    g.fillStyle = rg; g.fillRect(x, y, w, h);
+    const ac = p.cb || "#f58a00", R = w * .085, cx = x + w / 2, cy = y + h / 2 - w * .07;
+    g.shadowColor = "rgba(0,0,0,.16)"; g.shadowBlur = w * .05; g.shadowOffsetY = w * .018;
+    g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.arc(cx, cy, R + w * .02, 0, Math.PI * 2); g.fill();
+    g.shadowColor = "transparent"; g.fillStyle = ac; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+    /* ícone: caixa com um risco */
+    const s = R * .55, ic = claro(ac) ? "#111" : "#fff"; g.strokeStyle = ic; g.lineWidth = Math.max(1.5, R * .12); g.lineCap = g.lineJoin = "round";
+    g.beginPath(); g.moveTo(cx + s * .9, cy - s * .45); g.lineTo(cx, cy - s * .95); g.lineTo(cx - s * .9, cy - s * .45); g.lineTo(cx - s * .9, cy + s * .45); g.lineTo(cx, cy + s * .95); g.lineTo(cx + s * .9, cy + s * .45); g.closePath(); g.stroke();
+    g.beginPath(); g.moveTo(cx - s * .9, cy - s * .45); g.lineTo(cx, cy + s * .05); g.lineTo(cx + s * .9, cy - s * .45); g.moveTo(cx, cy + s * .05); g.lineTo(cx, cy + s * .95); g.stroke();
+    g.beginPath(); g.moveTo(cx - s * 1.05, cy - s * 1.05); g.lineTo(cx + s * 1.05, cy + s * 1.05); g.stroke();
+    /* texto espaçado */
+    const esp = (t, f, yy, cor, peso, ls) => { g.font = `${peso} ${f}px ${FONTE}`; g.fillStyle = cor; g.textAlign = "left"; g.textBaseline = "middle"; const ch = [...t], ww = ch.reduce((a, c) => a + g.measureText(c).width, 0) + ls * f * (ch.length - 1); let xx = cx - ww / 2; ch.forEach(c => { g.fillText(c, xx, yy); xx += g.measureText(c).width + ls * f; }); };
+    esp("ESGOTADO", w * .086, cy + R + w * .085, "#18181b", 800, .2);
+    if (w >= 190) esp("VOLTA EM BREVE", w * .034, cy + R + w * .16, "#71717a", 600, .24);
+    g.restore();
+  }
+  async function desenharArte(src, prods) {
+    try { await document.fonts.load(`900 40px Montserrat`); await document.fonts.load(`800 40px Montserrat`); } catch (e) { }
+    const img = await carregaImg(src), c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+    prods.forEach(p => { if (p.esg) return; if (mudouNome(p)) desenharNome(g, p); if (mudouPreco(p)) desenharPreco(g, p); });
+    prods.forEach(p => { if (p.esg) desenharEsgotado(g, img, p); });
+    return c;
+  }
+
+  /* ===== estado do editor ===== */
+  let S = null;
+  const arts = () => (S.e.arquivos || []).filter(isImg);
+  const base = () => S.ar.base[S.i] || { prods: [] };
+  const todos = () => S.ar.base.flatMap((b, bi) => b.prods.map(p => ({ p, bi })));
+  const ids = L => (L || []).map(f => f.id).join(",");
+  function situacao() {
+    const ar = S.ar, at = arts();
+    if (!ar.base.length) return "inicio";
+    const cur = ids(at), orig = ids((ar.orig || []).filter(isImg)), ger = (ar.ger || []).filter(Boolean).join(",");
+    if (cur != orig && cur != ger) return "trocou";
+    return ar.ok ? "prod" : "conf";
+  }
+  function abrir(cfg) {
+    estilos(); fechar(true);
+    S = { cfg, e: cfg.e, ar: Object.assign({ base: [], orig: [], ger: [], gerado: 0, ok: false }, clone(cfg.e.ar || {})), i: 0, sel: null, aba: "prod", dw: false, prc: null, sujo: false, t: null };
+    const d = document.createElement("div"); d.className = "bfa"; d.id = "bfa"; document.body.appendChild(d);
+    document.documentElement.style.overflow = "hidden";
+    d.addEventListener("click", clique); d.addEventListener("input", digita); d.addEventListener("change", digita);
+    document.addEventListener("keydown", tecla);
+    desenha();
+  }
+  function fechar(silencioso) {
+    const d = $("#bfa"); if (!d) return;
+    if (!silencioso && S && S.sujo) salvarJa();
+    d.remove(); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", tecla);
+    const cb = S && S.cfg.aoFechar; S = null; if (cb && !silencioso) cb();
+  }
+  function tecla(ev) { if (ev.key == "Escape" && !$(".bfa-busy")) { if (S && S.dw) { S.dw = false; desenha(); } else fechar(); } }
+  const toast = m => S && S.cfg.toast ? S.cfg.toast(m) : console.log(m);
+  function ocupado(titulo, sub, frac) {
+    let o = $(".bfa-busy"); if (titulo === null) { if (o) o.remove(); return; }
+    if (!o) { o = document.createElement("div"); o.className = "bfa-busy"; o.innerHTML = '<div><div class="bfa-spin"></div><b></b><small></small><div class="bfa-bar"><i></i></div></div>'; document.body.appendChild(o); }
+    o.querySelector("b").textContent = titulo || ""; o.querySelector("small").textContent = sub || ""; o.querySelector(".bfa-bar").style.display = frac == null ? "none" : ""; o.querySelector(".bfa-bar i").style.width = Math.round((frac || 0) * 100) + "%";
+  }
+  async function salvar(extra) {
+    clearTimeout(S.t); S.sujo = false;
+    const ar = clone(S.ar); ar.base.forEach(b => b.prods.forEach(p => { delete p._duv; }));
+    const e = await S.cfg.salvar(Object.assign({ ar }, extra || {}));
+    if (e && S) { S.e = e; }
+    return e;
+  }
+  function salvarDepois() { S.sujo = true; clearTimeout(S.t); S.t = setTimeout(() => salvarJa(), 1500); const st = $("#bfast"); if (st) st.textContent = "Salvando…"; }
+  function salvarJa() { if (!S) return; const s = S; salvar().then(() => { const st = $("#bfast"); if (st && s === S) st.textContent = textoStatus(); }).catch(x => toast("Não salvou: " + (x.message || "erro"))); }
+  function textoStatus() {
+    const n = todos().filter(o => mudou(o.p)).length;
+    if (S.sujo) return "Salvando…";
+    if (!n) return S.ar.ger && S.ar.ger.length ? "Artes geradas · baixe na galeria" : "Nenhuma alteração ainda";
+    return `${n} produto${n == 1 ? "" : "s"} alterado${n == 1 ? "" : "s"} · toque em Gerar artes`;
+  }
+
+  /* ===== telas ===== */
+  function desenha() {
+    const d = $("#bfa"); if (!d || !S) return; const sit = situacao(), e = S.e, ro = !!S.cfg.bloq;
+    const head = `<div class="bfa-hd"><button class="bfa-x" data-b="fechar" aria-label="Fechar">${IC.back}</button><div style="min-width:0;flex:1"><h2>${esc(e.nome || "Artes")}</h2><small>Alterar valores e nomes das artes</small></div></div>`;
+    let corpo = "", pe = "";
+    if (ro) corpo += `<div class="bfa-ban">Edição bloqueada: a mensalidade está com mais de 15 dias de atraso.</div>`;
+    if (!arts().length) corpo += `<div class="bfa-hero"><div class="ic">${IC.scan}</div><h3>Ainda não há artes</h3><p>Quando as artes deste encarte forem enviadas, você poderá alterar os valores e nomes por aqui.</p></div>`;
+    else if (sit == "inicio" || sit == "trocou") corpo += `<div class="bfa-hero"><div class="ic">${IC.scan}</div><h3>${sit == "trocou" ? "As artes foram trocadas" : "Vamos ler as suas artes"}</h3>
+      <p>${sit == "trocou" ? "Este encarte recebeu artes novas. Leia de novo para alterar os valores nelas." : "O sistema encontra cada produto nas artes e lê o nome, o preço e a embalagem. Depois é só conferir e começar a alterar."}</p>
+      <div class="bfa-steps"><div><b>1. Leitura</b>Acha os blocos e lê os textos de cada produto.</div><div><b>2. Conferência</b>Você corrige o que precisar e ajusta os blocos.</div><div><b>3. Alterar</b>Edite ou suba a planilha e gere as artes novas.</div></div>
+      <button class="b" data-b="ler"${ro ? " disabled" : ""}>${IC.scan}Ler as ${arts().length} arte${arts().length == 1 ? "" : "s"}</button><div class="bfa-hint">Leva alguns segundos por arte. Nada é enviado para fora: a leitura roda no seu navegador.</div></div>`;
+    else {
+      const conf = sit == "conf";
+      if (S.i >= S.ar.base.length) S.i = 0;
+      corpo += conf ? `<div class="bfa-ban"><b>Confira a leitura.</b> Corrija nomes e preços que vieram errados. Se um produto ficou sem bloco, toque em <b>Desenhar bloco</b> e marque ele na arte; se um bloco não é produto, selecione e toque em <b>Apagar bloco</b>.</div>`
+        : `<div class="bfa-tabs"><button class="${S.aba == "prod" ? "on" : ""}" data-b="aba" data-v="prod">Produtos (${todos().length})</button><button class="${S.aba == "prc" ? "on" : ""}" data-b="aba" data-v="prc">${IC.sheet}Atualizar pela planilha</button></div>`;
+      if (!conf && S.aba == "prc") corpo += telaPlanilha();
+      else corpo += telaArte(conf);
+      pe = conf ? `<div class="bfa-ft"><div><small>${todos().length} produtos lidos em ${S.ar.base.length} arte${S.ar.base.length == 1 ? "" : "s"}</small><span class="bfa-sp"></span><button class="b g" data-b="reler"${ro ? " disabled" : ""}>${IC.scan}Ler de novo</button><button class="b" data-b="confirmar"${ro ? " disabled" : ""}>${IC.chk}Confirmar leitura</button></div></div>`
+        : S.aba == "prc" ? "" : `<div class="bfa-ft"><div><small id="bfast">${textoStatus()}</small><span class="bfa-sp"></span>${S.ar.ger && S.ar.ger.some(Boolean) ? `<button class="b g" data-b="original"${ro ? " disabled" : ""}>${IC.undo}Voltar às originais</button>` : ""}<button class="b" data-b="gerar"${ro ? " disabled" : ""}>${IC.spark}Gerar artes</button></div></div>`;
+    }
+    const y = d.scrollTop; d.innerHTML = head + `<div class="bfa-w">${corpo}</div>` + pe; d.scrollTop = y;
+    ligarDesenho();
+  }
+  function telaArte(conf) {
+    const b = base(), a = arts(), ro = !!S.cfg.bloq;
+    const seletor = S.ar.base.length > 1 ? `<div class="bfa-arts">${S.ar.base.map((x, i) => { const n = x.prods.filter(mudou).length; return `<button class="${i == S.i ? "on" : ""}" data-b="arte" data-v="${i}"><img src="${S.cfg.furl(x.id)}" alt="">Arte ${i + 1}<em>${x.prods.length} prod.${n && !conf ? ` · ${n} alt.` : ""}</em></button>`; }).join("")}</div>` : "";
+    const src = S.cfg.furl(b.id);
+    const caixas = b.prods.map((p, k) => `<button class="bfa-bx${S.sel == p.id ? " on" : ""}${p.esg ? " esg" : ""}${!conf && mudou(p) ? " mud" : ""}" data-b="sel" data-v="${esc(p.id)}" style="left:${p.x / b.w * 100}%;top:${p.y / b.h * 100}%;width:${p.w / b.w * 100}%;height:${p.h / b.h * 100}%" aria-label="${esc(p.nome || "Produto " + (k + 1))}"><i>${k + 1}</i></button>`).join("");
+    const th = p => { const k = 62 / (p.w || 1); return `<span class="bfa-th" data-b="sel" data-v="${esc(p.id)}" style="height:${Math.round(p.h * k)}px;background-image:url(${src});background-size:${Math.round(b.w * k)}px auto;background-position:-${Math.round(p.x * k)}px -${Math.round(p.y * k)}px"></span>`; };
+    const lista = b.prods.map((p, k) => { const dv = p._duv || {};
+      return `<div class="bfa-it${S.sel == p.id ? " on" : ""}${p.esg ? " esg" : ""}" id="bfai-${esc(p.id)}">${th(p)}<div style="min-width:0">
+      <div class="${dv.nome ? "bfa-duv" : ""}"><input class="in" data-p="${esc(p.id)}" data-k="nome" value="${esc(p.nome)}" placeholder="Nome do produto ${k + 1}"${ro ? " disabled" : ""}></div>
+      <div class="bfa-f3"><span class="${dv.preco ? "bfa-duv" : ""}"><input class="in" data-p="${esc(p.id)}" data-k="preco" type="number" step="0.01" min="0" inputmode="decimal" value="${p.preco || ""}" placeholder="Preço R$"${ro ? " disabled" : ""}></span><input class="in" data-p="${esc(p.id)}" data-k="un" value="${esc(p.un)}" placeholder="Un." maxlength="6"${ro ? " disabled" : ""}><input class="in" data-p="${esc(p.id)}" data-k="emb" value="${esc(p.emb)}" placeholder="Embalagem"${ro ? " disabled" : ""}></div>
+      <div class="bfa-row" style="margin-top:2px"><b style="font-size:12px;color:var(--m)">#${k + 1}</b>${conf ? (dv.nome || dv.preco ? `<span class="bfa-tag dv">confira</span>` : "") : `<label class="ck" style="margin:0;font-size:13px"><input type="checkbox" data-p="${esc(p.id)}" data-k="esg"${p.esg ? " checked" : ""}${ro ? " disabled" : ""}>Esgotado</label>${mudouNome(p) || mudouPreco(p) ? `<span class="bfa-tag md">alterado</span>` : ""}${!p.at && mudouNome(p) ? `<span class="bfa-tag dv">sem área do nome</span>` : ""}`}<span class="bfa-sp"></span>${!conf && (mudouNome(p) || mudouPreco(p)) ? `<button class="b g sm" data-b="desfaz" data-v="${esc(p.id)}"${ro ? " disabled" : ""}>${IC.undo}Original</button>` : ""}</div></div></div>`; }).join("") || `<div class="bfa-hint">Nenhum produto nesta arte. Use <b>Desenhar bloco</b> para marcar os produtos.</div>`;
+    const tools = conf ? `<div class="bfa-tools"><button class="b g sm" data-b="dw"${ro ? " disabled" : ""}>${IC.pen}${S.dw ? "Cancelar desenho" : "Desenhar bloco"}</button>${S.sel ? `<button class="b g sm" data-b="apaga"${ro ? " disabled" : ""}>${IC.del}Apagar bloco</button><button class="b g sm" data-b="relebloco"${ro ? " disabled" : ""}>${IC.scan}Ler este bloco de novo</button>` : ""}</div><div class="bfa-hint">${S.dw ? "Arraste na arte para marcar o produto inteiro (foto, nome e preço)." : "Toque num bloco para achar o produto na lista."}</div>`
+      : `<div class="bfa-hint">Verde = alterado. Toque num bloco para achar o produto. Só o que mudou é redesenhado, no mesmo lugar e nas cores da arte.</div>`;
+    return seletor + `<div class="bfa-g"><div class="bfa-pv"><div class="bfa-cv${S.dw ? " dw" : ""}" id="bfacv" style="aspect-ratio:${b.w}/${b.h};background-image:url(${src})">${caixas}</div>${tools}</div><div class="bfa-l">${lista}</div></div>`;
+  }
+  function telaPlanilha() {
+    const P = S.prc;
+    if (!P || !P.res) return `<div class="bfa-hero" style="margin-top:6px"><div class="ic">${IC.sheet}</div><h3>Atualizar pela planilha</h3><p>Envie a planilha com os preços atuais. O sistema acha cada produto pelo nome em todas as artes, troca o preço e, quando o nome da planilha for diferente, sugere a troca do nome para você aprovar.</p>
+      <button class="bfa-drop" data-b="planilha"${S.cfg.bloq ? " disabled" : ""}>${P && P.lendo ? "Lendo a planilha…" : "Escolher a planilha"}<small>XLSX, XLS, CSV, PDF com texto ou TXT</small></button></div>`;
+    const R = P.res, c = k => R.filter(r => r.st == k).length, L = P.f == "all" ? R : R.filter(r => r.st == P.f), nSel = R.filter(r => r.sel || r.nomeSel).length;
+    const ST = { alt: ["Alterar", "pe"], dup: ["Conferir", "info"], igual: ["Sem mudança", "nv"], nao: ["Não achado", "al"] };
+    return `<div class="bfa-row" style="margin-bottom:6px"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(P.arq)}</b><small style="color:var(--m)">${P.n} linhas com preço · ${R.length} produtos</small><button class="b g sm" data-b="planilha">Trocar arquivo</button></div>
+    <div class="bfa-flt">${[["alt", "Alterar"], ["dup", "Conferir"], ["igual", "Sem mudança"], ["nao", "Não achados"], ["all", "Todos"]].map(([k, t]) => `<button class="${P.f == k ? "on" : ""}" data-b="pflt" data-v="${k}">${t} · ${k == "all" ? R.length : c(k)}</button>`).join("")}</div>
+    <div class="bfa-pr">${L.map(r => { const o = todos()[r.i], p = o.p, b = S.ar.base[o.bi], l = r.ri >= 0 ? P.linhas[r.ri] : null, s = ST[r.st], k = 52 / (p.w || 1);
+      const th = `<span class="bfa-th" style="width:52px;height:${Math.round(p.h * k)}px;background-image:url(${S.cfg.furl(b.id)});background-size:${Math.round(b.w * k)}px auto;background-position:-${Math.round(p.x * k)}px -${Math.round(p.y * k)}px"></span>`;
+      return `<div class="bfa-pi${r.sel ? " on" : ""}">${r.st == "alt" || r.st == "dup" ? `<input type="checkbox" data-r="${r.i}" data-k="sel"${r.sel ? " checked" : ""}>` : "<span></span>"}${th}<span class="nm"><b>${esc(p.nome || "Produto sem nome")}</b><small>${l ? "Planilha: " + esc(l.nome) : "Não está na planilha"} · Arte ${o.bi + 1}</small></span>
+      <span class="vl">${l && r.st != "nao" ? `<s>${brl(p.preco)}</s><b>${brl(r.novo)}</b>` : `<b style="color:var(--m)">${brl(p.preco)}</b>`}<br><i class="chip ${s[1]}">${s[0]}</i></span>
+      ${r.sug ? `<label class="bfa-sug"><input type="checkbox" data-r="${r.i}" data-k="nomeSel"${r.nomeSel ? " checked" : ""}>Trocar o nome para <b>${esc(r.sug)}</b></label>` : ""}</div>`; }).join("") || `<div class="bfa-hint">Nada nesta lista.</div>`}</div>
+    <div class="bfa-ft"><div><small>Produtos fora da planilha ficam como estão.</small><span class="bfa-sp"></span><button class="b g" data-b="pcancela">Cancelar</button><button class="b" data-b="paplica"${nSel ? "" : " disabled"}>Aplicar ${nSel} alteraç${nSel == 1 ? "ão" : "ões"}</button></div></div>`;
+  }
+
+  /* ===== desenhar um bloco novo na arte (conferência) ===== */
+  function ligarDesenho() {
+    const cv = $("#bfacv"); if (!cv || !S.dw) return;
+    let ini = null, rect = null;
+    const pos = ev => { const r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height))]; };
+    cv.onpointerdown = ev => { ev.preventDefault(); ini = pos(ev); rect = document.createElement("div"); rect.className = "bfa-rect"; cv.appendChild(rect); cv.setPointerCapture(ev.pointerId); };
+    cv.onpointermove = ev => { if (!ini) return; const p = pos(ev), x = Math.min(p[0], ini[0]), y = Math.min(p[1], ini[1]); Object.assign(rect.style, { left: x * 100 + "%", top: y * 100 + "%", width: Math.abs(p[0] - ini[0]) * 100 + "%", height: Math.abs(p[1] - ini[1]) * 100 + "%" }); };
+    cv.onpointerup = async ev => {
+      if (!ini) return; const p = pos(ev), b = base(), x = Math.min(p[0], ini[0]) * b.w, y = Math.min(p[1], ini[1]) * b.h, w = Math.abs(p[0] - ini[0]) * b.w, h = Math.abs(p[1] - ini[1]) * b.h; ini = null;
+      if (w < b.w * .03 || h < b.h * .02) { rect.remove(); return; }
+      const np = { id: "m" + Date.now().toString(36), x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+      S.dw = false; await lerBlocos(S.i, [np], true);
+    };
+  }
+  /* lê (ou relê) blocos de uma arte: área do preço, nome, preço, embalagem, cores */
+  async function lerBlocos(bi, novos, adicionar) {
+    const b = S.ar.base[bi], src = S.cfg.furl(b.id);
+    try {
+      ocupado("Lendo o produto…", "Achando o preço e o nome dentro do bloco");
+      const img = await carregaImg(src), c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext("2d").drawImage(img, 0, 0);
+      novos.forEach(p => { delete p.ap; delete p.at; });
+      await BFAreas.detectarAreas(src, novos);
+      const L = await BFAreas.lerTextos(c, novos.map(p => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, ap: p.ap, at: p.at, ant: 0, precisa: { preco: true, nome: true, emb: true } })), null, todos().map(o => o.p.nome));
+      L.forEach(l => { const p = novos.find(q => q.id == l.id); if (!p) return; if (l.nome) p.nome = l.nome; if (l.preco != null) p.preco = l.preco; if (l.emb) p.emb = l.emb; if (l.un) p.un = l.un; if (l.at) p.at = l.at; p._duv = l.duv || {}; });
+      await BFAreas.coresNasAreas(src, novos); novos.forEach(p => { if (p._cb) { p.cb = p._cb; p.ct = p._ct; p.cf = p._cf || p.cf; } delete p._cb; delete p._ct; delete p._cf; });
+      novos.forEach(p => { p.nome = p.nome || ""; p.emb = p.emb || ""; p.un = p.un || ""; p.preco = +p.preco || 0; p.esg = !!p.esg; p.o = p.o || { nome: p.nome, emb: p.emb, preco: p.preco, un: p.un }; });
+      if (adicionar) { b.prods.push(...novos); b.prods.sort((p, q) => (Math.round(p.y / (b.h * .04)) - Math.round(q.y / (b.h * .04))) || p.x - q.x); }
+      S.sel = novos[0] && novos[0].id; salvarDepois();
+    } catch (x) { toast(x.message || "Não consegui ler este bloco"); }
+    ocupado(null); desenha();
+    const it = S.sel && document.getElementById("bfai-" + S.sel); if (it) it.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  /* lê todas as artes do zero */
+  async function lerTudo() {
+    const A = arts(); if (!A.length || !window.BFAreas) return toast("O leitor ainda está carregando. Tente de novo em instantes");
+    const base = [];
+    try {
+      for (let i = 0; i < A.length; i++) {
+        const src = S.cfg.furl(A[i].id), tit = `Lendo a arte ${i + 1} de ${A.length}`;
+        ocupado(tit, "Procurando os produtos…", i / A.length);
+        const img = await carregaImg(src), c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext("2d").drawImage(img, 0, 0);
+        const B = await BFAreas.detectarBlocos(src, m => ocupado(tit, m, i / A.length));
+        ocupado(tit, `${B.length} produtos achados · lendo nomes e preços…`, i / A.length);
+        const L = await BFAreas.lerTextos(c, B.map(p => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, ap: p.ap, ant: p.preco || 0, precisa: { preco: true, nome: true, emb: true } })), (k, n) => ocupado(tit, `Lendo nomes e preços: ${k} de ${n}`, (i + k / n) / A.length), todos().map(o => o.p.nome));
+        B.forEach(p => { const l = L.find(x => x.id == p.id) || {}; p.nome = l.nome || ""; if (l.preco != null) p.preco = l.preco; p.preco = +p.preco || 0; p.emb = l.emb || ""; p.un = l.un || ""; p.at = l.at || null; p.esg = false; p._duv = l.duv || {}; });
+        await BFAreas.coresNasAreas(src, B); B.forEach(p => { p.cb = p._cb || ""; p.ct = p._ct || ""; p.cf = p._cf || ""; delete p._cb; delete p._ct; delete p._cf; p.o = { nome: p.nome, emb: p.emb, preco: p.preco, un: p.un }; });
+        base.push({ id: A[i].id, w: c.width, h: c.height, prods: B });
+      }
+      BFAreas.fimOCR();
+      S.ar = { base, orig: clone(S.e.arquivos || []), ger: [], gerado: 0, ok: false }; S.i = 0; S.sel = null;
+      ocupado("Salvando a leitura…", "", 1); await salvar();
+      const n = base.reduce((a, b) => a + b.prods.length, 0);
+      toast(`${n} produtos lidos. Confira e toque em Confirmar leitura`);
+    } catch (x) { toast(x.message || "Não consegui ler as artes. Tente de novo"); }
+    ocupado(null); desenha();
+  }
+  /* planilha: casa os produtos de todas as artes */
+  async function planilha(f) {
+    S.prc = { lendo: true }; desenha();
+    try {
+      const L = await lerPlanilha(f);
+      if (!L.length) throw { message: "Não achei nomes com preço nessa planilha. Use XLSX, CSV ou PDF com texto" };
+      const T = L.map(l => tokens(l.nome)), P = todos();
+      const res = P.map((o, i) => {
+        const p = o.p, A = tokens(p.nome); let best = -1, bs = 0;
+        T.forEach((B, j) => { const v = nota(A, B); if (v > bs) { bs = v; best = j; } });
+        const l = best >= 0 ? L[best] : null, novo = l ? l.preco : 0, igual = l && Math.abs(novo - (+p.preco || 0)) < .005;
+        let st = !l || bs < .4 ? "nao" : bs >= .6 ? (igual ? "igual" : "alt") : "dup";
+        /* nome diferente na planilha (outra gramatura, outra escrita): sugere trocar o nome também */
+        const sug = l && st != "nao" && nrm(l.nome).replace(/[^a-z0-9]/g, "") != nrm(p.nome).replace(/[^a-z0-9]/g, "") ? titulo(l.nome) : "";
+        if (st == "igual" && sug) st = "alt";
+        return { i, ri: best, novo, st, sel: st == "alt" && !igual, sug, nomeSel: false };
+      });
+      S.prc = { arq: f.name || "planilha", n: L.length, linhas: L, res, f: res.some(r => r.st == "alt") ? "alt" : "all" };
+    } catch (x) { S.prc = null; toast(x.message || "Não consegui ler a planilha"); }
+    desenha();
+  }
+  async function gerar() {
+    if (S.sujo) await salvar();
+    const at = S.e.arquivos || [], orig = S.ar.orig && S.ar.orig.length ? S.ar.orig : at, novos = [], ger = [];
+    try {
+      for (let i = 0; i < S.ar.base.length; i++) {
+        const b = S.ar.base[i], f0 = orig.find(f => f.id == b.id) || { id: b.id, nome: `arte-${i + 1}.webp`, tipo: "image/webp" };
+        if (!b.prods.some(mudou)) { ger.push(""); continue; }
+        ocupado("Gerando as artes…", `Arte ${i + 1} de ${S.ar.base.length}`, i / S.ar.base.length);
+        const c = await desenharArte(S.cfg.furl(b.id), b.prods), bl = await new Promise(ok => c.toBlob(ok, "image/webp", .92));
+        if (!bl) throw { message: "Este navegador não conseguiu gerar a imagem" };
+        const nome = String(f0.nome || `arte-${i + 1}`).replace(/\.[^.]+$/, "") + ".webp", up = await S.cfg.subir(new File([bl], nome, { type: "image/webp" }));
+        ger.push(up.id); novos[i] = { id: up.id, nome, tipo: "image/webp", tam: bl.size };
+      }
+      const arquivos = orig.map(f => { const i = S.ar.base.findIndex(b => b.id == f.id); return i >= 0 && novos[i] ? novos[i] : f; });
+      S.ar.ger = S.ar.base.map((b, i) => ger[i] || b.id); S.ar.gerado = Date.now(); S.ar.orig = clone(orig);
+      ocupado("Salvando…", "", 1); await salvar({ arquivos });
+      const n = novos.filter(Boolean).length;
+      toast(n ? `${n} arte${n > 1 ? "s" : ""} gerada${n > 1 ? "s" : ""} ✓ Já estão prontas para baixar` : "Nenhuma alteração: as artes continuam as originais");
+    } catch (x) { toast(x.message || "Não consegui gerar as artes"); }
+    ocupado(null); desenha();
+  }
+  async function voltarOriginais() {
+    try { ocupado("Voltando às artes originais…"); S.ar.ger = []; S.ar.gerado = 0; await salvar({ arquivos: clone(S.ar.orig || []) }); toast("Pronto: as artes originais voltaram para baixar"); }
+    catch (x) { toast(x.message || "Não consegui voltar"); }
+    ocupado(null); desenha();
+  }
+
+  /* ===== eventos ===== */
+  let armado = null;
+  const confirma = (k, m) => { if (armado == k) { armado = null; return true; } armado = k; toast(m); setTimeout(() => { if (armado == k) armado = null; }, 3000); return false; };
+  const escolher = (accept, cb) => { const i = document.createElement("input"); i.type = "file"; i.accept = accept; i.onchange = () => { if (i.files[0]) cb(i.files[0]); }; i.click(); };
+  function achar(id) { for (const b of S.ar.base) { const p = b.prods.find(q => q.id == id); if (p) return p; } return null; }
+  function clique(ev) {
+    const t = ev.target.closest("[data-b]"); if (!t || !S) return; const v = t.dataset.v, ro = !!S.cfg.bloq;
+    const A = {
+      fechar: () => fechar(),
+      ler: () => { if (!ro) lerTudo(); },
+      reler: () => { if (!ro && confirma("reler", "Toque de novo para ler todas as artes do zero (as correções desta conferência se perdem)")) lerTudo(); },
+      arte: () => { S.i = +v; S.sel = null; S.dw = false; desenha(); },
+      aba: () => { S.aba = v; desenha(); },
+      sel: () => { if (S.dw) return; S.sel = v; desenha(); const it = document.getElementById("bfai-" + v); if (it) it.scrollIntoView({ behavior: "smooth", block: "center" }); },
+      dw: () => { if (ro) return; S.dw = !S.dw; S.sel = null; desenha(); },
+      apaga: () => { if (ro || !S.sel) return; const b = base(); b.prods = b.prods.filter(p => p.id != S.sel); S.sel = null; salvarDepois(); desenha(); },
+      relebloco: () => { if (ro) return; const p = base().prods.find(q => q.id == S.sel); if (p) lerBlocos(S.i, [p], false); },
+      confirmar: async () => { if (ro) return; S.ar.base.forEach(b => b.prods.forEach(p => { p.o = { nome: p.nome || "", emb: p.emb || "", preco: +p.preco || 0, un: p.un || "" }; delete p._duv; })); S.ar.ok = true; S.aba = "prod"; try { ocupado("Salvando…"); await salvar(); toast("Leitura confirmada ✓ Agora é só alterar e gerar as artes"); } catch (x) { toast(x.message); } ocupado(null); desenha(); },
+      desfaz: () => { const p = achar(v); if (!p || ro) return; p.nome = p.o.nome; p.preco = p.o.preco; p.un = p.o.un; p.emb = p.o.emb; salvarDepois(); desenha(); },
+      planilha: () => { if (!ro) escolher(".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf", planilha); },
+      pflt: () => { S.prc.f = v; desenha(); },
+      pcancela: () => { S.prc = null; desenha(); },
+      paplica: () => {
+        if (ro || !S.prc) return; const P = todos(); let n = 0, m = 0;
+        S.prc.res.forEach(r => { const p = P[r.i] && P[r.i].p; if (!p) return; if (r.sel) { p.preco = r.novo; n++; } if (r.nomeSel && r.sug) { p.nome = r.sug; m++; } });
+        S.prc = null; S.aba = "prod"; salvarDepois(); desenha(); window.scrollTo(0, 0);
+        toast(`${n} preço${n == 1 ? "" : "s"}${m ? ` e ${m} nome${m == 1 ? "" : "s"}` : ""} alterado${n + m == 1 ? "" : "s"}. Confira e toque em Gerar artes`);
+      },
+      gerar: () => { if (!ro) gerar(); },
+      original: () => { if (!ro && confirma("orig", "Toque de novo para voltar às artes originais (as alterações continuam salvas aqui)")) voltarOriginais(); },
+    };
+    if (A[t.dataset.b]) { ev.preventDefault(); A[t.dataset.b](); }
+  }
+  function digita(ev) {
+    const t = ev.target; if (!S || S.cfg.bloq) return;
+    if (t.dataset.p) {
+      const p = achar(t.dataset.p); if (!p) return; const k = t.dataset.k;
+      if (k == "esg") { if (ev.type != "change") return; p.esg = t.checked; salvarDepois(); desenha(); return; }
+      if (ev.type == "change") return;
+      p[k] = k == "preco" ? Math.max(0, parseFloat(t.value) || 0) : t.value; if (p._duv) delete p._duv[k];
+      const bx = document.querySelector(`.bfa-bx[data-v="${CSS.escape(p.id)}"]`); if (bx && S.ar.ok) bx.classList.toggle("mud", mudou(p));
+      salvarDepois();
+    } else if (t.dataset.r && S.prc && S.prc.res && ev.type == "change") { const r = S.prc.res.find(x => x.i == +t.dataset.r); if (r) { r[t.dataset.k] = t.checked; desenha(); } }
+  }
+  window.BFArte = { abrir, fechar, desenharArte };
+})();

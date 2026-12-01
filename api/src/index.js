@@ -103,6 +103,24 @@ function b64ToBytes(b64) {
 const cleanFiles = a => (Array.isArray(a) ? a : []).slice(0, 30)
   .map(f => ({ id: str(f && f.id, 40), nome: str(f && f.nome, 160), tipo: str(f && f.tipo, 100), tam: +(f && f.tam) || 0 }))
   .filter(f => /^[a-z0-9]{6,40}$/.test(f.id));
+/* artes de redes sociais (WhatsApp, Stories, Feed): produtos lidos de cada imagem e artes geradas com os valores novos */
+const limpaAr = a => {
+  a = a || {};
+  const fid = v => /^[a-z0-9]{6,40}$/.test(v || "") ? v : "", hex = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : "", n = v => Math.max(0, Math.round(+v || 0));
+  const r4 = v => Array.isArray(v) && v.length == 4 ? v.map(n) : null, pr = v => Math.max(0, Math.round((parseFloat(v) || 0) * 100) / 100);
+  return {
+    base: (Array.isArray(a.base) ? a.base : []).slice(0, 30).map(b => ({
+      id: fid(b && b.id), w: n(b && b.w), h: n(b && b.h),
+      prods: (Array.isArray(b && b.prods) ? b.prods : []).slice(0, 250).map(x => ({
+        id: str(x && x.id, 40), x: n(x && x.x), y: n(x && x.y), w: n(x && x.w), h: n(x && x.h), ap: r4(x && x.ap), at: r4(x && x.at),
+        nome: str(x && x.nome, 160), emb: str(x && x.emb, 80), preco: pr(x && x.preco), un: str(x && x.un, 6), esg: !!(x && x.esg),
+        cb: hex(x && x.cb), ct: hex(x && x.ct), cf: hex(x && x.cf),
+        o: { nome: str(x && x.o && x.o.nome, 160), emb: str(x && x.o && x.o.emb, 80), preco: pr(x && x.o && x.o.preco), un: str(x && x.o && x.o.un, 6) },
+      })).filter(x => x.id && x.w > 0 && x.h > 0),
+    })).filter(b => b.id),
+    orig: cleanFiles(a.orig), ger: (Array.isArray(a.ger) ? a.ger : []).slice(0, 30).map(fid), gerado: +a.gerado || 0, ok: !!a.ok,
+  };
+};
 
 /* ---------- chat (cada cliente em chat:<id>; resumo para o administrador em "chats") ---------- */
 const chatGet = async (env, id) => { const c = await env.DB.get("chat:" + id, "json"); return c && Array.isArray(c.m) ? c : { m: [], lidoCli: 0, lidoAdm: 0 }; };
@@ -255,6 +273,16 @@ export default {
           c.pix = [{ mes, valor: valorDe(c, db.config), em: Date.now(), por: "cliente" }, ...(c.pix || [])].slice(0, 36);
           await putDB(env, db);
           return json({ ok: true }, 200, h);
+        }
+        /* artes de redes sociais: o cliente salva a leitura e gera as artes dele (só encartes de imagem dele) */
+        if (p === "/cliente/arte") {
+          const e = (c.encartes || []).find(x => x.id === body.encarteId && x.tipo !== "virtual");
+          if (!e) return fail("not_found", "Encarte não encontrado", 404, h);
+          if (situacao(c, db.config).bloqueado) return fail("bloqueado", "Edição bloqueada por mensalidade em atraso. Pague para liberar.", 403, h);
+          e.ar = limpaAr(body.ar);
+          if (body.arquivos !== undefined) { e.arquivos = cleanFiles(body.arquivos); e.atualizado = Date.now(); }
+          await putDB(env, db);
+          return json({ ok: true, encartes: c.encartes || [], sit: situacao(c, db.config) }, 200, h);
         }
         /* encarte virtual: o próprio cliente edita, publica, descarta, liga/desliga (só os encartes dele) */
         if (p.startsWith("/cliente/ev")) {
@@ -411,6 +439,15 @@ export default {
           const sumiu = [...usados].find(id => !L.some(x => x.id === id));
           if (sumiu) return fail("bad_request", "Há clientes nesse plano. Troque o plano deles antes de excluir", 400, h);
           db.config.planos = L;
+          await putDB(env, db);
+          return out();
+        }
+        /* artes de redes sociais: leitura dos produtos e artes geradas (o adm pelo perfil do cliente) */
+        if (p === "/admin/arte") {
+          const c = cli(body.clienteId), e = c && (c.encartes || []).find(x => x.id === body.encarteId && x.tipo !== "virtual");
+          if (!e) return fail("not_found", "Encarte não encontrado", 404, h);
+          e.ar = limpaAr(body.ar);
+          if (body.arquivos !== undefined) { e.arquivos = cleanFiles(body.arquivos); e.atualizado = Date.now(); }
           await putDB(env, db);
           return out();
         }
