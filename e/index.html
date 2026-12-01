@@ -62,7 +62,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
     + '.lv-tt b{font-weight:900;font-size:5cqw;line-height:1.1;text-transform:uppercase}.lv-tt small{font-weight:700;font-size:3.8cqw;margin-top:.8cqw;opacity:.8}</style>';
 
   // roda dentro do encarte: aplica o que foi publicado e acompanha novas publicações
-  var LJS = '(function(){var L=__LIVE__;window.BF_INFO=L.info||[];'
+  var LJS = '(function(){var L=__LIVE__;window.BF_INFO=L.info||[];window.BF_L=L;'
     + 'function mk(c,s){var d=document.createElement("div");d.className=c;if(s)d.style.cssText=s;return d}'
     + 'function fm(v){return (+v||0).toFixed(2).replace(".",",")}'
     + 'function claro(c){if(!/^#[0-9a-f]{6}$/i.test(c||""))return true;var n=parseInt(c.slice(1),16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)>150}'
