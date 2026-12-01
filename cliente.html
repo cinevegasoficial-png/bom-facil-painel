@@ -728,9 +728,9 @@ async function aplicarPaginas(ordem, trocas) {
 }
 /* tela de conferência da leitura: antes → depois em cada campo, já preenchido e editável */
 let RVW = null;
-function revisarLeitura(L) {
+function revisarLeitura(L, semMud) {
   return new Promise(res => {
-    RVW = { res, itens: L.map(l => { const p = EVS.r.prod.find(q => q.id == l.id) || {}, antes = { nome: p.nome || "", preco: +p.preco || 0, emb: p.emb || "", un: p.un || "" };
+    RVW = { res, semMud: semMud || 0, itens: L.map(l => { const p = EVS.r.prod.find(q => q.id == l.id) || {}, antes = { nome: p.nome || "", preco: +p.preco || 0, emb: p.emb || "", un: p.un || "" };
       const novo = { nome: l.nome || antes.nome, preco: l.preco != null ? l.preco : antes.preco, emb: l.emb || antes.emb, un: l.un || antes.un };
       const mud = ["nome", "preco", "emb", "un"].some(k => String(novo[k]) != String(antes[k]));
       return { id: l.id, th: l.th, antes, novo, lidos: ["nome", "preco", "emb", "un"].filter(k => l[k] != null), sel: mud && (l.nome || l.preco != null) }; }) };
