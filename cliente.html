@@ -1010,6 +1010,20 @@ const act = {
   evirm: b => { EVS.r.info.splice(+b.i, 1); evSalvarDepois(); draw(); },
   evimg: b => escolherImagem(async f => { toast("Enviando imagem…"); try { const r = await subir(f); EVS.r.prod[+b.i].img = r.id; evSalvarDepois(); draw(); toast("Imagem trocada no rascunho ✓"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
   evimgx: b => { EVS.r.prod[+b.i].img = ""; evSalvarDepois(); draw(); },
+  vadd() { if (!VND || bloq()) return; VND.L.push({ nome: "", tel: "", foto: "" }); vndSujo(); draw(); const l = app.querySelectorAll("[data-vi][data-k=nome]"); if (l.length) l[l.length - 1].focus(); },
+  vrm(b) { if (!VND) return; VND.L.splice(+b.i, 1); vndSujo(); draw(); },
+  vfotox(b) { if (!VND) return; VND.L[+b.i].foto = ""; vndSujo(); draw(); },
+  vfoto(b) { if (!VND || bloq()) return; const i = +b.i; escolherImagem(async f => { toast("Enviando foto…"); try { const r = await subir(await fotoQuadrada(f)); if (VND && VND.L[i]) { VND.L[i].foto = r.id; vndSujo(); draw(); toast("Foto pronta. Toque em Salvar atendimento"); } } catch (x) { toast(x.message || "Não consegui enviar a foto"); } }); },
+  async vsalva() {
+    if (!VND || VND.salv || bloq()) return;
+    const L = VND.L.filter(v => v.nome.trim() || v.tel.trim() || v.foto);
+    const ruim = L.find(v => { const d = telLimpo(v.tel); return d.length < 12 || d.length > 13; });
+    if (ruim) return toast(`Confira o WhatsApp${ruim.nome.trim() ? " de " + ruim.nome.trim() : ""}: use DDD + número, ex.: (81) 99999-9999`);
+    const vend = L.map((v, i) => ({ nome: v.nome.trim() || (L.length > 1 ? "Vendedor " + (i + 1) : "Atendimento"), tel: telLimpo(v.tel), foto: v.foto || "" }));
+    VND.salv = true; draw();
+    try { await evCall("/cliente/ev", { vend }); VND = null; draw(); toast(vend.length >= 2 ? "Salvo ✓ O cliente já escolhe por quem quer ser atendido" : vend.length ? "Salvo ✓ O WhatsApp do encarte já vai direto para este número" : "Salvo ✓ O encarte volta a usar o número do arquivo"); }
+    catch (x) { if (VND) { VND.salv = false; draw(); } toast(x.message); }
+  },
   evhtml: () => { if (bloq()) return; const i = $("#hpick"); i.value = ""; i.click(); },
   async evon() { const e = evE(), on = !(e.ev && e.ev.ativo); try { await evCall("/cliente/ev", { ativo: on }); draw(); toast(on ? (e.ev && e.ev.pub ? "Encarte ligado: já está no ar ✓" : "Ligado. Publique para o público ver") : "Encarte desligado: o link mostra “indisponível”"); } catch (x) { toast(x.message); draw(); } },
   async evslug() { try { await evCall("/cliente/ev", { slug: $("#evsl").value }); draw(); toast("Link salvo ✓"); } catch (x) { toast(x.message); } },
