@@ -467,6 +467,57 @@
     const dentro = r => { const L = []; for (let y = r[1]; y < r[1] + r[3]; y += 2) for (let x = r[0]; x < r[0] + r[2]; x += 2) L.push(P(x, y)); const bg = moda(L), far = L.filter(c => dist(c, bg) > 140); return { bg, tx: far.length > 6 ? moda(far) : (lum(bg) > 150 ? [17, 17, 17] : [255, 255, 255]) }; };
     alvo.forEach(p => { const c = dentro(p.ap); p._cb = hx(c.bg); p._ct = hx(c.tx); if (Array.isArray(p.at) && p.at.length == 4) p._cf = hx(dentro(p.at).bg); });
   }
+  /* ===== artes de redes sociais (sem lista de produtos): acha os blocos pela imagem =====
+     1. lê a arte inteira e acha os preços (números com centavos); 2. cresce cada preço até a faixa colorida dele (ap);
+     3. pelos preços monta a grade: largura do bloco = distância entre preços vizinhos na linha, altura = distância entre linhas.
+     Devolve [{ id, x, y, w, h, ap }] em pixels da imagem. */
+  async function detectarBlocos(src, aviso) {
+    await carrega(TESS);
+    const im = await new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    const W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d", { willReadFrequently: true }); ctx.drawImage(im, 0, 0); const P = px(ctx, W, H);
+    if (!detectarAreas.w) detectarAreas.w = await Tesseract.createWorker("por");
+    const w = detectarAreas.w, modo = async m => { try { await w.setParameters({ tessedit_pageseg_mode: m }); } catch (x) { } };
+    const k = Math.min(3, Math.max(1, 3000 / Math.max(W, H * .6)));
+    const ler = async (filtro, m) => { const b = document.createElement("canvas"); b.width = Math.round(W * k); b.height = Math.round(H * k); const g = b.getContext("2d"); g.filter = filtro; g.drawImage(im, 0, 0, b.width, b.height); await modo(m); const { data } = await w.recognize(b); return (data.words || []).filter(x => x.text && x.text.trim()).map(x => ({ text: x.text.trim(), conf: x.confidence, bbox: { x0: x.bbox.x0 / k, y0: x.bbox.y0 / k, x1: x.bbox.x1 / k, y1: x.bbox.y1 / k } })); };
+    if (aviso) aviso("Procurando os preços na arte…");
+    let words = await ler("grayscale(1) contrast(1.4)", "11");
+    const a2 = await ler("grayscale(1) invert(1) contrast(1.4)", "11"); /* texto claro sobre cor aparece melhor invertido */
+    words = words.concat(a2);
+    /* candidatos a preço: número com centavos (junta "R$" e "CX" vizinhos na mesma linha) */
+    const nums = words.filter(x => precoDe(x.text).some(o => o.forte) && /\d[,.]\d{2}/.test(x.text.replace(/[oO]/g, "0")));
+    let A = [];
+    nums.forEach(nw => {
+      const hh = nw.bbox.y1 - nw.bbox.y0, linha = words.filter(x => x === nw || (mesmaLinha(x, nw) && Math.abs((x.bbox.x0 + x.bbox.x1) / 2 - (nw.bbox.x0 + nw.bbox.x1) / 2) < hh * 6 && (ehUnidade(x.text) || /r\$|rs/i.test(x.text))));
+      const r = une(linha), lim = prende([r[0] - hh * 4, r[1] - hh * 1.6, r[2] + hh * 8, r[3] + hh * 3.2], [0, 0, W, H]), c = cores(P, r, lim);
+      let a = faixa(P, r, c.bg, lim);
+      if (a[2] * a[3] > lim[2] * lim[3] * .5) a = [r[0] - hh * .4, r[1] - hh * .3, r[2] + hh * .8, r[3] + hh * .6];
+      A.push({ ap: prende(a, [0, 0, W, H]).map(Math.round), v: precoDe(nw.text).find(o => o.forte).v, hh });
+    });
+    /* tira repetidos (a mesma faixa achada nas duas leituras) */
+    const iou = (a, b) => { const x0 = Math.max(a[0], b[0]), y0 = Math.max(a[1], b[1]), x1 = Math.min(a[0] + a[2], b[0] + b[2]), y1 = Math.min(a[1] + a[3], b[1] + b[3]); const i = Math.max(0, x1 - x0) * Math.max(0, y1 - y0); return i / Math.min(a[2] * a[3], b[2] * b[3]); };
+    A.sort((a, b) => b.ap[2] * b.ap[3] - a.ap[2] * a.ap[3]);
+    const U = []; A.forEach(a => { if (!U.some(b => iou(a.ap, b.ap) > .35)) U.push(a); });
+    if (!U.length) return [];
+    /* faixas de tamanho fora do comum (texto solto, rodapé) saem */
+    const med = L => { const s = L.slice().sort((a, b) => a - b); return s[s.length >> 1]; };
+    const mh = med(U.map(a => a.ap[3])), mw = med(U.map(a => a.ap[2]));
+    const B = U.filter(a => a.ap[3] < mh * 2.2 && a.ap[3] > mh * .45 && a.ap[2] > mw * .4);
+    /* linhas da grade */
+    const cx = a => a.ap[0] + a.ap[2] / 2, cy = a => a.ap[1] + a.ap[3] / 2, rows = [];
+    B.sort((a, b) => cy(a) - cy(b)).forEach(a => { const r = rows.find(r => Math.abs(cy(r[0]) - cy(a)) < mh * .7); r ? r.push(a) : rows.push([a]); });
+    rows.forEach(r => r.sort((a, b) => cx(a) - cx(b)));
+    const dx = [], dy = []; rows.forEach(r => { for (let i = 1; i < r.length; i++) dx.push(cx(r[i]) - cx(r[i - 1])); });
+    for (let i = 1; i < rows.length; i++) dy.push(cy(rows[i][0]) - cy(rows[i - 1][0]));
+    const bw = dx.length ? med(dx) : mw * 1.15, bh = dy.filter(v => v > mh * 2).length ? med(dy.filter(v => v > mh * 2)) : bw * 1.1;
+    const out = [];
+    rows.forEach((r, ri) => r.forEach(a => {
+      const larg = Math.max(a.ap[2], bw * .97), x = cx(a) - larg / 2, base = a.ap[1] + a.ap[3] + Math.min(mh * .35, bh * .05), alt = bh * .97;
+      const bl = prende([x, base - alt, larg, alt], [0, 0, W, H]).map(Math.round);
+      out.push({ id: "b" + (out.length + 1), x: bl[0], y: bl[1], w: bl[2], h: bl[3], ap: a.ap, preco: a.v });
+    }));
+    return out;
+  }
   async function fimOCR() { if (detectarAreas.w) { try { await detectarAreas.w.terminate(); } catch (x) { } detectarAreas.w = null; } }
   window.BFAreas = { detectarAreas, comAreas, coresNasAreas, lerTextos, diferenca, fimOCR };
 })();
