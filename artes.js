@@ -552,7 +552,6 @@
     desenha();
   }
   /* ===== HTML editável: importar e gerar ===== */
-  const daUrl = u => fetch(u).then(r => r.blob());
   async function paraWebp(dataUrl) {
     const im = await carregaImg(dataUrl), c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0);
     return { c, blob: await new Promise(ok => c.toBlob(ok, "image/webp", .93)) };
@@ -668,6 +667,8 @@
     const A = {
       fechar: () => fechar(),
       ler: () => { if (!ro) lerTudo(); },
+      html: () => { if (!ro) escolher(".html,.htm,text/html", f => importarHtml(f)); },
+      htmlarq: () => { if (!ro) importarHtml(v); },
       reler: () => { if (!ro && confirma("reler", "Toque de novo para ler todas as artes do zero (as correções desta conferência se perdem)")) lerTudo(); },
       arte: () => { S.i = +v; S.sel = null; S.dw = false; desenha(); },
       aba: () => { S.aba = v; desenha(); },
@@ -702,6 +703,7 @@
       p[k] = k == "preco" ? lePreco(t.value) : t.value; if (p._duv) delete p._duv[k];
       const bx = document.querySelector(`.bfa-bx[data-v="${CSS.escape(p.id)}"]`); if (bx && S.ar.ok) bx.classList.toggle("mud", mudou(p));
       salvarDepois();
+    } else if (t.dataset.t != null && ev.type != "change") { const x = (S.ar.txt || [])[+t.dataset.t]; if (x) { x.v = t.value; salvarDepois(); }
     } else if (t.dataset.r && S.prc && S.prc.res && ev.type == "change") { const r = S.prc.res.find(x => x.i == +t.dataset.r); if (r) { r[t.dataset.k] = t.checked; desenha(); } }
   }
   window.BFArte = { abrir, fechar, desenharArte };
