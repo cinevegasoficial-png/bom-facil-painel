@@ -276,7 +276,6 @@
     if (W < 10 || bot - top < 6) return [];
     const d = fonte.getContext("2d", { willReadFrequently: true }).getImageData(x0, top, W, bot - top).data, Hh = bot - top;
     const row = y => { const L = []; for (let x = 0; x < W; x += 2) { const o = (y * W + x) * 4; L.push([d[o], d[o + 1], d[o + 2]]); } return L; };
-    const bgP = (() => { const L = []; for (let y = Math.round(ap[1] + ap[3] * .1); y < ap[1] + ap[3] * .9; y += 2) { const o = ((Math.min(fonte.height - 1, y)) * fonte.width + Math.round(ap[0] + 2)) * 4; } return null; })();
     let y = Hh - 1, zona = null; const tinta = new Array(Hh).fill(0);
     /* pula linhas que ainda são da faixa do preço (mesma cor do fundo da faixa) */
     const corFaixa = moda(row(Hh - 1));
