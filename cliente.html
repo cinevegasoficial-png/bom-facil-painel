@@ -936,6 +936,7 @@ app.addEventListener("input", ev => {
   const t = ev.target; if (!V.ev || bloq()) return;
   if (t.dataset.ep !== undefined) { const p = EVS.r.prod[+t.dataset.ep], k = t.dataset.k; if (!p) return; p[k] = k == "esg" ? t.checked : k == "preco" ? Math.max(0, parseFloat(t.value) || 0) : t.value; if (k == "esg") { const r = $("#evr" + t.dataset.ep); if (r) r.classList.toggle("esg", t.checked); } evSalvarDepois(); }
   else if (t.dataset.ei !== undefined) { const x = EVS.r.info[+t.dataset.ei]; if (x) { x[t.dataset.k] = t.value; evSalvarDepois(); } }
+  else if (t.dataset.vi !== undefined && VND) { const x = VND.L[+t.dataset.vi]; if (x) { x[t.dataset.k] = t.value; vndSujo(); } }
 });
 app.addEventListener("change", ev => { const t = ev.target; if (!V.ev || bloq()) return; if (t.dataset.ep !== undefined && t.type == "checkbox") { const p = EVS.r.prod[+t.dataset.ep]; if (p) { p[t.dataset.k] = t.checked; evSalvarDepois(); } } });
 
