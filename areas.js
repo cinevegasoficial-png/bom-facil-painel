@@ -81,9 +81,13 @@
         /* nome: linhas com palavras do nome ou da embalagem/tamanho; depois cresce até a faixa onde estão */
         const alvo = new Set(tok((p.nome || "") + " " + (p.emb || ""))), linhas = [];
         dentro.filter(w => !grupo.includes(w) && /[a-zà-ú]{2}/i.test(w.text)).forEach(w => { const l = linhas.find(l => mesmaLinha(l[0], w)); l ? l.push(w) : linhas.push([w]); });
-        const boas = linhas.filter(l => l.some(w => { const t = tok(w.text)[0]; return t && [...alvo].some(a => a.startsWith(t.slice(0, 4)) || t.startsWith(a.slice(0, 4))); }));
+        const comNome = linhas.filter(l => l.some(w => { const t = tok(w.text)[0]; return t && [...alvo].some(a => a.startsWith(t.slice(0, 4)) || t.startsWith(a.slice(0, 4))); }));
+        /* só as linhas do nome coladas no preço (o texto da embalagem na foto do produto também tem "Leite", "Confiança"…) */
+        const boas = linhasDoNome(comNome, (pw.bbox.y0 + pw.bbox.y1) / 2);
         if (boas.length) {
-          const rt = une(boas.flat()), ct = cores(P, rt, lim), fx = faixa(P, rt, ct.bg, lim);
+          const rt = une(boas.flat()), ct = cores(P, rt, lim), lh = Math.max(...boas.map(altL)), fx0 = faixa(P, rt, ct.bg, lim);
+          /* a faixa do nome não cresce para dentro da foto: no máximo uma linha de folga em cima e embaixo */
+          const fy0 = Math.max(fx0[1], rt[1] - lh), fy1 = Math.min(fx0[1] + fx0[3], rt[1] + rt[3] + lh), fx = [fx0[0], fy0, fx0[2], fy1 - fy0];
           /* não deixa o nome invadir a área do preço */
           const cruza = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
           const at = prende(p.ap && cruza(fx, p.ap) ? [rt[0] - 3, rt[1] - 2, rt[2] + 6, rt[3] + 4] : fx, lim);
