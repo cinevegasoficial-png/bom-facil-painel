@@ -278,7 +278,7 @@
     const row = y => { const L = []; for (let x = 0; x < W; x += 2) { const o = (y * W + x) * 4; L.push([d[o], d[o + 1], d[o + 2]]); } return L; };
     let y = Hh - 1, zona = null; const tinta = new Array(Hh).fill(0);
     /* pula linhas que ainda são da faixa do preço (mesma cor do fundo da faixa) */
-    const corFaixa = moda(row(Hh - 1));
+    const corFaixa = (() => { const yy = Math.round(ap[1] + ap[3] / 2), dd = fonte.getContext("2d").getImageData(x0, yy, W, 1).data, L = []; for (let x = 0; x < W; x += 2) L.push([dd[x * 4], dd[x * 4 + 1], dd[x * 4 + 2]]); return moda(L); })();
     while (y > 0 && dist(moda(row(y)), corFaixa) < 60 && Hh - y < p.h * .2) y--;
     zona = moda(row(y)); let fim = y;
     for (; y >= 0; y--) {
