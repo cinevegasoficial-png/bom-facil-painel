@@ -279,8 +279,10 @@
     let y = Hh - 1, zona = null; const tinta = new Array(Hh).fill(0);
     /* pula linhas que ainda são da faixa do preço (mesma cor do fundo da faixa) */
     const corFaixa = (() => { const yy = Math.round(ap[1] + ap[3] / 2), dd = fonte.getContext("2d").getImageData(x0, yy, W, 1).data, L = []; for (let x = 0; x < W; x += 2) L.push([dd[x * 4], dd[x * 4 + 1], dd[x * 4 + 2]]); return moda(L); })();
-    while (y > 0 && dist(moda(row(y)), corFaixa) < 60 && Hh - y < p.h * .2) y--;
-    zona = moda(row(y)); let fim = y;
+    const daFaixa = L => L.filter(c => dist(c, corFaixa) < 120).length / L.length > .5;
+    while (y > 0 && daFaixa(row(y)) && Hh - y < p.h * .2) y--;
+    y = Math.max(0, y - 1); /* pula a linha de transição (borda suavizada da faixa) */
+    zona = moda(row(Math.max(0, y - 1))); let fim = y;
     for (; y >= 0; y--) {
       const L = row(y), fundo = L.filter(c => dist(c, zona) < 60).length / L.length;
       if (fundo < .15) break; /* quase nada da cor do fundo: outra faixa ou a foto, acabou a área do nome */
