@@ -136,7 +136,7 @@
     return s;
   }
   /* nome da planilha arrumado para a arte ("ACHOC. TODDYNHO 200ML" -> "Achoc. Toddynho 200ml") */
-  const titulo = s => String(s || "").trim().split(/\s+/).map(w => { const l = w.toLowerCase(); if (/^(cx|fd|dp|pct)\d+$/.test(l)) return l.toUpperCase(); if (/\d/.test(l)) return l; if (/^(de|da|do|das|dos|com|e|em|ou|c\/)$/.test(l)) return l; return l.charAt(0).toUpperCase() + l.slice(1); }).join(" ").replace(/^./, c => c.toUpperCase());
+  const titulo = s => String(s || "").trim().split(/\s+/).map(w => { const l = w.toLowerCase(); if (/^(cx|fd|dp|pct)\d+$/.test(l)) return l.toUpperCase(); if (/\d/.test(l)) return l; if (/^(de|da|do|das|dos|com|e|em|ou|c\/)$/.test(l)) return l; return l.charAt(0).toUpperCase() + l.slice(1); }).join(" ").replace(/^./, c => c.toUpperCase()).replace(/\/([a-zà-ú])/g, (a, c) => "/" + c.toUpperCase());
 
   /* ===== desenho das artes novas: só o que mudou, no lugar e nas cores da arte ===== */
   const carregaImg = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => no({ message: "Não consegui abrir a imagem da arte" }); i.src = src; });
