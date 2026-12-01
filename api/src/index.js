@@ -147,7 +147,7 @@ export default {
         if (!achou) return json({ ativo: false, motivo: "nao_existe" }, 404, H);
         const ev = achou.e.ev;
         if (!ev.ativo || !ev.pub || !ev.pub.html) return json({ ativo: false, motivo: "desligado", nome: achou.c.nome }, 200, H);
-        return json({ ativo: true, nome: achou.c.nome, titulo: achou.e.nome, html: ev.pub.html, v: ev.pub.v, prod: ev.pub.prod.map(({ x, y, w, h: hh, pg, ...r }) => r), info: ev.pub.info }, 200, H);
+        return json({ ativo: true, nome: achou.c.nome, titulo: achou.e.nome, html: ev.pub.html, v: ev.pub.v, prod: ev.pub.prod.map(({ x, y, w, h: hh, pg, ...r }) => r), info: ev.pub.info, vend: (ev.vend || []).map(({ nome, tel, foto }) => ({ nome, tel, foto })) }, 200, H);
       }
 
       if (req.method !== "POST") return fail("not_found", "Rota inexistente", 404, h);
@@ -291,6 +291,8 @@ export default {
                 info: (Array.isArray(r.info) ? r.info : []).slice(0, 40).map(x => ({ r: str(x && x.r, 60), v: str(x && x.v, 400) })).filter(x => x.r || x.v),
               };
             }
+            /* vendedores do WhatsApp do encarte (valem na hora, sem publicar) */
+            if (body.vend !== undefined) ev.vend = (Array.isArray(body.vend) ? body.vend : []).slice(0, 12).map(v => ({ nome: str(v && v.nome, 40), tel: String((v && v.tel) || "").replace(/\D/g, "").slice(0, 15), foto: fid(v && v.foto) })).filter(v => v.tel.length >= 10);
             ev.editado = Date.now(); ev.editadoPor = "cliente";
           } else if (p === "/cliente/ev/publicar") {
             if (!ev.html) return fail("bad_request", "Suba o HTML do encarte primeiro", 400, h);
