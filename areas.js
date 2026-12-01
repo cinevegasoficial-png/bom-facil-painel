@@ -166,7 +166,8 @@
   /* "ACHOC TODDYNHO 200ML LEITE" -> "Achoc Toddynho 200ml Leite" (medidas em minúsculo, CX30/FD12 em maiúsculo) */
   const titulo = s => s.split(/\s+/).filter(Boolean).map(w => { const l = w.toLowerCase(); if (/^(cx|fd|dp|pct)\d+$/.test(l)) return l.toUpperCase(); if (/\d/.test(l)) return l; if (/^(de|da|do|das|dos|com|e|em|ou|c\/)$/.test(l)) return l; return l.charAt(0).toUpperCase() + l.slice(1); }).join(" ").replace(/^./, c => c.toUpperCase());
   /* recorta uma área e deixa o texto preto no fundo branco (lê muito melhor texto claro sobre cor) */
-  function recorteBin(fonte, r, alvoH) {
+  function recorteBin(fonte, r, alvoH, corte) {
+    corte = corte || 110;
     const s = Math.min(6, Math.max(1.5, alvoH / Math.max(1, r[3]))), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(r[2] * s)); c.height = Math.max(1, Math.round(r[3] * s));
     const g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(fonte, r[0], r[1], r[2], r[3], 0, 0, c.width, c.height);
     const d = g.getImageData(0, 0, c.width, c.height), a = d.data, borda = [];
