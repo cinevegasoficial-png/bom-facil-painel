@@ -410,9 +410,9 @@
           /* 0. linhas achadas pela imagem, subindo a partir do preço (não depende do OCR enxergar a letra miúda) */
           const geo = p.ap ? linhasGeo(fonte, p, p.ap) : [];
           if (geo.length) {
-            const rel = []; let rc = 0; await modo("7");
+            const rel = []; let rc = 0;
             for (const g of geo) {
-              let melhor = null;
+              let melhor = null; await modo(g[3] > p.w * .075 ? "6" : "7"); /* caixa alta demais = duas linhas coladas */
               for (const [ct, em] of [[110, 6], ["meio", 12]]) { try { const { data: d } = await w.recognize(recorteBin(fonte, g, ct == "meio" ? 80 : 64, ct, em)); const s = (d.text || "").replace(/\s+/g, " ").trim(), c = +d.confidence || 0; if (s.replace(/[^a-zà-ú]/gi, "").length >= 2 && (!melhor || c > melhor.c)) melhor = { s, c }; } catch (x) { } }
               if (melhor && !RXE.test(nrm(melhor.s)) && !/esgotado|validade/.test(nrm(melhor.s))) { rel.push(melhor.s); rc += melhor.c; }
             }
