@@ -406,7 +406,7 @@ function redeLargo(e) {
   return `<article class="ec4"><button class="ec4p" data-a="gal" data-i="${e.id}" aria-label="Ver artes de ${esc(e.nome)}" style="min-height:${e.tipo == "stories" ? 230 : 170}px">${capa ? `<img src="${furl(capa.id)}" alt="" loading="lazy" decoding="async">` : `<span class="vce">${tipoIcon(e.tipo)}<small>Em produção</small></span>`}${n > 1 ? `<span class="cnt3">${ICON.image}${n}</span>` : ""}</button>
   <div class="ec4b"><h3>${esc(e.nome)}</h3><div class="sb">${n ? `${n} arte${n > 1 ? "s" : ""} · atualizado ${rel(e.atualizado || e.criado)}` : "Aguardando as artes"}</div>
   ${mais.length ? `<div class="ec4t" style="aspect-ratio:auto">${mais.map(f => `<span style="background-image:url(${furl(f.id)});aspect-ratio:${RAT[e.tipo] || "4/5"}"></span>`).join("")}${im.length > 4 ? `<em style="aspect-ratio:${RAT[e.tipo] || "4/5"}">+${im.length - 4}</em>` : ""}</div>` : ""}
-  <div class="ec4a"><button class="b sm" data-a="gal" data-i="${e.id}">${ICON.image}Ver artes</button>${im.length ? `<button class="b g sm" data-a="bxall" data-i="${e.id}">${IC.down}${im.length > 1 ? "Baixar todas" : "Baixar JPG"}</button><button class="b g sm" data-a="arte" data-i="${e.id}"${bloq() ? " disabled" : ""}>${ICON.edit}Alterar valores</button>` : ""}</div></div></article>`;
+  <div class="ec4a"><button class="b sm" data-a="gal" data-i="${e.id}">${ICON.image}Ver artes</button>${im.length ? `<button class="b g sm" data-a="bxall" data-i="${e.id}">${IC.down}${im.length > 1 ? "Baixar todas" : "Baixar JPG"}</button>` : ""}<button class="b g sm" data-a="arte" data-i="${e.id}"${bloq() ? " disabled" : ""}>${ICON.edit}Alterar valores</button></div></div></article>`;
 }
 function redeCard(e) {
   const im = artes(e), n = (e.arquivos || []).length, capa = im[0];

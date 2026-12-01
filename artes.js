@@ -426,7 +426,7 @@
       if (!conf && S.aba == "prc") corpo += telaPlanilha();
       else corpo += telaArte(conf);
       pe = conf ? `<div class="bfa-ft"><div><small>${todos().length} produtos lidos em ${S.ar.base.length} arte${S.ar.base.length == 1 ? "" : "s"}</small><span class="bfa-sp"></span><button class="b g" data-b="reler"${ro ? " disabled" : ""}>${IC.scan}Ler de novo</button><button class="b" data-b="confirmar"${ro ? " disabled" : ""}>${IC.chk}Confirmar leitura</button></div></div>`
-        : S.aba == "prc" ? "" : `<div class="bfa-ft"><div><small id="bfast">${textoStatus()}</small><span class="bfa-sp"></span>${S.ar.ger && S.ar.ger.some(Boolean) ? `<button class="b g" data-b="original"${ro ? " disabled" : ""}>${IC.undo}Voltar às originais</button>` : ""}<button class="b" data-b="gerar"${ro ? " disabled" : ""}>${IC.spark}Gerar artes</button></div></div>`;
+        : S.aba == "prc" ? "" : `<div class="bfa-ft"><div><small id="bfast">${textoStatus()}</small><span class="bfa-sp"></span>${S.ar.ger && S.ar.ger.some(Boolean) ? `<button class="b g" data-b="original"${ro ? " disabled" : ""}>${IC.undo}Voltar às originais</button>` : ""}${S.ar.html ? `<button class="b g" data-b="html"${ro ? " disabled" : ""}>${IC.up}Novo HTML</button>` : ""}<button class="b" data-b="gerar"${ro ? " disabled" : ""}>${IC.spark}Gerar artes</button></div></div>`;
     }
     const y = d.scrollTop; d.innerHTML = head + `<div class="bfa-w">${corpo}</div>` + pe; d.scrollTop = y;
     ligarDesenho();
