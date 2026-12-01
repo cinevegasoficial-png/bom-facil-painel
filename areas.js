@@ -62,7 +62,7 @@
     await modo("3"); /* página inteira: segmentação automática */
     const words = await ler(big, k, 0, 0);
     /* segunda leitura só dentro do bloco, ampliada e como um bloco de texto (pega o que a leitura da página pulou) */
-    const lerBloco = async p => { const s = Math.min(3, Math.max(1.5, 900 / p.w)), b = document.createElement("canvas"); b.width = Math.round(p.w * s); b.height = Math.round(p.h * s); b.getContext("2d").drawImage(im, p.x, p.y, p.w, p.h, 0, 0, b.width, b.height); await modo("6"); try { return await ler(b, s, p.x, p.y); } finally { await modo("3"); } };
+    const lerBloco = async p => { const s = Math.min(3, Math.max(1.5, 900 / p.w)), b = document.createElement("canvas"); b.width = Math.round(p.w * s); b.height = Math.round(p.h * s); const bc = b.getContext("2d"); bc.filter = "grayscale(1) contrast(1.4)"; bc.drawImage(im, p.x, p.y, p.w, p.h, 0, 0, b.width, b.height); await modo("6"); try { return await ler(b, s, p.x, p.y); } finally { await modo("3"); } };
     let achou = 0;
     for (const p of falta) {
       const lim = [p.x, p.y, p.w, p.h], noBloco = L => L.filter(w => { const cx = (w.bbox.x0 + w.bbox.x1) / 2, cy = (w.bbox.y0 + w.bbox.y1) / 2; return cx > p.x && cx < p.x + p.w && cy > p.y && cy < p.y + p.h; });
