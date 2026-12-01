@@ -107,6 +107,7 @@ const cleanFiles = a => (Array.isArray(a) ? a : []).slice(0, 30)
 const limpaAr = a => {
   a = a || {};
   const fid = v => /^[a-z0-9]{6,40}$/.test(v || "") ? v : "", hex = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : "", n = v => Math.max(0, Math.round(+v || 0));
+  const cam = v => /^[0-9/]{0,200}$/.test(String(v || "")) ? String(v || "") : "";
   const r4 = v => Array.isArray(v) && v.length == 4 ? v.map(n) : null, pr = v => Math.max(0, Math.round((parseFloat(v) || 0) * 100) / 100);
   return {
     base: (Array.isArray(a.base) ? a.base : []).slice(0, 30).map(b => ({
