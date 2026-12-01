@@ -414,8 +414,9 @@
     const htmls = (e.arquivos || []).filter(f => /html/i.test(f.tipo || "") || /\.html?$/i.test(f.nome || ""));
     if (!S.ar.base.length || sit == "inicio" || sit == "trocou") corpo += `<div class="bfa-hero"><div class="ic">${IC.scan}</div><h3>${sit == "trocou" ? "As artes foram trocadas" : "Vamos preparar as suas artes"}</h3>
       <p>${sit == "trocou" ? "Este encarte recebeu artes novas. Prepare de novo para alterar os valores nelas." : "Escolha como as artes chegam. Depois é só editar ou subir a planilha e gerar as artes novas."}</p>
-      <div class="bfa-opc"><div class="on"><span class="bfa-tag md">Recomendado</span><b>HTML editável</b><small>O arquivo da arte em HTML. Nomes e preços são lidos exatos, sem erro de leitura, e as artes novas saem no próprio design.</small>
-        <button class="b" data-b="html"${ro ? " disabled" : ""}>${IC.up}Subir o HTML</button>${htmls.map(f => `<button class="b g sm" data-b="htmlarq" data-v="${esc(f.id)}"${ro ? " disabled" : ""}>Usar ${esc(f.nome || "o HTML deste encarte")}</button>`).join("")}</div>
+      <div class="bfa-opc">${adm ? `<div class="on"><span class="bfa-tag md">Recomendado</span><b>HTML editável</b><small>O arquivo da arte em HTML. Nomes e preços são lidos exatos, sem erro de leitura, e as artes novas saem no próprio design.</small>
+        <button class="b" data-b="html"${ro ? " disabled" : ""}>${IC.up}Subir o HTML</button>${htmls.map(f => `<button class="b g sm" data-b="htmlarq" data-v="${esc(f.id)}"${ro ? " disabled" : ""}>Usar ${esc(f.nome || "o HTML deste encarte")}</button>`).join("")}</div>`
+        : `<div class="on"><b>HTML editável</b><small>Quando a equipe enviar a versão editável desta arte, ela aparece aqui pronta: é só alterar os valores ou subir a planilha.</small></div>`}
       ${arts().length ? `<div><b>Imagens</b><small>Lê as ${arts().length} arte${arts().length == 1 ? "" : "s"} em imagem: acha os produtos e lê os textos. Precisa conferir a leitura.</small><button class="b g" data-b="ler"${ro ? " disabled" : ""}>${IC.scan}Ler as imagens</button></div>` : ""}</div>
       <div class="bfa-hint">Tudo roda no seu navegador.</div></div>`;
     else {
