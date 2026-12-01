@@ -212,7 +212,7 @@
   }
 
   /* ===== HTML editável (artes feitas em HTML, com áreas contenteditable) =====
-     O HTML roda isolado num iframe sem acesso ao painel (sandbox, sem mesma origem). Este "motor" é posto dentro dele:
+     O HTML é sempre enviado pelo adm (o cliente não sobe HTML), então roda num iframe escondido da própria página. Este "motor" é posto dentro dele:
      acha os modelos (artes) e os produtos pela POSIÇÃO na arte (nome acima do preço, quantidade ao lado), troca os textos
      e devolve a imagem de cada modelo. Funciona com qualquer design: não precisa de blocos. */
   function MOTOR() {
@@ -330,7 +330,7 @@
   /* abre o HTML isolado e conversa com o motor */
   function comHtml(html, fn) {
     return new Promise((ok, no) => {
-      const f = document.createElement("iframe"); f.setAttribute("sandbox", "allow-scripts"); f.setAttribute("aria-hidden", "true");
+      const f = document.createElement("iframe"); f.setAttribute("aria-hidden", "true");
       f.style.cssText = "position:fixed;left:-20000px;top:0;width:2400px;height:3000px;border:0;opacity:0;pointer-events:none";
       const motor = "<script>(" + MOTOR.toString() + ")();<\/script>";
       const doc = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, () => motor + "</body>") : html + motor;
@@ -411,6 +411,7 @@
     const head = `<div class="bfa-hd"><button class="bfa-x" data-b="fechar" aria-label="Fechar">${IC.back}</button><div style="min-width:0;flex:1"><h2>${esc(e.nome || "Artes")}</h2><small>Alterar valores e nomes das artes</small></div></div>`;
     let corpo = "", pe = "";
     if (ro) corpo += `<div class="bfa-ban">Edição bloqueada: a mensalidade está com mais de 15 dias de atraso.</div>`;
+    const adm = S.cfg.quem == "adm";
     const htmls = (e.arquivos || []).filter(f => /html/i.test(f.tipo || "") || /\.html?$/i.test(f.nome || ""));
     if (!S.ar.base.length || sit == "inicio" || sit == "trocou") corpo += `<div class="bfa-hero"><div class="ic">${IC.scan}</div><h3>${sit == "trocou" ? "As artes foram trocadas" : "Vamos preparar as suas artes"}</h3>
       <p>${sit == "trocou" ? "Este encarte recebeu artes novas. Prepare de novo para alterar os valores nelas." : "Escolha como as artes chegam. Depois é só editar ou subir a planilha e gerar as artes novas."}</p>
@@ -427,7 +428,7 @@
       if (!conf && S.aba == "prc") corpo += telaPlanilha();
       else corpo += telaArte(conf);
       pe = conf ? `<div class="bfa-ft"><div><small>${todos().length} produtos lidos em ${S.ar.base.length} arte${S.ar.base.length == 1 ? "" : "s"}</small><span class="bfa-sp"></span><button class="b g" data-b="reler"${ro ? " disabled" : ""}>${IC.scan}Ler de novo</button><button class="b" data-b="confirmar"${ro ? " disabled" : ""}>${IC.chk}Confirmar leitura</button></div></div>`
-        : S.aba == "prc" ? "" : `<div class="bfa-ft"><div><small id="bfast">${textoStatus()}</small><span class="bfa-sp"></span>${S.ar.ger && S.ar.ger.some(Boolean) ? `<button class="b g" data-b="original"${ro ? " disabled" : ""}>${IC.undo}Voltar às originais</button>` : ""}${S.ar.html ? `<button class="b g" data-b="html"${ro ? " disabled" : ""}>${IC.up}Novo HTML</button>` : ""}<button class="b" data-b="gerar"${ro ? " disabled" : ""}>${IC.spark}Gerar artes</button></div></div>`;
+        : S.aba == "prc" ? "" : `<div class="bfa-ft"><div><small id="bfast">${textoStatus()}</small><span class="bfa-sp"></span>${S.ar.ger && S.ar.ger.some(Boolean) ? `<button class="b g" data-b="original"${ro ? " disabled" : ""}>${IC.undo}Voltar às originais</button>` : ""}${S.ar.html && S.cfg.quem == "adm" ? `<button class="b g" data-b="html"${ro ? " disabled" : ""}>${IC.up}Novo HTML</button>` : ""}<button class="b" data-b="gerar"${ro ? " disabled" : ""}>${IC.spark}Gerar artes</button></div></div>`;
     }
     const y = d.scrollTop; d.innerHTML = head + `<div class="bfa-w">${corpo}</div>` + pe; d.scrollTop = y;
     ligarDesenho();
@@ -668,8 +669,8 @@
     const A = {
       fechar: () => fechar(),
       ler: () => { if (!ro) lerTudo(); },
-      html: () => { if (!ro) escolher(".html,.htm,text/html", f => importarHtml(f)); },
-      htmlarq: () => { if (!ro) importarHtml(v); },
+      html: () => { if (!ro && S.cfg.quem == "adm") escolher(".html,.htm,text/html", f => importarHtml(f)); },
+      htmlarq: () => { if (!ro && S.cfg.quem == "adm") importarHtml(v); },
       reler: () => { if (!ro && confirma("reler", "Toque de novo para ler todas as artes do zero (as correções desta conferência se perdem)")) lerTudo(); },
       arte: () => { S.i = +v; S.sel = null; S.dw = false; desenha(); },
       aba: () => { S.aba = v; desenha(); },

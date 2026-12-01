@@ -284,8 +284,15 @@ export default {
           const e = (c.encartes || []).find(x => x.id === body.encarteId && x.tipo !== "virtual");
           if (!e) return fail("not_found", "Encarte não encontrado", 404, h);
           if (situacao(c, db.config).bloqueado) return fail("bloqueado", "Edição bloqueada por mensalidade em atraso. Pague para liberar.", 403, h);
-          e.ar = limpaAr(body.ar);
-          if (body.arquivos !== undefined) { e.arquivos = cleanFiles(body.arquivos); e.atualizado = Date.now(); }
+          /* o HTML editável é só do adm: o cliente não troca o HTML nem coloca arquivo que não seja imagem */
+          const antes = e.ar || {}, novo = limpaAr(body.ar);
+          novo.html = antes.html || "";
+          novo.orig = antes.html ? cleanFiles(antes.orig) : novo.orig.filter(f => /^image\//.test(f.tipo) || (e.arquivos || []).some(x => x.id === f.id));
+          e.ar = novo;
+          if (body.arquivos !== undefined) {
+            const ja = new Set([...(e.arquivos || []), ...(antes.orig || [])].map(f => f.id));
+            e.arquivos = cleanFiles(body.arquivos).filter(f => ja.has(f.id) || /^image\//.test(f.tipo)); e.atualizado = Date.now();
+          }
           await putDB(env, db);
           return json({ ok: true, encartes: c.encartes || [], sit: situacao(c, db.config) }, 200, h);
         }
