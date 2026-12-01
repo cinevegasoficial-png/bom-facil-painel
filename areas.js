@@ -291,11 +291,13 @@
                 const c = lin.flat(); if (c.length) { const f = c.filter(x => x.forte); votos.push({ v: (f[0] || c[0]).v, forte: !!f.length, conf: +d.confidence || 0 }); }
               } catch (x) { } finally { if (so) { try { await w.setParameters({ tessedit_char_whitelist: "" }); } catch (x) { } } }
             };
-            await tenta(110, "7"); await tenta(70, "7", true); await tenta(160, "7", true); await tenta(110, "6", true); await tenta(110, "7", true);
+            /* número separado pela forma (o voto que mais vale quando a contagem de dígitos bate) */
+            for (const corte of [110, 170]) { const L = await lerNumeroForma(w, modo, fonte, area, corte); if (L) L.forEach(o => votos.push({ ...o, peso: o.forma ? 3 : 1 })); }
+            await tenta(110, "7"); await tenta(70, "7", true); await tenta(160, "7", true);
             if (window.BFDBG) window.BFDBG.push({ id: p.id, area, txts: txts.slice(), votos: votos.slice() });
             if (votos.length) {
               const ant = +p.ant || 0, cont = {};
-              votos.forEach(o => { const k = o.v.toFixed(2); cont[k] = cont[k] || { v: o.v, n: 0, f: 0, c: 0 }; cont[k].n++; if (o.forte) cont[k].f++; cont[k].c += o.conf; });
+              votos.forEach(o => { const k = o.v.toFixed(2), pe = o.peso || 1; cont[k] = cont[k] || { v: o.v, n: 0, f: 0, c: 0, forma: 0 }; cont[k].n += pe; if (o.forte) cont[k].f += pe; if (o.forma) cont[k].forma++; cont[k].c += o.conf; });
               /* "R$" lido como dígito na frente (ex.: 5262,65): também concorre sem o primeiro dígito */
               Object.values(cont).forEach(o => { if (o.v >= 100) { const s = o.v.toFixed(2), v2 = parseFloat(s.slice(1)); if (v2 > 0) { const k = v2.toFixed(2); cont[k] = cont[k] || { v: v2, n: 0, f: 0, c: 0, fraco: 1 }; } } });
               const perto = v => ant > 0 && v >= ant / 2.5 && v <= ant * 2.5;
