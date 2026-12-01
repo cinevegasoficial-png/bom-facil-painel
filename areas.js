@@ -97,5 +97,5 @@
     alvo.forEach(p => { const c = dentro(p.ap); p._cb = hx(c.bg); p._ct = hx(c.tx); if (Array.isArray(p.at) && p.at.length == 4) p._cf = hx(dentro(p.at).bg); });
   }
   async function fimOCR() { if (detectarAreas.w) { try { await detectarAreas.w.terminate(); } catch (x) { } detectarAreas.w = null; } }
-  window.BFAreas = { detectarAreas, comAreas, fimOCR };
+  window.BFAreas = { detectarAreas, comAreas, coresNasAreas, fimOCR };
 })();
