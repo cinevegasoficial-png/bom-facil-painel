@@ -26,9 +26,10 @@
     return { bg, tx };
   }
   /* cresce o retângulo do texto até as bordas da faixa colorida onde ele está (ex.: a barra do preço) */
-  function faixa(P, r, bg, lim) {
+  function faixa(P, r, bg, lim, tx) {
     let [x0, y0, x1, y1] = [r[0], r[1], r[0] + r[2], r[1] + r[3]];
-    const ok = (ax, ay, bx, by) => { let n = 0, s = 0; const passo = Math.max(1, Math.round(Math.max(bx - ax, by - ay) / 30)); for (let x = ax, y = ay; x <= bx && y <= by; ax == bx ? y += passo : x += passo) { n++; if (dist(P(x, y), bg) < 70) s++; } return n && s / n > .82; };
+    /* um pixel "pertence à faixa" se tem a cor do fundo ou a cor do próprio texto (assim outras linhas de texto da faixa não travam o crescimento) */
+    const ok = (ax, ay, bx, by) => { let n = 0, s = 0, f = 0; const passo = Math.max(1, Math.round(Math.max(bx - ax, by - ay) / 30)); for (let x = ax, y = ay; x <= bx && y <= by; ax == bx ? y += passo : x += passo) { n++; const c = P(x, y); if (dist(c, bg) < 70) { s++; f++; } else if (tx && dist(c, tx) < 110) s++; } return n && s / n > .82 && f / n > .45; };
     for (let i = 0; i < 400; i++) { let mud = false;
       if (x0 > lim[0] && ok(x0 - 1, y0, x0 - 1, y1)) { x0--; mud = true; }
       if (x1 < lim[0] + lim[2] - 1 && ok(x1 + 1, y0, x1 + 1, y1)) { x1++; mud = true; }
