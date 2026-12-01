@@ -367,6 +367,7 @@
             if (t2.replace(/[^a-zà-ú]/gi, "").length >= 3 && (rc >= cf - 5 || t.replace(/[^a-zà-ú]/gi, "").length < 3)) { t = t2; cf = rc; }
           }
           t = t.split(" ").map(limpaPal).filter(x => x && /[a-z0-9à-ú]/i.test(x) && !/^[^aeiouà-ú\d]{4,}$/i.test(x)).join(" ");
+          if (vocab) t = corrige(t, vocab);
           if (t.replace(/[^a-zà-ú]/gi, "").length >= 3) { r.nome = titulo(t); if (cf < 70) r.duv = { ...(r.duv || {}), nome: true }; }
           else r.duv = { ...(r.duv || {}), nome: true };
         }
