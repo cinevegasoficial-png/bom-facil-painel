@@ -806,6 +806,7 @@ function evV(e) {
   let corpo;
   if (!ev.html) corpo = `<div class="drop" data-a="evhtml" style="padding:40px 18px;margin-top:16px"><b>${ICON.plus}</b>Subir o HTML do encarte<span class="sb">O arquivo do encarte gerado pela equipe. O painel lê os produtos e otimiza as imagens.</span></div>`;
   else if (EVS.aba == "prc") corpo = prcV(e);
+  else if (EVS.aba == "wpp") corpo = wppV(e);
   else if (EVS.aba == "info") corpo = `<div class="card"><div class="sb" style="margin-bottom:12px">Informações que aparecem no encarte, no botão “Informações”.</div><div id="evinf">${EVS.r.info.map((x, i) => `<div class="evinf"><input class="in" data-ei="${i}" data-k="r" value="${esc(x.r)}" placeholder="Ex.: Validade das ofertas"><input class="in" data-ei="${i}" data-k="v" value="${esc(x.v)}" placeholder="Ex.: Até 15/12 ou enquanto durar o estoque"><button class="x" data-a="evirm" data-i="${i}" aria-label="Remover">${ICON.close}</button></div>`).join("") || `<div class="empty">Nenhuma informação ainda.</div>`}</div><button class="b g sm" style="margin-top:12px" data-a="eviadd">${ICON.plus}Adicionar informação</button></div>`;
   else {
     const g = pags[EVS.pg - 1] || {}, L = EVS.r.prod.map((p, i) => ({ p, i })).filter(o => o.p.pg == EVS.pg);
