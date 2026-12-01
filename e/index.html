@@ -138,7 +138,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
         var b = document.createElement("button"); b.type = "button"; b.className = "bfv-v";
         var av = document.createElement("span"); av.className = "bfv-av";
         if (/^[a-z0-9]{6,40}$/.test(v.foto || "")) av.style.backgroundImage = "url(" + L.api + "/f/" + v.foto + ")";
-        else { av.style.background = cores[i % cores.length]; av.textContent = String(v.nome || "?").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase(); }
+        else { av.style.background = cores[i % cores.length]; av.textContent = String(v.nome || "?").trim().split(/\s+/).filter(function (w) { return /^[a-z0-9À-ÿ]/i.test(w); }).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase(); }
         var n = document.createElement("span"); n.className = "bfv-n"; var nb = document.createElement("b"); nb.textContent = v.nome || "Vendedor " + (i + 1);
         var ns = document.createElement("small"); ns.innerHTML = "<i></i>"; ns.appendChild(document.createTextNode(v.tel == ult ? "" : "Atendimento pelo WhatsApp"));
         if (v.tel == ult) { var u = document.createElement("em"); u.className = "bfv-u"; u.textContent = "Último atendimento"; ns.appendChild(u); }
