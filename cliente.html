@@ -168,6 +168,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 /* respiro geral */
 .hero2{margin:10px 0 8px}.vc{margin-bottom:0}.eg3{gap:14px}
 @media(min-width:760px){.sh3{margin:44px 0 18px}.eg3{gap:18px}}
+.pgt{width:100%;justify-content:center;margin-top:12px}
 /* ===== atualizar preços pela planilha ===== */
 .prc0{display:grid;gap:16px}.prc0>div:first-of-type{min-width:0}.prc0 h3{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}.prc0 p{margin:0;line-height:1.5}
 @media(min-width:760px){.prc0{grid-template-columns:auto 1fr;align-items:start}.prc0 .drop{grid-column:1/-1}}
@@ -197,6 +198,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <input type="file" id="ipick" accept="image/*" hidden>
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
 <input type="file" id="cpick" accept="image/*,.pdf" hidden>
+<input type="file" id="gpick" accept="image/*" hidden>
 <input type="file" id="ppick" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf" hidden>
 <script src="comum.js"></script>
 <script>
@@ -639,6 +641,48 @@ async function prcLer(f) {
   } catch (x) { PRC.lendo = false; draw(); toast(x.message || "Não consegui ler esse arquivo. Se tiver senha, salve sem senha como XLSX ou CSV"); }
 }
 
+/* ===== trocar a imagem de uma página do encarte virtual: muda só essa página (cabeçalho, rodapé, outras páginas e produtos ficam iguais) ===== */
+let PGF = null;
+async function evTrocarPagina(f) {
+  const e = evE(); if (!e || !e.ev || !e.ev.html || bloq()) return;
+  const ev = e.ev, n = EVS.pg, g = (ev.pags || [])[n - 1]; if (!g || !g.w) return toast("Página não encontrada");
+  if (!/^image\//.test(f.type || "")) return toast("Escolha uma imagem (JPG, PNG ou WebP)");
+  try {
+    toast("Preparando a nova página…");
+    let bm; try { bm = await createImageBitmap(f); } catch (x) { bm = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(f); }); }
+    const W = bm.width || bm.naturalWidth, H = bm.height || bm.naturalHeight, dif = Math.abs(W / H - g.w / g.h) / (g.w / g.h);
+    if (dif > .03 && PGF !== f) { PGF = f; if (bm.close) bm.close(); return toast("A imagem nova tem outro formato que a página atual: os produtos podem ficar desalinhados. Escolha a mesma imagem de novo para continuar mesmo assim"); }
+    PGF = null;
+    /* a página nova fica exatamente no tamanho da antiga, para os blocos dos produtos continuarem no lugar */
+    const c = document.createElement("canvas"); c.width = g.w; c.height = g.h; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, g.w, g.h); x.drawImage(bm, 0, 0, g.w, g.h); if (bm.close) bm.close();
+    const webp = await new Promise(ok => c.toBlob(ok, "image/webp", .9)), src = c.toDataURL("image/webp", .9);
+    toast("Enviando a nova página…");
+    const up = await subir(new File([webp], `pagina-${n}.webp`, { type: webp.type || "image/webp" }));
+    /* no HTML do encarte troca só a imagem desta página e os recortes dos produtos dela */
+    toast("Atualizando o encarte…");
+    const h = await (await fetch(furl(ev.html))).text(), A = grab(h, "IMG", 0);
+    if (!A) throw { message: "Não consegui abrir o HTML deste encarte" };
+    const img = A.v, chave = `img/paginas/pagina-${n}.webp`;
+    if (!(chave in img)) throw { message: "Essa página não foi encontrada no HTML do encarte" };
+    img[chave] = CAPI + "/f/" + up.id;
+    const P = EVS.r.prod.filter(p => p.pg == n);
+    for (const p of P) {
+      const k = `img/produtos/${p.id}.webp`; if (!(k in img) || !(p.w > 0 && p.h > 0)) continue;
+      const cc = document.createElement("canvas"), s = Math.min(1, 360 / p.w); cc.width = Math.round(p.w * s); cc.height = Math.round(p.h * s);
+      cc.getContext("2d").drawImage(c, p.x, p.y, p.w, p.h, 0, 0, cc.width, cc.height); img[k] = cc.toDataURL("image/webp", .8);
+    }
+    /* cores da barra de preço, do texto e do fundo lidas na página nova (para o que for desenhado por cima combinar) */
+    const tmp = P.map(p => ({ x: p.x, y: p.y, w: p.w, h: p.h, ref: p })); await lerCores(src, tmp);
+    tmp.forEach(t => { if (t._cb) { t.ref.cb = t._cb; t.ref.ct = t._ct; t.ref.cf = t._cf; } });
+    const shell = h.slice(0, A.s) + JSON.stringify(img).replace(/</g, "\\u003c") + h.slice(A.e);
+    const hu = await subir(new File([shell], "encarte.html", { type: "text/html" }));
+    const pags = ev.pags.map((q, i) => i == n - 1 ? { ...q, img: up.id } : q);
+    clearTimeout(EVS.t); EVS.sujo = false;
+    await evCall("/cliente/ev", { html: hu.id, pags, rascunho: EVS.r });
+    draw(); toast(`Página ${n} trocada no rascunho ✓ Confira e toque em Publicar`);
+  } catch (x) { toast(x.message || "Não consegui trocar a página. Tente de novo"); }
+}
+
 /* ===== encarte virtual: o mesmo editor do administrador, só nos encartes do cliente ===== */
 let EVS = { eid: null, r: { prod: [], info: [] }, sujo: false, pg: 1, aba: "prod", t: null, sel: null };
 const slugify = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
@@ -656,7 +700,7 @@ function evV(e) {
     const g = pags[EVS.pg - 1] || {}, L = EVS.r.prod.map((p, i) => ({ p, i })).filter(o => o.p.pg == EVS.pg);
     const th = p => { const k = 76 / (p.w || 1); return `<span class="th2" style="width:76px;height:${Math.round(p.h * k)}px;background-image:url(${furl(g.img)});background-size:${Math.round(g.w * k)}px auto;background-position:-${Math.round(p.x * k)}px -${Math.round(p.y * k)}px">${p.img ? `<i style="background-image:url(${furl(p.img)})"></i>` : ""}</span>`; };
     corpo = `<div class="ps2">${pags.map((x, i) => `<button class="pc2${i + 1 == EVS.pg ? " on" : ""}" data-a="evpg" data-i="${i + 1}">Página ${i + 1}</button>`).join("")}</div>
-    <div class="evg"><div class="pgv-w"><div class="pgv" style="aspect-ratio:${g.w}/${g.h};background-image:url(${furl(g.img)})">${L.map(({ p, i }) => `<button class="pbox${p.esg ? " esg" : ""}${EVS.sel == i ? " on" : ""}" data-a="evsel" data-i="${i}" style="left:${p.x / g.w * 100}%;top:${p.y / g.h * 100}%;width:${p.w / g.w * 100}%;height:${p.h / g.h * 100}%" aria-label="${esc(p.nome)}"></button>`).join("")}</div><div class="sb" style="margin-top:8px">Toque num bloco para achar o produto na lista.</div></div>
+    <div class="evg"><div class="pgv-w"><div class="pgv" style="aspect-ratio:${g.w}/${g.h};background-image:url(${furl(g.img)})">${L.map(({ p, i }) => `<button class="pbox${p.esg ? " esg" : ""}${EVS.sel == i ? " on" : ""}" data-a="evsel" data-i="${i}" style="left:${p.x / g.w * 100}%;top:${p.y / g.h * 100}%;width:${p.w / g.w * 100}%;height:${p.h / g.h * 100}%" aria-label="${esc(p.nome)}"></button>`).join("")}</div><div class="sb" style="margin-top:8px">Toque num bloco para achar o produto na lista.</div><button class="b g sm pgt" data-a="evpgimg">${ICON.image}Trocar imagem da página ${EVS.pg}</button><div class="sb" style="margin-top:6px;font-size:12px">Troca só esta página. Cabeçalho, rodapé, outras páginas e produtos continuam iguais.</div></div>
     <div>${L.map(({ p, i }) => { const q = pubP[p.id], mud = !q || q.nome != p.nome || q.preco != p.preco || q.un != p.un || q.esg != p.esg || (q.emb || "") != (p.emb || "") || (q.img || "") != (p.img || "");
       return `<div class="evrow${p.esg ? " esg" : ""}${EVS.sel == i ? " on" : ""}" id="evr${i}">${th(p)}<div style="min-width:0">
       <input class="in" data-ep="${i}" data-k="nome" value="${esc(p.nome)}" placeholder="Título do produto">
@@ -793,6 +837,7 @@ const act = {
   evpg: b => { EVS.pg = +b.i; EVS.sel = null; draw(); },
   evsel: b => { EVS.sel = +b.i; draw(); const r = $("#evr" + b.i); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); },
   evaba: b => { EVS.aba = b.s; draw(); },
+  evpgimg() { if (bloq()) return; const i = $("#gpick"); i.value = ""; i.click(); },
   prcfile() { if (bloq()) return; const i = $("#ppick"); i.value = ""; i.click(); },
   prcflt(b) { if (PRC) { PRC.f = b.t; draw(); } },
   prcesg() { if (PRC) { PRC.esg = !PRC.esg; draw(); } },
@@ -824,6 +869,7 @@ const act = {
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const f = act[b.dataset.a]; if (f) { if (b.tagName == "INPUT" && b.type == "checkbox") e.preventDefault(); f(b.dataset); } });
 document.addEventListener("keydown", e => { if (GL && GL.i != null && (e.key == "ArrowRight" || e.key == "ArrowLeft")) { act.gnav({ d: e.key == "ArrowRight" ? 1 : -1 }); return; } if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env)) fechar(); else fecharPop(); } });
 $("#fpick").onchange = ev => { if (ev.target.files.length) pedAdd([...ev.target.files]); };
+$("#gpick").onchange = ev => { const f = ev.target.files[0]; if (f) evTrocarPagina(f); };
 $("#ppick").onchange = ev => { const f = ev.target.files[0]; if (f) prcLer(f); };
 document.addEventListener("change", ev => { const t = ev.target; if (t.dataset && t.dataset.prc !== undefined && PRC && PRC.res) { const r = PRC.res.find(x => x.i == +t.dataset.prc); if (r) { r.sel = t.checked; const l = t.closest(".pri"); if (l) l.classList.toggle("on", t.checked); const n = PRC.res.filter(x => x.sel).length, b = $('[data-a="prcapl"]'); if (b) { b.textContent = `Aplicar ${n} preço${n == 1 ? "" : "s"}`; b.disabled = !(n || (PRC.esg && PRC.res.some(x => x.st == "nao"))); } } } });
 document.addEventListener("dragover", e => { const z = e.target.closest && e.target.closest("#prcdz"); if (z) { e.preventDefault(); z.classList.add("on"); } });
