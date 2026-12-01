@@ -169,6 +169,17 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 .hero2{margin:10px 0 8px}.vc{margin-bottom:0}.eg3{gap:14px}
 @media(min-width:760px){.sh3{margin:44px 0 18px}.eg3{gap:18px}}
 .pgt{width:100%;justify-content:center;margin-top:12px}
+/* ===== organizar páginas ===== */
+.pgg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+@media(min-width:700px){.pgg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}}
+.pgc{border-radius:14px;border:1px solid var(--l);background:var(--bg);overflow:hidden;cursor:grab;transition:border-color .2s,transform .15s}
+.pgc.nv{border-color:rgba(255,198,0,.6)}.pgc.drag{opacity:.45}.pgc.ov{border-color:var(--y);transform:scale(1.02)}
+.pgi{position:relative;background:#fff;overflow:hidden}.pgi img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.pgn{position:absolute;left:7px;top:7px;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:linear-gradient(135deg,var(--y),var(--o));color:#111;font-size:12px;font-weight:900;display:grid;place-items:center}
+.pgt2{position:absolute;left:7px;bottom:7px;right:7px;text-align:center;padding:4px 6px;border-radius:9px;background:rgba(18,18,20,.8);color:var(--y);font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.pgs{padding:8px}.pgs small{display:block;font-size:11px;color:var(--m);font-weight:700;text-align:center;margin-bottom:6px}
+.pgb{display:flex;gap:4px}.pgb button{flex:1;height:32px;border-radius:9px;border:1px solid var(--l);background:var(--c);color:var(--t);display:grid;place-items:center}.pgb button svg{width:15px;height:15px}.pgb button.nx svg{transform:rotate(180deg)}.pgb button:disabled{opacity:.35}
+@media(hover:hover){.pgb button:not(:disabled):hover{border-color:var(--y)}}
 /* ===== atualizar preços pela planilha ===== */
 .prc0{display:grid;gap:16px}.prc0>div:first-of-type{min-width:0}.prc0 h3{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}.prc0 p{margin:0;line-height:1.5}
 @media(min-width:760px){.prc0{grid-template-columns:auto 1fr;align-items:start}.prc0 .drop{grid-column:1/-1}}
@@ -199,6 +210,8 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
 <input type="file" id="cpick" accept="image/*,.pdf" hidden>
 <input type="file" id="gpick" accept="image/*" hidden>
+<input type="file" id="gmpick" accept="image/*" hidden>
+<input type="file" id="gvpick" accept="image/*" multiple hidden>
 <input type="file" id="ppick" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf" hidden>
 <script src="comum.js"></script>
 <script>
@@ -641,46 +654,86 @@ async function prcLer(f) {
   } catch (x) { PRC.lendo = false; draw(); toast(x.message || "Não consegui ler esse arquivo. Se tiver senha, salve sem senha como XLSX ou CSV"); }
 }
 
-/* ===== trocar a imagem de uma página do encarte virtual: muda só essa página (cabeçalho, rodapé, outras páginas e produtos ficam iguais) ===== */
+/* ===== organizar as páginas do encarte virtual: mudar a ordem e trocar várias imagens de uma vez (só as páginas mudam) ===== */
+let PGM = null;
+async function abrirImg(f) { try { return await createImageBitmap(f); } catch (x) { return await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(f); }); } }
+/* ordem: números das páginas antigas na nova ordem; trocas: { páginaAntiga: File } */
+async function aplicarPaginas(ordem, trocas) {
+  const e = evE(), ev = e && e.ev; if (!ev || !ev.html) throw { message: "Suba o HTML do encarte primeiro" };
+  const old = ev.pags || [], N = old.length;
+  if (ordem.length != N || new Set(ordem).size != N || ordem.some(o => !(o >= 1 && o <= N))) throw { message: "Ordem das páginas inválida" };
+  toast("Abrindo o encarte…");
+  const h = await (await fetch(furl(ev.html))).text(), A = grab(h, "IMG", 0), B = A && grab(h, "PAGINAS", A.e), C = B && grab(h, "PRODUTOS", B.e);
+  if (!C) throw { message: "Não consegui abrir o HTML deste encarte" };
+  const img = A.v, PG = B.v, PR = C.v, novaImg = {}, pos = {};
+  ordem.forEach((o, i) => pos[o] = i + 1);
+  /* 1. páginas trocadas: mesma medida da antiga (os produtos continuam no lugar), em WebP, com recortes e cores novos */
+  const ids = {}; let k = 0; const tot = Object.keys(trocas).length;
+  for (const o of Object.keys(trocas).map(Number)) {
+    k++; toast(`Preparando a página nova ${k} de ${tot}…`);
+    const g = PG[o - 1] || old[o - 1], bm = await abrirImg(trocas[o]), c = document.createElement("canvas"); c.width = g.w; c.height = g.h;
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, g.w, g.h); x.drawImage(bm, 0, 0, g.w, g.h); if (bm.close) bm.close();
+    const b = await new Promise(ok => c.toBlob(ok, "image/webp", .9)), up = await subir(new File([b], `pagina-${o}.webp`, { type: b.type || "image/webp" }));
+    ids[o] = up.id;
+    const P = EVS.r.prod.filter(p => p.pg == o);
+    for (const p of P) { const kk = `img/produtos/${p.id}.webp`; if (!(kk in img) || !(p.w > 0 && p.h > 0)) continue; const cc = document.createElement("canvas"), s = Math.min(1, 360 / p.w); cc.width = Math.round(p.w * s); cc.height = Math.round(p.h * s); cc.getContext("2d").drawImage(c, p.x, p.y, p.w, p.h, 0, 0, cc.width, cc.height); img[kk] = cc.toDataURL("image/webp", .8); }
+    const tmp = P.map(p => ({ x: p.x, y: p.y, w: p.w, h: p.h, ref: p })); await lerCores(c.toDataURL("image/webp", .9), tmp); tmp.forEach(t => { if (t._cb) { t.ref.cb = t._cb; t.ref.ct = t._ct; t.ref.cf = t._cf; } });
+  }
+  /* 2. nova ordem: renumera as imagens das páginas, a lista de páginas e a página de cada produto */
+  Object.keys(img).forEach(kk => { if (!/^img\/paginas\/pagina-\d+\.webp$/.test(kk)) novaImg[kk] = img[kk]; });
+  ordem.forEach((o, i) => { novaImg[`img/paginas/pagina-${i + 1}.webp`] = ids[o] ? CAPI + "/f/" + ids[o] : img[`img/paginas/pagina-${o}.webp`]; });
+  const novaPG = ordem.map(o => PG[o - 1]);
+  PR.forEach(p => { if (pos[p.pg]) p.pg = pos[p.pg]; });
+  const J = v => JSON.stringify(v).replace(/</g, "\\u003c");
+  const shell = h.slice(0, A.s) + J(novaImg) + h.slice(A.e, B.s) + J(novaPG) + h.slice(B.e, C.s) + J(PR) + h.slice(C.e);
+  toast("Salvando o encarte…");
+  const hu = await subir(new File([shell], "encarte.html", { type: "text/html" }));
+  const pags = ordem.map(o => ids[o] ? { ...old[o - 1], img: ids[o] } : old[o - 1]);
+  EVS.r.prod.forEach(p => { if (pos[p.pg]) p.pg = pos[p.pg]; });
+  clearTimeout(EVS.t); EVS.sujo = false;
+  await evCall("/cliente/ev", { html: hu.id, pags, rascunho: EVS.r });
+}
+/* botão rápido: trocar só a página aberta */
 let PGF = null;
 async function evTrocarPagina(f) {
   const e = evE(); if (!e || !e.ev || !e.ev.html || bloq()) return;
-  const ev = e.ev, n = EVS.pg, g = (ev.pags || [])[n - 1]; if (!g || !g.w) return toast("Página não encontrada");
+  const n = EVS.pg, g = (e.ev.pags || [])[n - 1]; if (!g) return;
   if (!/^image\//.test(f.type || "")) return toast("Escolha uma imagem (JPG, PNG ou WebP)");
   try {
-    toast("Preparando a nova página…");
-    let bm; try { bm = await createImageBitmap(f); } catch (x) { bm = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(f); }); }
-    const W = bm.width || bm.naturalWidth, H = bm.height || bm.naturalHeight, dif = Math.abs(W / H - g.w / g.h) / (g.w / g.h);
-    if (dif > .03 && PGF !== f) { PGF = f; if (bm.close) bm.close(); return toast("A imagem nova tem outro formato que a página atual: os produtos podem ficar desalinhados. Escolha a mesma imagem de novo para continuar mesmo assim"); }
+    const bm = await abrirImg(f), dif = Math.abs((bm.width || bm.naturalWidth) / (bm.height || bm.naturalHeight) - g.w / g.h) / (g.w / g.h); if (bm.close) bm.close();
+    if (dif > .03 && PGF !== f) { PGF = f; return toast("A imagem nova tem outro formato que a página atual: os produtos podem ficar desalinhados. Escolha a mesma imagem de novo para continuar mesmo assim"); }
     PGF = null;
-    /* a página nova fica exatamente no tamanho da antiga, para os blocos dos produtos continuarem no lugar */
-    const c = document.createElement("canvas"); c.width = g.w; c.height = g.h; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, g.w, g.h); x.drawImage(bm, 0, 0, g.w, g.h); if (bm.close) bm.close();
-    const webp = await new Promise(ok => c.toBlob(ok, "image/webp", .9)), src = c.toDataURL("image/webp", .9);
-    toast("Enviando a nova página…");
-    const up = await subir(new File([webp], `pagina-${n}.webp`, { type: webp.type || "image/webp" }));
-    /* no HTML do encarte troca só a imagem desta página e os recortes dos produtos dela */
-    toast("Atualizando o encarte…");
-    const h = await (await fetch(furl(ev.html))).text(), A = grab(h, "IMG", 0);
-    if (!A) throw { message: "Não consegui abrir o HTML deste encarte" };
-    const img = A.v, chave = `img/paginas/pagina-${n}.webp`;
-    if (!(chave in img)) throw { message: "Essa página não foi encontrada no HTML do encarte" };
-    img[chave] = CAPI + "/f/" + up.id;
-    const P = EVS.r.prod.filter(p => p.pg == n);
-    for (const p of P) {
-      const k = `img/produtos/${p.id}.webp`; if (!(k in img) || !(p.w > 0 && p.h > 0)) continue;
-      const cc = document.createElement("canvas"), s = Math.min(1, 360 / p.w); cc.width = Math.round(p.w * s); cc.height = Math.round(p.h * s);
-      cc.getContext("2d").drawImage(c, p.x, p.y, p.w, p.h, 0, 0, cc.width, cc.height); img[k] = cc.toDataURL("image/webp", .8);
-    }
-    /* cores da barra de preço, do texto e do fundo lidas na página nova (para o que for desenhado por cima combinar) */
-    const tmp = P.map(p => ({ x: p.x, y: p.y, w: p.w, h: p.h, ref: p })); await lerCores(src, tmp);
-    tmp.forEach(t => { if (t._cb) { t.ref.cb = t._cb; t.ref.ct = t._ct; t.ref.cf = t._cf; } });
-    const shell = h.slice(0, A.s) + JSON.stringify(img).replace(/</g, "\\u003c") + h.slice(A.e);
-    const hu = await subir(new File([shell], "encarte.html", { type: "text/html" }));
-    const pags = ev.pags.map((q, i) => i == n - 1 ? { ...q, img: up.id } : q);
-    clearTimeout(EVS.t); EVS.sujo = false;
-    await evCall("/cliente/ev", { html: hu.id, pags, rascunho: EVS.r });
+    await aplicarPaginas(e.ev.pags.map((_, i) => i + 1), { [n]: f });
     draw(); toast(`Página ${n} trocada no rascunho ✓ Confira e toque em Publicar`);
   } catch (x) { toast(x.message || "Não consegui trocar a página. Tente de novo"); }
+}
+/* tela "Organizar páginas" */
+function pgmDraw() {
+  const e = evE(); if (!e || !PGM) return fechar();
+  const pags = e.ev.pags || [], mud = PGM.ordem.some((o, i) => o != i + 1) || Object.keys(PGM.trocas).length;
+  modal(`<div class="glh"><span class="ci g">${IC.layers}</span><div class="sp" style="min-width:0"><b>Organizar páginas</b><small>Arraste ou use as setas para mudar a ordem. Troque uma ou várias imagens. Cabeçalho, rodapé e produtos ficam iguais.</small></div><button class="x" data-a="pgmx" aria-label="Fechar">${ICON.close}</button></div>
+  <div class="gla"><button class="b g" data-a="pgmvar"${PGM.salv ? " disabled" : ""}>${ICON.image}Trocar várias imagens</button></div>
+  <div class="pgg">${PGM.ordem.map((o, i) => { const g = pags[o - 1] || {}, t = PGM.trocas[o];
+    return `<div class="pgc${t ? " nv" : ""}" draggable="true" data-pos="${i}"><div class="pgi" style="aspect-ratio:${g.w}/${g.h}"><img src="${t ? t.url : furl(g.img)}" alt="Página ${i + 1}" loading="lazy"><span class="pgn">${i + 1}</span>${t ? `<span class="pgt2">${t.warn ? "formato diferente" : "imagem nova"}</span>` : ""}</div>
+    <div class="pgs">${o != i + 1 ? `<small>era a ${o}</small>` : `<small>&nbsp;</small>`}<div class="pgb"><button data-a="pgmmv" data-i="${i}" data-d="-1" aria-label="Mover para antes"${i ? "" : " disabled"}>${ICON.back}</button><button data-a="pgmone" data-o="${o}" aria-label="Trocar imagem da página ${i + 1}">${ICON.image}</button>${t ? `<button data-a="pgmun" data-o="${o}" aria-label="Desfazer troca">${ICON.close}</button>` : ""}<button class="nx" data-a="pgmmv" data-i="${i}" data-d="1" aria-label="Mover para depois"${i < PGM.ordem.length - 1 ? "" : " disabled"}>${ICON.back}</button></div></div></div>`; }).join("")}</div>
+  <div class="row" style="margin-top:16px"><button class="b g" data-a="pgmx"${PGM.salv ? " disabled" : ""}>Cancelar</button><span class="sp"></span><button class="b" data-a="pgmok"${mud && !PGM.salv ? "" : " disabled"}>${PGM.salv ? "Salvando…" : "Salvar no rascunho"}</button></div>`);
+  $("#mdl .sh").classList.add("wide");
+}
+async function pgmAdd(files, alvo) {
+  const e = evE(); if (!e || !PGM) return; const pags = e.ev.pags || [];
+  const fs = [...files].filter(f => /^image\//.test(f.type || "")).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  if (!fs.length) return toast("Escolha imagens (JPG, PNG ou WebP)");
+  let seq = 0;
+  for (const f of fs) {
+    let o = alvo;
+    if (!o) { const m = (f.name || "").replace(/\.[^.]+$/, "").match(/(\d+)(?!.*\d)/), n = m ? +m[1] : 0; o = n >= 1 && n <= PGM.ordem.length && fs.length > 1 && /\d/.test(f.name) ? PGM.ordem[n - 1] : PGM.ordem[seq]; seq++; }
+    if (!o) continue; const g = pags[o - 1]; let warn = false;
+    try { const bm = await abrirImg(f); warn = Math.abs((bm.width || bm.naturalWidth) / (bm.height || bm.naturalHeight) - g.w / g.h) / (g.w / g.h) > .03; if (bm.close) bm.close(); } catch (x) { continue; }
+    if (PGM.trocas[o]) URL.revokeObjectURL(PGM.trocas[o].url);
+    PGM.trocas[o] = { f, url: URL.createObjectURL(f), warn };
+  }
+  pgmDraw(); const w = Object.values(PGM.trocas).filter(t => t.warn).length;
+  toast(w ? `${w} imagem(ns) com formato diferente da página: os produtos podem desalinhar` : `${fs.length} imagem(ns) pronta(s). Confira e toque em Salvar`);
 }
 
 /* ===== encarte virtual: o mesmo editor do administrador, só nos encartes do cliente ===== */
@@ -714,7 +767,7 @@ function evV(e) {
   <div class="card" style="margin-top:14px"><div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><h1>${esc(e.nome)}</h1><div class="row" style="gap:6px;margin-top:6px" id="evchip">${evChip({ ev: { ...ev, rascunho: EVS.r } })}</div></div>
    <label class="sw2" title="Liga ou desliga o encarte para o público"><input type="checkbox" data-a="evon"${ev.ativo ? " checked" : ""}${ev.html ? "" : " disabled"}><span></span><b>${ev.ativo ? "Ligado" : "Desligado"}</b></label></div>
    <div class="evlk"><span class="sb">${esc(linkEv(""))}</span><input class="in" id="evsl" value="${esc(ev.slug || slugify(cli().nome))}" autocapitalize="none" spellcheck="false"><button class="b g sm" data-a="evslug">Salvar link</button>${ev.slug ? `<button class="b g sm" data-a="copy" data-t="${esc(linkEv(ev.slug))}">Copiar</button><a class="b g sm" href="${esc(linkEv(ev.slug))}" target="_blank" rel="noopener">Abrir</a>` : ""}</div>
-   <div class="row" style="margin-top:14px"><button class="b g sm" data-a="evhtml">${ICON.plus}${ev.html ? "Subir novo HTML" : "Subir HTML"}</button><span class="sp"></span><span class="sb" id="evst">${EVS.sujo ? "Salvando rascunho…" : pend ? "Rascunho salvo · ainda não publicado" : ev.pub ? "Tudo publicado" : ""}</span>${ev.pub && pend ? `<button class="b dg sm" data-a="evdesc">Descartar rascunho</button>` : ""}<button class="b" data-a="evpub"${ev.html ? "" : " disabled"}>Publicar</button></div></div>
+   <div class="row" style="margin-top:14px"><button class="b g sm" data-a="evhtml">${ICON.plus}${ev.html ? "Subir novo HTML" : "Subir HTML"}</button>${ev.html && (ev.pags || []).length ? `<button class="b g sm" data-a="pgm">${IC.layers}Organizar páginas</button>` : ""}<span class="sp"></span><span class="sb" id="evst">${EVS.sujo ? "Salvando rascunho…" : pend ? "Rascunho salvo · ainda não publicado" : ev.pub ? "Tudo publicado" : ""}</span>${ev.pub && pend ? `<button class="b dg sm" data-a="evdesc">Descartar rascunho</button>` : ""}<button class="b" data-a="evpub"${ev.html ? "" : " disabled"}>Publicar</button></div></div>
   ${ev.html ? `<div class="stb">${[["prod", `Produtos (${EVS.r.prod.length})`], ["prc", "Atualizar preços"], ["info", `Informações${nI ? ` (${nI})` : ""}`]].map(([k, t]) => `<button class="${EVS.aba == k ? "on" : ""}" data-a="evaba" data-s="${k}">${t}</button>`).join("")}</div>` : ""}
   ${corpo}</div>`;
 }
@@ -815,7 +868,7 @@ const act = {
   menu() { if (MK == "perfil") return fecharPop(); menu(); },
   bell() { if (MK == "notif") return fecharPop(); bell(); },
   mclose() { fecharPop(); },
-  mclose2() { if (PD && PD.env) return; fechar(); },
+  mclose2() { if ((PD && PD.env) || (PGM && PGM.salv)) return; if (PGM) { Object.values(PGM.trocas).forEach(t => URL.revokeObjectURL(t.url)); PGM = null; } fechar(); },
   ptema(b) { tema(b.t); menu(); },
   sair() { fecharPop(); sair(); },
   copy(b) { copiar(b.t); },
@@ -837,6 +890,18 @@ const act = {
   evpg: b => { EVS.pg = +b.i; EVS.sel = null; draw(); },
   evsel: b => { EVS.sel = +b.i; draw(); const r = $("#evr" + b.i); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); },
   evaba: b => { EVS.aba = b.s; draw(); },
+  pgm() { if (bloq()) return; const e = evE(); if (!e || !e.ev) return; PGM = { ordem: (e.ev.pags || []).map((_, i) => i + 1), trocas: {}, alvo: null, salv: false }; pgmDraw(); },
+  pgmx() { if (PGM && PGM.salv) return; if (PGM) Object.values(PGM.trocas).forEach(t => URL.revokeObjectURL(t.url)); PGM = null; fechar(); },
+  pgmmv(b) { if (!PGM || PGM.salv) return; const i = +b.i, k = i + +b.d; if (k < 0 || k >= PGM.ordem.length) return; [PGM.ordem[i], PGM.ordem[k]] = [PGM.ordem[k], PGM.ordem[i]]; pgmDraw(); },
+  pgmone(b) { if (!PGM || PGM.salv) return; PGM.alvo = +b.o; const i = $("#gmpick"); i.value = ""; i.click(); },
+  pgmvar() { if (!PGM || PGM.salv) return; const i = $("#gvpick"); i.value = ""; i.click(); },
+  pgmun(b) { if (!PGM) return; const t = PGM.trocas[b.o]; if (t) URL.revokeObjectURL(t.url); delete PGM.trocas[b.o]; pgmDraw(); },
+  async pgmok() {
+    if (!PGM || PGM.salv || bloq()) return; const tr = {}; Object.keys(PGM.trocas).forEach(o => tr[o] = PGM.trocas[o].f);
+    const nT = Object.keys(tr).length, mov = PGM.ordem.some((o, i) => o != i + 1); PGM.salv = true; pgmDraw();
+    try { await aplicarPaginas(PGM.ordem, tr); Object.values(PGM.trocas).forEach(t => URL.revokeObjectURL(t.url)); PGM = null; fechar(); EVS.pg = 1; draw(); scrollTo({ top: 0, behavior: "smooth" }); toast([nT ? nT + (nT > 1 ? " páginas trocadas" : " página trocada") : "", mov ? "nova ordem salva" : ""].filter(Boolean).join(" e ") + " no rascunho ✓ Confira e toque em Publicar"); }
+    catch (x) { if (PGM) { PGM.salv = false; pgmDraw(); } toast(x.message || "Não consegui salvar as páginas. Tente de novo"); }
+  },
   evpgimg() { if (bloq()) return; const i = $("#gpick"); i.value = ""; i.click(); },
   prcfile() { if (bloq()) return; const i = $("#ppick"); i.value = ""; i.click(); },
   prcflt(b) { if (PRC) { PRC.f = b.t; draw(); } },
@@ -869,6 +934,14 @@ const act = {
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const f = act[b.dataset.a]; if (f) { if (b.tagName == "INPUT" && b.type == "checkbox") e.preventDefault(); f(b.dataset); } });
 document.addEventListener("keydown", e => { if (GL && GL.i != null && (e.key == "ArrowRight" || e.key == "ArrowLeft")) { act.gnav({ d: e.key == "ArrowRight" ? 1 : -1 }); return; } if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env)) fechar(); else fecharPop(); } });
 $("#fpick").onchange = ev => { if (ev.target.files.length) pedAdd([...ev.target.files]); };
+$("#gmpick").onchange = ev => { const f = ev.target.files[0]; if (f && PGM && PGM.alvo) pgmAdd([f], PGM.alvo); };
+$("#gvpick").onchange = ev => { if (ev.target.files.length && PGM) pgmAdd(ev.target.files); };
+/* arrastar para mudar a ordem das páginas */
+let PGD = null;
+document.addEventListener("dragstart", e => { const t = e.target.closest && e.target.closest(".pgc[data-pos]"); if (!t || !PGM || PGM.salv) return; PGD = +t.dataset.pos; t.classList.add("drag"); try { e.dataTransfer.setData("text/plain", String(PGD)); e.dataTransfer.effectAllowed = "move"; } catch (x) { } });
+document.addEventListener("dragend", e => { const t = e.target.closest && e.target.closest(".pgc"); if (t) t.classList.remove("drag"); PGD = null; });
+document.addEventListener("dragover", e => { const t = e.target.closest && e.target.closest(".pgc[data-pos]"); if (t && PGD != null) { e.preventDefault(); document.querySelectorAll(".pgc.ov").forEach(x => x.classList.remove("ov")); t.classList.add("ov"); } });
+document.addEventListener("drop", e => { const t = e.target.closest && e.target.closest(".pgc[data-pos]"); if (!t || PGD == null || !PGM) return; e.preventDefault(); const de = PGD, para = +t.dataset.pos; PGD = null; if (de == para) return pgmDraw(); const o = PGM.ordem; o.splice(para, 0, o.splice(de, 1)[0]); pgmDraw(); });
 $("#gpick").onchange = ev => { const f = ev.target.files[0]; if (f) evTrocarPagina(f); };
 $("#ppick").onchange = ev => { const f = ev.target.files[0]; if (f) prcLer(f); };
 document.addEventListener("change", ev => { const t = ev.target; if (t.dataset && t.dataset.prc !== undefined && PRC && PRC.res) { const r = PRC.res.find(x => x.i == +t.dataset.prc); if (r) { r.sel = t.checked; const l = t.closest(".pri"); if (l) l.classList.toggle("on", t.checked); const n = PRC.res.filter(x => x.sel).length, b = $('[data-a="prcapl"]'); if (b) { b.textContent = `Aplicar ${n} preço${n == 1 ? "" : "s"}`; b.disabled = !(n || (PRC.esg && PRC.res.some(x => x.st == "nao"))); } } } });
