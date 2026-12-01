@@ -371,6 +371,17 @@
           }
           if (!sel.length) sel = linhasDoNome(linhas.filter(foraPreco), ay);
           let t = "", cf = 0;
+          /* 0. linhas achadas pela imagem, subindo a partir do preço (não depende do OCR enxergar a letra miúda) */
+          const geo = p.ap ? linhasGeo(fonte, p, p.ap) : [];
+          if (geo.length) {
+            const rel = []; let rc = 0; await modo("7");
+            for (const g of geo) {
+              let melhor = null;
+              for (const [ct, em] of [[110, 6], ["meio", 12]]) { try { const { data: d } = await w.recognize(recorteBin(fonte, g, ct == "meio" ? 80 : 64, ct, em)); const s = (d.text || "").replace(/\s+/g, " ").trim(), c = +d.confidence || 0; if (s.replace(/[^a-zà-ú]/gi, "").length >= 2 && (!melhor || c > melhor.c)) melhor = { s, c }; } catch (x) { } }
+              if (melhor && !RXE.test(nrm(melhor.s)) && !/esgotado|validade/.test(nrm(melhor.s))) { rel.push(melhor.s); rc += melhor.c; }
+            }
+            if (rel.length) { const tg = rel.join(" "); if (tg.replace(/[^a-zà-ú]/gi, "").length >= 3) { t = tg; cf = rc / rel.length; sel = []; } }
+          }
           if (sel.length) {
             t = sel.map(txtL).join(" "); cf = sel.reduce((a, l) => a + confL(l), 0) / sel.length;
             /* 2. relê só essas linhas, ampliadas e em preto no branco, uma por vez (pega letra pequena e "200G") */
