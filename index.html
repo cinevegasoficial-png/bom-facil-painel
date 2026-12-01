@@ -21,6 +21,7 @@
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
 <script src="comum.js"></script>
 <script src="areas.js" defer></script>
+<script src="artes.js" defer></script>
 <script>
 const SES = Sessao("bf_adm");
 let TK = null, D = { clientes: [], pedidos: [], config: { pix: {}, diasBloqueio: 15, planos: [] }, eu: {} }, V = { tab: "cli", cli: null, sub: "geral" }, visto = null, ED = null, CF = null, PE = null, IMGCB = null;
@@ -161,7 +162,7 @@ function clienteV(c) {
   } else if (V.sub == "enc") {
     corpo = `<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button class="b sm" data-a="nenc">${ICON.plus}Encarte</button></div>` + ((c.encartes || []).map(e => {
       const im = (e.arquivos || []).filter(isImg), ou = (e.arquivos || []).filter(f => !isImg(f));
-      return `<div class="card"><div class="row"><div class="sp" style="min-width:0"><h2>${esc(e.nome)}</h2><div class="sb">${TIPOS[e.tipo] || "Outro"} · atualizado ${quando(e.atualizado || e.criado)}</div></div><button class="b g sm" data-a="eenc" data-i="${e.id}">Editar</button></div>
+      return `<div class="card"><div class="row"><div class="sp" style="min-width:0"><h2>${esc(e.nome)}</h2><div class="sb">${TIPOS[e.tipo] || "Outro"} · atualizado ${quando(e.atualizado || e.criado)}</div></div>${e.tipo != "virtual" && im.length ? `<button class="b g sm" data-a="arte" data-i="${e.id}">${ICON.edit}Alterar valores</button>` : ""}<button class="b g sm" data-a="eenc" data-i="${e.id}">Editar</button></div>
       ${e.tipo == "virtual" ? `<div class="evbox"><div class="sp" style="min-width:0">${evChip(e)}<div class="sb" style="margin-top:6px">${e.ev && e.ev.slug ? esc(linkEv(e.ev.slug)) : "Suba o HTML do encarte para começar"}</div></div><button class="b sm" data-a="vev" data-i="${e.id}">${ICON.edit}Abrir editor</button></div>` : ""}
       ${im.length ? `<div class="thumbs">${im.map(f => `<a href="${fileUrl(f.id)}" target="_blank" rel="noopener" title="${esc(f.nome)}"><img src="${fileUrl(f.id)}" alt="${esc(f.nome)}" loading="lazy"></a>`).join("")}</div>` : ""}
       ${ou.length ? `<div class="files">${ou.map(f => fileRow(f)).join("")}</div>` : ""}
@@ -445,6 +446,12 @@ const ACT = {
   async dcli(b) { if (!confirma("dc" + b.i, "Toque de novo para excluir o cliente e os pedidos dele")) return; try { await chamar("/admin/cliente/excluir", { id: b.i }); V.cli = null; draw(); toast("Cliente excluído"); } catch (x) { } },
   nenc: () => encForm(),
   eenc: b => encForm((cliOf(V.cli).encartes || []).find(e => e.id == b.i)),
+  /* artes de redes sociais: alterar valores e nomes (mesmo editor da área do cliente) */
+  arte: b => {
+    const c = cliOf(V.cli), e = c && (c.encartes || []).find(x => x.id == b.i); if (!e || !window.BFArte) return toast("Carregando o editor… tente de novo em instantes");
+    BFArte.abrir({ e, furl: id => fileUrl(id), subir: f => enviarArquivo(f, TK), toast, bloq: false, quem: "adm", aoFechar: () => draw(),
+      salvar: async ({ ar, arquivos }) => { D = await api("/admin/arte", { clienteId: c.id, encarteId: e.id, ar, ...(arquivos ? { arquivos } : {}) }, TK); const c2 = cliOf(c.id); return c2 && (c2.encartes || []).find(x => x.id == e.id); } });
+  },
   epick: () => { const i = $("#fpick"); i.value = ""; i.click(); },
   erm: b => { ED.arquivos = ED.arquivos.filter(f => f.id != b.f); ED._lst(); },
   async senc() { try { await chamar("/admin/encarte", { clienteId: V.cli, encarte: { id: ED.id, nome: $("#en").value, tipo: $("#et").value, link: $("#el").value, arquivos: ED.arquivos } }); fechar(); toast("Encarte salvo ✓"); } catch (x) { } },

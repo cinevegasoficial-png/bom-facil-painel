@@ -311,23 +311,25 @@
     for (let i = 1; i <= a.length; i++) { const q = [i]; let mn = i; for (let j = 1; j <= b.length; j++) { q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1)); mn = Math.min(mn, q[j]); } if (mn > max) return max + 1; p = q; }
     return p[b.length];
   }
+  const FORMA = new Map(); /* palavra sem acento -> como se escreve ("guarana" -> "guaraná") */
   function vocabDe(nomes) {
-    const V = new Map(); (nomes || []).forEach(n => String(n || "").split(/[\s/]+/).forEach(w => { const k = nrm(w).replace(/[^a-z0-9]/g, ""); if (k.length >= 3 && /[a-z]/.test(k)) V.set(k, (V.get(k) || 0) + 1); }));
+    const V = new Map(); (nomes || []).forEach(n => String(n || "").split(/[\s/]+/).forEach(w => { const k = nrm(w).replace(/[^a-z0-9]/g, ""); if (k.length >= 3 && /[a-z]/.test(k)) { V.set(k, (V.get(k) || 0) + 1); if (!FORMA.has(k)) FORMA.set(k, w.replace(/[^A-Za-zÀ-ú0-9]/g, "")); } }));
     return V;
   }
   /* palavras comuns de encarte (o vocabulário do próprio encarte entra junto) */
-  const BASE = "gotas sabor flocos crocante achocolatado biscoito bisc recheado recheio salgadinho salgadinhos refrigerante refri chocolate morango baunilha laranja guarana limao uva abacaxi maracuja cola original integral leite sache caixa fardo pacote bombons garoto nestle lacta cream cracker coco sabores sortidos tradicional cafe acucar arroz feijao macarrao oleo farinha tempero detergente sabao amaciante desinfetante papel higienico fralda shampoo condicionador sabonete creme dental margarina manteiga queijo presunto mortadela salsicha frango carne iogurte suco agua mineral cerveja energetico panettone wafer pipoca amendoim castanha bala chiclete pirulito goma gelatina pudim mistura bolo torrada rosquinha amanteigado maisena maizena milho ervilha extrato molho tomate atum sardinha maionese ketchup mostarda vinagre azeite".split(" ");
+  const BASE = "gotas sabor flocos crocante achocolatado biscoito bisc recheado recheio salgadinho salgadinhos refrigerante refri chocolate morango baunilha laranja guaraná limão uva abacaxi maracujá cola original integral leite sachê caixa fardo pacote bombons garoto nestlé lacta cream cracker coco sabores sortidos tradicional café açúcar arroz feijão macarrão óleo farinha tempero detergente sabao amaciante desinfetante papel higiênico fralda shampoo condicionador sabonete creme dental margarina manteiga queijo presunto mortadela salsicha frango carne iogurte suco agua mineral cerveja energetico panettone wafer pipoca amendoim castanha bala chiclete pirulito goma gelatina pudim mistura bolo torrada rosquinha amanteigado maisena maizena milho ervilha extrato molho tomate atum sardinha maionese ketchup mostarda vinagre azeite".split(" ");
   /* medidas e códigos que o OCR erra sempre igual: 400c/4006 -> 400g, cxi2 -> CX12, cx3o -> CX30 */
-  const medida = w => w.replace(/^(\d{2,4})[cC]$/, "$1g").replace(/^(\d{1,3}0)6$/, "$1g").replace(/^(\d+)(rnl|mi|m1)$/i, "$1ml").replace(/^(cx|fd|dp)([\dioIlO]+)$/i, (a, b, c) => b + c.replace(/[iIl]/g, "1").replace(/[oO]/g, "0"));
+  const medida = w => w.replace(/€/g, "").replace(/^(\d{2,4})[cC]$/, "$1g").replace(/^(\d{1,3}0)6$/, "$1g").replace(/^(\d+)(rnl|mi|m1)$/i, "$1ml").replace(/^(cx|fd|dp)([\dioIlO]+)$/i, (a, b, c) => b + c.replace(/[iIl]/g, "1").replace(/[oO]/g, "0"));
   function corrige(t, V) {
-    if (!V) V = new Map(); if (!V.__base) { BASE.forEach(b => { if (!V.has(b)) V.set(b, 1); }); V.__base = 1; }
-    return t.split(" ").map(medida).map(w => {
+    if (!V) V = new Map(); if (!V.__base) { BASE.forEach(b => { const k = nrm(b); if (!V.has(k)) V.set(k, 1); if (!FORMA.has(k)) FORMA.set(k, b); }); V.__base = 1; }
+    const um = w => {
       const m = w.match(/^([^A-Za-zÀ-ú0-9]*)(.*?)([^A-Za-zÀ-ú0-9]*)$/), k = nrm(m[2]).replace(/[^a-z0-9]/g, "");
       if (k.length < 5 || /^\d/.test(k) || V.has(k)) return w;
       const max = 1; let best = null, bd = max + 1;
       for (const [v, n] of V) { if (Math.abs(v.length - k.length) > max) continue; const d = lev(k, v, max) - (v[0] == k[0] ? .3 : 0) - Math.min(.2, n * .05); if (d < bd) { bd = d; best = v; } }
-      return best && bd <= max ? m[1] + best + m[3] : w;
-    }).join(" ");
+      return best && bd <= max ? m[1] + (FORMA.get(best) || best) + m[3] : w;
+    };
+    return t.split(" ").map(medida).map(w => w.split("/").map(um).join("/")).join(" ");
   }
   async function lerTextos(fonte, prods, aviso, nomes) {
     const vocab = nomes && nomes.length ? vocabDe(nomes) : null;

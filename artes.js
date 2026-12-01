@@ -26,7 +26,7 @@
     up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',
   };
   /* ===== estilos (usa as cores do app: --bg, --c, --c2, --l, --t, --m, --y) ===== */
-  const CSS = `.bfa{position:fixed;inset:0;z-index:900;background:var(--bg);color:var(--t);overflow:auto;-webkit-overflow-scrolling:touch;animation:bfaIn .22s ease-out}
+  const ESTILO = `.bfa{position:fixed;inset:0;z-index:900;background:var(--bg);color:var(--t);overflow:auto;-webkit-overflow-scrolling:touch;animation:bfaIn .22s ease-out}
 @keyframes bfaIn{from{opacity:0;transform:translateY(8px)}}
 .bfa *{box-sizing:border-box}.bfa svg{width:18px;height:18px;flex:none}
 .bfa-hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 18px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--l)}
@@ -87,7 +87,7 @@
   let cssOk = false;
   function estilos() {
     if (cssOk) return; cssOk = true;
-    const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s);
+    const s = document.createElement("style"); s.textContent = ESTILO; document.head.appendChild(s);
     if (!document.querySelector('link[data-bfa-font]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.bfaFont = "1"; l.href = "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap"; document.head.appendChild(l); }
   }
 
@@ -374,9 +374,12 @@
       const L = await lerPlanilha(f);
       if (!L.length) throw { message: "Não achei nomes com preço nessa planilha. Use XLSX, CSV ou PDF com texto" };
       const T = L.map(l => tokens(l.nome)), P = todos();
+      /* cada linha da planilha serve a um produto só: liga primeiro os pares mais parecidos */
+      const pares = []; P.forEach((o, i) => { const A = tokens(o.p.nome); T.forEach((B, j) => { const v = nota(A, B); if (v >= .3) pares.push([v, i, j]); }); });
+      pares.sort((a, b) => b[0] - a[0]); const liga = {}, usada = new Set();
+      pares.forEach(([v, i, j]) => { if (liga[i] || usada.has(j)) return; liga[i] = [j, v]; usada.add(j); });
       const res = P.map((o, i) => {
-        const p = o.p, A = tokens(p.nome); let best = -1, bs = 0;
-        T.forEach((B, j) => { const v = nota(A, B); if (v > bs) { bs = v; best = j; } });
+        const p = o.p, best = liga[i] ? liga[i][0] : -1, bs = liga[i] ? liga[i][1] : 0;
         const l = best >= 0 ? L[best] : null, novo = l ? l.preco : 0, igual = l && Math.abs(novo - (+p.preco || 0)) < .005;
         let st = !l || bs < .4 ? "nao" : bs >= .6 ? (igual ? "igual" : "alt") : "dup";
         /* nome diferente na planilha (outra gramatura, outra escrita): sugere trocar o nome também */
