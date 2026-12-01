@@ -82,7 +82,7 @@
         dentro.filter(w => !grupo.includes(w) && /[a-zà-ú]{2}/i.test(w.text)).forEach(w => { const l = linhas.find(l => mesmaLinha(l[0], w)); l ? l.push(w) : linhas.push([w]); });
         const boas = linhas.filter(l => l.some(w => { const t = tok(w.text)[0]; return t && [...alvo].some(a => a.startsWith(t.slice(0, 4)) || t.startsWith(a.slice(0, 4))); }));
         if (boas.length) {
-          const rt = une(boas.flat()), ct = cores(P, rt, lim), fx = faixa(P, rt, ct.bg, lim);
+          const rt = une(boas.flat()), ct = cores(P, rt, lim), fx = faixa(P, rt, ct.bg, lim, ct.tx);
           /* não deixa o nome invadir a área do preço */
           const cruza = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
           const at = cruza(fx, p.ap) ? [rt[0] - 3, rt[1] - 2, rt[2] + 6, rt[3] + 4] : fx;
