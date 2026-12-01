@@ -114,6 +114,7 @@ const limpaAr = a => {
       prods: (Array.isArray(b && b.prods) ? b.prods : []).slice(0, 250).map(x => ({
         id: str(x && x.id, 40), x: n(x && x.x), y: n(x && x.y), w: n(x && x.w), h: n(x && x.h), ap: r4(x && x.ap), at: r4(x && x.at),
         nome: str(x && x.nome, 160), emb: str(x && x.emb, 80), preco: pr(x && x.preco), un: str(x && x.un, 6), esg: !!(x && x.esg),
+        ali: (Array.isArray(x && x.ali) ? x.ali : []).slice(0, 6).map(v => str(v, 120).toLowerCase().replace(/[^a-z0-9]/g, "")).filter(Boolean),
         cb: hex(x && x.cb), ct: hex(x && x.ct), cf: hex(x && x.cf),
         o: { nome: str(x && x.o && x.o.nome, 160), emb: str(x && x.o && x.o.emb, 80), preco: pr(x && x.o && x.o.preco), un: str(x && x.o && x.o.un, 6) },
       })).filter(x => x.id && x.w > 0 && x.h > 0),
