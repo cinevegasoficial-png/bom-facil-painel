@@ -121,6 +121,8 @@ const limpaAr = a => {
         o: { nome: str(x && x.o && x.o.nome, 160), emb: str(x && x.o && x.o.emb, 80), preco: pr(x && x.o && x.o.preco), un: str(x && x.o && x.o.un, 6) },
       })).filter(x => x.id && x.w > 0 && x.h > 0),
     })).filter(b => b.id),
+    html: fid(a.html),
+    txt: (Array.isArray(a.txt) ? a.txt : []).slice(0, 60).map(t => ({ m: n(t && t.m), path: cam(t && t.path), label: str(t && t.label, 40), v: str(t && t.v, 400), o: str(t && t.o, 400) })).filter(t => t.path),
     orig: cleanFiles(a.orig), ger: (Array.isArray(a.ger) ? a.ger : []).slice(0, 30).map(fid), gerado: +a.gerado || 0, ok: !!a.ok,
   };
 };
