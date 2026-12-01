@@ -249,7 +249,15 @@
     return e;
   }
   function salvarDepois() { S.sujo = true; clearTimeout(S.t); S.t = setTimeout(() => salvarJa(), 1500); const st = $("#bfast"); if (st) st.textContent = "Salvando…"; }
-  function salvarJa() { if (!S) return; const s = S; salvar().then(() => { const st = $("#bfast"); if (st && s === S) st.textContent = textoStatus(); }).catch(x => toast("Não salvou: " + (x.message || "erro"))); }
+  /* se a internet oscilar, a alteração não se perde: marca de novo como pendente e tenta outra vez */
+  function salvarJa() { if (!S) return; const s = S; salvar().then(() => { const st = $("#bfast"); if (st && s === S) st.textContent = textoStatus(); }).catch(x => { if (s !== S) return; toast("Não salvou (" + (x.message || "sem conexão") + "). Tentando de novo…"); S.sujo = true; clearTimeout(S.t); S.t = setTimeout(salvarJa, 5000); }); }
+  /* preço digitado com vírgula ou ponto: "117,5", "1.162,80", "117.50" */
+  function lePreco(v) { let s = String(v || "").replace(/[^\d,.]/g, ""); if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); const n = parseFloat(s); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; }
+  /* atualiza só o produto tocado (sem redesenhar a tela inteira: no celular isso atrasava o toque) */
+  function marcaItem(p) {
+    const it = document.getElementById("bfai-" + p.id); if (it) it.classList.toggle("esg", !!p.esg);
+    const bx = document.querySelector(`.bfa-bx[data-v="${CSS.escape(p.id)}"]`); if (bx) { bx.classList.toggle("esg", !!p.esg); bx.classList.toggle("mud", S.ar.ok && mudou(p)); }
+  }
   function textoStatus() {
     const n = todos().filter(o => mudou(o.p)).length;
     if (S.sujo) return "Salvando…";
