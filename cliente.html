@@ -180,6 +180,15 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 .pgs{padding:8px}.pgs small{display:block;font-size:11px;color:var(--m);font-weight:700;text-align:center;margin-bottom:6px}
 .pgb{display:flex;gap:4px}.pgb button{flex:1;height:32px;border-radius:9px;border:1px solid var(--l);background:var(--c);color:var(--t);display:grid;place-items:center}.pgb button svg{width:15px;height:15px}.pgb button.nx svg{transform:rotate(180deg)}.pgb button:disabled{opacity:.35}
 @media(hover:hover){.pgb button:not(:disabled):hover{border-color:var(--y)}}
+/* ===== conferência da leitura da página nova ===== */
+.rvl{display:flex;flex-direction:column;gap:10px;max-height:min(62vh,640px);overflow:auto;padding-right:4px}
+.rvi{display:grid;grid-template-columns:auto 64px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:14px;border:1px solid var(--l);background:var(--bg)}
+.rvi.on{border-color:rgba(255,198,0,.55)}.rvc{padding-top:6px}.rvc input{width:18px;height:18px;accent-color:var(--y);margin:0}
+.rvi img{width:64px;border-radius:9px;border:1px solid var(--l);background:#fff;display:block}
+.rvg{display:flex;flex-direction:column;gap:8px;min-width:0}.rv3{display:grid;grid-template-columns:1fr 1.4fr .7fr;gap:8px}
+.rvf{display:block;min-width:0}.rvf span{display:block;font-size:11px;font-weight:700;color:var(--m);margin-bottom:3px}.rvf .in{margin:0;padding:8px 10px;font-size:14px}
+.rvf.dif .in{border-color:rgba(255,198,0,.7);background:rgba(255,198,0,.06)}.rvf small{display:block;font-size:11px;color:var(--m);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.rvi{grid-template-columns:auto 48px minmax(0,1fr)}.rvi img{width:48px}.rv3{grid-template-columns:1fr 1fr}.rv3 .rvf:last-child{grid-column:1/-1}}
 /* ===== atualizar preços pela planilha ===== */
 .prc0{display:grid;gap:16px}.prc0>div:first-of-type{min-width:0}.prc0 h3{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}.prc0 p{margin:0;line-height:1.5}
 @media(min-width:760px){.prc0{grid-template-columns:auto 1fr;align-items:start}.prc0 .drop{grid-column:1/-1}}
@@ -683,9 +692,19 @@ async function aplicarPaginas(ordem, trocas) {
     await lerCores(du, tmp); if (window.BFAreas) { try { await BFAreas.coresNasAreas(du, tmp); } catch (x) { } }
     tmp.forEach(t => { if (t._cb) { t.ref.cb = t._cb; t.ref.ct = t._ct; t.ref.cf = t._cf; } });
     /* lê de novo cada produto da página nova: nome, preço, embalagem e unidade */
+    /* compara com a página antiga, bloco por bloco: só o que mudou na arte é lido de novo */
     if (window.BFAreas) { try {
-      const lido = await BFAreas.lerTextos(c, P.map(p => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, ap: area[p.id] && area[p.id].ap, at: area[p.id] && area[p.id].at })), (i, n) => toast(`Lendo os produtos da página nova${tot > 1 ? " " + k : ""}: ${i} de ${n}…`));
-      lido.forEach(l => { const p = P.find(q => q.id == l.id); if (!p) return; const t = document.createElement("canvas"), s = Math.min(1, 110 / p.w); t.width = Math.round(p.w * s); t.height = Math.round(p.h * s); t.getContext("2d").drawImage(c, p.x, p.y, p.w, p.h, 0, 0, t.width, t.height); LEIT.push({ ...l, pg: o, th: t.toDataURL("image/jpeg", .82) }); });
+      const velha = await new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = no; i.src = furl((old[o - 1] || {}).img); });
+      const cv = document.createElement("canvas"); cv.width = g.w; cv.height = g.h; const xv = cv.getContext("2d", { willReadFrequently: true }); xv.drawImage(velha, 0, 0, g.w, g.h);
+      const xn = c.getContext("2d", { willReadFrequently: true }), ler = [];
+      P.forEach(p => { const a = area[p.id] || {}, bloco = BFAreas.diferenca(xv, xn, [p.x, p.y, p.w, p.h]); if (bloco < .03) return;
+        const dp = a.ap ? BFAreas.diferenca(xv, xn, a.ap) : 1, dn = a.at ? BFAreas.diferenca(xv, xn, a.at) : 1;
+        ler.push({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, ap: a.ap, at: a.at, precisa: { preco: dp > .04, nome: dn > .04, emb: true } }); });
+      if (ler.length) {
+        const lido = await BFAreas.lerTextos(c, ler, (i, n) => toast(`Lendo ${n} produto${n > 1 ? "s" : ""} que mudaram na página nova${tot > 1 ? " " + k : ""}: ${i} de ${n}…`));
+        lido.forEach(l => { const p = P.find(q => q.id == l.id); if (!p) return; const t = document.createElement("canvas"), s = Math.min(1, 110 / p.w); t.width = Math.round(p.w * s); t.height = Math.round(p.h * s); t.getContext("2d").drawImage(c, p.x, p.y, p.w, p.h, 0, 0, t.width, t.height); LEIT.push({ ...l, pg: o, th: t.toDataURL("image/jpeg", .82) }); });
+      }
+      SEMMUD += P.length - ler.length;
     } catch (x) { } }
   }
   /* conferência: o que foi lido nas páginas novas, antes de aplicar */
@@ -909,7 +928,9 @@ const act = {
   menu() { if (MK == "perfil") return fecharPop(); menu(); },
   bell() { if (MK == "notif") return fecharPop(); bell(); },
   mclose() { fecharPop(); },
-  mclose2() { if ((PD && PD.env) || (PGM && PGM.salv)) return; if (PGM) { Object.values(PGM.trocas).forEach(t => URL.revokeObjectURL(t.url)); PGM = null; } fechar(); },
+  rvok() { rvwFim(true); },
+  rvno() { rvwFim(false); },
+  mclose2() { if (RVW || (PD && PD.env) || (PGM && PGM.salv)) return; if (PGM) { Object.values(PGM.trocas).forEach(t => URL.revokeObjectURL(t.url)); PGM = null; } fechar(); },
   ptema(b) { tema(b.t); menu(); },
   sair() { fecharPop(); sair(); },
   copy(b) { copiar(b.t); },
@@ -973,7 +994,7 @@ const act = {
   async evdesc() { if (!confirma("evd", "Toque de novo para descartar o rascunho e voltar ao que está publicado")) return; EVS.sujo = false; clearTimeout(EVS.t); const eid = EVS.eid; try { await evCall("/cliente/ev/descartar", {}); EVS.eid = null; V.ev = eid; draw(); toast("Rascunho descartado"); } catch (x) { toast(x.message); } },
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const f = act[b.dataset.a]; if (f) { if (b.tagName == "INPUT" && b.type == "checkbox") e.preventDefault(); f(b.dataset); } });
-document.addEventListener("keydown", e => { if (GL && GL.i != null && (e.key == "ArrowRight" || e.key == "ArrowLeft")) { act.gnav({ d: e.key == "ArrowRight" ? 1 : -1 }); return; } if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env)) fechar(); else fecharPop(); } });
+document.addEventListener("keydown", e => { if (GL && GL.i != null && (e.key == "ArrowRight" || e.key == "ArrowLeft")) { act.gnav({ d: e.key == "ArrowRight" ? 1 : -1 }); return; } if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env) && !RVW && !(PGM && PGM.salv)) fechar(); else fecharPop(); } });
 $("#fpick").onchange = ev => { if (ev.target.files.length) pedAdd([...ev.target.files]); };
 $("#gmpick").onchange = ev => { const f = ev.target.files[0]; if (f && PGM && PGM.alvo) pgmAdd([f], PGM.alvo); };
 $("#gvpick").onchange = ev => { if (ev.target.files.length && PGM) pgmAdd(ev.target.files); };

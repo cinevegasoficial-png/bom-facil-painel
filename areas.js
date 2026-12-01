@@ -121,45 +121,64 @@
   const limpaPal = t => String(t).replace(/^[^\wÀ-ú$]+|[^\wÀ-ú%/]+$/g, "");
   /* "ACHOC TODDYNHO 200ML LEITE" -> "Achoc Toddynho 200ml Leite" (medidas em minúsculo, CX30/FD12 em maiúsculo) */
   const titulo = s => s.split(/\s+/).filter(Boolean).map(w => { const l = w.toLowerCase(); if (/^(cx|fd|dp|pct)\d+$/.test(l)) return l.toUpperCase(); if (/\d/.test(l)) return l; if (/^(de|da|do|das|dos|com|e|em|ou|c\/)$/.test(l)) return l; return l.charAt(0).toUpperCase() + l.slice(1); }).join(" ").replace(/^./, c => c.toUpperCase());
+  /* recorta uma área e deixa o texto preto no fundo branco (lê muito melhor texto claro sobre cor) */
+  function recorteBin(fonte, r, alvoH) {
+    const s = Math.min(6, Math.max(1.5, alvoH / Math.max(1, r[3]))), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(r[2] * s)); c.height = Math.max(1, Math.round(r[3] * s));
+    const g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(fonte, r[0], r[1], r[2], r[3], 0, 0, c.width, c.height);
+    const d = g.getImageData(0, 0, c.width, c.height), a = d.data, borda = [];
+    for (let x = 0; x < c.width; x += 3) { borda.push([a[x * 4], a[x * 4 + 1], a[x * 4 + 2]]); const o = ((c.height - 1) * c.width + x) * 4; borda.push([a[o], a[o + 1], a[o + 2]]); }
+    for (let y = 0; y < c.height; y += 3) { let o = y * c.width * 4; borda.push([a[o], a[o + 1], a[o + 2]]); o += (c.width - 1) * 4; borda.push([a[o], a[o + 1], a[o + 2]]); }
+    const bg = moda(borda);
+    for (let i = 0; i < a.length; i += 4) { const v = dist([a[i], a[i + 1], a[i + 2]], bg) > 110 ? 0 : 255; a[i] = a[i + 1] = a[i + 2] = v; }
+    g.putImageData(d, 0, 0);
+    const m = document.createElement("canvas"); m.width = c.width + 24; m.height = c.height + 24; const mg = m.getContext("2d"); mg.fillStyle = "#fff"; mg.fillRect(0, 0, m.width, m.height); mg.drawImage(c, 12, 12);
+    return m;
+  }
+  /* lê de novo só o que mudou em cada bloco (página trocada): prods trazem { precisa: { preco, nome, emb } } */
   async function lerTextos(fonte, prods, aviso) {
     await carrega(TESS); if (!detectarAreas.w) detectarAreas.w = await Tesseract.createWorker("por");
-    try { await detectarAreas.w.setParameters({ tessedit_pageseg_mode: "6" }); } catch (x) { }
-    const out = [];
+    const w = detectarAreas.w, modo = async m => { try { await w.setParameters({ tessedit_pageseg_mode: m }); } catch (x) { } };
+    const out = []; let n = 0;
     for (const p of prods) {
+      const r = { id: p.id }, q = p.precisa || { preco: true, nome: true, emb: true };
       try {
+        /* bloco inteiro (embalagem e, sem áreas, também preço e nome) */
         const s = Math.min(3.2, Math.max(1.6, 900 / p.w)), b = document.createElement("canvas"); b.width = Math.round(p.w * s); b.height = Math.round(p.h * s);
         const g = b.getContext("2d"); g.filter = "grayscale(1) contrast(1.45)"; g.drawImage(fonte, p.x, p.y, p.w, p.h, 0, 0, b.width, b.height);
-        const { data } = await detectarAreas.w.recognize(b);
-        const W = (data.words || []).filter(w => w.text && w.text.trim()).map(w => ({ text: w.text.trim(), conf: w.confidence, bbox: { x0: w.bbox.x0 / s + p.x, y0: w.bbox.y0 / s + p.y, x1: w.bbox.x1 / s + p.x, y1: w.bbox.y1 / s + p.y } }));
-        const em = (w, a) => a && (w.bbox.x0 + w.bbox.x1) / 2 > a[0] && (w.bbox.x0 + w.bbox.x1) / 2 < a[0] + a[2] && (w.bbox.y0 + w.bbox.y1) / 2 > a[1] && (w.bbox.y0 + w.bbox.y1) / 2 < a[1] + a[3];
-        const r = { id: p.id };
-        /* preço: número com centavos, de preferência dentro da área do preço */
-        const nums = W.filter(w => numero(w.text) != null), noPreco = nums.filter(w => em(w, p.ap));
-        const pw = (noPreco.length ? noPreco : nums).sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0))[0];
-        if (pw) { r.preco = numero(pw.text); r.cp = pw.conf;
-          const u = W.filter(w => w !== pw && mesmaLinha(w, pw)).map(w => UNS[limpaPal(w.text).toLowerCase().replace(/[^a-z]/g, "")]).find(Boolean)
-            || UNS[(String(pw.text).toLowerCase().match(/[a-z]{2,4}$/) || [""])[0]];
-          if (u) r.un = u; }
-        /* embalagem: "CAIXA: 27", "FARDO 12", "Caixa c/ 30" */
-        const linhas = []; W.forEach(w => { const l = linhas.find(l => mesmaLinha(l[0], w)); l ? l.push(w) : linhas.push([w]); });
-        linhas.forEach(l => l.sort((a, b) => a.bbox.x0 - b.bbox.x0));
-        let lEmb = null;
-        for (const l of linhas) { const t = nrm(l.map(w => w.text).join(" ")), m = t.match(/\b(caixa|cx|fardos?|fd|pacote|pct|display|dp|saco)\b\s*(?:c\/|com|:|-)?\s*(\d{1,4})\b/);
-          if (m) { r.emb = (EMB[m[1]] || "Caixa") + " c/ " + m[2]; if (!r.un) r.un = UNS[m[1].replace(/s$/, "")] || r.un; lEmb = l; break; } }
-        /* nome: texto dentro da área do nome; sem área, as linhas de texto que não são preço, embalagem nem "esgotado" */
-        const fora = l => l === lEmb || (pw && l.includes(pw)) || /esgotado|validade|oferta/.test(nrm(l.map(w => w.text).join(" ")));
-        let nomeW = p.at ? W.filter(w => em(w, p.at)) : [];
-        if (!nomeW.length) nomeW = linhas.filter(l => !fora(l) && l.some(w => /[a-zà-ú]{3}/i.test(w.text)) && l.reduce((a, w) => a + (w.bbox.y1 - w.bbox.y0), 0) / l.length < p.h * .12).flat();
-        nomeW = nomeW.filter(w => /[a-z0-9à-ú]/i.test(w.text) && !(lEmb && lEmb.includes(w)) && w !== pw);
-        if (nomeW.length) { nomeW.sort((a, b) => (Math.round(a.bbox.y0 / 8) - Math.round(b.bbox.y0 / 8)) || (a.bbox.x0 - b.bbox.x0));
-          const t = nomeW.map(w => limpaPal(w.text)).filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
-          if (t.length >= 3) { r.nome = titulo(t); r.cn = nomeW.reduce((a, w) => a + w.conf, 0) / nomeW.length; } }
-        out.push(r);
-      } catch (x) { out.push({ id: p.id }); }
-      if (aviso) aviso(out.length, prods.length);
+        await modo("6"); const { data } = await w.recognize(b);
+        const W = (data.words || []).filter(x => x.text && x.text.trim()).map(x => ({ text: x.text.trim(), conf: x.confidence, bbox: { x0: x.bbox.x0 / s + p.x, y0: x.bbox.y0 / s + p.y, x1: x.bbox.x1 / s + p.x, y1: x.bbox.y1 / s + p.y } }));
+        const linhas = []; W.forEach(x => { const l = linhas.find(l => mesmaLinha(l[0], x)); l ? l.push(x) : linhas.push([x]); }); linhas.forEach(l => l.sort((a, b) => a.bbox.x0 - b.bbox.x0));
+        if (q.emb) for (const l of linhas) { const t = nrm(l.map(x => x.text).join(" ")), m = t.match(/\b(caixa|cx|fardos?|fd|pacote|pct|display|dp|saco)\b\s*(?:c\/|com|:|-)?\s*(\d{1,4})\b/); if (m) { r.emb = (EMB[m[1]] || "Caixa") + " c/ " + m[2]; r.unEmb = UNS[m[1].replace(/s$/, "")]; break; } }
+        /* preço: só a área do preço, em uma linha */
+        if (q.preco) {
+          let txt = "";
+          if (p.ap) { await modo("7"); const { data: d } = await w.recognize(recorteBin(fonte, p.ap, 90)); txt = d.text || ""; }
+          let v = numero(txt.replace(/\s+/g, ""));
+          if (v == null) { const nums = W.filter(x => numero(x.text) != null).sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0)); if (nums[0]) { v = numero(nums[0].text); txt = nums[0].text + " " + W.filter(x => mesmaLinha(x, nums[0])).map(x => x.text).join(" "); } }
+          if (v != null) { r.preco = v; const u = (nrm(txt).match(/\b(cx|fd|un|und|pct|kg|dp|lt)\b/) || nrm(txt).match(/\d(cx|fd|un|pct|kg|dp)\b/) || [])[1]; if (u) r.un = UNS[u]; }
+        }
+        if (!r.un && r.unEmb) r.un = r.unEmb; delete r.unEmb;
+        /* nome: só a área do nome */
+        if (q.nome) {
+          let t = "";
+          if (p.at) { await modo("6"); const { data: d } = await w.recognize(recorteBin(fonte, p.at, 110)); t = (d.text || "").replace(/\s+/g, " ").trim(); }
+          if (!t) { const fora = l => /esgotado|validade|oferta/.test(nrm(l.map(x => x.text).join(" "))) || l.some(x => numero(x.text) != null) || /\b(caixa|fardo|cx|fd|pct|display)\b\s*[:c\/]?\s*\d/.test(nrm(l.map(x => x.text).join(" ")));
+            t = linhas.filter(l => !fora(l) && l.some(x => /[a-zà-ú]{3}/i.test(x.text))).flat().map(x => x.text).join(" "); }
+          t = t.split(" ").map(limpaPal).filter(x => x && /[a-z0-9à-ú]/i.test(x)).join(" ");
+          if (t.replace(/[^a-zà-ú]/gi, "").length >= 3) r.nome = titulo(t);
+        }
+      } catch (x) { }
+      out.push(r); if (aviso) aviso(++n, prods.length);
     }
-    try { await detectarAreas.w.setParameters({ tessedit_pageseg_mode: "3" }); } catch (x) { }
+    await modo("3");
     return out;
+  }
+  /* compara a página antiga com a nova dentro de um retângulo: fração de pixels que mudaram */
+  function diferenca(ctxA, ctxB, r) {
+    let n = 0, m = 0; const passo = Math.max(1, Math.round(Math.sqrt(r[2] * r[3] / 2500)));
+    const A = ctxA.getImageData(r[0], r[1], r[2], r[3]).data, B = ctxB.getImageData(r[0], r[1], r[2], r[3]).data;
+    for (let y = 0; y < r[3]; y += passo) for (let x = 0; x < r[2]; x += passo) { const o = (y * r[2] + x) * 4; n++; if (Math.abs(A[o] - B[o]) + Math.abs(A[o + 1] - B[o + 1]) + Math.abs(A[o + 2] - B[o + 2]) > 90) m++; }
+    return n ? m / n : 0;
   }
   /* página trocada com o mesmo layout: relê as cores dentro das áreas já conhecidas (sem OCR) */
   async function coresNasAreas(src, prods) {
@@ -171,5 +190,5 @@
     alvo.forEach(p => { const c = dentro(p.ap); p._cb = hx(c.bg); p._ct = hx(c.tx); if (Array.isArray(p.at) && p.at.length == 4) p._cf = hx(dentro(p.at).bg); });
   }
   async function fimOCR() { if (detectarAreas.w) { try { await detectarAreas.w.terminate(); } catch (x) { } detectarAreas.w = null; } }
-  window.BFAreas = { detectarAreas, comAreas, coresNasAreas, lerTextos, fimOCR };
+  window.BFAreas = { detectarAreas, comAreas, coresNasAreas, lerTextos, diferenca, fimOCR };
 })();
