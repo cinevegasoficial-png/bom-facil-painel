@@ -40,12 +40,14 @@
     if (L.med.length && P.med.length && L.med.some(m => !P.med.includes(m) && P.med.some(x => x.replace(/[\d.]+/, "") == m.replace(/[\d.]+/, "")))) return -1; /* 80g x 180g */
     if (P.pk.length && L.pk.length && !P.pk.some(k => L.pk.includes(k))) return -1;
     for (const n of P.num) if (!L.num.includes(n) && !L.med.some(m => m.startsWith(n))) return -1;
-    const usado = new Set();
-    for (const w of P.txt) { const j = L.txt.findIndex((x, k) => !usado.has(k) && bate(w, x)); if (j < 0) return -1; usado.add(j); }
+    const usado = new Set(); let aprox = 0;
+    /* procura primeiro a palavra igual; abreviação/1 letra de diferença só se não houver igual (conta como aproximada) */
+    const acha = w => { let j = L.txt.findIndex((x, k) => !usado.has(k) && x == w); if (j < 0) { j = L.txt.findIndex((x, k) => !usado.has(k) && bate(w, x)); if (j >= 0) aprox++; } return j; };
+    for (const w of P.txt) { const j = acha(w); if (j < 0) return -1; usado.add(j); }
     /* cada grupo de opções (sabores) precisa de pelo menos uma na planilha */
-    for (const g of P.alt) { let ok = false; g.forEach(w => { const j = L.txt.findIndex((x, k) => !usado.has(k) && bate(w, x)); if (j >= 0) { usado.add(j); ok = true; } }); if (!ok) return -1; }
+    for (const g of P.alt) { let ok = false; g.forEach(w => { const j = acha(w); if (j >= 0) { usado.add(j); ok = true; } }); if (!ok) return -1; }
     if (P.txt.length < 1) return -1;
-    return L.txt.length - usado.size;
+    return aprox * 1000 + (L.txt.length - usado.size); /* linhas com palavras exatas sempre na frente das aproximadas */
   }
   /* produtos: [{ nome, preco, ali? }] · linhas: [{ nome, preco }]
      devolve por produto: { i, ri, novo, st: alt|igual|dup|nao, sel, aviso, memo, cand } */
@@ -64,7 +66,7 @@
         const P = palavras(p.nome); let melhor = 1e9;
         L.forEach((x, j) => { const e = cabe(P, x); if (e < 0) return; if (e < melhor) { melhor = e; cand = [j]; } else if (e == melhor) cand.push(j); });
         /* linhas com mais palavras a mais também contam como variações (fragrância/sabor), se tiverem a mesma base */
-        if (cand.length) L.forEach((x, j) => { if (!cand.includes(j) && cabe(P, x) >= 0) cand.push(j); });
+        if (cand.length) { const q = Math.floor(melhor / 1000); L.forEach((x, j) => { const e = cabe(P, x); if (!cand.includes(j) && e >= 0 && Math.floor(e / 1000) == q) cand.push(j); }); }
       }
       if (!cand.length) return { i, ri: -1, novo: 0, st: "nao", sel: false, aviso: "", memo: false, cand: [] };
       const precos = [...new Set(cand.map(j => (+linhas[j].preco).toFixed(2)))];
