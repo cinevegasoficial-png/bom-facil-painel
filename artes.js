@@ -332,6 +332,7 @@
         if (p.emb != null) { var q = pega(M, r.q); if (q) { var v = String(p.emb); if (r.ql && v.toUpperCase().indexOf(r.ql.toUpperCase()) == 0) v = v.slice(r.ql.length).trim(); poeTexto(q, v.replace(/(\d)\s+([a-z])/i, "$1$2")); q.dispatchEvent(new Event("input", { bubbles: true })); } }
       });
       (mods.txt || []).forEach(function (t) { var el = pega(M, t.path); if (el) { var w0 = el.offsetWidth, h0 = el.offsetHeight; el.textContent = t.v; el.dispatchEvent(new Event("input", { bubbles: true })); cabe(el, w0 * 1.15, h0 * 1.1); } });
+      return Promise.all(esperas);
     }
     function carregaH2C() { return new Promise(function (ok, no) { if (window.html2canvas) return ok(); var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
     function pronto() { return Promise.all([document.fonts ? document.fonts.ready : 0, Promise.all(Array.prototype.map.call(document.images, function (i) { return i.complete ? 0 : new Promise(function (ok) { i.onload = i.onerror = ok; }); }))]).then(function () { return new Promise(function (ok) { setTimeout(ok, 350); }); }); }
