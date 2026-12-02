@@ -80,15 +80,69 @@ const PL0 = () => [
   { id: "rede", nome: "Rede", para: "Redes e grandes distribuidoras", preco: 349, cred: 1500, mem: 20 },
 ];
 const DB0 = () => ({ clientes: [], pedidos: [], config: { pix: { tipo: "cpf", chave: "", nome: "", cidade: "" }, diasBloqueio: 15, planos: PL0(), perfis: {} } });
-async function getDB(env) {
-  const d = await env.DB.get("db", "json");
-  if (!d) return DB0();
-  const config = { ...DB0().config, ...(d.config || {}) };
-  if (!Array.isArray(config.planos)) config.planos = PL0();
-  if (!config.perfis) config.perfis = {};
-  return { ...DB0(), ...d, config };
+/* ---------- dados do painel: cada cliente num registro próprio ----------
+   cli:<id> = um cliente · clis = lista dos ids · cfg = ajustes · peds = pedidos · pubv:<link> = encarte virtual público (pronto, leve)
+   Só o que mudou é gravado: o salvamento de um cliente nunca apaga o de outro. As rotas continuam usando { clientes, pedidos, config }. */
+const SNAP = new WeakMap();
+const cfgOk = c => { const config = { ...DB0().config, ...(c || {}) }; if (!Array.isArray(config.planos)) config.planos = PL0(); if (!config.perfis) config.perfis = {}; return config; };
+function fotoDe(db, idx) { return { idx: idx.slice(), cfg: JSON.stringify(db.config), peds: JSON.stringify(db.pedidos), cli: Object.fromEntries(db.clientes.map(c => [c.id, JSON.stringify(c)])) }; }
+/* so = id do cliente: carrega só ele (rotas da área do cliente) */
+async function getDB(env, so) {
+  let idx = await env.DB.get("clis", "json");
+  if (!Array.isArray(idx)) { await migrar(env); idx = (await env.DB.get("clis", "json")) || []; }
+  const ids = so ? idx.filter(i => i === so) : idx;
+  const [cfg, peds, ...cs] = await Promise.all([env.DB.get("cfg", "json"), env.DB.get("peds", "json"), ...ids.map(i => env.DB.get("cli:" + i, "json"))]);
+  const db = { clientes: cs.filter(Boolean), pedidos: Array.isArray(peds) ? peds : [], config: cfgOk(cfg) };
+  SNAP.set(db, { ...fotoDe(db, idx), parcial: !!so });
+  return db;
 }
-const putDB = (env, db) => env.DB.put("db", JSON.stringify(db));
+async function putDB(env, db) {
+  const s = SNAP.get(db) || { idx: [], cli: {}, parcial: false }, ops = [];
+  const cfg = JSON.stringify(db.config); if (cfg !== s.cfg) ops.push(env.DB.put("cfg", cfg));
+  const peds = JSON.stringify(db.pedidos); if (peds !== s.peds) ops.push(env.DB.put("peds", peds));
+  for (const c of db.clientes) { const j = JSON.stringify(c); if (j !== s.cli[c.id]) { ops.push(env.DB.put("cli:" + c.id, j)); ops.push(...pubOps(env, c, s.cli[c.id] ? JSON.parse(s.cli[c.id]) : null)); } }
+  let idx = s.idx;
+  if (!s.parcial) {
+    idx = db.clientes.map(c => c.id);
+    if (JSON.stringify(idx) !== JSON.stringify(s.idx)) {
+      ops.push(env.DB.put("clis", JSON.stringify(idx)));
+      s.idx.filter(i => !idx.includes(i)).forEach(i => { ops.push(env.DB.delete("cli:" + i)); if (s.cli[i]) ops.push(...pubOps(env, null, JSON.parse(s.cli[i]))); });
+    }
+  }
+  await Promise.all(ops);
+  SNAP.set(db, { ...fotoDe(db, idx), parcial: s.parcial });
+}
+/* encarte virtual público: o que o /pub/<link> devolve (guardado pronto, para cada visita ler só um registro pequeno) */
+function pubDe(c, e) {
+  const ev = e.ev || {};
+  if (!ev.ativo || !ev.pub || !ev.pub.html) return { ativo: false, motivo: "desligado", nome: c.nome, _c: c.id, _e: e.id };
+  return { ativo: true, nome: c.nome, titulo: e.nome, html: ev.pub.html, v: ev.pub.v, prod: (ev.pub.prod || []).map(({ x, y, w, h, pg, ...r }) => r), info: ev.pub.info, vend: (ev.vend || []).map(({ nome, tel, foto }) => ({ nome, tel, foto })), _c: c.id, _e: e.id };
+}
+const pubsDe = c => { const m = {}; if (c) (c.encartes || []).forEach(e => { if (e.tipo === "virtual" && e.ev && e.ev.slug) m[e.ev.slug] = JSON.stringify(pubDe(c, e)); }); return m; };
+function pubOps(env, c, antes) {
+  const n = pubsDe(c), a = pubsDe(antes), ops = [];
+  Object.keys(n).forEach(s => { if (n[s] !== a[s]) ops.push(env.DB.put("pubv:" + s, n[s])); });
+  Object.keys(a).forEach(s => { if (!(s in n)) ops.push(env.DB.delete("pubv:" + s)); });
+  return ops;
+}
+/* grava todos os dados de uma vez (migração e restaurar backup) */
+async function gravarTudo(env, d) {
+  const antes = (await env.DB.get("clis", "json")) || [], clientes = Array.isArray(d.clientes) ? d.clientes : [], ids = clientes.map(c => c.id);
+  const velhos = await Promise.all(antes.map(i => env.DB.get("cli:" + i, "json")));
+  await Promise.all([
+    ...clientes.map(c => env.DB.put("cli:" + c.id, JSON.stringify(c))),
+    ...clientes.flatMap(c => pubOps(env, c, velhos.find(v => v && v.id === c.id) || null)),
+    ...velhos.filter(v => v && !ids.includes(v.id)).flatMap(v => [env.DB.delete("cli:" + v.id), ...pubOps(env, null, v)]),
+    env.DB.put("cfg", JSON.stringify(cfgOk(d.config))), env.DB.put("peds", JSON.stringify(Array.isArray(d.pedidos) ? d.pedidos : [])),
+  ]);
+  await env.DB.put("clis", JSON.stringify(ids)); /* por último: só conta como migrado quando tudo foi gravado */
+}
+/* 1ª vez: divide o registro antigo "db" (que fica guardado como estava, de segurança) */
+async function migrar(env) {
+  const d = await env.DB.get("db", "json");
+  await gravarTudo(env, d || DB0());
+  if (d) await env.DB.put("db-migrado", String(Date.now()));
+}
 const pub = c => { const { senhaHash, ...r } = c; return r; };
 
 async function session(env, req) {
