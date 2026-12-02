@@ -19,9 +19,10 @@
 <input type="file" id="fpick" multiple hidden>
 <input type="file" id="ipick" accept="image/*" hidden>
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
-<script src="comum.js?v=20261202a"></script>
+<script src="comum.js?v=20261202b"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
+<script src="atividade.js?v=20261202a" defer></script>
 <script src="banco.js?v=20261202c" defer></script>
 <script src="artes.js?v=20261202f" defer></script>
 <script>
@@ -74,7 +75,7 @@ function avisar(quieto) {
   document.title = (t ? `(${t}) ` : "") + "Cinevegas · Painel do administrador";
 }
 const ocupado = () => $("#mdl").innerHTML || (V.ev && EVS.sujo) || (!$("#menu").hidden && MK == "perfil") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-const atualizar = async () => { if (!TK) return; try { await carregar(); if (!ocupado()) { draw(); if (!$("#menu").hidden && MK == "notif") notif(true); } } catch (x) { if (x.status == 401) sair(true); } };
+const atualizar = async () => { if (!TK) return; try { await carregar(); if (V.tab == "atv") { ATV.busy = false; carregaAtv(); } if (!ocupado()) { draw(); if (!$("#menu").hidden && MK == "notif") notif(true); } } catch (x) { if (x.status == 401) sair(true); } };
 setInterval(() => { if (!document.hidden) atualizar(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) atualizar(); });
 
@@ -85,12 +86,12 @@ function draw() {
    <button class="bell${nSol ? " on" : ""}" data-a="bellp" aria-label="Notificações" aria-haspopup="true">${BELL}${nSol ? `<i>${nSol}</i>` : ""}</button>
    <button class="pfb" data-a="menu" aria-haspopup="true" aria-expanded="${!$("#menu").hidden && MK == "perfil"}">${avatar(eu.foto, eu.nome)}<span class="pn">${esc(String(eu.nome || "").split(" ")[0])}</span></button></div></div>`;
   const tab = (k, t, ic) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}">${ic}${t}</button>`;
-  const tabs = `<nav class="tb">${tab("cli", "Clientes", ICON.users)}${tab("fin", "Financeiro", ICON.chart)}<button data-a="banco">${ICON.image}Banco de imagens</button></nav>`;
+  const tabs = `<nav class="tb">${tab("cli", "Clientes", ICON.users)}${tab("fin", "Financeiro", ICON.chart)}${tab("atv", "Atividade", ICON.activity)}<button data-a="banco">${ICON.image}Banco de imagens</button></nav>`;
   if (V.tab == "cli" && V.cli && cliOf(V.cli) && V.ev) { const c = cliOf(V.cli), e = (c.encartes || []).find(x => x.id == V.ev); if (e) { app.innerHTML = evV(c, e); evBind(); return; } V.ev = null; }
   if (V.tab == "cli" && V.cli && cliOf(V.cli)) { app.innerHTML = tabs + clienteV(cliOf(V.cli)); return; }
   V.cli = null;
   const volta = V.tab == "pla" || V.tab == "aju" ? `<div class="row" style="margin-bottom:14px"><button class="b g sm" data-a="tab" data-t="cli">${ICON.back}Voltar</button></div>` : "";
-  app.innerHTML = (volta || tabs) + ({ cli: clientesV, fin: finV, pla: planosV, aju: ajustesV })[V.tab]();
+  app.innerHTML = (volta || tabs) + ({ cli: clientesV, fin: finV, pla: planosV, aju: ajustesV, atv: atvV })[V.tab]();
 }
 
 /* ===== menu do perfil e notificações ===== */
@@ -357,6 +358,10 @@ function planosV() {
 }
 
 /* ===== ajustes ===== */
+/* aba Atividade: uso da área do cliente (online agora, horas por dia, onde) */
+const ATV = { dias: 7, dados: null, busy: false };
+function atvV() { if (!ATV.dados && !ATV.busy) carregaAtv(); return window.BFAtv ? BFAtv.view({ dados: ATV.dados, clientes: D.clientes, dias: ATV.dias, furl: id => fileUrl(id) }) : ""; }
+async function carregaAtv() { if (ATV.busy) return; ATV.busy = true; try { const d = await api("/admin/uso", { dias: ATV.dias }, TK); ATV.dados = d; } catch (x) { if (x.status == 401) return sair(true); ATV.dados = ATV.dados || { agora: Date.now(), dias: [] }; } ATV.busy = false; if (V.tab == "atv" && !ocupado()) draw(); }
 function ajustesV() {
   const px = D.config.pix || {};
   return `<h1>Ajustes</h1><div class="sb">Pix, bloqueio, avisos e cópias de segurança</div>
@@ -501,6 +506,7 @@ const ACT = {
   async spla() { try { await chamar("/admin/planos", { planos: PE }); PE = null; draw(); toast("Planos salvos ✓"); } catch (x) { } },
   async saju() { try { await chamar("/admin/config", cfgForm()); toast("Ajustes salvos ✓"); } catch (x) { } },
   tpix() { const c = cfgForm(); if (!c.pix.chave.trim()) return toast("Preencha a chave Pix"); const cc = pixCopiaCola(c.pix, 1, "TESTE"); $("#tqr").innerHTML = `<div class="qr" id="tq"></div><div class="cc">${esc(cc)}</div><div class="row" style="margin-top:8px"><button class="b g sm" data-a="copy" data-t="${esc(cc)}">Copiar código</button></div><div class="sb" style="margin-top:8px">Pague R$ 1,00 pelo app do banco para conferir se o nome e a chave aparecem certos.</div>`; desenharQR($("#tq"), cc); },
+  atvdias: b => { ATV.dias = +b.d || 7; ATV.dados = null; draw(); },
   copy: b => copiar(b.t),
   /* cópias de segurança */
   async bkagora() { try { toast("Preparando a cópia…"); const b = await api("/admin/backup/agora", {}, TK); baixarJson(b, "backup-painel-" + new Date().toISOString().slice(0, 10) + ".json"); toast("Cópia baixada ✓ Guarde em um lugar seguro"); } catch (x) { toast(x.message || "Não consegui fazer a cópia"); } },
