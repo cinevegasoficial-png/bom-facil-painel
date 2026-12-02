@@ -130,16 +130,21 @@ const limpaAr = a => {
   };
 };
 
-/* ---------- banco de produtos do cliente (guardado à parte, em banco:<id>) ---------- */
-const bancoGet = async (env, id) => { const b = await env.DB.get('banco:' + id, 'json'); return b && Array.isArray(b.itens) ? b : { itens: [] }; };
-const limpaItem = x => ({ id: /^[a-z0-9]{4,24}$/.test(x && x.id || '') ? x.id : rid(10), nome: str(x && x.nome, 160), emb: str(x && x.emb, 80), un: str(x && x.un, 6),
-  preco: Math.max(0, Math.round((parseFloat(x && x.preco) || 0) * 100) / 100), foto: /^[a-z0-9]{6,40}$/.test(x && x.foto || '') ? x.foto : '', t: Date.now() });
-async function bancoSalvar(env, id, body) {
-  const b = await bancoGet(env, id), del = new Set((Array.isArray(body.del) ? body.del : []).map(String));
-  let itens = b.itens.filter(x => !del.has(x.id));
-  (Array.isArray(body.add) ? body.add : []).slice(0, 300).map(limpaItem).filter(x => x.nome || x.foto).forEach(x => { const i = itens.findIndex(o => o.id === x.id); if (i >= 0) itens[i] = x; else itens.unshift(x); });
-  b.itens = itens.slice(0, 2000); await env.DB.put('banco:' + id, JSON.stringify(b)); return b;
+/* ---------- banco de imagens de produtos (só o adm adiciona; separado por categoria; cada cliente vê as categorias liberadas para ele) ---------- */
+const CATS0 = ['Mercado', 'Açaí', 'Pizzaria', 'Padaria', 'Sex shop'].map((nome, i) => ({ id: 'c' + i, nome }));
+const bancoGet = async env => { const b = await env.DB.get('banco', 'json'); return b && Array.isArray(b.itens) ? b : { cats: CATS0, itens: [] }; };
+const okId = v => /^[a-z0-9]{2,24}$/.test(v || '');
+const limpaItem = (x, cats) => ({ id: okId(x && x.id) ? x.id : rid(10), nome: str(x && x.nome, 160), emb: str(x && x.emb, 80),
+  cat: cats.some(c => c.id === (x && x.cat)) ? x.cat : (cats[0] || {}).id || '', foto: /^[a-z0-9]{6,40}$/.test(x && x.foto || '') ? x.foto : '', t: +(x && x.t) || Date.now() });
+async function bancoSalvar(env, body) {
+  const b = await bancoGet(env);
+  if (Array.isArray(body.cats)) b.cats = body.cats.slice(0, 60).map(c => ({ id: okId(c && c.id) ? c.id : rid(6), nome: str(c && c.nome, 40) })).filter(c => c.nome);
+  const del = new Set((Array.isArray(body.del) ? body.del : []).map(String));
+  let itens = b.itens.filter(x => !del.has(x.id) && b.cats.some(c => c.id === x.cat));
+  (Array.isArray(body.add) ? body.add : []).slice(0, 500).map(x => limpaItem(x, b.cats)).filter(x => x.foto && x.nome).forEach(x => { const i = itens.findIndex(o => o.id === x.id); if (i >= 0) itens[i] = x; else itens.unshift(x); });
+  b.itens = itens.slice(0, 20000); await env.DB.put('banco', JSON.stringify(b)); return b;
 }
+const bancoDoCliente = (b, c) => { const ok = new Set(c.cats || []); return { cats: b.cats.filter(x => ok.has(x.id)), itens: b.itens.filter(x => ok.has(x.cat)) }; };
 
 /* ---------- chat (cada cliente em chat:<id>; resumo para o administrador em "chats") ---------- */
 const chatGet = async (env, id) => { const c = await env.DB.get("chat:" + id, "json"); return c && Array.isArray(c.m) ? c : { m: [], lidoCli: 0, lidoAdm: 0 }; };
@@ -272,7 +277,7 @@ export default {
           const arquivos = cleanFiles(body.arquivos), obs = str(body.obs, 3000);
           if (!arquivos.length && !obs) return fail("bad_request", "Anexe a planilha ou escreva uma observação", 400, h);
           const e = (c.encartes || []).find(x => x.id === body.encarteId);
-          const ped = { id: rid(8), clienteId: c.id, clienteNome: c.nome, encarteId: e ? e.id : "", encarteNome: e ? e.nome : "Todos os encartes", obs, arquivos, status: "novo", criado: Date.now() };
+          const ped = { id: rid(8), tipo: body.tipo === "banco" ? "banco" : "", clienteId: c.id, clienteNome: c.nome, encarteId: e ? e.id : "", encarteNome: e ? e.nome : "Todos os encartes", obs, arquivos, status: "novo", criado: Date.now() };
           db.pedidos.unshift(ped); db.pedidos = db.pedidos.slice(0, 1000);
           await putDB(env, db);
           return json({ ok: true, pedido: ped }, 200, h);
@@ -310,12 +315,8 @@ export default {
           await putDB(env, db);
           return json({ ok: true, encartes: c.encartes || [], sit: situacao(c, db.config) }, 200, h);
         }
-        /* banco de produtos do cliente (para montar o próprio encarte) */
-        if (p === '/cliente/banco') return json(await bancoGet(env, c.id), 200, h);
-        if (p === '/cliente/banco/salvar') {
-          if (situacao(c, db.config).bloqueado) return fail('bloqueado', 'Edição bloqueada por mensalidade em atraso. Pague para liberar.', 403, h);
-          return json(await bancoSalvar(env, c.id, body), 200, h);
-        }
+        /* banco de imagens: só as categorias liberadas para este cliente (só leitura) */
+        if (p === '/cliente/banco') return json(bancoDoCliente(await bancoGet(env), c), 200, h);
         /* encarte virtual: o próprio cliente edita, publica, descarta, liga/desliga (só os encartes dele) */
         if (p.startsWith("/cliente/ev")) {
           const e = (c.encartes || []).find(x => x.id === body.encarteId && x.tipo === "virtual");
@@ -483,10 +484,14 @@ export default {
           await putDB(env, db);
           return out();
         }
-        /* banco de produtos de um cliente */
-        if (p === '/admin/banco' || p === '/admin/banco/salvar') {
+        /* banco de imagens de produtos */
+        if (p === '/admin/banco') return json(await bancoGet(env), 200, h);
+        if (p === '/admin/banco/salvar') return json(await bancoSalvar(env, body), 200, h);
+        /* categorias do banco liberadas para um cliente */
+        if (p === '/admin/cliente/cats') {
           const c = cli(body.clienteId); if (!c) return fail('not_found', 'Cliente não encontrado', 404, h);
-          return json(p === '/admin/banco' ? await bancoGet(env, c.id) : await bancoSalvar(env, c.id, body), 200, h);
+          c.cats = (Array.isArray(body.cats) ? body.cats : []).map(String).filter(okId).slice(0, 60);
+          await putDB(env, db); return out();
         }
         /* encarte virtual: rascunho, publicar, descartar, liga/desliga */
         if (p.startsWith("/admin/ev")) {
