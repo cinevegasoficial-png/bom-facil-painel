@@ -61,13 +61,33 @@
     const cls = `<div class="atv-c"><h2>Por cliente</h2><div class="sb">Tempo de uso nos últimos ${dias.length} dias</div>${L.length ? `<div class="atv-cl">${L.map(x => { const c = cliDe(x.id); return `<div>${av(c, x.nome, x.id, furl)}<div style="min-width:0"><b>${esc((c && c.nome) || x.nome)}</b><div class="bar"><i style="width:${Math.max(3, x.min / max * 100)}%"></i></div><small>${x.dias} dia${x.dias == 1 ? "" : "s"} com acesso · último ${ha(agora, x.ult)}${x.cid || x.uf ? " · " + esc([x.cid, x.uf].filter(Boolean).join(", ")) : ""}</small></div><div class="vl"><b>${fh(x.min)}</b><small>${x.hoje ? fh(x.hoje) + " hoje" : "—"}</small></div></div>`; }).join("")}</div>` : `<div class="atv-vz"><div><b>Sem uso registrado ainda</b>O tempo começa a contar quando os clientes entrarem na área deles.</div></div>`}</div>`;
     const mx = Math.max(1, ...totDia), ordem = dias.slice().reverse(), poucos = ordem.length <= 7;
     const chart = `<div class="atv-c"><h2>Horas por dia</h2><div class="sb">Soma do tempo de todos os clientes</div><div class="atv-ch">${ordem.map((d, i) => { const v = totDia[dias.length - 1 - i]; return `<div class="${i == ordem.length - 1 ? "hj" : ""}" title="${ddmm(d.dia)} · ${fh(v)} · ${d.itens.length} cliente(s)"><span class="bx${v ? "" : " z"}" style="height:${Math.max(2, v / mx * 100)}%">${v && (poucos || v == mx) ? `<em>${fh(v)}</em>` : ""}</span><small>${poucos ? sem(d.dia) + "<br>" : ""}${poucos || i % 5 == 0 || i == ordem.length - 1 ? ddmm(d.dia) : "&nbsp;"}</small></div>`; }).join("")}</div></div>`;
-    /* onde: por estado (clientes distintos no período) e cidades */
-    const uf = {}, cid = {}; L.forEach(x => { if (x.uf) uf[x.uf] = (uf[x.uf] || 0) + 1; const k = [x.cid, x.uf].filter(Boolean).join(" · "); if (k) (cid[k] = cid[k] || []).push((cliDe(x.id) || {}).nome || x.nome); });
-    const mu = Math.max(1, ...Object.values(uf)), grid = [];
-    Object.entries(UF).forEach(([k, [c, r]]) => { const v = uf[k] || 0; grid.push(`<span class="${v ? "on" : ""}" style="grid-column:${c + 1};grid-row:${r + 1};${v ? `background:color-mix(in srgb,var(--y) ${Math.round(35 + v / mu * 65)}%,var(--c2))` : ""}" title="${k}${v ? ` · ${v} cliente(s)` : ""}">${k}</span>`); });
-    const cids = Object.entries(cid).sort((a, b) => b[1].length - a[1].length);
-    const mapa = `<div class="atv-c"><h2>Onde estão</h2><div class="sb">Estado e cidade aproximados pela conexão de internet</div><div class="atv-mp">${grid.join("")}</div>${cids.length ? `<div class="atv-ci">${cids.slice(0, 6).map(([k, ns]) => `<div><span><b>${esc(k)}</b> <em>· ${esc(ns.join(", "))}</em></span><em>${ns.length}</em></div>`).join("")}</div>` : `<div class="atv-nt">O mapa preenche quando os clientes acessarem.</div>`}</div>`;
-    return head + kpis + `<div class="atv-g">${onl}${cls}${chart}${mapa}</div><div class="atv-nt">Conta o tempo com a área do cliente aberta na tela. A localização vem da conexão (pode mostrar a cidade do provedor de internet). Nenhum IP é guardado; os dados ficam 90 dias.</div>`;
+    const mapa = mapaHtml(L, online, agora, cliDe, dias.length);
+    return head + kpis + mapa + `<div class="atv-g">${onl}${cls}<div class="atv-full">${chart}</div></div><div class="atv-nt">Conta o tempo com a área do cliente aberta na tela. A localização vem da conexão (pode mostrar a cidade do provedor de internet). Nenhum IP é guardado; os dados ficam 90 dias.</div>`;
+  }
+  /* mapa escuro do Brasil: estados com acesso acendem; cada cliente é um ponto na cidade dele (amarelo pulsando = online agora) */
+  function mapaHtml(L, online, agora, cliDe, nd) {
+    const B = window.BFBrasil;
+    const on = new Set(online.map(x => x.id)), pts = [], ufs = {}, cid = {};
+    L.forEach(x => {
+      const nome = (cliDe(x.id) || {}).nome || x.nome; if (x.uf) ufs[x.uf] = (ufs[x.uf] || 0) + 1;
+      const k = [x.cid, x.uf].filter(Boolean).join(" · "); if (k) (cid[k] = cid[k] || { n: [], on: 0 }).n.push(nome), on.has(x.id) && cid[k].on++;
+      if (!B) return; let p = x.la != null && x.lo != null ? B.xy(x.la, x.lo) : x.uf && B.c[x.uf] ? B.c[x.uf].slice() : null; if (!p) return;
+      /* clientes na mesma cidade: espalha um pouco para não ficarem um em cima do outro */
+      const junto = pts.filter(q => Math.hypot(q.x - p[0], q.y - p[1]) < 14).length; if (junto) { const a = junto * 2.4; p = [p[0] + Math.cos(a) * 16 * Math.sqrt(junto), p[1] + Math.sin(a) * 16 * Math.sqrt(junto)]; }
+      pts.push({ x: p[0], y: p[1], on: on.has(x.id), nome, k, ult: x.ult, min: x.min });
+    });
+    const cids = Object.entries(cid).sort((a, b) => b[1].on - a[1].on || b[1].n.length - a[1].n.length), nU = Object.keys(ufs).length;
+    const svg = B ? `<svg class="atv-svg" viewBox="0 0 ${B.w} ${B.h}" role="img" aria-label="Mapa do Brasil com os clientes">
+      <defs><radialGradient id="atvGa"><stop offset="0" stop-color="#ffc600" stop-opacity=".75"/><stop offset=".45" stop-color="#ffc600" stop-opacity=".18"/><stop offset="1" stop-color="#ffc600" stop-opacity="0"/></radialGradient>
+      <radialGradient id="atvGo"><stop offset="0" stop-color="#f58a00" stop-opacity=".55"/><stop offset="1" stop-color="#f58a00" stop-opacity="0"/></radialGradient>
+      <linearGradient id="atvPin" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffc600"/><stop offset="1" stop-color="#ffc600" stop-opacity="0"/></linearGradient></defs>
+      <g class="uf">${Object.entries(B.uf).map(([k, d]) => `<path d="${d}" class="${ufs[k] ? "on" : ""}"><title>${k}${ufs[k] ? ` · ${ufs[k]} cliente(s)` : ""}</title></path>`).join("")}</g>
+      <g>${pts.filter(p => !p.on).map(p => `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle r="26" fill="url(#atvGo)"/><circle r="7" class="pt-o"/><title>${esc(p.nome)} · ${esc(p.k)} · último acesso ${ha(agora, p.ult)}</title></g>`).join("")}
+      ${pts.filter(p => p.on).map(p => `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle r="46" fill="url(#atvGa)"/><line y2="-58" stroke="url(#atvPin)" stroke-width="5" stroke-linecap="round"/><circle r="10" class="pt-r"/><circle r="10" class="pt-a"/><title>${esc(p.nome)} · ${esc(p.k)} · online agora</title></g>`).join("")}</g></svg>
+      ${pts.filter(p => p.on).slice(0, 8).map(p => `<span class="atv-lb" style="left:${(p.x / B.w * 100).toFixed(2)}%;top:${(p.y / B.h * 100).toFixed(2)}%">${esc(p.nome)}</span>`).join("")}` : `<div class="atv-vz">Carregando o mapa…</div>`;
+    return `<div class="atv-map"><div class="atv-mh"><div><h2>Onde estão</h2><div class="lg"><span><i class="a"></i>Online agora</span><span><i class="o"></i>Acessou nos últimos ${nd} dias</span></div></div>
+      <div class="ms"><div><b class="y">${online.length}</b><small>online agora</small></div><div><b>${Object.keys(cid).length}</b><small>cidades</small></div><div><b>${nU}</b><small>estados</small></div></div></div>
+      <div class="atv-mb"><div class="atv-mw">${svg}</div><div class="atv-ml"><h3>Cidades</h3>${cids.length ? cids.slice(0, 10).map(([k, v]) => `<div class="${v.on ? "on" : ""}"><i></i><span><b>${esc(k)}</b><small>${esc(v.n.join(", "))}</small></span><em>${v.n.length}</em></div>`).join("") : `<div class="vz">Os pontos acendem quando os clientes entrarem na área deles.</div>`}</div></div></div>`;
   }
   window.BFAtv = { view, fh };
 })();
