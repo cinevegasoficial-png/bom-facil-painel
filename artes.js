@@ -289,7 +289,7 @@
           out.prods.push({ m: mi, fsrc: sl ? (sl.im.currentSrc || sl.im.src || "") : "", nome: n ? n.t.replace(/\s*\n\s*/g, " ") : "", preco: preco || 0, un: g.u ? txt(g.u).toUpperCase() : "", emb: q ? (ql ? ql + " " : "") + q.t.replace(/(\d)([a-z])/i, "$1 $2") : "",
             x: Math.round(area.x), y: Math.round(area.y), w: Math.round(area.w), h: Math.round(area.h),
             ap: [g.r.x, g.r.y, g.r.w, g.r.h].map(Math.round), at: n ? [n.r.x, n.r.y, n.r.w, n.r.h].map(Math.round) : null,
-            ref: { n: n ? caminho(n.el, top) : "", pi: g.pi ? caminho(g.pi.el, top) : "", pc: g.pc ? caminho(g.pc.el, top) : "", pf: g.pf ? caminho(g.pf.el, top) : "", u: g.u ? caminho(g.u, top) : "", q: q ? caminho(q.el, top) : "", ql: ql } });
+            ref: { n: n ? caminho(n.el, top) : "", pi: g.pi ? caminho(g.pi.el, top) : "", pc: g.pc ? caminho(g.pc.el, top) : "", pf: g.pf ? caminho(g.pf.el, top) : "", u: g.u ? caminho(g.u, top) : "", q: q ? caminho(q.el, top) : "", ql: ql, f: sl ? caminho(sl.el, top) : "", fw: sl ? Math.round(sl.r.w) : 0, fh: sl ? Math.round(sl.r.h) : 0, fb: fb } });
           [n, q].forEach(function (x) { if (x) usados.add(x); });
         });
         /* os outros textos editáveis da arte (validade, endereço, contato, selo…) */
