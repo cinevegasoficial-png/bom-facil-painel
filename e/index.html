@@ -43,7 +43,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
   var J = function (v) { return JSON.stringify(v).replace(/</g, "\\u003c"); };
 
   // camada mínima: só onde algo mudou, com as cores lidas do próprio encarte
-  var LCSS = '<style>.hs{container-type:inline-size}.lv{position:absolute;pointer-events:none;box-sizing:border-box}'
+  var LCSS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap"><style>.hs{container-type:inline-size}.lv{position:absolute;pointer-events:none;box-sizing:border-box}'
     + '.lv-pt{left:4cqw;width:92cqw;bottom:5cqw;height:21.3cqw;border-radius:6cqw;display:flex;align-items:center;justify-content:center;gap:4.3cqw;font-family:Montserrat,Archivo,system-ui,sans-serif;font-weight:900;line-height:1;white-space:nowrap}'
     + '.lv-pt b{font-size:13.4cqw}.lv-pt i{font-style:normal;font-size:11.5cqw}.lv-pt u{text-decoration:none;font-size:8.5cqw}'
     /* esgotado: vidro fosco claro sobre o bloco inteiro (a arte some suavemente) e, no centro, ícone na cor do encarte + "ESGOTADO" espaçado */
@@ -61,7 +61,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
     + '.lv-tt{left:4cqw;width:92cqw;bottom:27cqw;height:15cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Montserrat,Archivo,system-ui,sans-serif;padding:0 3cqw;overflow:hidden}'
     + '.lv-tt b{font-weight:900;font-size:5cqw;line-height:1.1;text-transform:uppercase}.lv-tt small{font-weight:700;font-size:3.8cqw;margin-top:.8cqw;opacity:.8}'
     + '.lv-ajp{display:flex;align-items:center;justify-content:center;gap:.16em;font-family:Montserrat,Archivo,system-ui,sans-serif;font-weight:900;line-height:1;white-space:nowrap;overflow:hidden;letter-spacing:-.01em}.lv-ajp span{all:unset;display:inline-block;font:inherit;color:inherit;opacity:1;line-height:1}.lv-ajp .lv-r{font-size:.74em;margin-right:.14em}.lv-ajp .lv-u{font-size:.6em;margin-left:.16em}'
-    + '.lv-ajt{display:flex;align-items:center;justify-content:center;text-align:center;font-family:Montserrat,Archivo,system-ui,sans-serif;line-height:1.12;text-transform:uppercase;overflow:hidden}.lv-ajt b{all:unset;display:block;font:inherit;font-weight:800;color:inherit;opacity:1;text-transform:uppercase}</style>';
+    + '.lv-ajt{display:flex;align-items:center;justify-content:center;text-align:center;font-family:Montserrat,Archivo,system-ui,sans-serif;line-height:1.12;text-transform:uppercase;overflow:hidden}.lv-ajt b{all:unset;display:block;font:inherit;font-weight:900;color:inherit;opacity:1;text-transform:uppercase}</style>';
 
   // roda dentro do encarte: aplica o que foi publicado e acompanha novas publicações
   var LJS = '(function(){var L=__LIVE__;window.BF_INFO=L.info||[];window.BF_L=L;'
@@ -293,7 +293,8 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
         var L = PRODUTOS.filter(function (p) { return p.pg == k + 1; }), quer = [];
         L.forEach(function (p, i) { var o = (Lv.orig || {})[p.id] || {}; if (!p.esg && hs[i] && (p.nome !== o.nome || (p.preco > 0 && (p.preco !== o.preco || (p.un || "") !== (o.un || ""))))) quer.push([p, hs[i], o]); });
         if (!quer.length) return;
-        pagina(k).then(function (P) { quer.forEach(function (q) { var p = q[0]; if (!(p.id in MED)) { try { MED[p.id] = analisa(P, p, pg); } catch (e) { MED[p.id] = null; } } if (MED[p.id]) poe(q[1], p, MED[p.id], q[2]); }); }).catch(function () { });
+        var fonte = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("900 20px Montserrat"), document.fonts.load("800 20px Montserrat")]).catch(function () { }) : Promise.resolve();
+        Promise.all([pagina(k), fonte]).then(function (r) { var P = r[0]; quer.forEach(function (q) { var p = q[0]; if (!(p.id in MED)) { try { MED[p.id] = analisa(P, p, pg); } catch (e) { MED[p.id] = null; } } if (MED[p.id]) poe(q[1], p, MED[p.id], q[2]); }); }).catch(function () { });
       });
     };
   }
