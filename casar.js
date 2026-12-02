@@ -91,5 +91,17 @@
       return { i, ri, novo, st: "alt", sel: true, aviso: [conta, cand.length > 1 ? `${cand.length} variações na planilha, todas com o mesmo preço` : ""].filter(Boolean).join(" · "), memo, cand };
     });
   }
-  window.BFCasar = { casar, palavras, limpo, fator, mostra };
+  /* sugestões para um "Não achado": as linhas mais parecidas (só para você escolher; nunca aplica sozinho) */
+  function sugerir(nome, linhas, n) {
+    const P = palavras(limpo(nome)); if (!P.txt.length) return [];
+    return linhas.map((l, j) => {
+      const L = palavras(l.nome); L.alt.forEach(g => L.txt.push(...g));
+      const usado = new Set(); let hit = 0;
+      P.txt.forEach(w => { const k = L.txt.findIndex((x, i) => !usado.has(i) && (x == w || bate(w, x) || (w.length >= 4 && x.length >= 4 && lev1(w.slice(0, 8), x.slice(0, 8))))); if (k >= 0) { usado.add(k); hit++; } });
+      const med = P.med.filter(m => L.med.includes(m)).length, medRuim = P.med.length && L.med.length && !med;
+      const s = hit / Math.max(P.txt.length, 1) + med * .25 - (medRuim ? .15 : 0);
+      return { j, s, hit };
+    }).filter(o => o.hit >= Math.min(2, P.txt.length) && o.s >= .5).sort((a, b) => b.s - a.s).slice(0, n || 3).map(o => o.j);
+  }
+  window.BFCasar = { casar, palavras, limpo, fator, mostra, sugerir };
 })();
