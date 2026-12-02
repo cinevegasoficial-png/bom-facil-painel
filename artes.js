@@ -353,22 +353,25 @@
     parent.postMessage({ bfpronto: 1 }, "*");
   }
   /* abre o HTML isolado e conversa com o motor */
-  function comHtml(html, fn) {
+  /* sessão do motor: o iframe fica aberto enquanto for usado (a prévia ao vivo reaproveita) */
+  function abrirMotor(html) {
     return new Promise((ok, no) => {
       const f = document.createElement("iframe"); f.setAttribute("aria-hidden", "true");
       f.style.cssText = "position:fixed;left:-20000px;top:0;width:2400px;height:3000px;border:0;opacity:0;pointer-events:none";
       const motor = "<script>(" + MOTOR.toString() + ")();<\/script>";
       const doc = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, () => motor + "</body>") : html + motor;
-      let n = 0; const esp = {};
-      const fala = (msg) => new Promise((ok2, no2) => { const id = ++n; esp[id] = { ok2, no2 }; f.contentWindow.postMessage(Object.assign({ id }, msg), "*"); setTimeout(() => { if (esp[id]) { delete esp[id]; no2({ message: "O HTML demorou demais para responder" }); } }, 60000); });
+      let n = 0, pronto = false; const esp = {};
+      const fala = (msg) => new Promise((ok2, no2) => { if (!f.isConnected) return no2({ message: "O HTML foi fechado" }); const id = ++n; esp[id] = { ok2, no2 }; f.contentWindow.postMessage(Object.assign({ id }, msg), "*"); setTimeout(() => { if (esp[id]) { delete esp[id]; no2({ message: "O HTML demorou demais para responder" }); } }, 60000); });
+      const fechar = () => { window.removeEventListener("message", ouve); f.remove(); Object.keys(esp).forEach(k => { esp[k].no2({ message: "O HTML foi fechado" }); delete esp[k]; }); };
       const ouve = ev => { if (ev.source !== f.contentWindow) return; const d = ev.data || {};
-        if (d.bfpronto) { Promise.resolve(fn(fala)).then(ok, no).finally(() => { window.removeEventListener("message", ouve); f.remove(); }); return; }
+        if (d.bfpronto) { if (!pronto) { pronto = true; ok({ fala, fechar }); } return; }
         if (d.bfr && esp[d.bfr]) { const e = esp[d.bfr]; delete esp[d.bfr]; d.erro ? e.no2({ message: d.erro }) : e.ok2(d); } };
       window.addEventListener("message", ouve);
-      setTimeout(() => { if (f.isConnected && !n) { window.removeEventListener("message", ouve); f.remove(); no({ message: "Não consegui abrir esse HTML" }); } }, 45000);
+      setTimeout(() => { if (!pronto) { fechar(); no({ message: "Não consegui abrir esse HTML" }); } }, 45000);
       f.srcdoc = doc; document.body.appendChild(f);
     });
   }
+  async function comHtml(html, fn) { const s = await abrirMotor(html); try { return await fn(s.fala); } finally { s.fechar(); } }
 
   /* ===== estado do editor ===== */
   let S = null;
