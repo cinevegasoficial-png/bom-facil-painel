@@ -666,8 +666,11 @@
       const up = await S.cfg.subir(new File([bl], f0.nome || `arte-${i + 1}.webp`, { type: "image/webp" }));
       novos[i] = { id: up.id, nome: f0.nome || `arte-${i + 1}.webp`, tipo: "image/webp", tam: bl.size };
     }
-    const arquivos = orig.map(f => { const i = S.ar.base.findIndex(b => b.id == f.id); return i >= 0 && novos[i] ? novos[i] : f; });
-    return { arquivos, ger: S.ar.base.map((b, i) => novos[i] ? novos[i].id : b.id), n: novos.filter(Boolean).length };
+    /* as artes para baixar seguem a ordem das artes do editor (com as cópias); outros arquivos (PDF…) continuam no fim */
+    const varias = S.ar.base.length > 1, imgs2 = S.ar.base.map((b, i) => { const f0 = orig.find(f => f.id == b.id) || { id: b.id, nome: `arte-${i + 1}.webp`, tipo: "image/webp" }, f = novos[i] || f0;
+      return varias ? { ...f, nome: String(i + 1).padStart(2, "0") + "-" + String(f.nome || "arte.webp").replace(/^\d{2}-/, "") } : f; });
+    const arquivos = imgs2.concat(orig.filter(f => !isImg(f)));
+    return { arquivos, ger: imgs2.map(f => f.id), n: novos.filter(Boolean).length };
   }
   async function gerar() {
     if (S.ar.html) {
