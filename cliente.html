@@ -1038,6 +1038,13 @@ const act = {
   prcfile() { if (bloq()) return; const i = $("#ppick"); i.value = ""; i.click(); },
   prcflt(b) { if (PRC) { PRC.f = b.t; draw(); } },
   prcesg() { if (PRC) { PRC.esg = !PRC.esg; draw(); } },
+  /* escolheu uma sugestão: liga o produto a essa linha da planilha (preço × [x12], se tiver) */
+  prcsug(b) {
+    if (!PRC || !PRC.res || bloq()) return; const r = PRC.res.find(x => x.i == +b.i), l = PRC.linhas_[+b.j], p = r && EVS.r.prod[r.i]; if (!r || !l || !p) return;
+    const k = BFCasar.fator(r.nome != null ? r.nome : p.nome), novo = Math.round(l.preco * k * 100) / 100;
+    r.fixo = r.fixo || r.st; Object.assign(r, { ri: +b.j, novo, st: "alt", sel: true, manual: 0, aviso: `Escolhido por você${k != 1 ? ` · R$ ${l.preco.toFixed(2).replace(".", ",")} × ${k}` : ""}` });
+    draw();
+  },
   prcapl() {
     if (!PRC || !PRC.res || bloq()) return; let n = 0, m = 0, k = 0;
     PRC.res.forEach(r => { const p = EVS.r.prod[r.i]; if (!p) return;
