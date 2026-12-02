@@ -607,6 +607,9 @@
       const arquivos = novos.concat((S.e.arquivos || []).filter(f => !isImg(f)));
       S.ar = { html: hid, base, txt: an.txt.map(t => ({ ...t, o: t.v })), orig: clone(arquivos), ger: [], gerado: 0, ok: true }; S.i = 0; S.sel = null; S.aba = "prod"; S.htmlTxt = { id: hid, t: html };
       ocupado("Salvando…", "", 1); await salvar({ arquivos });
+      fecharVivo(); S.prev = {};
+      /* cada produto com foto entra no banco do cliente (para ele montar os próximos encartes) */
+      try { await alimentarBanco(an.prods.filter(p => p.fsrc && p.nome)); } catch (x) { console.warn(x); }
       const n = base.reduce((a, b) => a + b.prods.length, 0);
       toast(`${an.modelos.length} arte${an.modelos.length > 1 ? "s" : ""} e ${n} produtos lidos do HTML ✓ Confira a lista e comece a alterar`);
     } catch (x) { toast(x.message || "Não consegui ler esse HTML"); }
