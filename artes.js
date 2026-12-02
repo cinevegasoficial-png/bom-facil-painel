@@ -945,7 +945,7 @@
   async function copiarLegenda(quieto) { try { await navigator.clipboard.writeText(S.sh.txt || ""); if (!quieto) toast("Legenda copiada ✓"); return true; } catch (x) { if (!quieto) toast("Não consegui copiar. Selecione o texto e copie"); return false; } }
   /* artes escolhidas, na ordem, em JPG (o Instagram não aceita WebP) */
   async function arquivosParaPostar() {
-    const A = arts(), L = S.sh.ordem.filter((i, k) => S.sh.inc[k]).map(i => A[i]).filter(Boolean), out = [], base0 = String(S.e.nome || "arte").replace(/[^\wÀ-ú -]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "arte";
+    const A = arts(), L = S.sh.ordem.filter((i, k) => S.sh.inc[k]).map(i => A[i]).filter(Boolean), out = [], base0 = String(S.e.nome || "arte").replace(/[^\wÀ-ú -]+/g, "").trim().replace(/[\s-]+/g, "-").toLowerCase() || "arte";
     for (let k = 0; k < L.length; k++) {
       ocupado("Preparando as artes…", `${k + 1} de ${L.length}`, k / L.length);
       const im = await carregaImg(S.cfg.furl(L[k].id)), c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0);
