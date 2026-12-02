@@ -201,9 +201,26 @@
       },
       item: () => it && janelaItem(it),
       isalva: async () => { if (!it) return; const nome = $("#bfbn").value.trim(); if (!nome) return toast("Escreva o nome"); try { await salvar({ add: [{ ...it, nome, emb: $("#bfbe").value.trim(), cat: $("#bfbc").value }] }, "Produto salvo ✓"); md(null); } catch (x) { } },
-      idel: async () => { if (!it || !confirma("di" + it.id, "Toque de novo para apagar do banco")) return; try { await salvar({ del: [it.id] }, "Apagado do banco"); md(null); } catch (x) { } },
-      ifoto: () => escolher("image/png,image/webp,image/jpeg", false, async ([f]) => { try { ocupado("Trocando a foto…"); const r = await prep(f), up = await B.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type })); it.foto = up.id; await salvar({ add: [it] }, r.fundo ? "Foto trocada ✓ Ela tem fundo: toque em Tirar fundo" : "Foto trocada ✓"); janelaItem(it); } catch (x) { toast(x.message || "Não consegui trocar"); } ocupado(null); }),
-      ifundo: async () => { if (!it) return; try { ocupado("Tirando o fundo…", "Preparando", 0); const bl = await (await fetch(B.cfg.furl(it.foto))).blob(); const sem = await tirarFundo(bl, (m, f) => ocupado("Tirando o fundo…", m, f)); const r = await prep(sem); const up = await B.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type })); it.foto = up.id; await salvar({ add: [it] }, "Fundo removido ✓"); janelaItem(it); } catch (x) { toast(x.message || "Não consegui tirar o fundo"); } ocupado(null); },
+      idel: async () => { if (!it || !confirma("di" + it.id, "Toque de novo para apagar do banco")) return; try { await salvar({ del: [it.id], apagar: [it.foto] }, "Apagado do banco"); md(null); } catch (x) { } },
+      ifoto: () => escolher("image/png,image/webp,image/jpeg", false, async ([f]) => { try { ocupado("Trocando a foto…"); let r = await prep(f); if (r.fundo) { const sem = await tirarFundo(f, (m, fr) => ocupado("Trocando a foto…", m, fr)); r = await prep(sem); }
+        const up = await B.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type })), velha = it.foto; it.foto = up.id; await salvar({ add: [it], apagar: [velha] }, "Foto trocada ✓"); janelaItem(it); } catch (x) { toast(x.message || "Não consegui trocar"); } ocupado(null); }),
+      ifundo: async () => { if (!it) return; try { ocupado("Tirando o fundo…", "Preparando", 0); const bl = await (await fetch(B.cfg.furl(it.foto))).blob(); const sem = await tirarFundo(bl, (m, f) => ocupado("Tirando o fundo…", m, f)); const r = await prep(sem); const up = await B.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type })), velha = it.foto; it.foto = up.id; await salvar({ add: [it], apagar: [velha] }, "Fundo removido ✓"); janelaItem(it); } catch (x) { toast(x.message || "Não consegui tirar o fundo"); } ocupado(null); },
+      /* fotos que já estavam no banco: acha as que ainda têm fundo e tira de todas */
+      todas: async () => {
+        const L = B.d.itens.filter(x => x.cat == B.cat); if (!L.length) return; let n = 0, add = [], apagar = [];
+        try {
+          for (let i = 0; i < L.length; i++) {
+            const x = L[i], tit = "Tirando o fundo das fotos…", sub = `${i + 1} de ${L.length}: ${x.nome}`; ocupado(tit, sub, i / L.length);
+            try { const bl = await (await fetch(B.cfg.furl(x.foto))).blob(); if (!(await temFundo(bl))) continue;
+              const sem = await tirarFundo(bl, (m, f) => ocupado(tit, `${sub} · ${m}`, (i + f * .9) / L.length)), r = await prep(sem), up = await B.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type }));
+              apagar.push(x.foto); add.push({ ...x, foto: up.id }); n++; } catch (e) { }
+            if (add.length >= 20) await salvar({ add: add.splice(0), apagar: apagar.splice(0) });
+          }
+          if (add.length) await salvar({ add, apagar });
+          toast(n ? `Fundo tirado de ${n} foto${n == 1 ? "" : "s"} ✓` : "Todas as fotos desta categoria já estão sem fundo ✓");
+        } catch (e) { }
+        ocupado(null);
+      },
     };
     if (A[k]) { ev.preventDefault(); A[k](); }
   }
