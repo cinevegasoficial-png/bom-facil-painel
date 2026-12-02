@@ -39,7 +39,7 @@
 .bfa-arts{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
 .bfa-arts button{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:12px;border:1px solid var(--l);background:var(--c);color:var(--t);font-weight:700;font-size:13px;cursor:pointer}
 .bfa-arts button.on{border-color:var(--y);background:linear-gradient(90deg,rgba(255,198,0,.08),transparent),var(--c)}
-.bfa-arts img{width:30px;height:38px;object-fit:cover;border-radius:6px}.bfa-arts em{font-style:normal;font-size:11px;color:var(--m)}
+.bfa-arts img{width:30px;height:38px;object-fit:cover;border-radius:6px}.bfa-arts .nv{border-style:dashed;color:var(--m)}.bfa-arts em{font-style:normal;font-size:11px;color:var(--m)}
 .bfa-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 /* computador: a arte acompanha a lista ao lado; celular: arte em cima (menor) e a lista rola normalmente embaixo */
 .bfa-pv{position:sticky;top:76px}
@@ -432,7 +432,7 @@
     if (e && S) { S.e = e; }
     return e;
   }
-  function salvarDepois() { S.sujo = true; clearTimeout(S.t); S.t = setTimeout(() => salvarJa(), 1500); const st = $("#bfast"); if (st) st.textContent = "Salvando…"; }
+  function salvarDepois() { S.ult = Date.now(); S.sujo = true; clearTimeout(S.t); S.t = setTimeout(() => salvarJa(), 1500); const st = $("#bfast"); if (st) st.textContent = "Salvando…"; }
   /* se a internet oscilar, a alteração não se perde: marca de novo como pendente e tenta outra vez */
   function salvarJa() { if (!S) return; const s = S; salvar().then(() => { const st = $("#bfast"); if (st && s === S) st.textContent = textoStatus(); }).catch(x => { if (s !== S) return; toast("Não salvou (" + (x.message || "sem conexão") + "). Tentando de novo…"); S.sujo = true; clearTimeout(S.t); S.t = setTimeout(salvarJa, 5000); }); }
   /* preço digitado com vírgula ou ponto: "117,5", "1.162,80", "117.50" */
@@ -473,14 +473,16 @@
       if (!conf && S.aba == "prc") corpo += telaPlanilha();
       else corpo += telaArte(conf);
       pe = conf ? `<div class="bfa-ft"><div><small>${todos().length} produtos lidos em ${S.ar.base.length} arte${S.ar.base.length == 1 ? "" : "s"}</small><span class="bfa-sp"></span><button class="b g" data-b="reler"${ro ? " disabled" : ""}>${IC.scan}Ler de novo</button><button class="b" data-b="confirmar"${ro ? " disabled" : ""}>${IC.chk}Confirmar leitura</button></div></div>`
-        : S.aba == "prc" ? "" : `<div class="bfa-ft"><div><small id="bfast">${textoStatus()}</small><span class="bfa-sp"></span>${S.ar.ger && S.ar.ger.some(Boolean) ? `<button class="b g" data-b="original"${ro ? " disabled" : ""}>${IC.undo}Voltar às originais</button>` : ""}${S.ar.html && S.cfg.quem == "adm" ? `<button class="b g" data-b="html"${ro ? " disabled" : ""}>${IC.up}Novo HTML</button>` : ""}<button class="b" data-b="gerar"${ro ? " disabled" : ""}>${IC.spark}Gerar artes</button></div></div>`;
+        : S.aba == "prc" ? "" : `<div class="bfa-ft"><div><small id="bfast">${textoStatus()}</small><span class="bfa-sp"></span>${S.ar.ger && S.ar.ger.some(Boolean) ? `<button class="b g" data-b="original"${ro ? " disabled" : ""}>${IC.undo}Voltar às originais</button>` : ""}${S.ar.html && S.cfg.quem == "adm" ? `<button class="b g" data-b="html"${ro ? " disabled" : ""}>${IC.up}Novo HTML</button>` : ""}<button class="b" data-b="gerar"${ro ? " disabled" : ""}>${IC.spark}Gerar artes</button>${S.ar.html && S.ar.ok ? `<button class="b" data-b="postar"${ro ? " disabled" : ""}>${IC.up}Postar ou baixar</button>` : ""}</div></div>`;
     }
     const y = d.scrollTop; d.innerHTML = head + `<div class="bfa-w">${corpo}</div>` + pe; d.scrollTop = y;
     ligarDesenho();
   }
   function telaArte(conf) {
     const b = base(), a = arts(), ro = !!S.cfg.bloq;
-    const seletor = S.ar.base.length > 1 ? `<div class="bfa-arts">${S.ar.base.map((x, i) => { const n = x.prods.filter(mudou).length; return `<button class="${i == S.i ? "on" : ""}" data-b="arte" data-v="${i}"><img src="${S.cfg.furl(x.id)}" alt="">Arte ${i + 1}<em>${x.prods.length} prod.${n && !conf ? ` · ${n} alt.` : ""}</em></button>`; }).join("")}</div>` : "";
+    const dup = !conf && S.ar.html && S.ar.ok;
+    const seletor = S.ar.base.length > 1 || dup ? `<div class="bfa-arts">${S.ar.base.map((x, i) => { const n = x.prods.filter(mudou).length; return `<button class="${i == S.i ? "on" : ""}" data-b="arte" data-v="${i}"><img src="${srcDe(x)}" alt="">Arte ${i + 1}<em>${x.k ? "cópia" : x.prods.length + " prod."}${n && !conf ? ` · ${n} alt.` : ""}</em></button>`; }).join("")}${dup && S.ar.base.length < 10 ? `<button class="nv" data-b="duplica"${ro ? " disabled" : ""}>${IC.pen}Duplicar esta arte</button>` : ""}</div>`
+      + (dup && S.ar.base.length > 1 ? `<div class="bfa-row" style="margin:-6px 0 12px;gap:6px"><small style="color:var(--m)">Arte ${S.i + 1} de ${S.ar.base.length} · é a ordem de baixar e de postar</small><span class="bfa-sp"></span><button class="b g sm" data-b="move" data-v="-1"${S.i == 0 || ro ? " disabled" : ""}>${IC.back}Antes</button><button class="b g sm" data-b="move" data-v="1"${S.i >= S.ar.base.length - 1 || ro ? " disabled" : ""}>Depois<span style="display:inline-flex;transform:scaleX(-1)">${IC.back}</span></button>${b.k ? `<button class="b g sm" data-b="apagacopia"${ro ? " disabled" : ""}>${IC.del}Apagar cópia</button>` : ""}</div>` : "") : "";
     const src = srcDe(b);
     const caixas = b.prods.map((p, k) => `<button class="bfa-bx${S.sel == p.id ? " on" : ""}${p.esg ? " esg" : ""}${!conf && mudou(p) ? " mud" : ""}" data-b="sel" data-v="${esc(p.id)}" style="left:${p.x / b.w * 100}%;top:${p.y / b.h * 100}%;width:${p.w / b.w * 100}%;height:${p.h / b.h * 100}%" aria-label="${esc(p.nome || "Produto " + (k + 1))}"><i>${k + 1}</i></button>`).join("");
     const th = p => { const k = 62 / (p.w || 1); return `<span class="bfa-th" data-bi="${S.i}" data-b="sel" data-v="${esc(p.id)}" style="height:${Math.round(p.h * k)}px;background-image:url(${src});background-size:${Math.round(b.w * k)}px auto;background-position:-${Math.round(p.x * k)}px -${Math.round(p.y * k)}px"></span>`; };
@@ -676,9 +678,9 @@
     if (S.ar.html) {
       if (S.sujo) await salvar();
       try { const r = await gerarHtml(); S.ar.ger = r.ger; S.ar.gerado = Date.now(); ocupado("Salvando…", "", 1); await salvar({ arquivos: r.arquivos });
-        toast(r.n ? `${r.n} arte${r.n > 1 ? "s" : ""} gerada${r.n > 1 ? "s" : ""} ✓ Já estão prontas para baixar` : "Nenhuma alteração: as artes continuam as originais"); }
-      catch (x) { toast(x.message || "Não consegui gerar as artes"); }
-      ocupado(null); desenha(); return;
+        toast(r.n ? `${r.n} arte${r.n > 1 ? "s" : ""} gerada${r.n > 1 ? "s" : ""} ✓ Já estão prontas para baixar` : S.ar.base.length > 1 ? "Artes prontas para baixar ✓" : "Nenhuma alteração: as artes continuam as originais"); return true; }
+      catch (x) { toast(x.message || "Não consegui gerar as artes"); return false; }
+      finally { ocupado(null); desenha(); }
     }
     if (S.sujo) await salvar();
     const at = S.e.arquivos || [], orig = S.ar.orig && S.ar.orig.length ? S.ar.orig : at, novos = [], ger = [];
@@ -742,7 +744,7 @@
       if (!s.vivo) s.vivo = textoHtml().then(abrirMotor);
       const mot = await s.vivo, r = await mot.fala({ bf: "render", m: b.m, mods: await modsDe(b) }), c = await comEsgotado(b, r.url);
       const url = await new Promise(ok => c.toBlob(bl => ok(URL.createObjectURL(bl)), "image/jpeg", .9));
-      if (s.prev[b.id]) URL.revokeObjectURL(s.prev[b.id]); s.prev[b.id] = url;
+      if (s.prev[bk(b)]) URL.revokeObjectURL(s.prev[bk(b)]); s.prev[bk(b)] = url;
       if (s === S) { const cv = $("#bfacv"); if (cv && S.i == bi) cv.style.backgroundImage = `url(${url})`; document.querySelectorAll(`.bfa-th[data-bi="${bi}"]`).forEach(e => e.style.backgroundImage = `url(${url})`); sheetPrevia(t0); }
     } catch (x) { console.warn(x); if (s.vivo) { fecharVivoDe(s); } }
     s.rend = false; if (s === S) marcaPrevia(false);
@@ -750,7 +752,8 @@
   }
   function fecharVivoDe(s) { const v = s.vivo; s.vivo = null; if (v) v.then(m => m.fechar()).catch(() => { }); }
   function marcaPrevia(on) { const e = $("#bfapvb"); if (e) e.hidden = !on; const j = $("#bfshpv"); if (j) j.classList.toggle("ld", on); }
-  const srcDe = b => (S.prev && S.prev[b.id]) || S.cfg.furl(b.id);
+  const bk = b => b.k || b.id;
+  const srcDe = b => (S.prev && S.prev[bk(b)]) || S.cfg.furl(b.id);
 
   /* ===== janela do produto (trocar, foto, ajustar, esgotado) ===== */
   const ICS = {
@@ -881,7 +884,7 @@
       html: () => { if (!ro && S.cfg.quem == "adm") escolher(".html,.htm,text/html", f => importarHtml(f)); },
       htmlarq: () => { if (!ro && S.cfg.quem == "adm") importarHtml(v); },
       reler: () => { if (!ro && confirma("reler", "Toque de novo para ler todas as artes do zero (as correções desta conferência se perdem)")) lerTudo(); },
-      arte: () => { S.i = +v; S.sel = null; S.dw = false; desenha(); const b = base(); if (S.ar.html && !S.prev[b.id] && (b.prods.some(mudou) || (S.ar.txt || []).some(t => t.m == b.m && txtMudou(t)))) prever(); },
+      arte: () => { S.i = +v; S.sel = null; S.dw = false; desenha(); const b = base(); if (S.ar.html && !S.prev[bk(b)] && (b.prods.some(mudou) || (S.ar.txt || []).some(t => t.m == b.m && txtMudou(t)))) prever(); },
       aba: () => { S.aba = v; desenha(); },
       sel: () => { if (S.dw) return; const p = achar(v); if (S.ar.ok && temFoto(p) && situacao() == "prod") { S.sel = v; return abreSheet(v); } S.sel = v; desenha(); const it = document.getElementById("bfai-" + v); if (it) it.scrollIntoView({ behavior: "smooth", block: "center" }); },
       edita: () => abreSheet(v),
@@ -890,7 +893,23 @@
       shbanco: () => { S.sh.modo = "banco"; S.sh.n = 60; desenhaSheet(); carregaBanco().then(() => S && S.sh && desenhaSheet()); },
       shcat: () => { S.sh.cat = v; S.sh.n = 60; desenhaSheet(); },
       shmais: () => { S.sh.n = (S.sh.n || 60) + 120; desenhaSheet(); },
-      shusa: () => { const p = achar(S.sh.id), it = S.banco && S.banco.itens.find(x => x.id == v); if (p && it && !ro) usarDoBanco(p, it); },
+      shusa: () => { const p = achar(S.sh.id), it = S.banco && S.banco.itens.find(x => x.id == v); if (!p || !it || ro) return;
+        if (S.sh.multi) { const L = S.sh.sel = S.sh.sel || [], i = L.indexOf(v); if (i >= 0) L.splice(i, 1); else if (L.length < 4) L.push(v); else toast("Até 4 produtos no mesmo espaço"); desenhaSheet(); return; }
+        usarDoBanco(p, it); },
+      shmulti: () => { S.sh.multi = !S.sh.multi; S.sh.sel = []; desenhaSheet(); },
+      shjunta: () => { const p = achar(S.sh.id), L = (S.sh.sel || []).map(id => S.banco.itens.find(x => x.id == id)).filter(Boolean); if (p && L.length && !ro) juntarFotos(p, L); },
+      duplica: () => { if (ro || !S.ar.html) return; if (S.ar.base.length >= 10) return toast("No máximo 10 artes por encarte");
+        const b = base(), k = "d" + Date.now().toString(36), nb = clone(b); nb.k = k; nb.prods.forEach(p => { p.id = String(p.id).split("~")[0] + "~" + k; });
+        S.ar.base.splice(S.i + 1, 0, nb); S.i++; S.sel = null; salvarDepois(); desenha(); window.scrollTo(0, 0); prever(); toast(`Arte ${S.i + 1} criada (cópia da ${S.i}) ✓ Agora é só trocar os produtos`); },
+      move: () => { const j = S.i + (+v); if (ro || j < 0 || j >= S.ar.base.length) return; const L = S.ar.base; [L[S.i], L[j]] = [L[j], L[S.i]]; S.i = j; salvarDepois(); desenha(); },
+      apagacopia: () => { const b = base(); if (ro || !b.k) return; if (!confirma("ac" + b.k, "Toque de novo para apagar esta cópia")) return; if (S.prev[bk(b)]) URL.revokeObjectURL(S.prev[bk(b)]); delete S.prev[bk(b)]; S.ar.base.splice(S.i, 1); S.i = Math.max(0, S.i - 1); salvarDepois(); desenha(); toast("Cópia apagada"); },
+      postar: () => { if (!ro) abrePostar(); },
+      poslg: () => { S.sh.lg = +v; S.sh.txt = legendas()[S.sh.lg]; desenhaSheet(); },
+      poson: () => { const i = +v, L = S.sh.inc; L[i] = !L[i]; desenhaSheet(); },
+      posmv: () => { const [i, d] = v.split(",").map(Number), O = S.sh.ordem, j = i + d; if (j < 0 || j >= O.length) return; [O[i], O[j]] = [O[j], O[i]]; [S.sh.inc[i], S.sh.inc[j]] = [S.sh.inc[j], S.sh.inc[i]]; desenhaSheet(); },
+      poscopia: () => copiarLegenda(),
+      poszip: () => baixarTodas(),
+      posshare: () => compartilhar(),
       shfoto: () => { const p = achar(S.sh.id); if (p && !ro) escolher("image/*", f => fotoDoAparelho(p, f)); },
       shajuste: () => { const p = achar(S.sh.id); if (p && p.foto && !ro) { S.sh.modo = "ajuste"; desenhaSheet(); } },
       shcentro: () => { const p = achar(S.sh.id); if (p && p.foto) { p.foto.z = 1; p.foto.dx = 0; p.foto.dy = 0; S.sh.mexeu = Date.now(); salvarDepois(); desenhaSheet(); $("#bfaj") && $("#bfaj").classList.add("mx"); prever(); } },
