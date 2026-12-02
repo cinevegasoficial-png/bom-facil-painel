@@ -32,6 +32,10 @@ const ICON = {
   back: _i('<path d="M15 18l-6-6 6-6"/>'),
   sun: _i('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
   moon: _i('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
+  clock: _i('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  history: _i('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'),
+  shield: _i('<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+  download: _i('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'),
   refresh: _i('<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>'),
 };
 const ico = f => isImg(f) ? ICON.image : /sheet|excel|csv/.test(f.tipo) || /\.(xlsx?|csv|ods)$/i.test(f.nome) ? ICON.sheet : /pdf/.test(f.tipo) ? ICON.pdf : /html/.test(f.tipo) || /\.html?$/i.test(f.nome) ? ICON.globe : ICON.clip;
