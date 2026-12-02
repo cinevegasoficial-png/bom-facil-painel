@@ -664,7 +664,7 @@ function prcSugs(r, p) {
 /* nome corrigido na lista: procura de novo na planilha só esse produto */
 function prcRefaz(r) {
   const p = EVS.r.prod[r.i]; if (!p || !PRC || !PRC.linhas_) return;
-  const n = casarPrecos([{ nome: r.nome != null ? r.nome : p.nome, preco: p.preco }], PRC.linhas_)[0];
+  const n = casarPrecos([{ nome: r.nome != null ? r.nome : p.nome, preco: p.preco, emb: p.emb }], PRC.linhas_)[0];
   r.fixo = r.fixo || r.st; Object.assign(r, { ri: n.ri, novo: n.novo, st: n.st, sel: n.sel, aviso: n.aviso, cand: n.cand });
 }
 function casarPrecos(prods, linhas) {
