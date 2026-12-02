@@ -60,8 +60,8 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
     + '.lv-img{left:4cqw;width:92cqw;background:#fff center/contain no-repeat;border-radius:2cqw}'
     + '.lv-tt{left:4cqw;width:92cqw;bottom:27cqw;height:15cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Montserrat,Archivo,system-ui,sans-serif;padding:0 3cqw;overflow:hidden}'
     + '.lv-tt b{font-weight:900;font-size:5cqw;line-height:1.1;text-transform:uppercase}.lv-tt small{font-weight:700;font-size:3.8cqw;margin-top:.8cqw;opacity:.8}'
-    + '.lv-ajp{display:flex;align-items:center;justify-content:center;gap:.16em;font-family:Montserrat,Archivo,system-ui,sans-serif;font-weight:900;line-height:1;white-space:nowrap;overflow:hidden;letter-spacing:-.01em}.lv-ajp i{font-style:normal;font-size:.66em}.lv-ajp u{text-decoration:none;font-size:.6em}'
-    + '.lv-ajt{display:flex;align-items:center;justify-content:center;text-align:center;font-family:Montserrat,Archivo,system-ui,sans-serif;line-height:1.12;text-transform:uppercase;overflow:hidden}.lv-ajt b{font-weight:800}</style>';
+    + '.lv-ajp{display:flex;align-items:center;justify-content:center;gap:.16em;font-family:Montserrat,Archivo,system-ui,sans-serif;font-weight:900;line-height:1;white-space:nowrap;overflow:hidden;letter-spacing:-.01em}.lv-ajp span{all:unset;display:inline-block;font:inherit;color:inherit;opacity:1;line-height:1}.lv-ajp .lv-r{font-size:.74em;margin-right:.14em}.lv-ajp .lv-u{font-size:.6em;margin-left:.16em}'
+    + '.lv-ajt{display:flex;align-items:center;justify-content:center;text-align:center;font-family:Montserrat,Archivo,system-ui,sans-serif;line-height:1.12;text-transform:uppercase;overflow:hidden}.lv-ajt b{all:unset;display:block;font:inherit;font-weight:800;color:inherit;opacity:1;text-transform:uppercase}</style>';
 
   // roda dentro do encarte: aplica o que foi publicado e acompanha novas publicações
   var LJS = '(function(){var L=__LIVE__;window.BF_INFO=L.info||[];window.BF_L=L;'
@@ -263,7 +263,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
         for (y = ty0; y <= ty1; y++) { var k2 = 0; for (x = b0; x <= b1; x++) { var c3 = px(x, y); if (dist(c3, cf) > 160) { k2++; if (k2 < 400) tx.push(c3); tL = Math.min(tL, x); tR = Math.max(tR, x); } } linhas.push(k2 > 0); }
         var gr = [], g0 = -1; for (y = 0; y <= linhas.length; y++) { var o2 = y < linhas.length && linhas[y]; if (o2 && g0 < 0) g0 = y; if (!o2 && g0 >= 0) { if (y - g0 >= 3) gr.push(y - g0); g0 = -1; } }
         var alt = gr.length ? gr.slice().sort(function (a, b) { return a - b; })[Math.floor(gr.length / 2)] : (ty1 - ty0) * .3;
-        R = { y0: ty0, y1: ty1, cf: cf, tc: media(tx) || (lum(cf) > 150 ? [20, 20, 20] : [255, 255, 255]), fs: alt / .72, nl: gr.length };
+        R = { y0: ty0, y1: ty1, cf: cf, tc: media(tx) || (lum(cf) > 150 ? [20, 20, 20] : [255, 255, 255]), fs: alt / .86, nl: gr.length };
       }
       return { W: W, H: H, pb: [L0, pb[0], R0, pb[1]], cb: cb, ct: ct, t: R };
     }
@@ -276,8 +276,8 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
         /* cobre a faixa inteira do preço (mesmo tamanho e cantos arredondados), para nada do preço antigo aparecer */
         var b = M.pb, bw = b[2] - b[0] + 1, bh = b[3] - b[1] + 1;
         h.querySelectorAll(".lv-pt,.lv-pa").forEach(function (n) { n.remove(); });
-        var el = mk("lv lv-aj lv-ajp", "left:" + pc(b[0], M.W) + ";top:" + pc(b[1], M.H) + ";width:" + pc(bw, M.W) + ";height:" + pc(bh, M.H) + ";border-radius:" + cq(bh * .3) + ";padding:0 " + cq(bh * .25) + ";background:" + hex(M.cb) + ";color:" + hex(M.ct) + ";font-size:" + cq(bh * .56),
-          "<i>R$:</i><b></b><u></u>");
+        var el = mk("lv lv-aj lv-ajp", "left:" + pc(b[0], M.W) + ";top:" + pc(b[1], M.H) + ";width:" + pc(bw, M.W) + ";height:" + pc(bh, M.H) + ";border-radius:" + cq(bh * .3) + ";padding:0 " + cq(bh * .25) + ";background:" + hex(M.cb) + ";color:" + hex(M.ct) + ";font-size:" + cq(bh * .64),
+          "<span class=lv-r>R$:</span><span class=lv-n></span><span class=lv-u></span>");
         el.children[1].textContent = (+p.preco).toFixed(2).replace(".", ","); el.children[2].textContent = p.un || ""; h.appendChild(el); cabe(el);
       }
       if (nomeMud && M.t) {
