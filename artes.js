@@ -147,7 +147,9 @@
   const claro = c => { if (!/^#[0-9a-f]{6}$/i.test(c || "")) return true; const n = parseInt(c.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 150; };
   const FONTE = 'Montserrat, "Arial Black", Arial, sans-serif';
   function rrect(g, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-  const mudouNome = p => (p.nome || "") !== ((p.o && p.o.nome) || "");
+  /* [x12] é só para o cálculo da planilha: some do nome mostrado na arte (os parênteses aparecem) */
+  const mostra = s => String(s || "").replace(/\s*\[[^\]]*\]/g, "").replace(/\s+/g, " ").trim();
+  const mudouNome = p => mostra(p.nome) !== mostra(p.o && p.o.nome);
   const mudouPreco = p => Math.abs((+p.preco || 0) - (+(p.o && p.o.preco) || 0)) > .004 || (p.un || "") !== ((p.o && p.o.un) || "");
   const mudouEmb = p => (p.emb || "") !== ((p.o && p.o.emb) || "");
   const mudou = p => mudouNome(p) || mudouPreco(p) || p.esg || (!!(p.ref && p.ref.q) && mudouEmb(p));
