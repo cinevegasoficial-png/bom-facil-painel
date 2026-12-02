@@ -323,8 +323,17 @@ const LG = montarLoginCliente();
 async function iniciar(t) {
   TK = t;
   try { await carregar(); } catch (x) { if (x.status == 401) return; toast(x.message); return; }
-  LG.esconder(); $("#hdr").hidden = false; app.hidden = false; draw(); chatSync(true);
+  LG.esconder(); $("#hdr").hidden = false; app.hidden = false; draw(); chatSync(true); uso();
 }
+/* tempo de uso: conta os minutos com a tela aberta e avisa o servidor a cada 5 min (o adm vê quem está online, as horas do dia e a cidade) */
+const USO = { min: 0 };
+function uso() {
+  if (!TK) return; const min = USO.min; USO.min = 0;
+  fetch(CAPI + "/cliente/ping", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: "Bearer " + TK }, body: JSON.stringify({ min, disp: matchMedia("(pointer:coarse)").matches ? "celular" : "computador" }) }).catch(() => { });
+}
+setInterval(() => { if (TK && !document.hidden) USO.min++; }, 60000);
+setInterval(() => { if (TK && !document.hidden) uso(); }, 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (!TK) return; if (document.hidden) uso(); else { USO.min = USO.min || 0; uso(); } });
 function sair(expirou) { const t = TK; TK = null; SES.set(null); if (t && !expirou) fetch(CAPI + "/logout", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: "{}" }).catch(() => { }); D = null; $("#hdr").hidden = true; app.hidden = true; fecharPop(); fechar(); LG.mostrar(); if (expirou) LG.erro("Sua sessão expirou. Entre de novo."); }
 async function carregar() { D = await call("/cliente/me", {}); }
 function tema(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem("bf_tema", t); } catch (e) { } const m = document.querySelector("meta[name=theme-color]"); if (m) m.content = t == "light" ? "#f4f4f6" : "#121214"; }

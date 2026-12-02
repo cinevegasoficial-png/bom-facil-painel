@@ -285,7 +285,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
       }
       if (nomeMud && M.t) {
         var t = M.t; h.querySelectorAll(".lv-tt,.lv-ta").forEach(function (n) { n.remove(); });
-        var et = mk("lv lv-aj lv-ajt", "left:" + pc(M.W * .04, M.W) + ";top:" + pc(t.y0, M.H) + ";width:" + pc(M.W * .92, M.W) + ";height:" + pc(t.y1 - t.y0, M.H) + ";background:" + hex(t.cf) + ";color:" + hex(t.tc) + ";font-size:" + cq(Math.min(t.fs, (t.y1 - t.y0) * .45)), "<b></b>");
+        var et = mk("lv lv-aj lv-ajt", "left:" + pc(M.W * .04, M.W) + ";top:" + pc(t.y0, M.H) + ";width:" + pc(M.W * .92, M.W) + ";height:" + pc(t.y1 - t.y0, M.H) + ";background:" + hex(t.cf) + ";color:" + hex(t.tc) + ";font-size:" + cq(Math.min(t.fs, M.ref ? M.ref * M.W * 1.06 : 1e9, (t.y1 - t.y0) * .45)), "<b></b>");
         et.firstChild.textContent = p.nome || ""; h.appendChild(et); cabe(et);
       }
     }
@@ -297,7 +297,11 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
         L.forEach(function (p, i) { var o = (Lv.orig || {})[p.id] || {}; if (!p.esg && hs[i] && (p.nome !== o.nome || (p.preco > 0 && (p.preco !== o.preco || (p.un || "") !== (o.un || ""))))) quer.push([p, hs[i], o]); });
         if (!quer.length) return;
         var fonte = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("900 20px Montserrat"), document.fonts.load("800 20px Montserrat")]).catch(function () { }) : Promise.resolve();
-        Promise.all([pagina(k), fonte]).then(function (r) { var P = r[0]; quer.forEach(function (q) { var p = q[0]; if (!(p.id in MED)) { try { MED[p.id] = analisa(P, p, pg); } catch (e) { MED[p.id] = null; } } if (MED[p.id]) poe(q[1], p, MED[p.id], q[2]); }); }).catch(function () { });
+        Promise.all([pagina(k), fonte]).then(function (r) { var P = r[0];
+          /* tamanho padrão do nome nesta página: mede todos os cartões e usa a mediana (um nome não fica maior que os vizinhos) */
+          L.forEach(function (p) { if (!(p.id in MED)) { try { MED[p.id] = analisa(P, p, pg); } catch (e) { MED[p.id] = null; } } });
+          var rz = L.map(function (p) { var M = MED[p.id]; return M && M.t && M.t.nl ? M.t.fs / M.W : 0; }).filter(Boolean).sort(function (a, b) { return a - b; }), ref = rz.length ? rz[Math.floor(rz.length / 2)] : 0;
+          quer.forEach(function (q) { var M = MED[q[0].id]; if (M) { M.ref = ref; poe(q[1], q[0], M, q[2]); } }); }).catch(function () { });
       });
     };
   }

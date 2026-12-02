@@ -204,6 +204,9 @@ async function bancoSalvar(env, body, db) {
 }
 const bancoDoCliente = (b, c) => { const ok = new Set(c.cats || []); return { cats: b.cats.filter(x => ok.has(x.id)), itens: b.itens.filter(x => ok.has(x.cat)) }; };
 
+/* dia no horário de Brasília (AAAA-MM-DD), com deslocamento em dias */
+const diaBR = (d = 0) => new Date(Date.now() - 3 * 36e5 + d * 864e5).toISOString().slice(0, 10);
+
 /* ---------- histórico das publicações do encarte virtual (últimas 10, guardado à parte em hist:<cliente>:<encarte>) ---------- */
 const histKey = (c, e) => "hist:" + c + ":" + e;
 const histGet = async (env, c, e) => { const L = await env.DB.get(histKey(c, e), "json"); return Array.isArray(L) ? L : []; };
@@ -332,6 +335,13 @@ export default {
       /* ===== área do cliente ===== */
       if (p.startsWith("/cliente/")) {
         if (sess.r !== "cli") return fail("forbidden", "Acesso negado", 403, h);
+        /* sinal de uso da área do cliente (a cada 5 min com a tela aberta): tempo de uso do dia e cidade aproximada (a Cloudflare informa pela conexão; o IP não é guardado) */
+        if (p === "/cliente/ping") {
+          const k = "uso:" + diaBR() + ":" + sess.id, { metadata: a } = await env.DB.getWithMetadata(k), cf = req.cf || {}, a0 = a || {};
+          const m = { min: Math.min(1440, (+a0.min || 0) + Math.max(0, Math.min(6, +body.min || 0))), ini: a0.ini || Date.now(), ult: Date.now(), nome: str(sess.nome, 50), cid: str(cf.city, 40) || a0.cid || "", uf: str(cf.regionCode, 4) || a0.uf || "", pais: str(cf.country, 3) || a0.pais || "", disp: str(body.disp, 12) || a0.disp || "" };
+          await env.DB.put(k, "", { metadata: m, expirationTtl: 90 * 864e2 });
+          return json({ ok: true }, 200, h);
+        }
         /* chat do cliente com a equipe (guardado à parte, em chat:<id>) */
         if (p === "/cliente/chat" || p === "/cliente/chat/enviar") {
           const ch = await chatGet(env, sess.id);
@@ -634,6 +644,16 @@ export default {
           } else return fail("not_found", "Rota inexistente", 404, h);
           await putDB(env, db);
           return out();
+        }
+        /* atividade dos clientes: últimos N dias (um registro por cliente por dia) */
+        if (p === "/admin/uso") {
+          const n = Math.min(31, Math.max(1, parseInt(body.dias) || 7)), dias = [];
+          for (let i = 0; i < n; i++) {
+            const dia = diaBR(-i), itens = []; let cur;
+            do { const r = await env.DB.list({ prefix: "uso:" + dia + ":", cursor: cur }); r.keys.forEach(k => itens.push({ id: k.name.split(":")[2], ...(k.metadata || {}) })); cur = r.list_complete ? null : r.cursor; } while (cur);
+            dias.push({ dia, itens });
+          }
+          return json({ agora: Date.now(), dias }, 200, h);
         }
         /* backups: lista, baixar agora, restaurar um dia */
         if (p === "/admin/backup/lista") { const r = await env.DB.list({ prefix: "backup:" }); return json({ dias: r.keys.map(k => ({ dia: k.name.slice(7), em: (k.metadata || {}).em || 0, clientes: (k.metadata || {}).clientes || 0 })).sort((a, b) => b.dia.localeCompare(a.dia)) }, 200, h); }
