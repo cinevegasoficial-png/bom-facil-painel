@@ -35,7 +35,16 @@
   async function tirarFundo(blob, prog) {
     if (!lib) { try { lib = await import(RMBG); } catch (x) { throw { message: "Não consegui carregar a ferramenta de tirar fundo. Verifique a internet" }; } }
     const f = lib.removeBackground || (lib.default && lib.default.removeBackground) || lib.default;
-    return await f(blob, { output: { format: "image/png" }, progress: (k, a, t) => { if (prog && t) prog(/fetch/.test(k) ? "Baixando a ferramenta (só na 1ª vez)…" : "Tirando o fundo…", a / t); } });
+    const out = await f(blob, { output: { format: "image/png" }, progress: (k, a, t) => { if (prog && t) prog(/fetch/.test(k) ? "Baixando a ferramenta (só na 1ª vez)…" : "Tirando o fundo…", a / t); } });
+    /* máscara firme: onde a ferramenta ficou em dúvida o produto saía meio transparente (desbotado); o que é produto fica sólido e a borda continua suave */
+    try {
+      const bm = await createImageBitmap(out), c = document.createElement("canvas"); c.width = bm.width; c.height = bm.height;
+      const g = c.getContext("2d"); g.drawImage(bm, 0, 0); if (bm.close) bm.close();
+      const id = g.getImageData(0, 0, c.width, c.height), d = id.data;
+      for (let i = 3; i < d.length; i += 4) { const a = d[i]; d[i] = a <= 50 ? 0 : a >= 160 ? 255 : Math.round((a - 50) / 110 * 255); }
+      g.putImageData(id, 0, 0);
+      return await new Promise(ok => c.toBlob(ok, "image/png"));
+    } catch (x) { return out; }
   }
   const nomeDoArquivo = n => String(n || "").replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim().toUpperCase();
   window.BFFoto = { prep, tirarFundo, nomeDoArquivo };

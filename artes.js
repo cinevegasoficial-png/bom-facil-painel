@@ -99,7 +99,7 @@
 .bfa-pede{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px 14px;border-radius:16px;border:1px dashed var(--l);background:none;color:var(--t);text-align:left;cursor:pointer}.bfa-pede svg{width:22px;height:22px;color:var(--y)}.bfa-pede b{display:block;font-size:14px}.bfa-pede small{color:var(--m);font-size:12px}
 .bfa-busca{position:relative;display:block;margin:0!important}.bfa-busca svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--m)}.bfa-busca .in{padding-left:38px}
 .bfa-bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px}.bfa-bg button{display:flex;flex-direction:column;border:1px solid var(--l);border-radius:14px;background:var(--c2);color:var(--t);padding:0;overflow:hidden;cursor:pointer;text-align:left;transition:border-color .15s,transform .15s}.bfa-bg button:hover{border-color:rgba(255,198,0,.6);transform:translateY(-2px)}.bfa-bg .ph{aspect-ratio:1;display:grid;place-items:center;padding:10px;background:#fff}.bfa-bg img{max-width:100%;max-height:100%;object-fit:contain}.bfa-bg b{font-size:11.5px;line-height:1.25;padding:7px 8px 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bfa-aj{position:relative;width:100%;max-height:52dvh;margin:0 auto;border-radius:16px;overflow:hidden;background-repeat:no-repeat;background-color:#fff;touch-action:none;cursor:grab;box-shadow:inset 0 0 0 2px rgba(255,198,0,.6)}.bfa-aj:active{cursor:grabbing}.bfa-aj img{position:absolute;max-width:none;opacity:0;pointer-events:none;user-select:none;z-index:2;transition:opacity .15s}.bfa-aj::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.6);opacity:0;z-index:1;transition:opacity .15s}.bfa-aj.mx img,.bfa-aj.mx::before{opacity:1}`;
+.bfa-aj{position:relative;width:100%;margin:0 auto;border-radius:16px;overflow:hidden;background-repeat:no-repeat;background-color:#fff;touch-action:none;cursor:grab;box-shadow:inset 0 0 0 2px rgba(255,198,0,.6)}.bfa-aj:active{cursor:grabbing}.bfa-aj img{position:absolute;max-width:none;opacity:0;pointer-events:none;user-select:none;z-index:2;transition:opacity .15s}.bfa-aj::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.6);opacity:0;z-index:1;transition:opacity .15s}.bfa-aj.mx img,.bfa-aj.mx::before{opacity:1}`;
   let cssOk = false;
   function estilos() {
     if (cssOk) return; cssOk = true;
@@ -614,7 +614,7 @@
         novos.push({ id: up.id, nome, tipo: "image/webp", tam: blob.size });
         const k = c.width / (M.w || c.width);
         const prods = an.prods.filter(p => p.m == i).map((p, j) => { const sc = a => a ? a.map(v => Math.round(v * k)) : null;
-          return { id: `h${i}-${j}`, x: Math.round(p.x * k), y: Math.round(p.y * k), w: Math.round(p.w * k), h: Math.round(p.h * k), ap: sc(p.ap), at: sc(p.at), nome: p.nome, emb: p.emb, preco: +p.preco || 0, un: p.un, esg: false, cb: "", ct: "", cf: "", foto: null, ref: Object.assign({}, p.ref, { fb: sc(p.ref.fb) }), o: { nome: p.nome, emb: p.emb, preco: +p.preco || 0, un: p.un, foto: null } }; });
+          return { id: `h${i}-${j}`, x: Math.round(p.x * k), y: Math.round(p.y * k), w: Math.round(p.w * k), h: Math.round(p.h * k), ap: sc(p.ap), at: sc(p.at), nome: p.nome, emb: p.emb, preco: +p.preco || 0, un: p.un, esg: false, cb: "", ct: "", cf: "", foto: null, ref: Object.assign({}, p.ref, { fb: sc(p.ref.fb), fw: Math.round((p.ref.fw || 0) * k), fh: Math.round((p.ref.fh || 0) * k) }), o: { nome: p.nome, emb: p.emb, preco: +p.preco || 0, un: p.un, foto: null } }; });
         base.push({ id: up.id, w: c.width, h: c.height, m: i, prods });
       }
       /* as artes para baixar passam a ser os modelos do HTML (outros arquivos, como PDF, continuam) */
@@ -796,7 +796,9 @@
       }
     } else if (modo == "ajuste") {
       const fb = (p.ref && p.ref.fb) || [p.x, p.y, p.w, p.h * .6], f = p.foto || { z: 1, dx: 0, dy: 0 };
-      h = cab("Ajustar foto", 1) + `<div class="bfa-aj" id="bfaj" style="aspect-ratio:${fb[2]}/${fb[3]};background-image:url(${srcDe(b)});background-size:${b.w / fb[2] * 100}% auto;background-position:${fb[0] / Math.max(1, b.w - fb[2]) * 100}% ${fb[1] / Math.max(1, b.h - fb[3]) * 100}%"><img id="bfaji" src="${S.cfg.furl(f.id)}" alt="" draggable="false"></div>
+      /* mostra o espaço inteiro da foto (inclusive o que fica por trás do preço) */
+      const R = [fb[0], fb[1], Math.max(fb[2], p.ref.fw || 0), Math.min(Math.max(fb[3], p.ref.fh || 0), fb[3] * 1.9)];
+      h = cab("Ajustar foto", 1) + `<div class="bfa-aj" id="bfaj" data-bw="${fb[2] / R[2]}" data-bh="${fb[3] / R[3]}" style="aspect-ratio:${R[2]}/${R[3]};width:min(100%,calc(50dvh * ${(R[2] / R[3]).toFixed(4)}));background-image:url(${srcDe(b)});background-size:${b.w / R[2] * 100}% auto;background-position:${R[0] / Math.max(1, b.w - R[2]) * 100}% ${R[1] / Math.max(1, b.h - R[3]) * 100}%"><img id="bfaji" src="${S.cfg.furl(f.id)}" alt="" draggable="false"></div>
         <div class="bfa-row" style="margin-top:12px;gap:12px"><small style="color:var(--m);font-weight:700">Tamanho</small><input type="range" id="bfajz" min="0.3" max="3" step="0.01" value="${f.z || 1}" style="flex:1;accent-color:#f58a00"></div>
         <div class="bfa-hint">Arraste a foto para posicionar. Use dois dedos (ou a barra) para mudar o tamanho. Ao soltar, aparece como fica de verdade, com o preço por cima.</div>
         <div class="bfa-row" style="margin-top:12px"><button class="b g sm" data-b="shcentro">Centralizar</button><span class="bfa-sp"></span><button class="b" data-b="shm">${IC.chk}Pronto</button></div>`;
@@ -817,14 +819,14 @@
   function ligarAjuste(p) {
     const st = $("#bfaj"), im = $("#bfaji"), zr = $("#bfajz"); if (!st || !im) return;
     const f = p.foto; const pts = new Map(); let ini = null;
-    const lay = () => { const W = st.clientWidth, H = st.clientHeight, iw = im.naturalWidth, ih = im.naturalHeight; if (!iw || !W) return; const k = Math.min(W / iw, H / ih) * f.z, w = iw * k, h = ih * k;
+    const lay = () => { const W = st.clientWidth * (+st.dataset.bw || 1), H = st.clientHeight * (+st.dataset.bh || 1), iw = im.naturalWidth, ih = im.naturalHeight; if (!iw || !W) return; const k = Math.min(W / iw, H / ih) * f.z, w = iw * k, h = ih * k;
       Object.assign(im.style, { width: w + "px", height: h + "px", left: (W - w) / 2 + f.dx * W + "px", top: (H - h) / 2 + f.dy * H + "px" }); };
     const mexe = () => { S.sh.mexeu = Date.now(); st.classList.add("mx"); lay(); salvarDepois(); prever(); };
     im.onload = lay; if (im.complete) lay();
     zr.oninput = () => { f.z = +zr.value; mexe(); };
     st.onpointerdown = ev => { ev.preventDefault(); st.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, [ev.clientX, ev.clientY]); S.sh.arr = true; ini = { f: { ...f }, pts: new Map(pts) }; };
     st.onpointermove = ev => {
-      if (!pts.has(ev.pointerId)) return; pts.set(ev.pointerId, [ev.clientX, ev.clientY]); const W = st.clientWidth, H = st.clientHeight;
+      if (!pts.has(ev.pointerId)) return; pts.set(ev.pointerId, [ev.clientX, ev.clientY]); const W = st.clientWidth * (+st.dataset.bw || 1), H = st.clientHeight * (+st.dataset.bh || 1);
       const A = [...pts.values()], A0 = [...ini.pts.values()];
       if (A.length >= 2 && A0.length >= 2) { const d = Math.hypot(A[0][0] - A[1][0], A[0][1] - A[1][1]), d0 = Math.hypot(A0[0][0] - A0[1][0], A0[0][1] - A0[1][1]) || 1; f.z = Math.max(.3, Math.min(3, ini.f.z * d / d0)); zr.value = f.z; }
       else { const a = A[0], a0 = A0[0]; f.dx = Math.max(-1.5, Math.min(1.5, ini.f.dx + (a[0] - a0[0]) / W)); f.dy = Math.max(-1.5, Math.min(1.5, ini.f.dy + (a[1] - a0[1]) / H)); }
