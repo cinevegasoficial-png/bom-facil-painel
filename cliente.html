@@ -1081,7 +1081,14 @@ document.addEventListener("dragover", e => { const t = e.target.closest && e.tar
 document.addEventListener("drop", e => { const t = e.target.closest && e.target.closest(".pgc[data-pos]"); if (!t || PGD == null || !PGM) return; e.preventDefault(); const de = PGD, para = +t.dataset.pos; PGD = null; if (de == para) return pgmDraw(); const o = PGM.ordem; o.splice(para, 0, o.splice(de, 1)[0]); pgmDraw(); });
 $("#gpick").onchange = ev => { const f = ev.target.files[0]; if (f) evTrocarPagina(f); };
 $("#ppick").onchange = ev => { const f = ev.target.files[0]; if (f) prcLer(f); };
-document.addEventListener("change", ev => { const t = ev.target; if (t.dataset && t.dataset.prc !== undefined && PRC && PRC.res) { const r = PRC.res.find(x => x.i == +t.dataset.prc); if (r) { r.sel = t.checked; const l = t.closest(".pri"); if (l) l.classList.toggle("on", t.checked); const n = PRC.res.filter(x => x.sel).length, b = $('[data-a="prcapl"]'); if (b) { b.textContent = `Aplicar ${n} preço${n == 1 ? "" : "s"}`; b.disabled = !(n || (PRC.esg && PRC.res.some(x => x.st == "nao"))); } } } });
+document.addEventListener("change", ev => { const t = ev.target; if (!t.dataset || !PRC || !PRC.res || bloq()) return;
+  const achar = k => PRC.res.find(x => x.i == +k);
+  if (t.dataset.prc !== undefined) { const r = achar(t.dataset.prc); if (r) { r.sel = t.checked; if (!t.checked) r.manual = 0; const l = t.closest(".pri"); if (l) l.classList.toggle("on", t.checked); const n = PRC.res.filter(prcConta).length, b = $('[data-a="prcapl"]'); if (b) { b.textContent = `Aplicar ${n} alteraç${n == 1 ? "ão" : "ões"}`; b.disabled = !(n || (PRC.esg && PRC.res.some(x => x.st == "nao"))); } } }
+  /* nome corrigido: procura de novo na planilha */
+  else if (t.dataset.pn !== undefined) { const r = achar(t.dataset.pn); if (r) { r.nome = t.value; r.manual = 0; prcRefaz(r); draw(); } }
+  /* preço digitado à mão */
+  else if (t.dataset.pp !== undefined) { const r = achar(t.dataset.pp); if (r) { const v = prcPreco(t.value); r.manual = v && Math.abs(v - r.novo) > .004 ? v : 0; if (v) r.sel = true; r.fixo = r.fixo || r.st; draw(); } }
+});
 document.addEventListener("dragover", e => { const z = e.target.closest && e.target.closest("#prcdz"); if (z) { e.preventDefault(); z.classList.add("on"); } });
 document.addEventListener("dragleave", e => { const z = e.target.closest && e.target.closest("#prcdz"); if (z) z.classList.remove("on"); });
 document.addEventListener("drop", e => { const z = e.target.closest && e.target.closest("#prcdz"); if (z) { e.preventDefault(); z.classList.remove("on"); const f = e.dataTransfer.files[0]; if (f) prcLer(f); } });
