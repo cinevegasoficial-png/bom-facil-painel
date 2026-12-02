@@ -93,7 +93,7 @@
   }
   /* sugestões para um "Não achado": as linhas mais parecidas (só para você escolher; nunca aplica sozinho) */
   function sugerir(nome, linhas, n) {
-    const P = palavras(limpo(nome)); if (!P.txt.length) return [];
+    const P = palavras(limpo(nome)); P.alt.forEach(g => P.txt.push(...g)); if (!P.txt.length) return [];
     return linhas.map((l, j) => {
       const L = palavras(l.nome); L.alt.forEach(g => L.txt.push(...g));
       const usado = new Set(); let hit = 0;
