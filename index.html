@@ -19,7 +19,7 @@
 <input type="file" id="fpick" multiple hidden>
 <input type="file" id="ipick" accept="image/*" hidden>
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
-<script src="comum.js"></script>
+<script src="comum.js?v=20261202a"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
 <script src="banco.js?v=20261202c" defer></script>
@@ -230,7 +230,7 @@ function evV(c, e) {
   <div class="card" style="margin-top:14px"><div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><h1>${esc(e.nome)}</h1><div class="row" style="gap:6px;margin-top:6px" id="evchip">${evChip({ ev: { ...ev, rascunho: EVS.r } })}</div></div>
    <label class="sw2" title="Liga ou desliga o encarte para o público"><input type="checkbox" data-a="evon"${ev.ativo ? " checked" : ""}${ev.html ? "" : " disabled"}><span></span><b>${ev.ativo ? "Ligado" : "Desligado"}</b></label></div>
    <div class="evlk"><span class="sb">${esc(linkEv(""))}</span><input class="in" id="evsl" value="${esc(ev.slug || slugify(c.nome))}" autocapitalize="none" spellcheck="false"><button class="b g sm" data-a="evslug">Salvar link</button>${ev.slug ? `<button class="b g sm" data-a="copy" data-t="${esc(linkEv(ev.slug))}">Copiar</button><a class="b g sm" href="${esc(linkEv(ev.slug))}" target="_blank" rel="noopener">Abrir</a>` : ""}</div>
-   <div class="row" style="margin-top:14px"><button class="b g sm" data-a="evhtml">${ICON.plus}${ev.html ? "Subir novo HTML" : "Subir HTML"}</button><span class="sp"></span><span class="sb" id="evst">${EVS.sujo ? "Salvando rascunho…" : pend ? "Rascunho salvo · ainda não publicado" : ev.pub ? "Tudo publicado" : ""}</span>${ev.pub && pend ? `<button class="b dg sm" data-a="evdesc">Descartar rascunho</button>` : ""}<button class="b" data-a="evpub"${ev.html ? "" : " disabled"}>Publicar</button></div></div>
+   <div class="row" style="margin-top:14px"><button class="b g sm" data-a="evhtml">${ICON.plus}${ev.html ? "Subir novo HTML" : "Subir HTML"}</button><span class="sp"></span><span class="sb" id="evst">${EVS.sujo ? "Salvando rascunho…" : pend ? "Rascunho salvo · ainda não publicado" : ev.pub ? "Tudo publicado" : ""}</span>${ev.pub && pend ? `<button class="b dg sm" data-a="evdesc">Descartar rascunho</button>` : ""}${ev.pub ? `<button class="b g sm" data-a="evhist">${ICON.history}Histórico</button>` : ""}<button class="b" data-a="evpub"${ev.html ? "" : " disabled"}>Publicar</button></div></div>
   ${ev.html ? `<div class="stb">${[["prod", `Produtos (${EVS.r.prod.length})`], ["info", `Informações${nI ? ` (${nI})` : ""}`]].map(([k, t]) => `<button class="${EVS.aba == k ? "on" : ""}" data-a="evaba" data-s="${k}">${t}</button>`).join("")}</div>` : ""}
   ${corpo}`;
 }
@@ -359,7 +359,7 @@ function planosV() {
 /* ===== ajustes ===== */
 function ajustesV() {
   const px = D.config.pix || {};
-  return `<h1>Ajustes</h1><div class="sb">Pix, bloqueio e avisos</div>
+  return `<h1>Ajustes</h1><div class="sb">Pix, bloqueio, avisos e cópias de segurança</div>
   <div class="grid g2" style="margin-top:16px"><div class="card"><h2>Sua chave Pix</h2><div class="sb" style="margin:4px 0 12px">Usada para gerar o código Pix das mensalidades.</div>
   <label class="fl">Tipo da chave<select id="pt">${[["cpf", "CPF"], ["cnpj", "CNPJ"], ["telefone", "Telefone"], ["email", "E-mail"], ["aleatoria", "Chave aleatória"]].map(([v, t]) => `<option value="${v}"${px.tipo == v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
   <label class="fl">Chave<input class="in" id="pk" value="${esc(px.chave)}" placeholder="Sua chave Pix"></label>
@@ -367,6 +367,7 @@ function ajustesV() {
   <label class="fl">Dias de atraso para bloquear<input class="in" id="pd" type="number" min="1" max="90" inputmode="numeric" value="${D.config.diasBloqueio || 15}"></label>
   <div class="row"><button class="b" data-a="saju">Salvar</button><button class="b g" data-a="tpix">Testar Pix de R$ 1,00</button></div><div id="tqr"></div></div>
   <div><div class="card"><h2>Avisos no aparelho</h2><div class="sb" style="margin:6px 0 10px">Notificação quando chegar pedido ou comprovante, com o painel aberto.</div><button class="b g sm" data-a="notif">${"Notification" in window && Notification.permission == "granted" ? "Avisos ativados ✓" : "Ativar avisos"}</button></div>
+  <div class="card"><h2>Cópias de segurança</h2><div class="sb" style="margin:4px 0 12px">Todo dia às 3h da manhã o servidor guarda uma cópia de todos os dados do painel (clientes, encartes, pedidos, mensalidades e banco de imagens). Ficam os últimos 30 dias.</div><div class="row"><button class="b g sm" data-a="bklista">${ICON.shield}Ver cópias</button><button class="b g sm" data-a="bkagora">${ICON.download}Baixar uma cópia agora</button></div></div>
   <div class="card"><h2>Como o Pix funciona</h2><div class="sb" style="margin-top:6px">O código Pix é gerado com a sua chave e o valor do plano do cliente. Ele paga no banco e envia o comprovante, que libera o acesso na hora. Você confere e confirma (ou recusa) no Financeiro ou no perfil do cliente.</div></div></div></div>`;
 }
 const cfgForm = () => ({ pix: { tipo: $("#pt").value, chave: $("#pk").value, nome: $("#pn").value, cidade: $("#pc").value }, diasBloqueio: $("#pd").value });
@@ -480,6 +481,9 @@ const ACT = {
   async evpub() {
     await evSalvar(); if (EVS.sujo) return;
     const e = (cliOf(EVS.cid).encartes || []).find(x => x.id == EVS.eid);
+    /* mudança grande (ex.: planilha com preço da unidade): pede para conferir antes */
+    if (!EVS.forca) { const a = evAlerta(EVS.r, e.ev && e.ev.pub); if (a) return modal(evAlertaHtml(a, "evpubok")); }
+    EVS.forca = false;
     try {
       if (!(e.ev && e.ev.slug)) await chamar("/admin/ev", { clienteId: EVS.cid, encarteId: EVS.eid, slug: $("#evsl").value });
       EVS.eid = null; await chamar("/admin/ev/publicar", { clienteId: EVS.cid, encarteId: e.id });
@@ -487,6 +491,10 @@ const ACT = {
       toast(ev.ativo ? "Publicado ✓ O encarte já mudou para o público" : "Publicado ✓ Ligue o encarte para o público ver");
     } catch (x) { }
   },
+  evpubok() { fechar(); EVS.forca = true; ACT.evpub(); },
+  /* histórico das publicações: voltar para uma versão anterior */
+  async evhist() { try { const d = await api("/admin/ev/historico", { clienteId: EVS.cid, encarteId: EVS.eid }, TK); modal(evHistHtml(d, { adm: "por você", cliente: "pelo cliente" }, "evrest")); } catch (x) { toast(x.message || "Não consegui abrir o histórico"); } },
+  async evrest(b) { if (!confirma("er" + b.v, "Toque de novo para colocar esta versão no ar")) return; const cid = EVS.cid, eid = EVS.eid; EVS.sujo = false; clearTimeout(EVS.t); try { EVS.eid = null; await chamar("/admin/ev/restaurar", { clienteId: cid, encarteId: eid, v: +b.v }); fechar(); toast("Versão restaurada ✓ Já está no ar"); } catch (x) { } },
   async evdesc() { if (!confirma("evd", "Toque de novo para descartar o rascunho e voltar ao que está publicado")) return; EVS.sujo = false; clearTimeout(EVS.t); const cid = EVS.cid, eid = EVS.eid; EVS.eid = null; try { await chamar("/admin/ev/descartar", { clienteId: cid, encarteId: eid }); toast("Rascunho descartado"); } catch (x) { } },
   npla: () => { PE.push({ id: "", nome: "Novo plano", para: "", preco: 0, cred: 0, mem: 1 }); draw(); const d = app.querySelectorAll(".pl details"); if (d.length) d[d.length - 1].open = true; },
   dpla: b => { PE.splice(+b.i, 1); draw(); },
@@ -494,8 +502,14 @@ const ACT = {
   async saju() { try { await chamar("/admin/config", cfgForm()); toast("Ajustes salvos ✓"); } catch (x) { } },
   tpix() { const c = cfgForm(); if (!c.pix.chave.trim()) return toast("Preencha a chave Pix"); const cc = pixCopiaCola(c.pix, 1, "TESTE"); $("#tqr").innerHTML = `<div class="qr" id="tq"></div><div class="cc">${esc(cc)}</div><div class="row" style="margin-top:8px"><button class="b g sm" data-a="copy" data-t="${esc(cc)}">Copiar código</button></div><div class="sb" style="margin-top:8px">Pague R$ 1,00 pelo app do banco para conferir se o nome e a chave aparecem certos.</div>`; desenharQR($("#tq"), cc); },
   copy: b => copiar(b.t),
+  /* cópias de segurança */
+  async bkagora() { try { toast("Preparando a cópia…"); const b = await api("/admin/backup/agora", {}, TK); baixarJson(b, "backup-painel-" + new Date().toISOString().slice(0, 10) + ".json"); toast("Cópia baixada ✓ Guarde em um lugar seguro"); } catch (x) { toast(x.message || "Não consegui fazer a cópia"); } },
+  async bklista() { try { const d = await api("/admin/backup/lista", {}, TK); modal(`<h3>Cópias de segurança</h3><div class="sb" style="margin-bottom:14px">Uma por dia, dos últimos 30 dias. Restaurar volta todos os dados do painel para aquele dia (antes disso, o estado de agora é guardado, então dá para desfazer). As imagens não mudam.</div><div class="files">${d.dias.map(x => `<div class="file"><span class="ic">${ICON.shield}</span><span class="nm"><b>${x.dia.split("-").reverse().join("/")}</b> · ${x.clientes} cliente${x.clientes == 1 ? "" : "s"}${x.em ? " · " + quando(x.em) : ""}</span><button class="b g sm" data-a="bkbaixa" data-d="${x.dia}">Baixar</button><button class="b dg sm" data-a="bkrest" data-d="${x.dia}">Restaurar</button></div>`).join("") || `<div class="sb" style="padding:10px 0">A primeira cópia automática é feita esta noite. Você também pode baixar uma agora.</div>`}</div><div class="row" style="margin-top:14px"><span class="sp"></span><button class="b g" data-a="mclose">Fechar</button></div>`); } catch (x) { toast(x.message || "Não consegui abrir as cópias"); } },
+  async bkbaixa(b) { try { const d = await api("/admin/backup/baixar", { dia: b.d }, TK); baixarJson(d, "backup-painel-" + b.d + ".json"); } catch (x) { toast(x.message); } },
+  async bkrest(b) { if (!confirma("bk" + b.d, "Toque de novo para voltar TODOS os dados do painel para " + b.d.split("-").reverse().join("/"))) return; try { await chamar("/admin/backup/restaurar", { dia: b.d }); fechar(); toast("Dados restaurados ✓"); } catch (x) { } },
   async notif() { if (!("Notification" in window)) return toast("Este navegador não tem notificações"); const r = await Notification.requestPermission(); toast(r == "granted" ? "Avisos ativados ✓" : "Avisos não permitidos no navegador"); draw(); },
 };
+function baixarJson(o, nome) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: "application/json" })); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); }
 const dadosCli = c => ({ id: c.id, nome: c.nome, usuario: c.usuario, tel: c.tel, plano: c.plano || "", valor: c.plano ? 0 : c.valor, dia: c.dia, inicio: c.inicio, obs: c.obs, bloqueioManual: c.bloqueioManual, banner: c.banner || "" });
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || !ACT[b.dataset.a]) return; if (b.tagName != "A") e.preventDefault(); ACT[b.dataset.a](b.dataset); });
 document.addEventListener("keydown", e => { if (e.key == "Escape") { if (!$("#menu").hidden) menu(false); else if ($("#mdl").innerHTML) fechar(); } });

@@ -240,7 +240,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <input type="file" id="gmpick" accept="image/*" hidden>
 <input type="file" id="gvpick" accept="image/*" multiple hidden>
 <input type="file" id="ppick" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf" hidden>
-<script src="comum.js"></script>
+<script src="comum.js?v=20261202a"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
 <script src="banco.js?v=20261202c" defer></script>
@@ -861,7 +861,7 @@ function evV(e) {
   <div class="card" style="margin-top:14px"><div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><h1>${esc(e.nome)}</h1><div class="row" style="gap:6px;margin-top:6px" id="evchip">${evChip({ ev: { ...ev, rascunho: EVS.r } })}</div></div>
    <label class="sw2" title="Liga ou desliga o encarte para o público"><input type="checkbox" data-a="evon"${ev.ativo ? " checked" : ""}${ev.html ? "" : " disabled"}><span></span><b>${ev.ativo ? "Ligado" : "Desligado"}</b></label></div>
    <div class="evlk"><span class="sb">${esc(linkEv(""))}</span><input class="in" id="evsl" value="${esc(ev.slug || slugify(cli().nome))}" autocapitalize="none" spellcheck="false"><button class="b g sm" data-a="evslug">Salvar link</button>${ev.slug ? `<button class="b g sm" data-a="copy" data-t="${esc(linkEv(ev.slug))}">Copiar</button><a class="b g sm" href="${esc(linkEv(ev.slug))}" target="_blank" rel="noopener">Abrir</a>` : ""}</div>
-   <div class="row" style="margin-top:14px"><button class="b g sm" data-a="evhtml">${ICON.plus}${ev.html ? "Subir novo HTML" : "Subir HTML"}</button>${ev.html && (ev.pags || []).length ? `<button class="b g sm" data-a="pgm">${IC.layers}Organizar páginas</button>` : ""}<span class="sp"></span><span class="sb" id="evst">${EVS.sujo ? "Salvando rascunho…" : pend ? "Rascunho salvo · ainda não publicado" : ev.pub ? "Tudo publicado" : ""}</span>${ev.pub && pend ? `<button class="b dg sm" data-a="evdesc">Descartar rascunho</button>` : ""}<button class="b" data-a="evpub"${ev.html ? "" : " disabled"}>Publicar</button></div></div>
+   <div class="row" style="margin-top:14px"><button class="b g sm" data-a="evhtml">${ICON.plus}${ev.html ? "Subir novo HTML" : "Subir HTML"}</button>${ev.html && (ev.pags || []).length ? `<button class="b g sm" data-a="pgm">${IC.layers}Organizar páginas</button>` : ""}<span class="sp"></span><span class="sb" id="evst">${EVS.sujo ? "Salvando rascunho…" : pend ? "Rascunho salvo · ainda não publicado" : ev.pub ? "Tudo publicado" : ""}</span>${ev.pub && pend ? `<button class="b dg sm" data-a="evdesc">Descartar rascunho</button>` : ""}${ev.pub ? `<button class="b g sm" data-a="evhist">${ICON.history}Histórico</button>` : ""}<button class="b" data-a="evpub"${ev.html ? "" : " disabled"}>Publicar</button></div></div>
   ${ev.html ? `<div class="stb">${[["prod", `Produtos (${EVS.r.prod.length})`], ["prc", "Atualizar preços"], ["info", `Informações${nI ? ` (${nI})` : ""}`], ["wpp", "WhatsApp"]].map(([k, t]) => `<button class="${EVS.aba == k ? "on" : ""}" data-a="evaba" data-s="${k}">${t}</button>`).join("")}</div>` : ""}
   ${corpo}</div>`;
 }
@@ -1083,6 +1083,9 @@ const act = {
   async evpub() {
     await evSalvar(); if (EVS.sujo) return;
     const e = evE();
+    /* mudança grande (ex.: planilha com preço da unidade): pede para conferir antes */
+    if (!EVS.forca) { const a = evAlerta(EVS.r, e.ev && e.ev.pub); if (a) return modal(evAlertaHtml(a, "evpubok", "mclose2")); }
+    EVS.forca = false;
     try {
       if (!(e.ev && e.ev.slug)) await evCall("/cliente/ev", { slug: $("#evsl").value });
       await evCall("/cliente/ev/publicar", {});
@@ -1090,6 +1093,10 @@ const act = {
       toast(ev.ativo ? "Publicado ✓ O encarte já mudou para o público" : "Publicado ✓ Ligue o encarte para o público ver");
     } catch (x) { toast(x.message); }
   },
+  evpubok() { fechar(); EVS.forca = true; act.evpub(); },
+  /* histórico das publicações: voltar para uma versão anterior */
+  async evhist() { try { const d = await call("/cliente/ev/historico", { encarteId: EVS.eid }); modal(evHistHtml(d, { adm: "pela equipe", cliente: "por você" }, "evrest", "mclose2")); } catch (x) { toast(x.message || "Não consegui abrir o histórico"); } },
+  async evrest(b) { if (bloq() || !confirma("er" + b.v, "Toque de novo para colocar esta versão no ar")) return; const eid = EVS.eid; EVS.sujo = false; clearTimeout(EVS.t); try { await evCall("/cliente/ev/restaurar", { v: +b.v }); fechar(); EVS.eid = null; V.ev = eid; draw(); toast("Versão restaurada ✓ Já está no ar"); } catch (x) { toast(x.message); } },
   async evdesc() { if (!confirma("evd", "Toque de novo para descartar o rascunho e voltar ao que está publicado")) return; EVS.sujo = false; clearTimeout(EVS.t); const eid = EVS.eid; try { await evCall("/cliente/ev/descartar", {}); EVS.eid = null; V.ev = eid; draw(); toast("Rascunho descartado"); } catch (x) { toast(x.message); } },
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const f = act[b.dataset.a]; if (f) { if (b.tagName == "INPUT" && b.type == "checkbox") e.preventDefault(); f(b.dataset); } });

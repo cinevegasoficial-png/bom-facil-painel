@@ -139,14 +139,14 @@ function evAlerta(r, pub) {
   if (cai + sobe < 2 && nm < 8) return null;
   return { cai, sobe, nm, ex };
 }
-function evAlertaHtml(a, acao) {
+function evAlertaHtml(a, acao, fecha = "mclose") {
   const L = [a.cai ? `<b>${a.cai}</b> preço${a.cai > 1 ? "s" : ""} ${a.cai > 1 ? "caíram" : "caiu"} mais da metade` : "", a.sobe ? `<b>${a.sobe}</b> preço${a.sobe > 1 ? "s" : ""} ${a.sobe > 1 ? "subiram" : "subiu"} mais que o dobro` : "", a.nm >= 8 ? `<b>${a.nm}</b> nomes mudaram` : ""].filter(Boolean);
   return `<h3>Confira antes de publicar</h3><div class="sb" style="margin-bottom:12px">Comparado com o que está no ar: ${L.join(", ")}. Pode ser a planilha com o preço da unidade no lugar do preço da caixa.</div>
     ${a.ex.length ? `<div class="files" style="margin-bottom:12px">${a.ex.map(t => `<div class="file"><span class="nm" style="white-space:normal">${esc(t)}</span></div>`).join("")}</div>` : ""}
-    <div class="row"><span class="sp"></span><button class="b g" data-a="mclose">Voltar e conferir</button><button class="b" data-a="${acao}">Publicar mesmo assim</button></div>`;
+    <div class="row"><span class="sp"></span><button class="b g" data-a="${fecha}">Voltar e conferir</button><button class="b" data-a="${acao}">Publicar mesmo assim</button></div>`;
 }
 /* lista do histórico: as últimas 10 versões publicadas, com o que muda em relação à que está no ar */
-function evHistHtml(d, quem, acao) {
+function evHistHtml(d, quem, acao, fecha = "mclose") {
   const por = v => v == "cliente" ? quem.cliente : quem.adm;
   const L = (d.hist || []).map(x => {
     const dif = [x.pr ? `${x.pr} preço${x.pr > 1 ? "s" : ""}` : "", x.nm ? `${x.nm} nome${x.nm > 1 ? "s" : ""}` : "", x.es ? `${x.es} esgotado${x.es > 1 ? "s" : ""}` : ""].filter(Boolean);
@@ -154,5 +154,5 @@ function evHistHtml(d, quem, acao) {
   }).join("");
   return `<h3>Histórico de publicações</h3><div class="sb" style="margin-bottom:14px">As últimas 10 versões publicadas. Ao voltar para uma delas, ela vai ao ar na hora, e a de agora fica guardada aqui (dá para desfazer).</div>
     <div class="files">${d.atual ? `<div class="file"><span class="ic">${ICON.globe}</span><span class="nm" style="white-space:normal"><b>No ar agora</b> · publicada ${quando(d.atual.v)} · ${esc(por(d.atual.por))}${d.atual.rest ? ` (voltou à versão de ${quando(d.atual.rest)})` : ""}</span><span class="chip ok">No ar</span></div>` : ""}${L || `<div class="sb" style="padding:10px 0">Ainda não há versões anteriores. Elas aparecem aqui a partir da próxima publicação.</div>`}</div>
-    <div class="row" style="margin-top:14px"><span class="sp"></span><button class="b g" data-a="mclose">Fechar</button></div>`;
+    <div class="row" style="margin-top:14px"><span class="sp"></span><button class="b g" data-a="${fecha}">Fechar</button></div>`;
 }
