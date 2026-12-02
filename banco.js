@@ -148,13 +148,19 @@
     if (!B || !catDe(B.cat)) return; const cat = B.cat, add = []; let fundo = 0;
     try {
       for (let i = 0; i < files.length; i++) {
-        ocupado("Adicionando ao banco…", `${i + 1} de ${files.length}: ${files[i].name}`, i / files.length);
-        try { const r = await prep(files[i]); if (r.fundo) fundo++; const up = await B.cfg.subir(new File([r.blob], files[i].name.replace(/\.[^.]+$/, "") + ".webp", { type: r.blob.type }));
-          add.push({ id: novoId(), nome: nomeDoArquivo(files[i].name), emb: "", cat, foto: up.id }); } catch (x) { toast(`Não consegui adicionar ${files[i].name}`); }
+        const tit = "Adicionando ao banco…", sub = `${i + 1} de ${files.length}: ${files[i].name}`;
+        ocupado(tit, sub, i / files.length);
+        try {
+          let r = await prep(files[i]);
+          /* toda foto entra sem fundo: as que já são transparentes ficam como estão */
+          if (r.fundo) { const sem = await tirarFundo(files[i], (m, f) => ocupado(tit, `${sub} · ${m}`, (i + f * .9) / files.length)); r = await prep(sem); fundo++; }
+          const up = await B.cfg.subir(new File([r.blob], files[i].name.replace(/\.[^.]+$/, "") + ".webp", { type: r.blob.type }));
+          add.push({ id: novoId(), nome: nomeDoArquivo(files[i].name), emb: "", cat, foto: up.id });
+        } catch (x) { toast(`Não consegui adicionar ${files[i].name}${x && x.message ? ": " + x.message : ""}`); }
         if (add.length >= 40) { await salvar({ add: add.splice(0) }); }
       }
       if (add.length) await salvar({ add });
-      toast(`${files.length} foto${files.length == 1 ? "" : "s"} adicionada${files.length == 1 ? "" : "s"} ✓${fundo ? ` · ${fundo} com fundo: abra e toque em Tirar fundo` : ""}`);
+      toast(`${files.length} foto${files.length == 1 ? "" : "s"} adicionada${files.length == 1 ? "" : "s"} ✓${fundo ? ` · fundo tirado de ${fundo}` : ""}`);
     } catch (x) { }
     ocupado(null);
   }

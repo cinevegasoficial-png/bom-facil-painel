@@ -136,13 +136,17 @@ const bancoGet = async env => { const b = await env.DB.get('banco', 'json'); ret
 const okId = v => /^[a-z0-9]{2,24}$/.test(v || '');
 const limpaItem = (x, cats) => ({ id: okId(x && x.id) ? x.id : rid(10), nome: str(x && x.nome, 160), emb: str(x && x.emb, 80),
   cat: cats.some(c => c.id === (x && x.cat)) ? x.cat : (cats[0] || {}).id || '', foto: /^[a-z0-9]{6,40}$/.test(x && x.foto || '') ? x.foto : '', t: +(x && x.t) || Date.now() });
-async function bancoSalvar(env, body) {
+async function bancoSalvar(env, body, db) {
   const b = await bancoGet(env);
   if (Array.isArray(body.cats)) b.cats = body.cats.slice(0, 60).map(c => ({ id: okId(c && c.id) ? c.id : rid(6), nome: str(c && c.nome, 40) })).filter(c => c.nome);
   const del = new Set((Array.isArray(body.del) ? body.del : []).map(String));
   let itens = b.itens.filter(x => !del.has(x.id) && b.cats.some(c => c.id === x.cat));
   (Array.isArray(body.add) ? body.add : []).slice(0, 500).map(x => limpaItem(x, b.cats)).filter(x => x.foto && x.nome).forEach(x => { const i = itens.findIndex(o => o.id === x.id); if (i >= 0) itens[i] = x; else itens.unshift(x); });
-  b.itens = itens.slice(0, 20000); await env.DB.put('banco', JSON.stringify(b)); return b;
+  b.itens = itens.slice(0, 20000); await env.DB.put('banco', JSON.stringify(b));
+  /* fotos trocadas ou apagadas do banco: o arquivo sai do servidor, a não ser que ainda esteja em uso (banco ou encarte de algum cliente) */
+  const usados = JSON.stringify(db.clientes) + JSON.stringify(b.itens);
+  for (const id of (Array.isArray(body.apagar) ? body.apagar : []).slice(0, 500).map(String)) if (/^[a-z0-9]{6,40}$/.test(id) && !usados.includes(id)) await env.DB.delete('file:' + id);
+  return b;
 }
 const bancoDoCliente = (b, c) => { const ok = new Set(c.cats || []); return { cats: b.cats.filter(x => ok.has(x.id)), itens: b.itens.filter(x => ok.has(x.cat)) }; };
 
@@ -486,7 +490,7 @@ export default {
         }
         /* banco de imagens de produtos */
         if (p === '/admin/banco') return json(await bancoGet(env), 200, h);
-        if (p === '/admin/banco/salvar') return json(await bancoSalvar(env, body), 200, h);
+        if (p === '/admin/banco/salvar') return json(await bancoSalvar(env, body, db), 200, h);
         /* categorias do banco liberadas para um cliente */
         if (p === '/admin/cliente/cats') {
           const c = cli(body.clienteId); if (!c) return fail('not_found', 'Cliente não encontrado', 404, h);
