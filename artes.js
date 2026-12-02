@@ -769,6 +769,8 @@
   function fechaSheet() { S.sh = null; const w = $(".bfa-shw"); if (w) w.remove(); }
   function desenhaSheet() {
     let w = $(".bfa-shw"); if (!S || !S.sh) { if (w) w.remove(); return; }
+    if (!w) { w = document.createElement("div"); w.className = "bfa-shw"; w.addEventListener("click", ev => { if (ev.target === w) fechaSheet(); else clique(ev); }); w.addEventListener("input", digita); w.addEventListener("change", digita); document.body.appendChild(w); }
+    if (S.sh.modo == "post") { w.innerHTML = `<div class="bfa-sh">${telaPostar()}</div>`; return; }
     const p = achar(S.sh.id); if (!p) return fechaSheet(); const b = S.ar.base.find(x => x.prods.includes(p)), ro = !!S.cfg.bloq, cli = S.cfg.quem != "adm", modo = S.sh.modo;
     if (!w) { w = document.createElement("div"); w.className = "bfa-shw"; w.addEventListener("click", ev => { if (ev.target === w) fechaSheet(); else clique(ev); }); w.addEventListener("input", digita); w.addEventListener("change", digita); document.body.appendChild(w); }
     const cab = (tit, volta) => `<div class="bfa-shh">${volta ? `<button class="bfa-x" data-b="shm" aria-label="Voltar">${IC.back}</button>` : ""}<b>${tit}</b><span class="bfa-sp"></span><button class="bfa-x" data-b="shx" aria-label="Fechar">${IC.x}</button></div>`;
@@ -797,7 +799,7 @@
           ${cats.length > 1 ? `<div class="bfa-flt" style="margin:10px 0 0"><button class="${cat ? "" : "on"}" data-b="shcat" data-v="">Todas</button>${cats.map(c => `<button class="${c.id == cat ? "on" : ""}" data-b="shcat" data-v="${esc(c.id)}">${esc(c.nome)}</button>`).join("")}</div>` : ""}
           <div class="bfa-row" style="margin-top:10px"><label class="ck" style="margin:0;font-size:13.5px"><input type="checkbox" data-b="shmulti"${S.sh.multi ? " checked" : ""}>Juntar vários produtos neste espaço</label>${S.sh.multi ? `<span class="bfa-sp"></span><small style="color:var(--m)">${(S.sh.sel || []).length} de 4</small>` : ""}</div>
           ${S.sh.multi ? `<div class="bfa-hint" style="margin-top:4px">Toque nos produtos (até 4). As fotos ficam lado a lado no mesmo espaço; o nome e o preço continuam os do bloco.</div>` : ""}
-          <div class="bfa-bg">${L.slice(0, n).map(x => { const si = S.sh.multi ? (S.sh.sel || []).indexOf(x.id) : -1; return `<button data-b="shusa" data-v="${esc(x.id)}"${si >= 0 ? ' class="on"' : ""}><span class="ph"><img loading="lazy" src="${S.cfg.furl(x.foto)}" alt="">${si >= 0 ? `<i class="nº">${si + 1}</i>` : ""}</span><b>${esc(x.nome)}</b></button>`; }).join("") || `<div class="bfa-hint" style="grid-column:1/-1">Nada encontrado com essa busca.</div>`}</div>
+          <div class="bfa-bg">${L.slice(0, n).map(x => { const si = S.sh.multi ? (S.sh.sel || []).indexOf(x.id) : -1; return `<button data-b="shusa" data-v="${esc(x.id)}"${si >= 0 ? ' class="on"' : ""}><span class="ph"><img loading="lazy" src="${S.cfg.furl(x.foto)}" alt="">${si >= 0 ? `<i class="num">${si + 1}</i>` : ""}</span><b>${esc(x.nome)}</b></button>`; }).join("") || `<div class="bfa-hint" style="grid-column:1/-1">Nada encontrado com essa busca.</div>`}</div>
           ${S.sh.multi && (S.sh.sel || []).length ? `<div class="bfa-junta"><button class="b" data-b="shjunta">${ICS.troca}Usar ${(S.sh.sel || []).length} produto${(S.sh.sel || []).length == 1 ? "" : "s"} neste espaço</button></div>` : ""}
           ${L.length > n ? `<button class="b g" style="display:block;margin:12px auto 0" data-b="shmais">Mostrar mais (${L.length - n})</button>` : ""}`
           : `<div class="bfa-hero" style="margin:10px 0"><h3>Nenhuma foto liberada ainda</h3><p>${cli ? "A equipe ainda não liberou o banco de imagens para você." : "Libere uma categoria do banco para este cliente (aba Banco de imagens)."}</p></div>`)
@@ -872,6 +874,102 @@
     if (it.foto) p.foto = { id: it.foto, z: 1, dx: 0, dy: 0 }; p.ali = []; p.esg = false;
     S.sh.modo = "menu"; S.sh.antes = null; S.sh.aviso = it.foto ? "Produto trocado. Confira o preço e, se precisar, ajuste a foto." : "";
     salvarDepois(); desenha(); desenhaSheet(); prever();
+  }
+
+  /* vários produtos no mesmo espaço: as fotos ficam lado a lado numa imagem só (vale para este encarte) */
+  async function juntarFotos(p, L) {
+    try {
+      ocupado("Juntando as fotos…", `${L.length} produto${L.length == 1 ? "" : "s"}`);
+      const ims = await Promise.all(L.map(x => carregaImg(S.cfg.furl(x.foto)))), H = 900, sob = L.length > 1 ? .07 : 0;
+      const ws = ims.map(im => im.naturalWidth * H / im.naturalHeight), W = Math.round(ws.reduce((a, w) => a + w, 0) - ws.slice(1).reduce((a, w) => a + w * sob, 0));
+      const c = document.createElement("canvas"); c.width = Math.max(1, W); c.height = H; const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+      /* da direita para a esquerda: o primeiro escolhido fica na frente */
+      const xs = []; let x = 0; ws.forEach((w, i) => { xs.push(x); x += w * (1 - sob); });
+      for (let i = ims.length - 1; i >= 0; i--) g.drawImage(ims[i], xs[i], 0, ws[i], H);
+      const bl = await new Promise(ok => c.toBlob(ok, "image/webp", .92)), up = await S.cfg.subir(new File([bl], "juntos.webp", { type: "image/webp" }));
+      p.foto = { id: up.id, z: 1, dx: 0, dy: 0 }; S.sh.modo = "menu"; S.sh.multi = false; S.sh.sel = []; S.sh.antes = null;
+      S.sh.aviso = `${L.length} produtos juntos neste espaço. Confira o nome e o preço do bloco e, se precisar, ajuste a foto.`;
+      salvarDepois(); prever();
+    } catch (x) { toast(x.message || "Não consegui juntar as fotos"); }
+    ocupado(null); desenhaSheet();
+  }
+
+  /* ===== postar ou baixar: ordem das artes, legenda automática (sem IA) e compartilhar ===== */
+  async function abrePostar() {
+    if (S.ar.base.some(mudou) && (!S.ar.gerado || (S.ult || 0) > S.ar.gerado) || S.ar.base.length != arts().length) { const ok = await gerar(); if (!ok) return; }
+    else if (S.sujo) await salvar();
+    await carregaBanco().catch(() => { });
+    const n = arts().length; S.sh = { modo: "post", ordem: arts().map((f, i) => i), inc: arts().map(() => true), lg: 0 }; S.sh.txt = legendas()[0];
+    if (!n) return toast("Ainda não há artes para postar");
+    desenhaSheet();
+  }
+  const R$ = v => "R$ " + fm(v);
+  const tit = s => mostra(s).toLowerCase().replace(/(^|[\s/(])([a-zà-ú])/g, (m, a, c) => a + c.toUpperCase()).replace(/\b(\d+)(ml|l|g|kg|un)\b/gi, (m, a, u) => a + u.toUpperCase());
+  const tag = s => "#" + nrm(s).replace(/[^a-z0-9]/g, "");
+  const HASH = [[/mercad|atacad|super/, "#mercado #supermercado #atacado #atacarejo #compras"], [/a[cç]a[ií]/, "#acai #acaiteria #sobremesa #acaidelivery"], [/pizz/, "#pizza #pizzaria #pizzadelivery #noitedepizza"], [/padar|pao|p[aã]o/, "#padaria #paofrancês #cafedamanha #confeitaria"], [/sex|lingerie/, "#sexshop #lingerie #bemestar #autocuidado"]];
+  function legendas() {
+    const sel = (S.sh && S.sh.ordem ? S.sh.ordem.filter((i, k) => S.sh.inc[k]) : S.ar.base.map((b, i) => i)).map(i => S.ar.base[i]).filter(Boolean);
+    const P = [], vis = new Set(); sel.forEach(b => b.prods.forEach(p => { const k = nrm(mostra(p.nome)); if (!p.esg && p.nome && p.preco > 0 && !vis.has(k)) { vis.add(k); P.push(p); } }));
+    const T = lb => { const t = (S.ar.txt || []).find(x => x.label == lb); return t ? String(t.v).replace(/\s+/g, " ").trim() : ""; };
+    const val = T("Data da validade"), end = T("Endereço"), con = T("Contato");
+    const L1 = P.slice(0, 8).map(p => `✅ ${tit(p.nome)} — ${R$(p.preco)}${p.un ? " " + String(p.un).toLowerCase() : ""}`).join("\n");
+    const L2 = P.slice(0, 8).map(p => `• ${tit(p.nome)} por ${R$(p.preco)}`).join("\n"), mais = P.length > 8 ? `\n…e mais ${P.length - 8} oferta${P.length - 8 == 1 ? "" : "s"} nas imagens!` : "";
+    const rodape = [val ? `📅 Ofertas válidas até ${val}` : "", end ? `📍 ${end}` : "", con ? `💬 ${con.replace(/^contato:\s*/i, "")}` : ""].filter(Boolean).join("\n");
+    const cats = ((S.banco && S.banco.cats) || []).map(c => c.nome).join(" ") + " " + (S.e.nome || "");
+    const hs = new Set(["#ofertas", "#promocao", "#precobaixo", "#economia"]); HASH.forEach(([re, h]) => { if (re.test(nrm(cats))) h.split(" ").forEach(x => hs.add(x)); });
+    if (!HASH.some(([re]) => re.test(nrm(cats)))) HASH[0][1].split(" ").forEach(x => hs.add(x));
+    const marca = String(S.e.nome || "").split(/[-–|]/)[0].trim(); if (marca && marca.length > 2) hs.add(tag(marca));
+    const bairro = (end.split(",").map(x => x.trim()).find(x => /^[a-zà-ú ]{4,30}$/i.test(x) && !/^(rua|av|avenida|brasil|brazil)/i.test(x)) || ""); if (bairro) hs.add(tag(bairro));
+    const H = "\n\n" + [...hs].join(" "), n = sel.length;
+    return [
+      `🔥 OFERTAS IMPERDÍVEIS 🔥\n\n${L1}${mais}${rodape ? "\n\n" + rodape : ""}${H}`,
+      `Chegou a hora de economizar! 🛒💛\nConfira os preços especiais${n > 1 ? " — arraste para o lado 👉" : ""}:\n\n${L2}${mais}\n\nCorre que é por tempo limitado! ⏳${rodape ? "\n\n" + rodape : ""}${H}`,
+      `Preço baixo de verdade é aqui! 💥 ${P.length} oferta${P.length == 1 ? "" : "s"} esperando por você${n > 1 ? ". Arraste e confira todas 👉" : " 👆"}${val ? `\n\nVálido até ${val}.` : ""}${con ? `\n${con}` : ""}${H}`,
+    ];
+  }
+  function telaPostar() {
+    const A = arts(), O = S.sh.ordem, inc = S.sh.inc, n = O.filter((i, k) => inc[k]).length, celular = !!(navigator.canShare && navigator.share);
+    return `<div class="bfa-shh"><b>Postar ou baixar</b><span class="bfa-sp"></span><button class="bfa-x" data-b="shx" aria-label="Fechar">${IC.x}</button></div>
+      <label style="margin-top:0">Ordem das artes ${n > 1 ? "(é a sequência do carrossel)" : ""}</label>
+      <div class="bfa-ord">${O.map((i, k) => { const f = A[i]; return f ? `<div class="${inc[k] ? "on" : ""}"><button class="ck2" data-b="poson" data-v="${k}" aria-label="Incluir">${inc[k] ? IC.chk : ""}</button><img src="${S.cfg.furl(f.id)}" alt=""><b>${k + 1}</b><span class="mv"><button data-b="posmv" data-v="${k},-1"${k == 0 ? " disabled" : ""} aria-label="Antes">${IC.back}</button><button data-b="posmv" data-v="${k},1"${k == O.length - 1 ? " disabled" : ""} aria-label="Depois"><span style="display:inline-flex;transform:scaleX(-1)">${IC.back}</span></button></span></div>` : ""; }).join("")}</div>
+      <label>Legenda (sugestão automática, pode editar)</label>
+      <div class="bfa-flt" style="margin:0 0 8px">${["Ofertas", "Economia", "Curta"].map((t, i) => `<button class="${S.sh.lg == i ? "on" : ""}" data-b="poslg" data-v="${i}">${t}</button>`).join("")}</div>
+      <textarea class="in" data-pt="1" rows="9" style="font-size:14px;line-height:1.45">${esc(S.sh.txt || "")}</textarea>
+      <div class="bfa-row" style="margin-top:12px;gap:8px"><button class="b g" data-b="poscopia">Copiar legenda</button><span class="bfa-sp"></span><button class="b g" data-b="poszip"${n ? "" : " disabled"}>${IC.up}Baixar ${n > 1 ? "todas" : "a arte"}</button>${celular ? `<button class="b" data-b="posshare"${n ? "" : " disabled"}>${IC.spark}Postar</button>` : ""}</div>
+      <div class="bfa-hint">${celular ? "<b>Postar</b> abre o Instagram, o WhatsApp ou outro app com as artes nesta ordem. A legenda já vai copiada: é só colar." : "No computador: baixe as artes e poste pelo Instagram. No celular aparece o botão <b>Postar</b>, que abre o Instagram ou o WhatsApp direto."}</div>`;
+  }
+  async function copiarLegenda(quieto) { try { await navigator.clipboard.writeText(S.sh.txt || ""); if (!quieto) toast("Legenda copiada ✓"); return true; } catch (x) { if (!quieto) toast("Não consegui copiar. Selecione o texto e copie"); return false; } }
+  /* artes escolhidas, na ordem, em JPG (o Instagram não aceita WebP) */
+  async function arquivosParaPostar() {
+    const A = arts(), L = S.sh.ordem.filter((i, k) => S.sh.inc[k]).map(i => A[i]).filter(Boolean), out = [], base0 = String(S.e.nome || "arte").replace(/[^\wÀ-ú -]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "arte";
+    for (let k = 0; k < L.length; k++) {
+      ocupado("Preparando as artes…", `${k + 1} de ${L.length}`, k / L.length);
+      const im = await carregaImg(S.cfg.furl(L[k].id)), c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0);
+      const bl = await new Promise(ok => c.toBlob(ok, "image/jpeg", .95)); out.push(new File([bl], `${base0}-${String(k + 1).padStart(2, "0")}.jpg`, { type: "image/jpeg" }));
+    }
+    ocupado(null); return out;
+  }
+  async function baixarTodas() {
+    try {
+      const F = await arquivosParaPostar(); if (!F.length) return;
+      const baixa = (blob, nome) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); };
+      if (F.length == 1) { baixa(F[0], F[0].name); return toast("Arte baixada ✓"); }
+      ocupado("Juntando num arquivo ZIP…");
+      if (!window.JSZip) await carregaScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
+      const z = new JSZip(); F.forEach(f => z.file(f.name, f)); const blob = await z.generateAsync({ type: "blob" });
+      baixa(blob, String(S.e.nome || "artes").replace(/[^\wÀ-ú -]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + ".zip"); toast(`${F.length} artes baixadas (ZIP) na ordem ✓`);
+    } catch (x) { toast(x.message || "Não consegui baixar"); }
+    ocupado(null);
+  }
+  async function compartilhar() {
+    try {
+      await copiarLegenda(true);
+      const F = await arquivosParaPostar(); if (!F.length) return;
+      if (navigator.canShare && !navigator.canShare({ files: F })) { toast("Este celular não compartilha imagens por aqui. Baixe as artes e poste pelo app"); return; }
+      await navigator.share({ files: F, text: S.sh.txt || "" });
+      toast("Legenda copiada: cole no Instagram ✓");
+    } catch (x) { if (x && x.name != "AbortError") toast(x.message || "Não consegui compartilhar"); }
+    ocupado(null);
   }
 
   /* ===== eventos ===== */
