@@ -126,6 +126,15 @@ function desenharQR(el, texto) {
 }
 async function copiar(t) { try { await navigator.clipboard.writeText(t); toast("Copiado ✓"); } catch (e) { toast("Não consegui copiar. Selecione e copie à mão"); } }
 
+/* foto de perfil: recorta o meio em quadrado e reduz (WebP leve, fica nítida no círculo) */
+async function fotoPerfil(f, tam = 360) {
+  const bm = await createImageBitmap(f), w = bm.width, h = bm.height, s = Math.min(w, h), c = document.createElement("canvas"); c.width = c.height = tam;
+  const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(bm, (w - s) / 2, (h - s) / 2, s, s, 0, 0, tam, tam); if (bm.close) bm.close();
+  const b = await new Promise(ok => c.toBlob(ok, "image/webp", .88)); return new File([b], "perfil.webp", { type: "image/webp" });
+}
+/* avatar redondo do cliente: foto ou a inicial em cor */
+const avatarCli = (c, cls = "") => `<span class="avc ${cls}"${c && c.foto ? ` style="background-image:url(${fileUrl(c.foto)})"` : ""}>${c && c.foto ? "" : esc((String((c && c.nome) || "?").trim()[0] || "?").toUpperCase())}</span>`;
+
 /* ===== encarte virtual: proteção ao publicar e histórico ===== */
 const _brl = v => "R$ " + (+v || 0).toFixed(2).replace(".", ",");
 /* mudança grande em relação ao que está no ar (preço caiu mais da metade, subiu mais que o dobro, muitos nomes trocados) */

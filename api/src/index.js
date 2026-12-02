@@ -360,7 +360,7 @@ export default {
 
         if (p === "/cliente/me") {
           return json({
-            cliente: { id: c.id, nome: c.nome, valor: valorDe(c, db.config), plano: (planoDe(c, db.config) || {}).nome || "", dia: c.dia, banner: c.banner || "", encartes: c.encartes || [], pagamentos: c.pagamentos || {} },
+            cliente: { id: c.id, nome: c.nome, valor: valorDe(c, db.config), plano: (planoDe(c, db.config) || {}).nome || "", dia: c.dia, banner: c.banner || "", foto: c.foto || "", encartes: c.encartes || [], pagamentos: c.pagamentos || {} },
             sit: situacao(c, db.config),
             pedidos: db.pedidos.filter(x => x.clienteId === c.id).slice(0, 50),
             pix: db.config.pix,
@@ -497,7 +497,9 @@ export default {
           }
           const plano = (db.config.planos || []).some(x => x.id === body.plano) ? body.plano : "";
           const banner = /^[a-z0-9]{6,40}$/.test(body.banner || "") ? body.banner : "";
-          Object.assign(c, { nome: str(body.nome, 120), usuario, plano, banner, tel: str(body.tel, 20).replace(/\D/g, ""), valor: plano ? 0 : num(body.valor), dia: Math.min(28, Math.max(1, parseInt(body.dia) || 10)), obs: str(body.obs, 1000), bloqueioManual: !!body.bloqueioManual });
+          /* foto de perfil (redonda, ao lado do nome); sem foto enviada, mantém a que já tinha */
+          const foto = body.foto === "" ? "" : /^[a-z0-9]{6,40}$/.test(body.foto || "") ? body.foto : (c.foto || "");
+          Object.assign(c, { nome: str(body.nome, 120), usuario, plano, banner, foto, tel: str(body.tel, 20).replace(/\D/g, ""), valor: plano ? 0 : num(body.valor), dia: Math.min(28, Math.max(1, parseInt(body.dia) || 10)), obs: str(body.obs, 1000), bloqueioManual: !!body.bloqueioManual });
           if (/^\d{4}-\d{2}$/.test(body.inicio || "")) c.inicio = body.inicio;
           // cliente novo: se o vencimento deste mês já passou, a primeira cobrança é no mês seguinte
           if (!body.id) { const n = nowBR(); if (c.inicio === ymOf(n) && n.getUTCDate() > c.dia) c.inicio = nextYm(c.inicio); }

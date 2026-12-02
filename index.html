@@ -7,7 +7,7 @@
 <title>Cinevegas · Painel do administrador</title>
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=20261202b">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
@@ -19,10 +19,10 @@
 <input type="file" id="fpick" multiple hidden>
 <input type="file" id="ipick" accept="image/*" hidden>
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
-<script src="comum.js?v=20261202b"></script>
+<script src="comum.js?v=20261202c"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
-<script src="atividade.js?v=20261202a" defer></script>
+<script src="atividade.js?v=20261202b" defer></script>
 <script src="banco.js?v=20261202c" defer></script>
 <script src="artes.js?v=20261202f" defer></script>
 <script>
@@ -136,9 +136,9 @@ function clientesV() {
   return `<div class="row" style="justify-content:space-between"><div><h1>Clientes</h1><div class="sb">${C.length} cliente(s)${nSol ? ` · ${nSol} solicitação(ões) nova(s)` : ""}</div></div>
   <div class="row"><button class="b" data-a="ncli">${ICON.plus}Novo cliente</button></div></div>
   <div class="cg" style="margin-top:16px">${C.map((c, k) => { const n = pend(c), pl = planoOf(c);
-    return `<div class="cc2" data-a="vcli" data-i="${c.id}" style="animation-delay:${k * 40}ms"><div class="bn"${c.banner ? ` style="background-image:url(${fileUrl(c.banner)})"` : ""}>${c.banner ? "" : `<span class="ini">${esc(ini(c.nome))}</span>`}<span class="tag">${chipF(c)}</span>${n ? `<span class="pd">${ICON.bell}${n}</span>` : ""}</div>
-    <div class="cb2"><h2>${esc(c.nome)}</h2><div class="sb">${pl ? esc(pl.nome) + " · " : ""}${c.valorAtual > 0 ? R$(c.valorAtual) + "/mês" : "Sem mensalidade"} · ${(c.encartes || []).length} encarte(s)</div></div></div>`; }).join("")}
-  <button class="nwc" data-a="ncli"><div><b>${ICON.plus}</b>Novo cliente</div></button></div>`;
+    return `<div class="ccx" data-a="vcli" data-i="${c.id}" style="animation-delay:${k * 40}ms">${n ? `<span class="pdx">${ICON.bell}${n}</span>` : ""}<div class="top">${avatarCli(c)}<div style="min-width:0;flex:1"><h2>${esc(c.nome)}</h2><div class="sb">@${esc(c.usuario)}</div></div></div>
+    <div class="meta">${chipF(c)}${c.valorAtual > 0 ? `<span>${pl ? esc(pl.nome) : "Personalizado"} · ${R$(c.valorAtual)}/mês</span>` : ""}<span>${(c.encartes || []).length} encarte${(c.encartes || []).length == 1 ? "" : "s"}</span></div></div>`; }).join("")}
+  <button class="nwc nwx" data-a="ncli"><div><b>${ICON.plus}</b>Novo cliente</div></button></div>`;
 }
 
 function mesesDe(c) { const L = [], cur = curYm(); let m = c.inicio || cur; if (m > cur) return [m]; for (let i = 0; m <= cur && i < 120; i++) { L.push(m); m = addYm(m, 1); } return L.reverse(); }
@@ -184,8 +184,7 @@ function clienteV(c) {
       : `<div class="empty">Sem mensalidade. Edite o cliente e escolha um plano.</div>`;
   }
   return `<div class="row"><button class="b g sm" data-a="back">← Clientes</button></div>
-  <div class="hero"><div class="bn"${c.banner ? ` style="background-image:url(${fileUrl(c.banner)})"` : ""}>${c.banner ? "" : `<span class="ini">${esc(ini(c.nome))}</span>`}<button class="b g sm chg" data-a="cbanner" data-i="${c.id}">${ICON.image}${c.banner ? "Trocar banner" : "Adicionar banner"}</button></div>
-  <div class="hb"><div class="sp" style="min-width:0"><h1>${esc(c.nome)}</h1><div class="sb">@${esc(c.usuario)}${pl ? ` · plano ${esc(pl.nome)}` : ""}</div></div>${chipF(c)}<button class="b g sm" data-a="ecli" data-i="${c.id}">Editar</button></div></div>
+  <div class="phd"><button class="phav" data-a="cfoto" data-i="${c.id}" title="${c.foto ? "Trocar a foto" : "Adicionar uma foto"}" aria-label="Foto de perfil">${avatarCli(c, "big")}<i class="pcam">${ICON.camera}</i></button><div class="sp" style="min-width:0"><h1>${esc(c.nome)}</h1><div class="sb">@${esc(c.usuario)}${pl ? ` · plano ${esc(pl.nome)}` : ""}${c.tel ? ` · WhatsApp ${esc(c.tel)}` : ""}</div></div>${chipF(c)}<button class="b g sm" data-a="ecli" data-i="${c.id}">Editar</button></div>
   ${s.bloqueado ? `<div class="banner al" style="margin-top:14px"><div><b>Cliente bloqueado</b>${s.manual ? "Bloqueio manual ativado nos dados do cliente." : `Mensalidade com mais de ${D.config.diasBloqueio} dias de atraso. Ele não consegue enviar pedidos até pagar.`}</div></div>` : s.atrasados && s.atrasados.length ? `<div class="banner pe" style="margin-top:14px"><div><b>Mensalidade atrasada</b>Se não pagar, será bloqueado em ${dataBR(s.bloqueioEm)}.</div></div>` : ""}
   <div class="st2"><div class="stat"><b>${c.valorAtual > 0 ? R$(c.valorAtual) : "—"}</b><span>${pl ? esc(pl.nome) : "mensalidade"}</span></div><div class="stat"><b>${c.valorAtual > 0 ? "dia " + c.dia : "—"}</b><span>vencimento</span></div><div class="stat${abertos ? " pe" : ""}"><b>${abertos}</b><span>pedidos em aberto</span></div><div class="stat"><b>${(c.encartes || []).length}</b><span>encartes</span></div></div>
   <div class="stb">${sub("geral", "Visão geral")}${sub("ped", "Pedidos", nNovo)}${sub("enc", "Encartes")}${sub("men", "Mensalidades", nComp)}</div>
@@ -381,10 +380,10 @@ const cfgForm = () => ({ pix: { tipo: $("#pt").value, chave: $("#pk").value, nom
 function modal(html) { $("#mdl").innerHTML = `<div class="md"><div class="bk" data-a="mclose"></div><div class="sh" role="dialog">${html}</div></div>`; }
 function fechar() { $("#mdl").innerHTML = ""; ED = null; CF = null; draw(); }
 function cliForm(c) {
-  CF = c ? { id: c.id, plano: c.plano || (c.valorAtual > 0 ? "custom" : ""), banner: c.banner || "" } : { plano: ((D.config.planos || []).find(p => p.dest) || (D.config.planos || [])[0] || {}).id || "", banner: "" };
+  CF = c ? { id: c.id, plano: c.plano || (c.valorAtual > 0 ? "custom" : ""), banner: c.banner || "", foto: c.foto || "" } : { plano: ((D.config.planos || []).find(p => p.dest) || (D.config.planos || [])[0] || {}).id || "", banner: "", foto: "" };
   c = c || { dia: 10, inicio: curYm() };
-  modal(`<h3>${CF.id ? "Editar cliente" : "Novo cliente"}</h3><div class="sb" style="margin-bottom:16px">Acesso, plano e banner</div>
-  <div class="bn" id="cfb" style="border-radius:16px;margin-bottom:14px;cursor:pointer;${CF.banner ? `background-image:url(${fileUrl(CF.banner)})` : ""}" data-a="cfban">${CF.banner ? "" : `<span class="sb" style="font-weight:800">${ICON.image}Toque para adicionar um banner</span>`}</div>
+  modal(`<h3>${CF.id ? "Editar cliente" : "Novo cliente"}</h3><div class="sb" style="margin-bottom:16px">Acesso, plano e foto de perfil</div>
+  <div class="cff"><button type="button" class="phav" data-a="cffoto" id="cfft">${avatarCli({ nome: c.nome || "?", foto: CF.foto }, "big")}<i class="pcam">${ICON.camera}</i></button><div><b>Foto de perfil</b><small>Logo ou foto da empresa. Aparece redonda ao lado do nome.</small>${CF.foto ? `<button type="button" class="lk" data-a="cffotox">Remover foto</button>` : ""}</div></div>
   <label class="fl">Nome da empresa<input class="in" id="cn" value="${esc(c.nome)}" placeholder="Ex.: Mercado Bom Preço"></label>
   <div class="f2"><label class="fl">Usuário de acesso<input class="in" id="cu" value="${esc(c.usuario)}" autocapitalize="none" placeholder="ex.: bompreco"></label><label class="fl">${CF.id ? "Nova senha (opcional)" : "Senha"}<input class="in" id="cs" type="text" autocomplete="off" placeholder="${CF.id ? "Vazio = manter" : "Senha do cliente"}"></label></div>
   <label class="fl">WhatsApp (com DDD)<input class="in" id="ct" value="${esc(c.tel)}" inputmode="tel" placeholder="11999999999"></label>
@@ -443,10 +442,14 @@ const ACT = {
   ncli: () => cliForm(),
   ecli: b => cliForm(cliOf(b.i)),
   cfpl: b => { CF.plano = b.i; $("#cfp").innerHTML = planPick(); $("#cfv").hidden = b.i != "custom"; },
+  /* foto de perfil do cliente */
+  cfoto: b => escolherImagem(async f => { const c = cliOf(b.i); toast("Enviando foto…"); try { const r = await enviarArquivo(await fotoPerfil(f), TK); await chamar("/admin/cliente", { ...dadosCli(c), foto: r.id }); toast("Foto atualizada ✓"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
+  cffoto: () => escolherImagem(async f => { toast("Enviando foto…"); try { const r = await enviarArquivo(await fotoPerfil(f), TK); CF.foto = r.id; const el = $("#cfft"); if (el) el.innerHTML = avatarCli({ nome: ($("#cn") || {}).value || "?", foto: r.id }, "big") + `<i class="pcam">${ICON.camera}</i>`; toast("Foto pronta. Toque em Salvar"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
+  cffotox: () => { CF.foto = ""; const el = $("#cfft"); if (el) el.innerHTML = avatarCli({ nome: ($("#cn") || {}).value || "?" }, "big") + `<i class="pcam">${ICON.camera}</i>`; },
   cfban: () => escolherImagem(async f => { toast("Enviando banner…"); try { const r = await enviarArquivo(f, TK); CF.banner = r.id; const el = $("#cfb"); el.style.backgroundImage = `url(${fileUrl(r.id)})`; el.innerHTML = ""; toast("Banner pronto. Toque em Salvar"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
   cbanner: b => escolherImagem(async f => { const c = cliOf(b.i); toast("Enviando banner…"); try { const r = await enviarArquivo(f, TK); await chamar("/admin/cliente", { ...dadosCli(c), banner: r.id }); toast("Banner atualizado ✓"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
   async scli() {
-    const body = { id: CF.id, nome: $("#cn").value, usuario: $("#cu").value, senha: $("#cs").value, tel: $("#ct").value, plano: CF.plano == "custom" ? "" : CF.plano, valor: CF.plano == "custom" ? $("#cv").value : 0, dia: $("#cd").value, inicio: $("#ci").value, obs: $("#co").value, bloqueioManual: $("#cb").checked, banner: CF.banner };
+    const body = { foto: CF.foto || "", id: CF.id, nome: $("#cn").value, usuario: $("#cu").value, senha: $("#cs").value, tel: $("#ct").value, plano: CF.plano == "custom" ? "" : CF.plano, valor: CF.plano == "custom" ? $("#cv").value : 0, dia: $("#cd").value, inicio: $("#ci").value, obs: $("#co").value, bloqueioManual: $("#cb").checked, banner: CF.banner };
     if (CF.plano == "custom" && !(parseFloat(String(body.valor).replace(",", ".")) > 0)) return toast("Informe o valor personalizado");
     const novo = !CF.id;
     try { const d = await chamar("/admin/cliente", body); if (novo) { const c = d.clientes.find(x => x.usuario == body.usuario.trim().toLowerCase()); if (c) { V.cli = c.id; V.sub = "geral"; } } fechar(); toast("Cliente salvo ✓"); } catch (x) { }
@@ -516,7 +519,7 @@ const ACT = {
   async notif() { if (!("Notification" in window)) return toast("Este navegador não tem notificações"); const r = await Notification.requestPermission(); toast(r == "granted" ? "Avisos ativados ✓" : "Avisos não permitidos no navegador"); draw(); },
 };
 function baixarJson(o, nome) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: "application/json" })); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); }
-const dadosCli = c => ({ id: c.id, nome: c.nome, usuario: c.usuario, tel: c.tel, plano: c.plano || "", valor: c.plano ? 0 : c.valor, dia: c.dia, inicio: c.inicio, obs: c.obs, bloqueioManual: c.bloqueioManual, banner: c.banner || "" });
+const dadosCli = c => ({ foto: c.foto || "", id: c.id, nome: c.nome, usuario: c.usuario, tel: c.tel, plano: c.plano || "", valor: c.plano ? 0 : c.valor, dia: c.dia, inicio: c.inicio, obs: c.obs, bloqueioManual: c.bloqueioManual, banner: c.banner || "" });
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || !ACT[b.dataset.a]) return; if (b.tagName != "A") e.preventDefault(); ACT[b.dataset.a](b.dataset); });
 document.addEventListener("keydown", e => { if (e.key == "Escape") { if (!$("#menu").hidden) menu(false); else if ($("#mdl").innerHTML) fechar(); } });
 app.addEventListener("input", e => { const t = e.target, i = t.dataset.pe; if (i === undefined || !PE) return; const k = t.dataset.k, p = PE[+i]; p[k] = k == "dest" ? t.checked : (k == "nome" || k == "para") ? t.value : parseFloat(String(t.value).replace(",", ".")) || 0; const s = app.querySelector("[data-a=spla]"); if (s) s.disabled = false; });

@@ -7,7 +7,7 @@
 <title>Cinevegas · Área do cliente</title>
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=20261202b">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* ===== só da área do cliente (o visual base vem de app.css, o mesmo do painel do administrador) ===== */
@@ -240,7 +240,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <input type="file" id="gmpick" accept="image/*" hidden>
 <input type="file" id="gvpick" accept="image/*" multiple hidden>
 <input type="file" id="ppick" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf" hidden>
-<script src="comum.js?v=20261202b"></script>
+<script src="comum.js?v=20261202c"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
 <script src="banco.js?v=20261202c" defer></script>
@@ -369,7 +369,7 @@ function draw() {
     : chatV();
   if (V.tab == "chat") chatBind();
 }
-const avatarC = () => { const b = cli().banner; return `<span class="av"${b ? ` style="background-image:url(${furl(b)});background-size:cover;background-position:center"` : ""}>${b ? "" : esc(ini(cli().nome))}</span>`; };
+const avatarC = () => { const b = cli().foto; return `<span class="av"${b ? ` style="background-image:url(${furl(b)});background-size:cover;background-position:center"` : ""}>${b ? "" : esc(ini(cli().nome))}</span>`; };
 function avisoMens() {
   const s = sit();
   if (s.bloqueado) return `<div class="banner al"><div><b>Acesso limitado</b>${s.manual ? "Seu acesso está bloqueado no momento. Fale com a gente pelo chat." : "A mensalidade está com mais de 15 dias de atraso. Para voltar a editar o encarte virtual e enviar solicitações, faça o pagamento."} <button class="lk" style="padding:4px 0 0" data-a="tab" data-t="${s.manual ? "chat" : "men"}">${s.manual ? "Abrir o chat" : "Ver mensalidade"}</button></div></div>`;
