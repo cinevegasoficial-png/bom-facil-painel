@@ -650,7 +650,7 @@
     const orig = S.ar.orig || [], novos = [], ger = [];
     const muda = b => b.prods.some(mudou) || (S.ar.txt || []).some(t => t.m == b.m && txtMudou(t));
     const alvo = S.ar.base.map((b, i) => muda(b) ? i : -1).filter(i => i >= 0);
-    if (!alvo.length) return { arquivos: clone(orig), ger: S.ar.base.map(b => b.id), n: 0 };
+    if (!alvo.length && !S.ar.base.some(b => b.k)) return { arquivos: clone(orig), ger: S.ar.base.map(b => b.id), n: 0 };
     const html = await textoHtml();
     const imgs = await comHtml(html, async fala => {
       const R = {};

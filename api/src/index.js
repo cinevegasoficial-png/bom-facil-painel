@@ -114,7 +114,7 @@ const limpaAr = a => {
   const r4 = v => Array.isArray(v) && v.length == 4 ? v.map(n) : null, pr = v => Math.max(0, Math.round((parseFloat(v) || 0) * 100) / 100);
   return {
     base: (Array.isArray(a.base) ? a.base : []).slice(0, 30).map(b => ({
-      id: fid(b && b.id), w: n(b && b.w), h: n(b && b.h), m: n(b && b.m),
+      id: fid(b && b.id), k: str(b && b.k, 20).replace(/[^a-z0-9]/g, ""), w: n(b && b.w), h: n(b && b.h), m: n(b && b.m),
       prods: (Array.isArray(b && b.prods) ? b.prods : []).slice(0, 250).map(x => ({
         id: str(x && x.id, 40), x: n(x && x.x), y: n(x && x.y), w: n(x && x.w), h: n(x && x.h), ap: r4(x && x.ap), at: r4(x && x.at),
         nome: str(x && x.nome, 160), emb: str(x && x.emb, 80), preco: pr(x && x.preco), un: str(x && x.un, 6), esg: !!(x && x.esg), foto: fot(x && x.foto),
