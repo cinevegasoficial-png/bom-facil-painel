@@ -220,7 +220,8 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
         C.v.forEach(function (p) {
           orig[p.id] = { nome: p.nome, emb: p.emb || "", preco: +p.preco || 0, un: p.un || "" };
           var q = m[p.id]; if (!q) return;
-          p.nome = q.nome; p.emb = q.emb; p.preco = q.preco; p.un = q.un; p.esg = q.esg; p._img = q.img || ""; p._cb = q.cb; p._ct = q.ct; p._cf = q.cf;
+          /* [x12] é só para o cálculo da planilha: não aparece no encarte (os parênteses aparecem) */
+          p.nome = String(q.nome || "").replace(/\s*\[[^\]]*\]/g, "").replace(/\s+/g, " ").trim(); p.emb = q.emb; p.preco = q.preco; p.un = q.un; p.esg = q.esg; p._img = q.img || ""; p._cb = q.cb; p._ct = q.ct; p._cf = q.cf;
           if (q.img) { img["img/produtos/" + p.id + ".webp"] = API + "/f/" + q.img; mudouImg = true; }
         });
         h = h.slice(0, C.s) + J(C.v) + h.slice(C.e);
