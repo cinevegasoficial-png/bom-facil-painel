@@ -42,17 +42,17 @@
 .atv-map::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000,transparent 85%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);pointer-events:none}
 .atv-mh{position:relative;display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:6px}.atv-mh>div:first-child{flex:1;min-width:200px}.atv-mh h2{margin:0 0 6px;font-size:17px;color:#fff}
 .atv-mh .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#a1a1aa}.atv-mh .lg span{display:flex;align-items:center;gap:6px}.atv-mh .lg i{width:9px;height:9px;border-radius:50%}.atv-mh .lg .a{background:#ffc600;box-shadow:0 0 8px #ffc600}.atv-mh .lg .o{background:#f58a00}
-.atv-mh .ms{display:flex;border:1px solid #2a2a33;border-radius:16px;background:rgba(255,255,255,.03);overflow:hidden}.atv-mh .ms>div{padding:9px 16px;text-align:center;border-left:1px solid #2a2a33}.atv-mh .ms>div:first-child{border-left:0}
-.atv-mh .ms b{display:block;font-size:22px;font-weight:900;line-height:1.1}.atv-mh .ms b.y{color:#ffc600;text-shadow:0 0 14px rgba(255,198,0,.45)}.atv-mh .ms small{font-size:11px;color:#a1a1aa;font-weight:700}
+.atv-mh .atv-ms{display:flex;border:1px solid #2a2a33;border-radius:16px;background:rgba(255,255,255,.03);overflow:hidden}.atv-mh .atv-ms>div{padding:9px 16px;text-align:center;border-left:1px solid #2a2a33}.atv-mh .atv-ms>div:first-child{border-left:0}
+.atv-mh .atv-ms b{display:block;font-size:22px;font-weight:900;line-height:1.1}.atv-mh .atv-ms b.y{color:#ffc600;text-shadow:0 0 14px rgba(255,198,0,.45)}.atv-mh .atv-ms small{font-size:11px;color:#a1a1aa;font-weight:700}
 .atv-mb{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);gap:18px;align-items:center}@media(max-width:820px){.atv-mb{grid-template-columns:1fr}}
-.atv-mw{position:relative;width:100%;max-width:560px;margin:0 auto}
+.atv-mw{position:relative;width:min(100%,520px,calc(62vh * 1.03));margin:0 auto}
 .atv-svg{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
 .atv-svg .uf path{fill:#1b1b21;stroke:#34343e;stroke-width:1.4;stroke-linejoin:round;transition:fill .3s}.atv-svg .uf path:hover{fill:#24242c}
 .atv-svg .uf path.on{fill:rgba(255,198,0,.13);stroke:rgba(255,198,0,.55)}
 .atv-svg .pt-o{fill:#f58a00;stroke:#0b0b0e;stroke-width:2.5}
 .atv-svg .pt-a{fill:#ffc600;stroke:#fff6cc;stroke-width:2.5}
 .atv-svg .pt-r{fill:none;stroke:#ffc600;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:atvR 2s ease-out infinite}@keyframes atvR{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.4);opacity:0}}
-.atv-lb{position:absolute;transform:translate(-50%,-62px);transform:translate(-50%,calc(-100% - 6.4%));white-space:nowrap;padding:3px 9px;border-radius:999px;background:rgba(15,15,18,.85);border:1px solid rgba(255,198,0,.5);color:#ffc600;font-size:11px;font-weight:800;pointer-events:none;backdrop-filter:blur(4px)}
+.atv-lb{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;padding:3px 9px;border-radius:999px;background:rgba(15,15,18,.85);border:1px solid rgba(255,198,0,.5);color:#ffc600;font-size:11px;font-weight:800;pointer-events:none;backdrop-filter:blur(4px)}
 .atv-ml h3{margin:0 0 10px;font-size:13px;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em}
 .atv-ml>div{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;font-size:13px}.atv-ml>div:not(.vz):hover{background:rgba(255,255,255,.04)}
 .atv-ml>div i{flex:none;width:8px;height:8px;border-radius:50%;background:#f58a00}.atv-ml>div.on i{background:#ffc600;box-shadow:0 0 8px #ffc600}
@@ -99,16 +99,19 @@
       pts.push({ x: p[0], y: p[1], on: on.has(x.id), nome, k, ult: x.ult, min: x.min });
     });
     const cids = Object.entries(cid).sort((a, b) => b[1].on - a[1].on || b[1].n.length - a[1].n.length), nU = Object.keys(ufs).length;
-    const svg = B ? `<svg class="atv-svg" viewBox="0 0 ${B.w} ${B.h}" role="img" aria-label="Mapa do Brasil com os clientes">
+    const svg = B ? `<svg class="atv-svg" viewBox="-60 -80 ${B.w + 120} ${B.h + 110}" role="img" aria-label="Mapa do Brasil com os clientes">
       <defs><radialGradient id="atvGa"><stop offset="0" stop-color="#ffc600" stop-opacity=".75"/><stop offset=".45" stop-color="#ffc600" stop-opacity=".18"/><stop offset="1" stop-color="#ffc600" stop-opacity="0"/></radialGradient>
       <radialGradient id="atvGo"><stop offset="0" stop-color="#f58a00" stop-opacity=".55"/><stop offset="1" stop-color="#f58a00" stop-opacity="0"/></radialGradient>
       <linearGradient id="atvPin" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffc600"/><stop offset="1" stop-color="#ffc600" stop-opacity="0"/></linearGradient></defs>
       <g class="uf">${Object.entries(B.uf).map(([k, d]) => `<path d="${d}" class="${ufs[k] ? "on" : ""}"><title>${k}${ufs[k] ? ` · ${ufs[k]} cliente(s)` : ""}</title></path>`).join("")}</g>
       <g>${pts.filter(p => !p.on).map(p => `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle r="26" fill="url(#atvGo)"/><circle r="7" class="pt-o"/><title>${esc(p.nome)} · ${esc(p.k)} · último acesso ${ha(agora, p.ult)}</title></g>`).join("")}
       ${pts.filter(p => p.on).map(p => `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle r="46" fill="url(#atvGa)"/><line y2="-58" stroke="url(#atvPin)" stroke-width="5" stroke-linecap="round"/><circle r="10" class="pt-r"/><circle r="10" class="pt-a"/><title>${esc(p.nome)} · ${esc(p.k)} · online agora</title></g>`).join("")}</g></svg>
-      ${pts.filter(p => p.on).slice(0, 8).map(p => `<span class="atv-lb" style="left:${(p.x / B.w * 100).toFixed(2)}%;top:${(p.y / B.h * 100).toFixed(2)}%">${esc(p.nome)}</span>`).join("")}` : `<div class="atv-vz">Carregando o mapa…</div>`;
+      ${(() => { /* etiquetas dos online: se uma encostar na outra, sobe um pouco */ const feitas = [];
+        return pts.filter(p => p.on).slice(0, 8).sort((a, b) => b.y - a.y).map(p => { const l = (p.x + 60) / (B.w + 120) * 100; let t = (p.y - 62 + 80) / (B.h + 110) * 100;
+          const larg = Math.min(40, 3 + String(p.nome).length * 2.1); while (feitas.some(f => Math.abs(f.l - l) < (f.w + larg) / 2 && Math.abs(f.t - t) < 5.2)) t -= 5.4;
+          feitas.push({ l, t, w: larg }); return `<span class="atv-lb" style="left:${l.toFixed(2)}%;top:${t.toFixed(2)}%">${esc(p.nome)}</span>`; }).join(""); })()}` : `<div class="atv-vz">Carregando o mapa…</div>`;
     return `<div class="atv-map"><div class="atv-mh"><div><h2>Onde estão</h2><div class="lg"><span><i class="a"></i>Online agora</span><span><i class="o"></i>Acessou nos últimos ${nd} dias</span></div></div>
-      <div class="ms"><div><b class="y">${online.length}</b><small>online agora</small></div><div><b>${Object.keys(cid).length}</b><small>cidades</small></div><div><b>${nU}</b><small>estados</small></div></div></div>
+      <div class="atv-ms"><div><b class="y">${online.length}</b><small>online agora</small></div><div><b>${Object.keys(cid).length}</b><small>cidades</small></div><div><b>${nU}</b><small>estados</small></div></div></div>
       <div class="atv-mb"><div class="atv-mw">${svg}</div><div class="atv-ml"><h3>Cidades</h3>${cids.length ? cids.slice(0, 10).map(([k, v]) => `<div class="${v.on ? "on" : ""}"><i></i><span><b>${esc(k)}</b><small>${esc(v.n.join(", "))}</small></span><em>${v.n.length}</em></div>`).join("") : `<div class="vz">Os pontos acendem quando os clientes entrarem na área deles.</div>`}</div></div></div>`;
   }
   window.BFAtv = { view, fh };
