@@ -303,7 +303,23 @@
     /* aplica as trocas e devolve a imagem do modelo */
     function cabe(el, w0, h0) { var fs = parseFloat(getComputedStyle(el).fontSize), lh = parseFloat(getComputedStyle(el).lineHeight), k = 1; for (var i = 0; i < 24 && (el.scrollHeight > h0 * 1.06 + 2 || el.scrollWidth > w0 * 1.03 + 2); i++) { k *= .95; el.style.fontSize = fs * k + "px"; if (lh) el.style.lineHeight = lh * k + "px"; } }
     function poeTexto(el, v) { if (!el) return; var sm = el.querySelector("small"); if (sm && el.firstChild && el.firstChild.nodeType == 3) { var m = String(v).match(/^\s*(\d[\d.,]*)\s*(.*)$/); if (m && (!m[2] || m[2].toUpperCase() == sm.textContent.trim().toUpperCase())) { el.firstChild.nodeValue = m[1]; return; } } el.textContent = v; }
+    /* foto no espaço: encaixa inteira na área da foto (sem object-fit, que o html2canvas não entende), com zoom e deslocamento */
+    function carregaFoto(im, src) { return new Promise(function (ok) { if (src) im.src = src; if (im.complete && im.naturalWidth) return ok(); im.onload = im.onerror = function () { ok(); }; }); }
+    function poeFoto(box, f) {
+      var im = box.tagName == "IMG" ? box : box.querySelector("img"); if (!im) return Promise.resolve();
+      var bx = im.offsetLeft, by = im.offsetTop, bw = im.offsetWidth || box.offsetWidth, bh = im.offsetHeight || box.offsetHeight;
+      return carregaFoto(im, f && f.src).then(function () {
+        var iw = im.naturalWidth, ih = im.naturalHeight; if (!iw || !ih) return;
+        var z = f && +f.z || 1, k = Math.min(bw / iw, bh / ih) * z, w = iw * k, h = ih * k;
+        var x = bx + (bw - w) / 2 + (f && +f.dx || 0) * bw, y = by + (bh - h) / 2 + (f && +f.dy || 0) * bh;
+        im.style.cssText += ";position:absolute;left:" + x + "px;top:" + y + "px;width:" + w + "px;height:" + h + "px;max-width:none;max-height:none;object-fit:fill;transform:none";
+      });
+    }
+    /* cada desenho começa da arte original (a prévia ao vivo usa o mesmo HTML várias vezes) */
+    function original(M) { if (M.__bfOrig == null) M.__bfOrig = M.innerHTML; else { M.innerHTML = M.__bfOrig; M.dispatchEvent(new Event("input", { bubbles: true })); window.dispatchEvent(new Event("resize")); } }
     function aplicar(M, mods) {
+      var fotos = {}; (mods.prods || []).forEach(function (p) { if (p.ref && p.ref.f) fotos[p.ref.f] = p.foto || null; });
+      var esperas = Array.prototype.map.call(M.querySelectorAll("[data-foto]"), function (el) { var box = el.tagName == "IMG" ? el.parentElement : el; return poeFoto(box, fotos[caminho(box, M)]); });
       (mods.prods || []).forEach(function (p) {
         var r = p.ref || {};
         if (p.nome != null) { var n = pega(M, r.n); if (n) { var w0 = n.offsetWidth, h0 = n.offsetHeight; n.textContent = p.nome; cabe(n, w0, h0); } }
