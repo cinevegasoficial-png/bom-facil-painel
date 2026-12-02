@@ -58,6 +58,11 @@
   }
   /* produtos: [{ nome, preco, ali? }] · linhas: [{ nome, preco }]
      devolve por produto: { i, ri, novo, st: alt|igual|dup|nao, sel, aviso, memo, cand } */
+  /* quantidade da embalagem: "Caixa c/ 12", "Fardo c/ 24", ou no nome "CX12", "CX/18" */
+  function qtdDe(p) {
+    const m = String(p.emb || "").match(/(\d{1,3})/) || String(p.nome || "").match(/\b(?:cx|fd|dp|pct|c)\s*\/?\s*(\d{1,3})\b/i);
+    const q = m ? +m[1] : 0; return q > 1 && q <= 500 ? q : 0;
+  }
   function casar(prods, linhas) {
     /* na planilha a barra é só separador: "LARANJA/GUARANA" vira as duas palavras */
     const L = linhas.map(l => { const x = palavras(l.nome); x.alt.forEach(g => x.txt.push(...g)); x.alt = []; return x; }), chave = s => nrm(s).replace(/[^a-z0-9]/g, "");
