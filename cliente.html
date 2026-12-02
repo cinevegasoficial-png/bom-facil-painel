@@ -648,6 +648,15 @@ function nota(A, B) {
 /* conta como alteração: marcado, preço digitado à mão ou nome corrigido */
 const prcConta = r => { const p = EVS.r.prod[r.i]; return r.sel || r.manual > 0 || (p && r.nome != null && r.nome.trim() && r.nome.trim() != p.nome); };
 const prcPreco = v => { let s = String(v || "").replace(/[^\d,.]/g, ""); if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); const n = parseFloat(s); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; };
+/* "Não achado": até 3 linhas parecidas da planilha para você escolher (nada é aplicado sozinho) */
+function prcSugs(r, p) {
+  if (r.st != "nao" || r.manual > 0 || !PRC.linhas_ || !window.BFCasar || !BFCasar.sugerir) return "";
+  const nome = r.nome != null ? r.nome : p.nome;
+  if (!r.sugs || r.sugsDe != nome) { r.sugs = BFCasar.sugerir(nome, PRC.linhas_, 3); r.sugsDe = nome; }
+  if (!r.sugs.length) return "";
+  const k = BFCasar.fator(nome);
+  return `<span class="prsg"><em>Talvez seja:</em>${r.sugs.map(j => { const l = PRC.linhas_[j]; return `<button data-a="prcsug" data-i="${r.i}" data-j="${j}"${bloq() ? " disabled" : ""}>${esc(l.nome)} <b>${R$(Math.round(l.preco * k * 100) / 100)}</b></button>`; }).join("")}</span>`;
+}
 /* nome corrigido na lista: procura de novo na planilha só esse produto */
 function prcRefaz(r) {
   const p = EVS.r.prod[r.i]; if (!p || !PRC || !PRC.linhas_) return;
