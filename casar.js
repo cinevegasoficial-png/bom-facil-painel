@@ -76,6 +76,9 @@
         if (cand.length) { const q = Math.floor(melhor / 1000); L.forEach((x, j) => { const e = cabe(P, x); if (!cand.includes(j) && e >= 0 && Math.floor(e / 1000) == q) cand.push(j); }); }
       }
       if (!cand.length) return { i, ri: -1, novo: 0, st: "nao", sel: false, aviso: "", memo: false, cand: [] };
+      /* sabores entre ( ): se a planilha tem linhas com esses sabores, ficam só elas (ex.: GUARANA/LARANJA não mistura com LIMAO) */
+      const sab = sabores(p.nome);
+      if (sab.length && cand.length > 1) { const so = cand.filter(j => { const t = nrm(linhas[j].nome); return sab.some(w => new RegExp("\\b" + w.replace(/\s+/g, "\\s+") + "\\b").test(t)); }); if (so.length) cand = so; }
       /* [x12]: o preço da planilha vezes 12 (ex.: 1,98 x 12 = 23,76) */
       const vale = j => Math.round(+linhas[j].preco * mult * 100) / 100, brl = v => "R$ " + v.toFixed(2).replace(".", ",");
       const precos = [...new Set(cand.map(j => vale(j).toFixed(2)))];
