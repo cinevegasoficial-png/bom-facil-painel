@@ -136,12 +136,12 @@
       if (c) {
         const ac = acesso(c.id);
         corpo += `<div class="bfb-bar"><div style="flex:1;min-width:0"><h3>${esc(c.nome)}</h3><small>${ac.length ? `Liberada para: ${esc(ac.map(x => x.nome).join(", "))}` : "Nenhum cliente com acesso ainda"}</small></div>
-          <button class="b g sm" data-k="acesso">${IC.users}Clientes com acesso (${ac.length})</button><button class="b g sm" data-k="rcat">${IC.edit}Renomear</button><button class="b g sm" data-k="dcat">${IC.del}Apagar</button></div>`;
+          ${D.itens.some(x => x.cat == c.id) ? `<button class="b g sm" data-k="todas">${IC.cut}Tirar fundo das que têm</button>` : ""}<button class="b g sm" data-k="acesso">${IC.users}Clientes com acesso (${ac.length})</button><button class="b g sm" data-k="rcat">${IC.edit}Renomear</button><button class="b g sm" data-k="dcat">${IC.del}Apagar</button></div>`;
         const tem = D.itens.some(x => x.cat == c.id);
         corpo += tem ? `<div class="bfb-tools"><label class="bfb-q">${IC.search}<input class="in" data-k="q" value="${esc(B.q)}" placeholder="Buscar em ${esc(c.nome)} (nome, marca, peso)…"></label><small style="color:var(--m)">${L.length} de ${D.itens.filter(x => x.cat == c.id).length}</small></div>
           <div class="bfb-g">${L.slice(0, B.n).map(x => `<button class="bfb-i" data-k="item" data-v="${esc(x.id)}"><span class="bfb-ph"><img loading="lazy" src="${B.cfg.furl(x.foto)}" alt=""></span><b>${esc(x.nome)}</b>${x.emb ? `<small>${esc(x.emb)}</small>` : "<small>&nbsp;</small>"}</button>`).join("") || `<div class="bfa-hint">Nada encontrado com essa busca.</div>`}</div>
           ${L.length > B.n ? `<button class="b g bfb-mais" data-k="mais">Mostrar mais (${L.length - B.n})</button>` : ""}`
-          : `<button class="bfb-drop" data-k="add">${IC.img} Adicione as fotos de ${esc(c.nome)}<small>PNG com fundo transparente, em alta resolução. Pode escolher várias de uma vez ou arrastar para cá. O nome do arquivo vira o nome do produto (dá para editar depois).</small></button>`;
+          : `<button class="bfb-drop" data-k="add">${IC.img} Adicione as fotos de ${esc(c.nome)}<small>PNG ou JPG em alta resolução. O fundo sai sozinho (as que já são transparentes ficam como estão). Pode escolher várias de uma vez ou arrastar para cá. O nome do arquivo vira o nome do produto (dá para editar depois).</small></button>`;
       } else corpo += `<div class="bfa-hero"><h3>Crie a primeira categoria</h3><p>Ex.: Mercado, Açaí, Pizzaria. Depois adicione as fotos e libere para os clientes.</p><button class="b" data-k="ncat">${IC.plus}Nova categoria</button></div>`;
     }
     const y = el.scrollTop; el.innerHTML = head + `<div class="bfa-w">${corpo}</div>`; el.scrollTop = y;
@@ -162,7 +162,7 @@
           /* toda foto entra sem fundo: as que já são transparentes ficam como estão */
           if (r.fundo) { const sem = await tirarFundo(files[i], (m, f) => ocupado(tit, `${sub} · ${m}`, (i + f * .9) / files.length)); r = await prep(sem); fundo++; }
           const up = await B.cfg.subir(new File([r.blob], files[i].name.replace(/\.[^.]+$/, "") + ".webp", { type: r.blob.type }));
-          add.push({ id: novoId(), nome: nomeDoArquivo(files[i].name), emb: "", cat, foto: up.id });
+          add.push({ id: novoId(), nome: nomeDoArquivo(files[i].name), emb: "", cat, foto: up.id, sf: true });
         } catch (x) { toast(`Não consegui adicionar ${files[i].name}${x && x.message ? ": " + x.message : ""}`); }
         if (add.length >= 40) { await salvar({ add: add.splice(0) }); }
       }
@@ -210,17 +210,17 @@
       isalva: async () => { if (!it) return; const nome = $("#bfbn").value.trim(); if (!nome) return toast("Escreva o nome"); try { await salvar({ add: [{ ...it, nome, emb: $("#bfbe").value.trim(), cat: $("#bfbc").value }] }, "Produto salvo ✓"); md(null); } catch (x) { } },
       idel: async () => { if (!it || !confirma("di" + it.id, "Toque de novo para apagar do banco")) return; try { await salvar({ del: [it.id], apagar: [it.foto] }, "Apagado do banco"); md(null); } catch (x) { } },
       ifoto: () => escolher("image/png,image/webp,image/jpeg", false, async ([f]) => { try { ocupado("Trocando a foto…"); let r = await prep(f); if (r.fundo) { const sem = await tirarFundo(f, (m, fr) => ocupado("Trocando a foto…", m, fr)); r = await prep(sem); }
-        const up = await B.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type })), velha = it.foto; it.foto = up.id; await salvar({ add: [it], apagar: [velha] }, "Foto trocada ✓"); janelaItem(it); } catch (x) { toast(x.message || "Não consegui trocar"); } ocupado(null); }),
-      ifundo: async () => { if (!it) return; try { ocupado("Tirando o fundo…", "Preparando", 0); const bl = await (await fetch(B.cfg.furl(it.foto))).blob(); const sem = await tirarFundo(bl, (m, f) => ocupado("Tirando o fundo…", m, f)); const r = await prep(sem); const up = await B.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type })), velha = it.foto; it.foto = up.id; await salvar({ add: [it], apagar: [velha] }, "Fundo removido ✓"); janelaItem(it); } catch (x) { toast(x.message || "Não consegui tirar o fundo"); } ocupado(null); },
+        const up = await B.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type })), velha = it.foto; it.foto = up.id; it.sf = true; await salvar({ add: [it], apagar: [velha] }, "Foto trocada ✓"); janelaItem(it); } catch (x) { toast(x.message || "Não consegui trocar"); } ocupado(null); }),
+      ifundo: async () => { if (!it) return; try { ocupado("Tirando o fundo…", "Preparando", 0); const bl = await (await fetch(B.cfg.furl(it.foto))).blob(); const sem = await tirarFundo(bl, (m, f) => ocupado("Tirando o fundo…", m, f)); const r = await prep(sem); const up = await B.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type })), velha = it.foto; it.foto = up.id; it.sf = true; await salvar({ add: [it], apagar: [velha] }, "Fundo removido ✓"); janelaItem(it); } catch (x) { toast(x.message || "Não consegui tirar o fundo"); } ocupado(null); },
       /* fotos que já estavam no banco: acha as que ainda têm fundo e tira de todas */
       todas: async () => {
-        const L = B.d.itens.filter(x => x.cat == B.cat); if (!L.length) return; let n = 0, add = [], apagar = [];
+        const L = B.d.itens.filter(x => x.cat == B.cat && !x.sf); if (!L.length) return toast("Todas as fotos desta categoria já estão sem fundo ✓"); let n = 0, add = [], apagar = [];
         try {
           for (let i = 0; i < L.length; i++) {
             const x = L[i], tit = "Tirando o fundo das fotos…", sub = `${i + 1} de ${L.length}: ${x.nome}`; ocupado(tit, sub, i / L.length);
-            try { const bl = await (await fetch(B.cfg.furl(x.foto))).blob(); if (!(await temFundo(bl))) continue;
+            try { const bl = await (await fetch(B.cfg.furl(x.foto))).blob(); if (!(await temFundo(bl))) { add.push({ ...x, sf: true }); continue; }
               const sem = await tirarFundo(bl, (m, f) => ocupado(tit, `${sub} · ${m}`, (i + f * .9) / L.length)), r = await prep(sem), up = await B.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type }));
-              apagar.push(x.foto); add.push({ ...x, foto: up.id }); n++; } catch (e) { }
+              apagar.push(x.foto); add.push({ ...x, foto: up.id, sf: true }); n++; } catch (e) { }
             if (add.length >= 20) await salvar({ add: add.splice(0), apagar: apagar.splice(0) });
           }
           if (add.length) await salvar({ add, apagar });

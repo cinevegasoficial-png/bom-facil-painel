@@ -135,7 +135,7 @@ const CATS0 = ['Mercado', 'Açaí', 'Pizzaria', 'Padaria', 'Sex shop'].map((nome
 const bancoGet = async env => { const b = await env.DB.get('banco', 'json'); return b && Array.isArray(b.itens) ? b : { cats: CATS0, itens: [] }; };
 const okId = v => /^[a-z0-9]{2,24}$/.test(v || '');
 const limpaItem = (x, cats) => ({ id: okId(x && x.id) ? x.id : rid(10), nome: str(x && x.nome, 160), emb: str(x && x.emb, 80),
-  cat: cats.some(c => c.id === (x && x.cat)) ? x.cat : (cats[0] || {}).id || '', foto: /^[a-z0-9]{6,40}$/.test(x && x.foto || '') ? x.foto : '', t: +(x && x.t) || Date.now() });
+  cat: cats.some(c => c.id === (x && x.cat)) ? x.cat : (cats[0] || {}).id || '', foto: /^[a-z0-9]{6,40}$/.test(x && x.foto || '') ? x.foto : '', sf: !!(x && x.sf), t: +(x && x.t) || Date.now() });
 async function bancoSalvar(env, body, db) {
   const b = await bancoGet(env);
   if (Array.isArray(body.cats)) b.cats = body.cats.slice(0, 60).map(c => ({ id: okId(c && c.id) ? c.id : rid(6), nome: str(c && c.nome, 40) })).filter(c => c.nome);
