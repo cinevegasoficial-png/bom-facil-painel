@@ -35,7 +35,29 @@
 .atv-mp span.on{color:#111;border-color:rgba(255,198,0,.6)}
 .atv-ci{display:grid;gap:6px;margin-top:14px}.atv-ci>div{display:flex;align-items:center;gap:10px;font-size:13px}.atv-ci>div span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atv-ci em{font-style:normal;color:var(--m);font-size:12px}
 .atv-sk{height:120px;border-radius:18px;background:linear-gradient(90deg,var(--c) 25%,var(--c2) 50%,var(--c) 75%);background-size:200% 100%;animation:atvS 1.2s infinite}@keyframes atvS{to{background-position:-200% 0}}
-.atv-nt{color:var(--m);font-size:12px;margin-top:14px}`;
+.atv-nt{color:var(--m);font-size:12px;margin-top:14px}
+.atv-full{grid-column:1/-1}
+/* mapa: sempre escuro, nas cores da marca */
+.atv-map{position:relative;margin-bottom:14px;padding:18px;border-radius:22px;color:#f4f4f5;border:1px solid #23232b;background:radial-gradient(circle at 72% 18%,rgba(255,198,0,.13),transparent 46%),radial-gradient(circle at 10% 100%,rgba(245,138,0,.10),transparent 40%),linear-gradient(180deg,#121216,#0b0b0e);overflow:hidden}
+.atv-map::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000,transparent 85%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);pointer-events:none}
+.atv-mh{position:relative;display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:6px}.atv-mh>div:first-child{flex:1;min-width:200px}.atv-mh h2{margin:0 0 6px;font-size:17px;color:#fff}
+.atv-mh .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#a1a1aa}.atv-mh .lg span{display:flex;align-items:center;gap:6px}.atv-mh .lg i{width:9px;height:9px;border-radius:50%}.atv-mh .lg .a{background:#ffc600;box-shadow:0 0 8px #ffc600}.atv-mh .lg .o{background:#f58a00}
+.atv-mh .ms{display:flex;border:1px solid #2a2a33;border-radius:16px;background:rgba(255,255,255,.03);overflow:hidden}.atv-mh .ms>div{padding:9px 16px;text-align:center;border-left:1px solid #2a2a33}.atv-mh .ms>div:first-child{border-left:0}
+.atv-mh .ms b{display:block;font-size:22px;font-weight:900;line-height:1.1}.atv-mh .ms b.y{color:#ffc600;text-shadow:0 0 14px rgba(255,198,0,.45)}.atv-mh .ms small{font-size:11px;color:#a1a1aa;font-weight:700}
+.atv-mb{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);gap:18px;align-items:center}@media(max-width:820px){.atv-mb{grid-template-columns:1fr}}
+.atv-mw{position:relative;width:100%;max-width:560px;margin:0 auto}
+.atv-svg{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
+.atv-svg .uf path{fill:#1b1b21;stroke:#34343e;stroke-width:1.4;stroke-linejoin:round;transition:fill .3s}.atv-svg .uf path:hover{fill:#24242c}
+.atv-svg .uf path.on{fill:rgba(255,198,0,.13);stroke:rgba(255,198,0,.55)}
+.atv-svg .pt-o{fill:#f58a00;stroke:#0b0b0e;stroke-width:2.5}
+.atv-svg .pt-a{fill:#ffc600;stroke:#fff6cc;stroke-width:2.5}
+.atv-svg .pt-r{fill:none;stroke:#ffc600;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:atvR 2s ease-out infinite}@keyframes atvR{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.4);opacity:0}}
+.atv-lb{position:absolute;transform:translate(-50%,-62px);transform:translate(-50%,calc(-100% - 6.4%));white-space:nowrap;padding:3px 9px;border-radius:999px;background:rgba(15,15,18,.85);border:1px solid rgba(255,198,0,.5);color:#ffc600;font-size:11px;font-weight:800;pointer-events:none;backdrop-filter:blur(4px)}
+.atv-ml h3{margin:0 0 10px;font-size:13px;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em}
+.atv-ml>div{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;font-size:13px}.atv-ml>div:not(.vz):hover{background:rgba(255,255,255,.04)}
+.atv-ml>div i{flex:none;width:8px;height:8px;border-radius:50%;background:#f58a00}.atv-ml>div.on i{background:#ffc600;box-shadow:0 0 8px #ffc600}
+.atv-ml span{flex:1;min-width:0}.atv-ml b{display:block;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atv-ml small{display:block;color:#a1a1aa;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atv-ml em{font-style:normal;color:#a1a1aa;font-weight:800}
+.atv-ml .vz{color:#a1a1aa;font-size:13px;line-height:1.5;padding:0}`;
   let css = false;
   function estilo() { if (css) return; css = true; const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 
