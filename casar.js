@@ -79,10 +79,14 @@
       /* sabores entre ( ): se a planilha tem linhas com esses sabores, ficam só elas (ex.: GUARANA/LARANJA não mistura com LIMAO) */
       const sab = sabores(p.nome);
       if (sab.length && cand.length > 1) { const so = cand.filter(j => { const t = nrm(linhas[j].nome); return sab.some(w => new RegExp("\\b" + w.replace(/\s+/g, "\\s+") + "\\b").test(t)); }); if (so.length) cand = so; }
+      /* planilha com preço da unidade e encarte com preço da caixa: unidade × quantidade da caixa ("Caixa c/ 12") bate com o preço atual → usa a conta */
+      let k = mult, auto = 0;
+      if (mult == 1 && ant > 0) { const Q = qtdDe(p), pr = +linhas[cand[0]].preco; if (Q > 1 && pr > 0 && (pr > ant * 1.5 || pr < ant / 1.5) && Math.abs(pr * Q - ant) <= ant * .25) { k = Q; auto = Q; } }
       /* [x12]: o preço da planilha vezes 12 (ex.: 1,98 x 12 = 23,76) */
-      const vale = j => Math.round(+linhas[j].preco * mult * 100) / 100, brl = v => "R$ " + v.toFixed(2).replace(".", ",");
+      const vale = j => Math.round(+linhas[j].preco * k * 100) / 100, brl = v => "R$ " + v.toFixed(2).replace(".", ",");
       const precos = [...new Set(cand.map(j => vale(j).toFixed(2)))];
-      const ri = cand[0], novo = vale(ri), igual = Math.abs(novo - ant) < .005, conta = mult != 1 ? `Planilha ${brl(+linhas[ri].preco)} × ${String(mult).replace(".", ",")} = ${brl(novo)}` : "";
+      const ri = cand[0], novo = vale(ri), igual = Math.abs(novo - ant) < .005;
+      const conta = auto ? `Planilha com preço da unidade: ${brl(+linhas[ri].preco)} × ${auto} (embalagem c/ ${auto}) = ${brl(novo)}` : mult != 1 ? `Planilha ${brl(+linhas[ri].preco)} × ${String(mult).replace(".", ",")} = ${brl(novo)}` : "";
       if (precos.length > 1) return { i, ri, novo, st: "dup", sel: false, memo, cand, aviso: `Variações com preços diferentes na planilha: ${precos.map(v => "R$ " + v.replace(".", ",")).join(" · ")}. Confira qual vale` };
       if (igual) return { i, ri, novo, st: "igual", sel: false, aviso: conta, memo, cand };
       /* variação grande = longe do preço atual E (com [x12]) longe do preço atual × 12 (quem estava com o preço unitário) */
