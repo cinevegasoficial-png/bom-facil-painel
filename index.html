@@ -84,7 +84,7 @@ function draw() {
    <button class="bell${nSol ? " on" : ""}" data-a="bellp" aria-label="Notificações" aria-haspopup="true">${BELL}${nSol ? `<i>${nSol}</i>` : ""}</button>
    <button class="pfb" data-a="menu" aria-haspopup="true" aria-expanded="${!$("#menu").hidden && MK == "perfil"}">${avatar(eu.foto, eu.nome)}<span class="pn">${esc(String(eu.nome || "").split(" ")[0])}</span></button></div></div>`;
   const tab = (k, t, ic) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}">${ic}${t}</button>`;
-  const tabs = `<nav class="tb">${tab("cli", "Clientes", ICON.users)}${tab("fin", "Financeiro", ICON.chart)}</nav>`;
+  const tabs = `<nav class="tb">${tab("cli", "Clientes", ICON.users)}${tab("fin", "Financeiro", ICON.chart)}<button data-a="banco">${ICON.image}Banco de imagens</button></nav>`;
   if (V.tab == "cli" && V.cli && cliOf(V.cli) && V.ev) { const c = cliOf(V.cli), e = (c.encartes || []).find(x => x.id == V.ev); if (e) { app.innerHTML = evV(c, e); evBind(); return; } V.ev = null; }
   if (V.tab == "cli" && V.cli && cliOf(V.cli)) { app.innerHTML = tabs + clienteV(cliOf(V.cli)); return; }
   V.cli = null;
@@ -117,7 +117,7 @@ function notif(abrir) {
   if (!abrir) return fecharPop();
   MK = "notif";
   const L = [];
-  D.pedidos.filter(p => p.status == "novo").forEach(p => L.push({ t: p.criado, html: `<button class="nt" data-a="vcli" data-i="${p.clienteId}" data-s="ped"><span class="nti pe">${ICON.edit}</span><span class="ntx"><b>${esc(p.clienteNome)}</b><small>Novo pedido de alteração${p.arquivos && p.arquivos.length ? ` · ${p.arquivos.length} arquivo(s)` : ""}</small></span><span class="ntt">${quando(p.criado)}</span></button>` }));
+  D.pedidos.filter(p => p.status == "novo").forEach(p => L.push({ t: p.criado, html: `<button class="nt" data-a="vcli" data-i="${p.clienteId}" data-s="ped"><span class="nti pe">${ICON.edit}</span><span class="ntx"><b>${esc(p.clienteNome)}</b><small>${p.tipo == "banco" ? "Pedido de produto novo para o banco" : "Novo pedido de alteração"}${p.arquivos && p.arquivos.length ? ` · ${p.arquivos.length} arquivo(s)` : ""}</small></span><span class="ntt">${quando(p.criado)}</span></button>` }));
   D.clientes.forEach(c => Object.entries(c.pagamentos || {}).forEach(([mes, p]) => { if (p.status == "comprovante") L.push({ t: p.em, html: `<button class="nt" data-a="vcli" data-i="${c.id}" data-s="men"><span class="nti info">${ICON.pix}</span><span class="ntx"><b>${esc(c.nome)}</b><small>Comprovante de Pix · ${mesNome(mes)}</small></span><span class="ntt">${quando(p.em)}</span></button>` }); }));
   L.sort((a, b) => b.t - a.t);
   m.innerHTML = `<div class="bk" data-a="mclose"></div><div class="pm nf" role="dialog" aria-label="Notificações">
@@ -453,6 +453,8 @@ const ACT = {
     BFArte.abrir({ e, furl: id => fileUrl(id), subir: f => enviarArquivo(f, TK), toast, bloq: false, quem: "adm", aoFechar: () => draw(),
       salvar: async ({ ar, arquivos }) => { D = await api("/admin/arte", { clienteId: c.id, encarteId: e.id, ar, ...(arquivos ? { arquivos } : {}) }, TK); const c2 = cliOf(c.id); return c2 && (c2.encartes || []).find(x => x.id == e.id); } });
   },
+  /* banco de imagens de produtos (só o adm adiciona; libera por categoria para cada cliente) */
+  banco: () => { if (!window.BFBanco) return toast("Carregando… tente de novo em instantes"); BFBanco.abrir({ api: (p, b) => api(p, b, TK), subir: f => enviarArquivo(f, TK), furl: id => fileUrl(id), toast, clientes: D.clientes, aoMudarClientes: d => { D = d; }, aoFechar: () => draw() }); },
   epick: () => { const i = $("#fpick"); i.value = ""; i.click(); },
   erm: b => { ED.arquivos = ED.arquivos.filter(f => f.id != b.f); ED._lst(); },
   async senc() { try { await chamar("/admin/encarte", { clienteId: V.cli, encarte: { id: ED.id, nome: $("#en").value, tipo: $("#et").value, link: $("#el").value, arquivos: ED.arquivos } }); fechar(); toast("Encarte salvo ✓"); } catch (x) { } },

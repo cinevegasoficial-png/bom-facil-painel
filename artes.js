@@ -689,6 +689,166 @@
     ocupado(null); desenha();
   }
 
+  /* ===== fotos dos produtos (arte em HTML com espaços data-foto) ===== */
+  const temFoto = p => !!(S && S.ar.html && p && p.ref && p.ref.f);
+  async function dataUrl(id) {
+    S.du = S.du || {}; if (S.du[id]) return S.du[id];
+    const b = await (await fetch(S.cfg.furl(id))).blob();
+    const u = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no({ message: "Não consegui abrir a foto" }); r.readAsDataURL(b); });
+    S.du[id] = u; return u;
+  }
+  /* a foto que veio no HTML vira arquivo (para poder ajustar tamanho e posição); não entra no banco */
+  async function alimentarBanco(lista) {
+    const P = todos().map(o => o.p).filter(temFoto); let k = 0;
+    for (const p of P) {
+      const a = lista.find(x => x.ref && x.ref.f == p.ref.f && x.m == (S.ar.base.find(b => b.prods.includes(p)) || {}).m); if (!a || !a.fsrc) continue;
+      ocupado("Preparando as fotos dos produtos…", `${++k} de ${P.length}`, k / P.length);
+      try { const r = await BFFoto.prep(a.fsrc, { aparar: false, max: 1200 }), up = await S.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type }));
+        p.foto = { id: up.id, z: 1, dx: 0, dy: 0 }; p.o.foto = clone(p.foto); } catch (x) { }
+    }
+    if (k) await salvar();
+  }
+  async function carregaBanco() {
+    if (S.banco) return S.banco; if (!S.cfg.banco) return S.banco = { cats: [], itens: [] };
+    try { const d = await S.cfg.banco(); S.banco = { cats: d.cats || [], itens: d.itens || [] }; } catch (x) { S.banco = { cats: [], itens: [] }; toast(x.message || "Não consegui abrir o banco de imagens"); }
+    return S.banco;
+  }
+
+  /* ===== prévia ao vivo: o próprio HTML desenha a arte com as mudanças ===== */
+  function fecharVivo() { if (S && S.vivo) { const v = S.vivo; S.vivo = null; v.then(s => s.fechar()).catch(() => { }); } }
+  function prever() { if (!S || !S.ar.html || !S.ar.ok) return; clearTimeout(S.tp); S.tp = setTimeout(previa, 380); }
+  async function previa() {
+    const s = S; if (!s || !s.ar.html) return; if (s.rend) { s.denovo = true; return; }
+    const bi = s.i, b = s.ar.base[bi]; if (!b) return; const t0 = Date.now();
+    s.rend = true; marcaPrevia(true);
+    try {
+      if (!s.vivo) s.vivo = textoHtml().then(abrirMotor);
+      const mot = await s.vivo, r = await mot.fala({ bf: "render", m: b.m, mods: await modsDe(b) }), c = await comEsgotado(b, r.url);
+      const url = await new Promise(ok => c.toBlob(bl => ok(URL.createObjectURL(bl)), "image/jpeg", .9));
+      if (s.prev[b.id]) URL.revokeObjectURL(s.prev[b.id]); s.prev[b.id] = url;
+      if (s === S) { const cv = $("#bfacv"); if (cv && S.i == bi) cv.style.backgroundImage = `url(${url})`; document.querySelectorAll(`.bfa-th[data-bi="${bi}"]`).forEach(e => e.style.backgroundImage = `url(${url})`); sheetPrevia(t0); }
+    } catch (x) { console.warn(x); if (s.vivo) { fecharVivoDe(s); } }
+    s.rend = false; if (s === S) marcaPrevia(false);
+    if (s.denovo && s === S) { s.denovo = false; previa(); }
+  }
+  function fecharVivoDe(s) { const v = s.vivo; s.vivo = null; if (v) v.then(m => m.fechar()).catch(() => { }); }
+  function marcaPrevia(on) { const e = $("#bfapvb"); if (e) e.hidden = !on; const j = $("#bfshpv"); if (j) j.classList.toggle("ld", on); }
+  const srcDe = b => (S.prev && S.prev[b.id]) || S.cfg.furl(b.id);
+
+  /* ===== janela do produto (trocar, foto, ajustar, esgotado) ===== */
+  const ICS = {
+    troca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+    foto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+    ajuste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>',
+    fundo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.8 1.7 1.7.8-1.7.8L19 20l-.8-1.7-1.7-.8 1.7-.8z"/></svg>',
+    pede: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+    lupa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  };
+  const corte = (b, p, larg) => { const k = larg / (p.w || 1); return `background-image:url(${srcDe(b)});background-size:${Math.round(b.w * k)}px auto;background-position:-${Math.round(p.x * k)}px -${Math.round(p.y * k)}px;width:${larg}px;height:${Math.round(p.h * k)}px`; };
+  function abreSheet(id, modo) { const p = achar(id); if (!p) return; S.sh = { id, modo: modo || "menu", q: S.sh && S.sh.id == id ? S.sh.q : "", cat: S.sh && S.sh.cat }; desenhaSheet(); if (S.sh.modo == "banco") carregaBanco().then(() => S.sh && desenhaSheet()); }
+  function fechaSheet() { S.sh = null; const w = $(".bfa-shw"); if (w) w.remove(); }
+  function desenhaSheet() {
+    let w = $(".bfa-shw"); if (!S || !S.sh) { if (w) w.remove(); return; }
+    const p = achar(S.sh.id); if (!p) return fechaSheet(); const b = S.ar.base.find(x => x.prods.includes(p)), ro = !!S.cfg.bloq, cli = S.cfg.quem != "adm", modo = S.sh.modo;
+    if (!w) { w = document.createElement("div"); w.className = "bfa-shw"; w.addEventListener("click", ev => { if (ev.target === w) fechaSheet(); else clique(ev); }); w.addEventListener("input", digita); w.addEventListener("change", digita); document.body.appendChild(w); }
+    const cab = (tit, volta) => `<div class="bfa-shh">${volta ? `<button class="bfa-x" data-b="shm" aria-label="Voltar">${IC.back}</button>` : ""}<b>${tit}</b><span class="bfa-sp"></span><button class="bfa-x" data-b="shx" aria-label="Fechar">${IC.x}</button></div>`;
+    let h = "";
+    if (modo == "menu") {
+      const k = b.prods.indexOf(p) + 1;
+      h = cab(`Produto ${k}`) + `<div class="bfa-shp"><span class="pv" id="bfshpv" style="${corte(b, p, 132)}"></span><div style="min-width:0;flex:1">
+          <label>Nome</label><input class="in" data-p="${esc(p.id)}" data-k="nome" value="${esc(p.nome)}"${ro ? " disabled" : ""}>
+          <label>Preço</label><input class="in" data-p="${esc(p.id)}" data-k="preco" inputmode="decimal" autocomplete="off" value="${p.preco ? fm(p.preco).replace(/\./g, "") : ""}"${ro ? " disabled" : ""}></div></div>
+        ${S.sh.aviso ? `<div class="bfa-ban" style="margin:12px 0 0">${S.sh.aviso}</div>` : ""}
+        <div class="bfa-acts">
+          <button data-b="shbanco"${ro ? " disabled" : ""}>${ICS.troca}<b>Trocar produto</b><small>Escolher no banco de imagens</small></button>
+          <button data-b="shfoto"${ro ? " disabled" : ""}>${ICS.foto}<b>Foto do celular</b><small>${cli ? "Vale só para este encarte" : "Só neste encarte (o banco não muda)"}</small></button>
+          <button data-b="shajuste"${ro || !p.foto ? " disabled" : ""}>${ICS.ajuste}<b>Ajustar foto</b><small>Tamanho e posição</small></button>
+          <button data-b="shfundo"${ro || !p.foto ? " disabled" : ""}>${ICS.fundo}<b>Tirar fundo</b><small>Grátis, no seu aparelho</small></button>
+        </div>
+        <div class="bfa-row" style="margin-top:12px"><label class="ck bfa-esg"><input type="checkbox" data-p="${esc(p.id)}" data-k="esg"${p.esg ? " checked" : ""}${ro ? " disabled" : ""}>Esgotado</label><span class="bfa-sp"></span>${S.sh.antes ? `<button class="b g sm" data-b="shfundox">${IC.undo}Foto com fundo</button>` : ""}${mudou(p) && !p.esg || mudouFoto(p) ? `<button class="b g sm" data-b="shorig">${IC.undo}Original</button>` : ""}</div>
+        ${cli && S.cfg.pedir ? `<button class="bfa-pede" data-b="shpede">${ICS.pede}<span><b>Não achou o produto?</b><small>Peça para a equipe colocar no seu banco</small></span></button>` : ""}`;
+    } else if (modo == "banco") {
+      const Bc = S.banco;
+      if (!Bc) h = cab("Trocar produto", 1) + `<div class="bfa-hero" style="margin:10px 0"><div class="bfa-spin"></div><p style="margin:12px 0 0">Abrindo o banco…</p></div>`;
+      else {
+        const ws = nrm(S.sh.q).split(/\s+/).filter(Boolean), cats = Bc.cats, cat = cats.some(c => c.id == S.sh.cat) ? S.sh.cat : "";
+        const L = Bc.itens.filter(x => (!cat || x.cat == cat) && ws.every(w => nrm(x.nome).includes(w))), n = S.sh.n || 60;
+        h = cab("Trocar produto", 1) + (Bc.itens.length ? `<label class="bfa-busca">${ICS.lupa}<input class="in" data-sq="1" value="${esc(S.sh.q)}" placeholder="Buscar (nome, marca, peso)…" autocomplete="off"></label>
+          ${cats.length > 1 ? `<div class="bfa-flt" style="margin:10px 0 0"><button class="${cat ? "" : "on"}" data-b="shcat" data-v="">Todas</button>${cats.map(c => `<button class="${c.id == cat ? "on" : ""}" data-b="shcat" data-v="${esc(c.id)}">${esc(c.nome)}</button>`).join("")}</div>` : ""}
+          <div class="bfa-bg">${L.slice(0, n).map(x => `<button data-b="shusa" data-v="${esc(x.id)}"><span class="ph"><img loading="lazy" src="${S.cfg.furl(x.foto)}" alt=""></span><b>${esc(x.nome)}</b></button>`).join("") || `<div class="bfa-hint" style="grid-column:1/-1">Nada encontrado com essa busca.</div>`}</div>
+          ${L.length > n ? `<button class="b g" style="display:block;margin:12px auto 0" data-b="shmais">Mostrar mais (${L.length - n})</button>` : ""}`
+          : `<div class="bfa-hero" style="margin:10px 0"><h3>Nenhuma foto liberada ainda</h3><p>${cli ? "A equipe ainda não liberou o banco de imagens para você." : "Libere uma categoria do banco para este cliente (aba Banco de imagens)."}</p></div>`)
+          + (cli && S.cfg.pedir ? `<button class="bfa-pede" data-b="shpede">${ICS.pede}<span><b>Não achou o produto?</b><small>Peça para a equipe colocar no seu banco</small></span></button>` : "");
+      }
+    } else if (modo == "ajuste") {
+      const fb = (p.ref && p.ref.fb) || [p.x, p.y, p.w, p.h * .6], f = p.foto || { z: 1, dx: 0, dy: 0 };
+      h = cab("Ajustar foto", 1) + `<div class="bfa-aj" id="bfaj" style="aspect-ratio:${fb[2]}/${fb[3]};background-image:url(${srcDe(b)});background-size:${b.w / fb[2] * 100}% auto;background-position:${fb[0] / Math.max(1, b.w - fb[2]) * 100}% ${fb[1] / Math.max(1, b.h - fb[3]) * 100}%"><img id="bfaji" src="${S.cfg.furl(f.id)}" alt="" draggable="false"></div>
+        <div class="bfa-row" style="margin-top:12px;gap:12px"><small style="color:var(--m);font-weight:700">Tamanho</small><input type="range" id="bfajz" min="0.3" max="3" step="0.01" value="${f.z || 1}" style="flex:1;accent-color:#f58a00"></div>
+        <div class="bfa-hint">Arraste a foto para posicionar. Use dois dedos (ou a barra) para mudar o tamanho. Ao soltar, aparece como fica de verdade, com o preço por cima.</div>
+        <div class="bfa-row" style="margin-top:12px"><button class="b g sm" data-b="shcentro">Centralizar</button><span class="bfa-sp"></span><button class="b" data-b="shm">${IC.chk}Pronto</button></div>`;
+    } else if (modo == "pede") {
+      h = cab("Pedir produto novo", 1) + `<div class="bfa-hint" style="margin:0 0 10px">Escreva os produtos que você quer no seu banco de imagens (um por linha) ou anexe uma planilha. A equipe adiciona e avisa.</div>
+        <textarea class="in" id="bfpdt" rows="5" placeholder="Ex.: Refrigerante Coca-Cola 2L&#10;Arroz Tio João 5kg">${esc(S.sh.pedeTxt || "")}</textarea>
+        <div class="bfa-row" style="margin-top:10px"><button class="b g sm" data-b="shpedearq">${IC.up}${S.sh.pedeArq ? esc(S.sh.pedeArq.nome) : "Anexar planilha ou foto"}</button><span class="bfa-sp"></span><button class="b" data-b="shpedeok">Enviar pedido</button></div>`;
+    }
+    w.innerHTML = `<div class="bfa-sh">${h}</div>`;
+    if (modo == "ajuste") ligarAjuste(p);
+  }
+  /* depois que a prévia fica pronta: a janela mostra o resultado real */
+  function sheetPrevia(t0) {
+    if (!S.sh) return; const p = achar(S.sh.id); if (!p) return; const b = S.ar.base.find(x => x.prods.includes(p));
+    const pv = $("#bfshpv"); if (pv) pv.setAttribute("style", corte(b, p, 132));
+    const aj = $("#bfaj"); if (aj) { aj.style.backgroundImage = `url(${srcDe(b)})`; if (!S.sh.arr && (S.sh.mexeu || 0) <= t0) aj.classList.remove("mx"); }
+  }
+  function ligarAjuste(p) {
+    const st = $("#bfaj"), im = $("#bfaji"), zr = $("#bfajz"); if (!st || !im) return;
+    const f = p.foto; const pts = new Map(); let ini = null;
+    const lay = () => { const W = st.clientWidth, H = st.clientHeight, iw = im.naturalWidth, ih = im.naturalHeight; if (!iw || !W) return; const k = Math.min(W / iw, H / ih) * f.z, w = iw * k, h = ih * k;
+      Object.assign(im.style, { width: w + "px", height: h + "px", left: (W - w) / 2 + f.dx * W + "px", top: (H - h) / 2 + f.dy * H + "px" }); };
+    const mexe = () => { S.sh.mexeu = Date.now(); st.classList.add("mx"); lay(); salvarDepois(); prever(); };
+    im.onload = lay; if (im.complete) lay();
+    zr.oninput = () => { f.z = +zr.value; mexe(); };
+    st.onpointerdown = ev => { ev.preventDefault(); st.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, [ev.clientX, ev.clientY]); S.sh.arr = true; ini = { f: { ...f }, pts: new Map(pts) }; };
+    st.onpointermove = ev => {
+      if (!pts.has(ev.pointerId)) return; pts.set(ev.pointerId, [ev.clientX, ev.clientY]); const W = st.clientWidth, H = st.clientHeight;
+      const A = [...pts.values()], A0 = [...ini.pts.values()];
+      if (A.length >= 2 && A0.length >= 2) { const d = Math.hypot(A[0][0] - A[1][0], A[0][1] - A[1][1]), d0 = Math.hypot(A0[0][0] - A0[1][0], A0[0][1] - A0[1][1]) || 1; f.z = Math.max(.3, Math.min(3, ini.f.z * d / d0)); zr.value = f.z; }
+      else { const a = A[0], a0 = A0[0]; f.dx = Math.max(-1.5, Math.min(1.5, ini.f.dx + (a[0] - a0[0]) / W)); f.dy = Math.max(-1.5, Math.min(1.5, ini.f.dy + (a[1] - a0[1]) / H)); }
+      mexe();
+    };
+    const solta = ev => { pts.delete(ev.pointerId); ini = { f: { ...f }, pts: new Map(pts) }; if (!pts.size) { S.sh.arr = false; S.sh.mexeu = Date.now(); prever(); } };
+    st.onpointerup = solta; st.onpointercancel = solta;
+    st.onwheel = ev => { ev.preventDefault(); f.z = Math.max(.3, Math.min(3, f.z * (ev.deltaY < 0 ? 1.06 : 1 / 1.06))); zr.value = f.z; mexe(); };
+  }
+  /* foto do celular: só para este encarte (não entra no banco) */
+  async function fotoDoAparelho(p, file) {
+    try {
+      ocupado("Preparando a foto…", "Aparando as sobras e ajustando o tamanho");
+      const r = await BFFoto.prep(file, { max: 1200 }), up = await S.cfg.subir(new File([r.blob], "foto.webp", { type: r.blob.type }));
+      p.foto = { id: up.id, z: 1, dx: 0, dy: 0 }; S.sh.antes = null;
+      S.sh.aviso = r.fundo ? "Essa foto tem fundo. Toque em <b>Tirar fundo</b> para deixar só o produto." : r.pequena ? "Essa foto é pequena e pode ficar borrada na arte." : "";
+      salvarDepois(); prever();
+    } catch (x) { toast(x.message || "Não consegui usar essa foto"); }
+    ocupado(null); desenhaSheet();
+  }
+  async function tirarFundoDe(p) {
+    try {
+      ocupado("Tirando o fundo…", "Preparando", 0);
+      const bl = await (await fetch(S.cfg.furl(p.foto.id))).blob(), sem = await BFFoto.tirarFundo(bl, (m, f) => ocupado("Tirando o fundo…", m, f));
+      ocupado("Tirando o fundo…", "Quase lá", 1);
+      const r = await BFFoto.prep(sem, { max: 1200 }), up = await S.cfg.subir(new File([r.blob], "foto.webp", { type: r.blob.type }));
+      S.sh.antes = clone(p.foto); p.foto = { id: up.id, z: p.foto.z || 1, dx: p.foto.dx || 0, dy: p.foto.dy || 0 }; S.sh.aviso = "";
+      salvarDepois(); prever(); toast("Fundo removido ✓ Confira na arte");
+    } catch (x) { toast(x.message || "Não consegui tirar o fundo"); }
+    ocupado(null); desenhaSheet();
+  }
+  function usarDoBanco(p, it) {
+    if (it.nome) p.nome = it.nome; if (p.ref && p.ref.q && it.emb) p.emb = it.emb;
+    if (it.foto) p.foto = { id: it.foto, z: 1, dx: 0, dy: 0 }; p.ali = []; p.esg = false;
+    S.sh.modo = "menu"; S.sh.antes = null; S.sh.aviso = it.foto ? "Produto trocado. Confira o preço e, se precisar, ajuste a foto." : "";
+    salvarDepois(); desenha(); desenhaSheet(); prever();
+  }
+
   /* ===== eventos ===== */
   let armado = null;
   const confirma = (k, m) => { if (armado == k) { armado = null; return true; } armado = k; toast(m); setTimeout(() => { if (armado == k) armado = null; }, 3000); return false; };
