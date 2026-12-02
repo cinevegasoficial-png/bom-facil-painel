@@ -272,8 +272,10 @@
         var liga = function (L, custo) { var pares = []; L.forEach(function (e, i) { grupos.forEach(function (g, j) { var v = custo(e, g); if (v != null) pares.push([v, i, j]); }); }); pares.sort(function (a, b) { return a[0] - b[0]; }); var A = {}, B = {}; pares.forEach(function (p) { if (A[p[1]] != null || B[p[2]] != null) return; A[p[1]] = p[2]; B[p[2]] = p[1]; }); return B; };
         var nomeDe = liga(nomes, function (e, g) { var ov = sobreX(e.r, g.caixa); if (ov < Math.min(e.r.w, g.caixa.w) * .3) return null; var dy = g.caixa.y - (e.r.y + e.r.h); return dy >= -e.r.h * .5 ? dy : (e.r.y - (g.caixa.y + g.caixa.h)) * 1.6 + 400; });
         var qtdDe = liga(qtds, function (e, g) { var ov = sobreX(e.r, g.caixa); if (ov < Math.min(e.r.w, g.caixa.w) * .2) return null; return Math.abs((e.r.y + e.r.h / 2) - (g.caixa.y + g.caixa.h / 2)); });
+        /* espaços de foto do produto (data-foto): cada produto fica com o espaço que mais cruza a área dele */
+        var slots = Array.prototype.slice.call(M.querySelectorAll("[data-foto]")).map(function (el) { var box = el.tagName == "IMG" ? el.parentElement : el, im = el.tagName == "IMG" ? el : el.querySelector("img"); return im ? { el: box, im: im, r: rc(box, M) } : null; }).filter(Boolean), slotUsado = new Set();
         /* fundo do produto (cartão) para o esgotado: elemento sem texto que contém o produto inteiro */
-        var fundos = Array.prototype.slice.call(M.querySelectorAll("*")).filter(function (el) { return !txt(el) && el.offsetWidth > 40 && el.tagName != "IMG" && el.tagName != "svg"; }).map(function (el) { return { el: el, r: rc(el, M) }; });
+        var fundos = Array.prototype.slice.call(M.querySelectorAll("*")).filter(function (el) { return !txt(el) && el.offsetWidth > 40 && el.tagName != "IMG" && el.tagName != "svg" && !el.hasAttribute("data-foto"); }).map(function (el) { return { el: el, r: rc(el, M) }; });
         grupos.forEach(function (g, j) {
           var n = nomeDe[j] != null ? nomes[nomeDe[j]] : null, q = qtdDe[j] != null ? qtds[qtdDe[j]] : null;
           var u0 = une([g.caixa, n && n.r, q && q.r]);

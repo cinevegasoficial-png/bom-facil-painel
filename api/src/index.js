@@ -108,17 +108,20 @@ const limpaAr = a => {
   a = a || {};
   const fid = v => /^[a-z0-9]{6,40}$/.test(v || "") ? v : "", hex = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : "", n = v => Math.max(0, Math.round(+v || 0));
   const cam = v => /^[0-9/]{0,200}$/.test(String(v || "")) ? String(v || "") : "";
+  const lim = (v, a, b) => Math.max(a, Math.min(b, Math.round((+v || 0) * 1000) / 1000));
+  /* foto do produto (arte em HTML): arquivo, zoom e deslocamento dentro do espaço da foto */
+  const fot = v => v && fid(v.id) ? { id: fid(v.id), z: lim(v.z || 1, .2, 6), dx: lim(v.dx, -2, 2), dy: lim(v.dy, -2, 2) } : null;
   const r4 = v => Array.isArray(v) && v.length == 4 ? v.map(n) : null, pr = v => Math.max(0, Math.round((parseFloat(v) || 0) * 100) / 100);
   return {
     base: (Array.isArray(a.base) ? a.base : []).slice(0, 30).map(b => ({
       id: fid(b && b.id), w: n(b && b.w), h: n(b && b.h), m: n(b && b.m),
       prods: (Array.isArray(b && b.prods) ? b.prods : []).slice(0, 250).map(x => ({
         id: str(x && x.id, 40), x: n(x && x.x), y: n(x && x.y), w: n(x && x.w), h: n(x && x.h), ap: r4(x && x.ap), at: r4(x && x.at),
-        nome: str(x && x.nome, 160), emb: str(x && x.emb, 80), preco: pr(x && x.preco), un: str(x && x.un, 6), esg: !!(x && x.esg),
+        nome: str(x && x.nome, 160), emb: str(x && x.emb, 80), preco: pr(x && x.preco), un: str(x && x.un, 6), esg: !!(x && x.esg), foto: fot(x && x.foto),
         ali: (Array.isArray(x && x.ali) ? x.ali : []).slice(0, 6).map(v => str(v, 120).toLowerCase().replace(/[^a-z0-9]/g, "")).filter(Boolean),
         cb: hex(x && x.cb), ct: hex(x && x.ct), cf: hex(x && x.cf),
-        ref: x && x.ref ? { n: cam(x.ref.n), pi: cam(x.ref.pi), pc: cam(x.ref.pc), pf: cam(x.ref.pf), u: cam(x.ref.u), q: cam(x.ref.q), ql: str(x.ref.ql, 12) } : null,
-        o: { nome: str(x && x.o && x.o.nome, 160), emb: str(x && x.o && x.o.emb, 80), preco: pr(x && x.o && x.o.preco), un: str(x && x.o && x.o.un, 6) },
+        ref: x && x.ref ? { n: cam(x.ref.n), pi: cam(x.ref.pi), pc: cam(x.ref.pc), pf: cam(x.ref.pf), u: cam(x.ref.u), q: cam(x.ref.q), ql: str(x.ref.ql, 12), f: cam(x.ref.f), fw: n(x.ref.fw), fh: n(x.ref.fh), fb: r4(x.ref.fb) } : null,
+        o: { nome: str(x && x.o && x.o.nome, 160), emb: str(x && x.o && x.o.emb, 80), preco: pr(x && x.o && x.o.preco), un: str(x && x.o && x.o.un, 6), foto: fot(x && x.o && x.o.foto) },
       })).filter(x => x.id && x.w > 0 && x.h > 0),
     })).filter(b => b.id),
     html: fid(a.html),
@@ -126,6 +129,17 @@ const limpaAr = a => {
     orig: cleanFiles(a.orig), ger: (Array.isArray(a.ger) ? a.ger : []).slice(0, 30).map(fid), gerado: +a.gerado || 0, ok: !!a.ok,
   };
 };
+
+/* ---------- banco de produtos do cliente (guardado à parte, em banco:<id>) ---------- */
+const bancoGet = async (env, id) => { const b = await env.DB.get('banco:' + id, 'json'); return b && Array.isArray(b.itens) ? b : { itens: [] }; };
+const limpaItem = x => ({ id: /^[a-z0-9]{4,24}$/.test(x && x.id || '') ? x.id : rid(10), nome: str(x && x.nome, 160), emb: str(x && x.emb, 80), un: str(x && x.un, 6),
+  preco: Math.max(0, Math.round((parseFloat(x && x.preco) || 0) * 100) / 100), foto: /^[a-z0-9]{6,40}$/.test(x && x.foto || '') ? x.foto : '', t: Date.now() });
+async function bancoSalvar(env, id, body) {
+  const b = await bancoGet(env, id), del = new Set((Array.isArray(body.del) ? body.del : []).map(String));
+  let itens = b.itens.filter(x => !del.has(x.id));
+  (Array.isArray(body.add) ? body.add : []).slice(0, 300).map(limpaItem).filter(x => x.nome || x.foto).forEach(x => { const i = itens.findIndex(o => o.id === x.id); if (i >= 0) itens[i] = x; else itens.unshift(x); });
+  b.itens = itens.slice(0, 2000); await env.DB.put('banco:' + id, JSON.stringify(b)); return b;
+}
 
 /* ---------- chat (cada cliente em chat:<id>; resumo para o administrador em "chats") ---------- */
 const chatGet = async (env, id) => { const c = await env.DB.get("chat:" + id, "json"); return c && Array.isArray(c.m) ? c : { m: [], lidoCli: 0, lidoAdm: 0 }; };
@@ -296,6 +310,12 @@ export default {
           await putDB(env, db);
           return json({ ok: true, encartes: c.encartes || [], sit: situacao(c, db.config) }, 200, h);
         }
+        /* banco de produtos do cliente (para montar o próprio encarte) */
+        if (p === '/cliente/banco') return json(await bancoGet(env, c.id), 200, h);
+        if (p === '/cliente/banco/salvar') {
+          if (situacao(c, db.config).bloqueado) return fail('bloqueado', 'Edição bloqueada por mensalidade em atraso. Pague para liberar.', 403, h);
+          return json(await bancoSalvar(env, c.id, body), 200, h);
+        }
         /* encarte virtual: o próprio cliente edita, publica, descarta, liga/desliga (só os encartes dele) */
         if (p.startsWith("/cliente/ev")) {
           const e = (c.encartes || []).find(x => x.id === body.encarteId && x.tipo === "virtual");
@@ -462,6 +482,11 @@ export default {
           if (body.arquivos !== undefined) { e.arquivos = cleanFiles(body.arquivos); e.atualizado = Date.now(); }
           await putDB(env, db);
           return out();
+        }
+        /* banco de produtos de um cliente */
+        if (p === '/admin/banco' || p === '/admin/banco/salvar') {
+          const c = cli(body.clienteId); if (!c) return fail('not_found', 'Cliente não encontrado', 404, h);
+          return json(p === '/admin/banco' ? await bancoGet(env, c.id) : await bancoSalvar(env, c.id, body), 200, h);
         }
         /* encarte virtual: rascunho, publicar, descartar, liga/desliga */
         if (p.startsWith("/admin/ev")) {
