@@ -150,6 +150,32 @@ async function bancoSalvar(env, body, db) {
 }
 const bancoDoCliente = (b, c) => { const ok = new Set(c.cats || []); return { cats: b.cats.filter(x => ok.has(x.id)), itens: b.itens.filter(x => ok.has(x.cat)) }; };
 
+/* ---------- histórico das publicações do encarte virtual (últimas 10, guardado à parte em hist:<cliente>:<encarte>) ---------- */
+const histKey = (c, e) => "hist:" + c + ":" + e;
+const histGet = async (env, c, e) => { const L = await env.DB.get(histKey(c, e), "json"); return Array.isArray(L) ? L : []; };
+async function histGuarda(env, c, e, pub) { if (!pub || !pub.html) return; const L = await histGet(env, c, e); if (L[0] && L[0].v === pub.v) return; L.unshift(pub); await env.DB.put(histKey(c, e), JSON.stringify(L.slice(0, 10))); }
+/* resumo de cada versão: quantos produtos mudam em relação à que está no ar */
+function histResumo(L, atual) {
+  const m = {}; ((atual && atual.prod) || []).forEach(p => { m[p.id] = p; });
+  return L.map(x => { let pr = 0, nm = 0, es = 0; (x.prod || []).forEach(p => { const a = m[p.id]; if (!a) return; if (Math.abs((a.preco || 0) - (p.preco || 0)) > .004) pr++; if ((a.nome || "") !== (p.nome || "")) nm++; if (!!a.esg !== !!p.esg) es++; });
+    return { v: x.v, por: x.por || "adm", rest: x.rest || 0, n: (x.prod || []).length, pr, nm, es }; });
+}
+async function histRestaura(env, c, e, ev, v, por) {
+  const L = await histGet(env, c.id, e.id), x = L.find(o => o.v === +v); if (!x) return false;
+  await histGuarda(env, c.id, e.id, ev.pub);
+  ev.pub = { ...x, v: Date.now(), por, rest: x.v }; ev.html = x.html; ev.pags = x.pags || ev.pags; ev.rascunho = { prod: x.prod, info: x.info };
+  return true;
+}
+
+/* ---------- backup diário (todos os dados do painel, sem os arquivos de imagem; últimos 30 dias em backup:<AAAA-MM-DD>) ---------- */
+async function fazBackup(env) {
+  const dia = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10), db = await env.DB.get("db", "json"), banco = await env.DB.get("banco", "json");
+  if (!db) return null;
+  const b = { em: Date.now(), db, banco: banco || null };
+  await env.DB.put("backup:" + dia, JSON.stringify(b), { expirationTtl: 31 * 864e2, metadata: { em: b.em, clientes: (db.clientes || []).length } });
+  return dia;
+}
+
 /* ---------- chat (cada cliente em chat:<id>; resumo para o administrador em "chats") ---------- */
 const chatGet = async (env, id) => { const c = await env.DB.get("chat:" + id, "json"); return c && Array.isArray(c.m) ? c : { m: [], lidoCli: 0, lidoAdm: 0 }; };
 async function chatPut(env, id, ch, ev) {
@@ -164,6 +190,8 @@ async function chatPut(env, id, ch, ev) {
 
 /* ---------- rotas ---------- */
 export default {
+  /* backup automático todo dia (gatilho do wrangler.toml) */
+  async scheduled(ev, env, ctx) { ctx.waitUntil(fazBackup(env)); },
   async fetch(req, env) {
     const h = cors(env, req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
@@ -362,7 +390,12 @@ export default {
           } else if (p === "/cliente/ev/publicar") {
             if (!ev.html) return fail("bad_request", "Suba o HTML do encarte primeiro", 400, h);
             if (!ev.slug) return fail("bad_request", "Defina o link do encarte", 400, h);
+            await histGuarda(env, c.id, e.id, ev.pub);
             ev.pub = { html: ev.html, pags: ev.pags, prod: ev.rascunho.prod, info: ev.rascunho.info, v: Date.now(), por: "cliente" };
+          } else if (p === "/cliente/ev/historico") {
+            return json({ hist: histResumo(await histGet(env, c.id, e.id), ev.pub), atual: ev.pub ? { v: ev.pub.v, por: ev.pub.por || "adm", rest: ev.pub.rest || 0 } : null }, 200, h);
+          } else if (p === "/cliente/ev/restaurar") {
+            if (!(await histRestaura(env, c, e, ev, body.v, "cliente"))) return fail("not_found", "Essa versão não existe mais", 404, h);
           } else if (p === "/cliente/ev/descartar") {
             if (!ev.pub) return fail("bad_request", "Ainda não há versão publicada", 400, h);
             ev.html = ev.pub.html; ev.pags = ev.pub.pags || ev.pags;
@@ -535,7 +568,12 @@ export default {
           } else if (p === "/admin/ev/publicar") {
             if (!ev.html) return fail("bad_request", "Suba o HTML do encarte primeiro", 400, h);
             if (!ev.slug) return fail("bad_request", "Defina o link do encarte", 400, h);
-            ev.pub = { html: ev.html, pags: ev.pags, prod: ev.rascunho.prod, info: ev.rascunho.info, v: Date.now() };
+            await histGuarda(env, c.id, e.id, ev.pub);
+            ev.pub = { html: ev.html, pags: ev.pags, prod: ev.rascunho.prod, info: ev.rascunho.info, v: Date.now(), por: "adm" };
+          } else if (p === "/admin/ev/historico") {
+            return json({ hist: histResumo(await histGet(env, c.id, e.id), ev.pub), atual: ev.pub ? { v: ev.pub.v, por: ev.pub.por || "adm", rest: ev.pub.rest || 0 } : null }, 200, h);
+          } else if (p === "/admin/ev/restaurar") {
+            if (!(await histRestaura(env, c, e, ev, body.v, "adm"))) return fail("not_found", "Essa versão não existe mais", 404, h);
           } else if (p === "/admin/ev/descartar") {
             if (!ev.pub) return fail("bad_request", "Ainda não há versão publicada", 400, h);
             ev.html = ev.pub.html; ev.pags = ev.pub.pags || ev.pags;
@@ -543,6 +581,16 @@ export default {
           } else return fail("not_found", "Rota inexistente", 404, h);
           await putDB(env, db);
           return out();
+        }
+        /* backups: lista, baixar agora, restaurar um dia */
+        if (p === "/admin/backup/lista") { const r = await env.DB.list({ prefix: "backup:" }); return json({ dias: r.keys.map(k => ({ dia: k.name.slice(7), em: (k.metadata || {}).em || 0, clientes: (k.metadata || {}).clientes || 0 })).sort((a, b) => b.dia.localeCompare(a.dia)) }, 200, h); }
+        if (p === "/admin/backup/agora") { const dia = await fazBackup(env); const b = await env.DB.get("backup:" + dia, "json"); return json(b, 200, h); }
+        if (p === "/admin/backup/baixar") { const b = await env.DB.get("backup:" + str(body.dia, 10), "json"); if (!b) return fail("not_found", "Backup não encontrado", 404, h); return json(b, 200, h); }
+        if (p === "/admin/backup/restaurar") {
+          const b = await env.DB.get("backup:" + str(body.dia, 10), "json"); if (!b || !b.db || !Array.isArray(b.db.clientes)) return fail("not_found", "Backup não encontrado", 404, h);
+          await fazBackup(env); /* guarda o estado de agora antes de voltar (dá para desfazer) */
+          await env.DB.put("db", JSON.stringify(b.db)); if (b.banco) await env.DB.put("banco", JSON.stringify(b.banco));
+          const db2 = await getDB(env); Object.assign(db, db2); return out();
         }
         if (p === "/admin/perfil") {
           const foto = /^[a-z0-9]{6,40}$/.test(body.foto || "") ? body.foto : "";

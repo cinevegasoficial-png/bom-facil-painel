@@ -120,3 +120,35 @@ function desenharQR(el, texto) {
   else el.textContent = "QR code indisponível. Use o copia e cola.";
 }
 async function copiar(t) { try { await navigator.clipboard.writeText(t); toast("Copiado ✓"); } catch (e) { toast("Não consegui copiar. Selecione e copie à mão"); } }
+
+/* ===== encarte virtual: proteção ao publicar e histórico ===== */
+const _brl = v => "R$ " + (+v || 0).toFixed(2).replace(".", ",");
+/* mudança grande em relação ao que está no ar (preço caiu mais da metade, subiu mais que o dobro, muitos nomes trocados) */
+function evAlerta(r, pub) {
+  if (!pub || !pub.prod || !r) return null;
+  const m = {}; pub.prod.forEach(p => { m[p.id] = p; }); let cai = 0, sobe = 0, nm = 0; const ex = [];
+  (r.prod || []).forEach(p => {
+    const a = m[p.id]; if (!a) return;
+    if (a.preco > 0 && p.preco > 0) { if (p.preco < a.preco * .5) { cai++; if (ex.length < 4) ex.push(`${p.nome}: ${_brl(a.preco)} → ${_brl(p.preco)}`); } else if (p.preco > a.preco * 2) sobe++; }
+    if ((a.nome || "") !== (p.nome || "")) nm++;
+  });
+  if (cai + sobe < 2 && nm < 8) return null;
+  return { cai, sobe, nm, ex };
+}
+function evAlertaHtml(a, acao) {
+  const L = [a.cai ? `<b>${a.cai}</b> preço${a.cai > 1 ? "s" : ""} ${a.cai > 1 ? "caíram" : "caiu"} mais da metade` : "", a.sobe ? `<b>${a.sobe}</b> preço${a.sobe > 1 ? "s" : ""} ${a.sobe > 1 ? "subiram" : "subiu"} mais que o dobro` : "", a.nm >= 8 ? `<b>${a.nm}</b> nomes mudaram` : ""].filter(Boolean);
+  return `<h3>Confira antes de publicar</h3><div class="sb" style="margin-bottom:12px">Comparado com o que está no ar: ${L.join(", ")}. Pode ser a planilha com o preço da unidade no lugar do preço da caixa.</div>
+    ${a.ex.length ? `<div class="files" style="margin-bottom:12px">${a.ex.map(t => `<div class="file"><span class="nm" style="white-space:normal">${esc(t)}</span></div>`).join("")}</div>` : ""}
+    <div class="row"><span class="sp"></span><button class="b g" data-a="mclose">Voltar e conferir</button><button class="b" data-a="${acao}">Publicar mesmo assim</button></div>`;
+}
+/* lista do histórico: as últimas 10 versões publicadas, com o que muda em relação à que está no ar */
+function evHistHtml(d, quem, acao) {
+  const por = v => v == "cliente" ? quem.cliente : quem.adm;
+  const L = (d.hist || []).map(x => {
+    const dif = [x.pr ? `${x.pr} preço${x.pr > 1 ? "s" : ""}` : "", x.nm ? `${x.nm} nome${x.nm > 1 ? "s" : ""}` : "", x.es ? `${x.es} esgotado${x.es > 1 ? "s" : ""}` : ""].filter(Boolean);
+    return `<div class="file"><span class="ic">${ICON.clock}</span><span class="nm" style="white-space:normal"><b>${quando(x.v)}</b> · ${esc(por(x.por))}${x.rest ? " (voltou uma versão)" : ""}<br><small class="sb">${dif.length ? dif.join(", ") + " diferentes do que está no ar" : "Igual ao que está no ar"}</small></span><button class="b g sm" data-a="${acao}" data-v="${x.v}">Voltar para esta</button></div>`;
+  }).join("");
+  return `<h3>Histórico de publicações</h3><div class="sb" style="margin-bottom:14px">As últimas 10 versões publicadas. Ao voltar para uma delas, ela vai ao ar na hora, e a de agora fica guardada aqui (dá para desfazer).</div>
+    <div class="files">${d.atual ? `<div class="file"><span class="ic">${ICON.globe}</span><span class="nm" style="white-space:normal"><b>No ar agora</b> · publicada ${quando(d.atual.v)} · ${esc(por(d.atual.por))}${d.atual.rest ? ` (voltou à versão de ${quando(d.atual.rest)})` : ""}</span><span class="chip ok">No ar</span></div>` : ""}${L || `<div class="sb" style="padding:10px 0">Ainda não há versões anteriores. Elas aparecem aqui a partir da próxima publicação.</div>`}</div>
+    <div class="row" style="margin-top:14px"><span class="sp"></span><button class="b g" data-a="mclose">Fechar</button></div>`;
+}
