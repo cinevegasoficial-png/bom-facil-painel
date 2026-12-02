@@ -42,6 +42,8 @@
     for (const n of P.num) if (!L.num.includes(n) && !L.med.some(m => m.startsWith(n))) return -1;
     const usado = new Set();
     for (const w of P.txt) { const j = L.txt.findIndex((x, k) => !usado.has(k) && bate(w, x)); if (j < 0) return -1; usado.add(j); }
+    /* cada grupo de opções (sabores) precisa de pelo menos uma na planilha */
+    for (const g of P.alt) { let ok = false; g.forEach(w => { const j = L.txt.findIndex((x, k) => !usado.has(k) && bate(w, x)); if (j >= 0) { usado.add(j); ok = true; } }); if (!ok) return -1; }
     if (P.txt.length < 1) return -1;
     return L.txt.length - usado.size;
   }
