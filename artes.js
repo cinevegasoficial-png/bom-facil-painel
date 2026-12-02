@@ -340,12 +340,12 @@
       var d = ev.data || {}; if (!d.bf) return;
       var responde = function (r) { parent.postMessage(Object.assign({ bfr: d.id }, r), "*"); };
       pronto().then(function () {
-        if (d.bf == "analisar") return responde({ ok: true, r: analisar() });
+        if (d.bf == "analisar") { modelos().forEach(original); return responde({ ok: true, r: analisar() }); }
         if (d.bf == "render") {
           var M = modelos()[d.m]; if (!M) return responde({ erro: "Modelo não encontrado" });
           document.querySelectorAll("[contenteditable]").forEach(function (e) { e.blur(); });
-          aplicar(M, d.mods || {});
-          return pronto().then(carregaH2C).then(function () { return html2canvas(M, { scale: 1, backgroundColor: null, useCORS: true, logging: false }); })
+          original(M);
+          return pronto().then(function () { return aplicar(M, d.mods || {}); }).then(pronto).then(carregaH2C).then(function () { return html2canvas(M, { scale: 1, backgroundColor: null, useCORS: true, logging: false }); })
             .then(function (c) { responde({ ok: true, url: c.toDataURL("image/png"), w: c.width, h: c.height }); });
         }
       }).catch(function (e) { responde({ erro: String(e && e.message || e) }); });
