@@ -338,7 +338,9 @@ export default {
         /* sinal de uso da área do cliente (a cada 5 min com a tela aberta): tempo de uso do dia e cidade aproximada (a Cloudflare informa pela conexão; o IP não é guardado) */
         if (p === "/cliente/ping") {
           const k = "uso:" + diaBR() + ":" + sess.id, { metadata: a } = await env.DB.getWithMetadata(k), cf = req.cf || {}, a0 = a || {};
-          const m = { min: Math.min(1440, (+a0.min || 0) + Math.max(0, Math.min(6, +body.min || 0))), ini: a0.ini || Date.now(), ult: Date.now(), nome: str(sess.nome, 50), cid: str(cf.city, 40) || a0.cid || "", uf: str(cf.regionCode, 4) || a0.uf || "", pais: str(cf.country, 3) || a0.pais || "", disp: str(body.disp, 12) || a0.disp || "" };
+          const m = { min: Math.min(1440, (+a0.min || 0) + Math.max(0, Math.min(6, +body.min || 0))), ini: a0.ini || Date.now(), ult: Date.now(), nome: str(sess.nome, 50), cid: str(cf.city, 40) || a0.cid || "", uf: str(cf.regionCode, 4) || a0.uf || "", pais: str(cf.country, 3) || a0.pais || "", disp: str(body.disp, 12) || a0.disp || "",
+            /* posição aproximada da cidade (2 casas = ~1 km), para o ponto no mapa */
+            la: isFinite(parseFloat(cf.latitude)) ? Math.round(parseFloat(cf.latitude) * 100) / 100 : (a0.la ?? null), lo: isFinite(parseFloat(cf.longitude)) ? Math.round(parseFloat(cf.longitude) * 100) / 100 : (a0.lo ?? null) };
           await env.DB.put(k, "", { metadata: m, expirationTtl: 90 * 864e2 });
           return json({ ok: true }, 200, h);
         }

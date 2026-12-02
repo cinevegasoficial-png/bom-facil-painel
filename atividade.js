@@ -49,7 +49,7 @@
     const minHoje = hoje.reduce((a, x) => a + (+x.min || 0), 0), totDia = dias.map(d => d.itens.reduce((a, x) => a + (+x.min || 0), 0));
     const media = totDia.reduce((a, v) => a + v, 0) / Math.max(1, dias.length);
     /* por cliente no período */
-    const por = {}; dias.forEach(d => d.itens.forEach(x => { const p = por[x.id] = por[x.id] || { id: x.id, nome: x.nome, min: 0, dias: 0, ult: 0, cid: "", uf: "", disp: "", hoje: 0 }; p.min += +x.min || 0; p.dias++; if ((x.ult || 0) > p.ult) { p.ult = x.ult; p.cid = x.cid || p.cid; p.uf = x.uf || p.uf; p.disp = x.disp || p.disp; } }));
+    const por = {}; dias.forEach(d => d.itens.forEach(x => { const p = por[x.id] = por[x.id] || { id: x.id, nome: x.nome, min: 0, dias: 0, ult: 0, cid: "", uf: "", disp: "", hoje: 0 }; p.min += +x.min || 0; p.dias++; if ((x.ult || 0) > p.ult) { p.ult = x.ult; p.cid = x.cid || p.cid; if (x.la != null && x.lo != null) { p.la = x.la; p.lo = x.lo; } p.uf = x.uf || p.uf; p.disp = x.disp || p.disp; } }));
     hoje.forEach(x => { if (por[x.id]) por[x.id].hoje = +x.min || 0; });
     const L = Object.values(por).sort((a, b) => b.min - a.min), top = L[0], max = Math.max(1, ...L.map(x => x.min));
     const kpis = `<div class="atv-k">
