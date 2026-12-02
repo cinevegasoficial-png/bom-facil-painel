@@ -961,7 +961,7 @@
       ocupado("Juntando num arquivo ZIP…");
       if (!window.JSZip) await carregaScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
       const z = new JSZip(); F.forEach(f => z.file(f.name, f)); const blob = await z.generateAsync({ type: "blob" });
-      baixa(blob, String(S.e.nome || "artes").replace(/[^\wÀ-ú -]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + ".zip"); toast(`${F.length} artes baixadas (ZIP) na ordem ✓`);
+      baixa(blob, String(S.e.nome || "artes").replace(/[^\wÀ-ú -]+/g, "").trim().replace(/[\s-]+/g, "-").toLowerCase() + ".zip"); toast(`${F.length} artes baixadas (ZIP) na ordem ✓`);
     } catch (x) { toast(x.message || "Não consegui baixar"); }
     ocupado(null);
   }
