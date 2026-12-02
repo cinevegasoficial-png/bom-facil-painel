@@ -257,8 +257,11 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
       /* área do nome: entre a faixa de cima (CAIXA: 24) e a do preço */
       var ty0 = cx ? cx[1] + 2 : Math.max(0, pb[0] - Math.round(H * .17)), ty1 = pb[0] - 2, R = null;
       if (ty1 - ty0 >= H * .05) {
-        var fundo = [], b0 = Math.floor(W * .06), b1 = Math.floor(W * .94);
-        for (y = ty0; y <= ty1; y++) { fundo.push(px(b0, y)); fundo.push(px(b1, y)); }
+        /* fundo = a cor que mais aparece na área do nome (as letras são minoria); a beirada do cartão tem sombra e dava cinza */
+        var b0 = Math.floor(W * .06), b1 = Math.floor(W * .94), hf = {}, fb = null, fn = 0;
+        for (y = ty0; y <= ty1; y++) for (x = Math.floor(W * .1); x <= Math.floor(W * .9); x += 2) { var c4 = px(x, y), q4 = (c4[0] >> 3) + "," + (c4[1] >> 3) + "," + (c4[2] >> 3), v4 = hf[q4] = (hf[q4] || 0) + 1; if (v4 > fn) { fn = v4; fb = q4; } }
+        var fq = fb.split(",").map(Number), fundo = [];
+        for (y = ty0; y <= ty1; y++) for (x = Math.floor(W * .1); x <= Math.floor(W * .9); x += 3) { var c5 = px(x, y); if ((c5[0] >> 3) == fq[0] && (c5[1] >> 3) == fq[1] && (c5[2] >> 3) == fq[2]) fundo.push(c5); }
         var cf = media(fundo), linhas = [], tx = [], tL = W, tR = 0;
         for (y = ty0; y <= ty1; y++) { var k2 = 0; for (x = b0; x <= b1; x++) { var c3 = px(x, y); if (dist(c3, cf) > 160) { k2++; if (k2 < 400) tx.push(c3); tL = Math.min(tL, x); tR = Math.max(tR, x); } } linhas.push(k2 > 0); }
         var gr = [], g0 = -1; for (y = 0; y <= linhas.length; y++) { var o2 = y < linhas.length && linhas[y]; if (o2 && g0 < 0) g0 = y; if (!o2 && g0 >= 0) { if (y - g0 >= 3) gr.push(y - g0); g0 = -1; } }
