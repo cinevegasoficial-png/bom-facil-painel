@@ -223,8 +223,8 @@ async function histRestaura(env, c, e, ev, v, por) {
 
 /* ---------- backup diário (todos os dados do painel, sem os arquivos de imagem; últimos 30 dias em backup:<AAAA-MM-DD>) ---------- */
 async function fazBackup(env) {
-  const dia = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10), db = await env.DB.get("db", "json"), banco = await env.DB.get("banco", "json");
-  if (!db) return null;
+  const dia = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10), dados = await getDB(env), banco = await env.DB.get("banco", "json");
+  const db = { clientes: dados.clientes, pedidos: dados.pedidos, config: dados.config };
   const b = { em: Date.now(), db, banco: banco || null };
   await env.DB.put("backup:" + dia, JSON.stringify(b), { expirationTtl: 31 * 864e2, metadata: { em: b.em, clientes: (db.clientes || []).length } });
   return dia;
@@ -269,13 +269,11 @@ export default {
       if (req.method === "GET" && p.startsWith("/pub/")) {
         const slug = decodeURIComponent(p.slice(5)).toLowerCase();
         const H = { ...h, "Cache-Control": "public, max-age=10" };
-        const db = await getDB(env);
-        let achou = null;
-        for (const c of db.clientes) for (const e of (c.encartes || [])) if (e.ev && e.ev.slug === slug) achou = { c, e };
-        if (!achou) return json({ ativo: false, motivo: "nao_existe" }, 404, H);
-        const ev = achou.e.ev;
-        if (!ev.ativo || !ev.pub || !ev.pub.html) return json({ ativo: false, motivo: "desligado", nome: achou.c.nome }, 200, H);
-        return json({ ativo: true, nome: achou.c.nome, titulo: achou.e.nome, html: ev.pub.html, v: ev.pub.v, prod: ev.pub.prod.map(({ x, y, w, h: hh, pg, ...r }) => r), info: ev.pub.info, vend: (ev.vend || []).map(({ nome, tel, foto }) => ({ nome, tel, foto })) }, 200, H);
+        if (!(await env.DB.get("clis"))) await getDB(env); /* garante a migração */
+        const pv = /^[a-z0-9-]{1,60}$/.test(slug) ? await env.DB.get("pubv:" + slug, "json") : null;
+        if (!pv) return json({ ativo: false, motivo: "nao_existe" }, 404, H);
+        const { _c, _e, ...pr } = pv;
+        return json(pr, 200, H);
       }
 
       if (req.method !== "POST") return fail("not_found", "Rota inexistente", 404, h);
@@ -347,7 +345,7 @@ export default {
           }
           return json({ m: ch.m, lidoAdm: ch.lidoAdm || 0, lidoCli: ch.lidoCli || 0 }, 200, h);
         }
-        const db = await getDB(env), c = db.clientes.find(x => x.id === sess.id);
+        const db = await getDB(env, sess.id), c = db.clientes.find(x => x.id === sess.id);
         if (!c) return fail("no_session", "Cliente não encontrado", 401, h);
 
         if (p === "/cliente/me") {
@@ -415,7 +413,8 @@ export default {
             if (body.slug !== undefined) {
               const s = str(body.slug, 60).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
               if (s.length < 3) return fail("bad_request", "O link precisa de pelo menos 3 letras ou números", 400, h);
-              const usado = db.clientes.some(k => (k.encartes || []).some(x => x !== e && x.ev && x.ev.slug === s));
+              const outro = await env.DB.get("pubv:" + s, "json");
+              const usado = db.clientes.some(k => (k.encartes || []).some(x => x !== e && x.ev && x.ev.slug === s)) || (outro && !(outro._c === c.id && outro._e === e.id));
               if (usado) return fail("bad_request", "Esse link já é usado por outro encarte", 400, h);
               ev.slug = s;
             }
@@ -643,7 +642,7 @@ export default {
         if (p === "/admin/backup/restaurar") {
           const b = await env.DB.get("backup:" + str(body.dia, 10), "json"); if (!b || !b.db || !Array.isArray(b.db.clientes)) return fail("not_found", "Backup não encontrado", 404, h);
           await fazBackup(env); /* guarda o estado de agora antes de voltar (dá para desfazer) */
-          await env.DB.put("db", JSON.stringify(b.db)); if (b.banco) await env.DB.put("banco", JSON.stringify(b.banco));
+          await gravarTudo(env, b.db); if (b.banco) await env.DB.put("banco", JSON.stringify(b.banco));
           const db2 = await getDB(env); Object.assign(db, db2); return out();
         }
         if (p === "/admin/perfil") {
