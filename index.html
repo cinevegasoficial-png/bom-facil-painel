@@ -22,7 +22,8 @@
 <script src="comum.js"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202e" defer></script>
-<script src="artes.js?v=20261202d" defer></script>
+<script src="banco.js?v=20261202a" defer></script>
+<script src="artes.js?v=20261202e" defer></script>
 <script>
 const SES = Sessao("bf_adm");
 let TK = null, D = { clientes: [], pedidos: [], config: { pix: {}, diasBloqueio: 15, planos: [] }, eu: {} }, V = { tab: "cli", cli: null, sub: "geral" }, visto = null, ED = null, CF = null, PE = null, IMGCB = null;
@@ -451,6 +452,7 @@ const ACT = {
   arte: b => {
     const c = cliOf(V.cli), e = c && (c.encartes || []).find(x => x.id == b.i); if (!e || !window.BFArte) return toast("Carregando o editor… tente de novo em instantes");
     BFArte.abrir({ e, furl: id => fileUrl(id), subir: f => enviarArquivo(f, TK), toast, bloq: false, quem: "adm", aoFechar: () => draw(),
+      banco: () => api("/admin/banco", {}, TK),
       salvar: async ({ ar, arquivos }) => { D = await api("/admin/arte", { clienteId: c.id, encarteId: e.id, ar, ...(arquivos ? { arquivos } : {}) }, TK); const c2 = cliOf(c.id); return c2 && (c2.encartes || []).find(x => x.id == e.id); } });
   },
   /* banco de imagens de produtos (só o adm adiciona; libera por categoria para cada cliente) */

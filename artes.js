@@ -87,7 +87,19 @@
 .bfa-drop{display:block;width:100%;padding:34px 18px;border:1.5px dashed var(--l);border-radius:18px;background:var(--c);color:var(--t);text-align:center;font-weight:800;cursor:pointer}.bfa-drop small{display:block;color:var(--m);font-weight:600;margin-top:6px}
 .bfa-opc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;text-align:left;margin:4px 0 14px}.bfa-opc>div{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px;border-radius:16px;border:1px solid var(--l);background:var(--c2)}.bfa-opc>div.on{border-color:rgba(255,198,0,.5);background:linear-gradient(160deg,rgba(255,198,0,.08),transparent 60%),var(--c2)}.bfa-opc b{font-size:15px}.bfa-opc small{color:var(--m);font-size:12.5px;line-height:1.45}
 .bfa-txt{padding:14px;border:1px solid var(--l);border-radius:16px;background:var(--c);margin-bottom:12px}.bfa-txt h4{margin:0 0 10px;font-size:14px}.bfa-txt label{display:block;font-size:12px;color:var(--m);font-weight:700;margin-top:8px}.bfa-txt .in{margin:4px 0 0;padding:9px 10px;font-size:15px}
-.bfa-ban{padding:12px 14px;border-radius:14px;margin-bottom:14px;font-size:13.5px;border:1px solid rgba(255,198,0,.35);background:rgba(255,198,0,.07)}`;
+.bfa-ban{padding:12px 14px;border-radius:14px;margin-bottom:14px;font-size:13.5px;border:1px solid rgba(255,198,0,.35);background:rgba(255,198,0,.07)}
+.bfa-pvb{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(15,15,18,.78);color:#fff;font:700 12px system-ui;pointer-events:none}.bfa-pvb .bfa-spin{width:14px;height:14px;border-width:2px;margin:0}
+.bfa-shw{position:fixed;inset:0;z-index:940;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,8,12,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:bfaF .18s}@keyframes bfaF{from{opacity:0}}
+.bfa-sh{width:min(560px,100%);max-height:min(88dvh,820px);overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--c);color:var(--t);border:1px solid var(--l);box-shadow:0 -10px 40px rgba(0,0,0,.35);animation:bfaUp .24s cubic-bezier(.2,.8,.2,1)}@keyframes bfaUp{from{transform:translateY(40px);opacity:.4}}
+@media(min-width:861px){.bfa-shw{align-items:center}.bfa-sh{border-radius:24px}}
+.bfa-sh *{box-sizing:border-box}.bfa-sh svg{width:18px;height:18px;flex:none}.bfa-sh .in{margin:0;padding:10px 12px;font-size:15px}.bfa-sh label{display:block;font-size:12px;color:var(--m);font-weight:700;margin:8px 0 4px}
+.bfa-shh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.bfa-shh b{font-size:17px}
+.bfa-shp{display:flex;gap:14px;align-items:flex-start}.bfa-shp .pv{flex:none;border-radius:14px;background-repeat:no-repeat;background-color:var(--c2);box-shadow:0 6px 18px rgba(0,0,0,.25);transition:opacity .2s}.bfa-shp .pv.ld{opacity:.55}
+.bfa-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.bfa-acts button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:16px;border:1px solid var(--l);background:var(--c2);color:var(--t);text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}.bfa-acts button:not(:disabled):hover{border-color:rgba(255,198,0,.6);transform:translateY(-1px)}.bfa-acts button:disabled{opacity:.45;cursor:default}.bfa-acts svg{width:22px;height:22px;color:var(--y);margin-bottom:4px}.bfa-acts b{font-size:14px}.bfa-acts small{color:var(--m);font-size:12px;line-height:1.3}
+.bfa-pede{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px 14px;border-radius:16px;border:1px dashed var(--l);background:none;color:var(--t);text-align:left;cursor:pointer}.bfa-pede svg{width:22px;height:22px;color:var(--y)}.bfa-pede b{display:block;font-size:14px}.bfa-pede small{color:var(--m);font-size:12px}
+.bfa-busca{position:relative;display:block;margin:0!important}.bfa-busca svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--m)}.bfa-busca .in{padding-left:38px}
+.bfa-bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px}.bfa-bg button{display:flex;flex-direction:column;border:1px solid var(--l);border-radius:14px;background:var(--c2);color:var(--t);padding:0;overflow:hidden;cursor:pointer;text-align:left;transition:border-color .15s,transform .15s}.bfa-bg button:hover{border-color:rgba(255,198,0,.6);transform:translateY(-2px)}.bfa-bg .ph{aspect-ratio:1;display:grid;place-items:center;padding:10px;background:#fff}.bfa-bg img{max-width:100%;max-height:100%;object-fit:contain}.bfa-bg b{font-size:11.5px;line-height:1.25;padding:7px 8px 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bfa-aj{position:relative;width:100%;max-height:52dvh;margin:0 auto;border-radius:16px;overflow:hidden;background-repeat:no-repeat;background-color:#fff;touch-action:none;cursor:grab;box-shadow:inset 0 0 0 2px rgba(255,198,0,.6)}.bfa-aj:active{cursor:grabbing}.bfa-aj img{position:absolute;max-width:none;opacity:0;pointer-events:none;user-select:none;z-index:2;transition:opacity .15s}.bfa-aj::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.6);opacity:0;z-index:1;transition:opacity .15s}.bfa-aj.mx img,.bfa-aj.mx::before{opacity:1}`;
   let cssOk = false;
   function estilos() {
     if (cssOk) return; cssOk = true;
@@ -288,7 +300,7 @@
           var preco = g.pi ? parseFloat((g.pi.t + "." + g.pc.t.replace(/\D/g, ""))) : parseFloat(g.pf.t.replace(/[^\d,.]/g, "").replace(/\.(?=\d{3})/g, "").replace(",", "."));
           var sl = null, so = 0; slots.forEach(function (o) { if (slotUsado.has(o)) return; var v = Math.max(0, sobreX(o.r, area)) * Math.max(0, sobreY(o.r, area)); if (v > so) { so = v; sl = o; } });
           if (sl && so < sl.r.w * sl.r.h * .5) sl = null; if (sl) slotUsado.add(sl);
-          var fb = sl ? [sl.im.offsetLeft, sl.im.offsetTop, sl.im.offsetWidth, sl.im.offsetHeight].map(Math.round) : null;
+          var fb = sl ? (function () { var r = rc(sl.im, M); return [r.x, r.y, r.w, r.h].map(Math.round); })() : null;
           out.prods.push({ m: mi, fsrc: sl ? (sl.im.currentSrc || sl.im.src || "") : "", nome: n ? n.t.replace(/\s*\n\s*/g, " ") : "", preco: preco || 0, un: g.u ? txt(g.u).toUpperCase() : "", emb: q ? (ql ? ql + " " : "") + q.t.replace(/(\d)([a-z])/i, "$1 $2") : "",
             x: Math.round(area.x), y: Math.round(area.y), w: Math.round(area.w), h: Math.round(area.h),
             ap: [g.r.x, g.r.y, g.r.w, g.r.h].map(Math.round), at: n ? [n.r.x, n.r.y, n.r.w, n.r.h].map(Math.round) : null,
@@ -391,20 +403,22 @@
   }
   function abrir(cfg) {
     estilos(); fechar(true);
-    S = { cfg, e: cfg.e, ar: Object.assign({ base: [], orig: [], ger: [], gerado: 0, ok: false }, clone(cfg.e.ar || {})), i: 0, sel: null, aba: "prod", dw: false, prc: null, sujo: false, t: null };
+    S = { cfg, e: cfg.e, ar: Object.assign({ base: [], orig: [], ger: [], gerado: 0, ok: false }, clone(cfg.e.ar || {})), i: 0, sel: null, aba: "prod", dw: false, prc: null, sujo: false, t: null, prev: {}, sh: null };
     const d = document.createElement("div"); d.className = "bfa"; d.id = "bfa"; document.body.appendChild(d);
     document.documentElement.style.overflow = "hidden";
     d.addEventListener("click", clique); d.addEventListener("input", digita); d.addEventListener("change", digita);
     document.addEventListener("keydown", tecla);
     desenha();
+    if (S.ar.html && S.ar.ok && S.ar.base[0] && (S.ar.base[0].prods.some(mudou) || (S.ar.txt || []).some(txtMudou))) prever();
   }
   function fechar(silencioso) {
     const d = $("#bfa"); if (!d) return;
     if (!silencioso && S && S.sujo) salvarJa();
+    fecharVivo(); fechaSheet(); Object.values(S && S.prev || {}).forEach(u => URL.revokeObjectURL(u));
     d.remove(); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", tecla);
     const cb = S && S.cfg.aoFechar; S = null; if (cb && !silencioso) cb();
   }
-  function tecla(ev) { if (ev.key == "Escape" && !$(".bfa-busy")) { if (S && S.dw) { S.dw = false; desenha(); } else fechar(); } }
+  function tecla(ev) { if (ev.key == "Escape" && S && S.sh && !$(".bfa-busy")) { fechaSheet(); desenha(); return; } if (ev.key == "Escape" && !$(".bfa-busy")) { if (S && S.dw) { S.dw = false; desenha(); } else fechar(); } }
   const toast = m => S && S.cfg.toast ? S.cfg.toast(m) : console.log(m);
   function ocupado(titulo, sub, frac) {
     let o = $(".bfa-busy"); if (titulo === null) { if (o) o.remove(); return; }
@@ -467,19 +481,19 @@
   function telaArte(conf) {
     const b = base(), a = arts(), ro = !!S.cfg.bloq;
     const seletor = S.ar.base.length > 1 ? `<div class="bfa-arts">${S.ar.base.map((x, i) => { const n = x.prods.filter(mudou).length; return `<button class="${i == S.i ? "on" : ""}" data-b="arte" data-v="${i}"><img src="${S.cfg.furl(x.id)}" alt="">Arte ${i + 1}<em>${x.prods.length} prod.${n && !conf ? ` · ${n} alt.` : ""}</em></button>`; }).join("")}</div>` : "";
-    const src = S.cfg.furl(b.id);
+    const src = srcDe(b);
     const caixas = b.prods.map((p, k) => `<button class="bfa-bx${S.sel == p.id ? " on" : ""}${p.esg ? " esg" : ""}${!conf && mudou(p) ? " mud" : ""}" data-b="sel" data-v="${esc(p.id)}" style="left:${p.x / b.w * 100}%;top:${p.y / b.h * 100}%;width:${p.w / b.w * 100}%;height:${p.h / b.h * 100}%" aria-label="${esc(p.nome || "Produto " + (k + 1))}"><i>${k + 1}</i></button>`).join("");
-    const th = p => { const k = 62 / (p.w || 1); return `<span class="bfa-th" data-b="sel" data-v="${esc(p.id)}" style="height:${Math.round(p.h * k)}px;background-image:url(${src});background-size:${Math.round(b.w * k)}px auto;background-position:-${Math.round(p.x * k)}px -${Math.round(p.y * k)}px"></span>`; };
+    const th = p => { const k = 62 / (p.w || 1); return `<span class="bfa-th" data-bi="${S.i}" data-b="sel" data-v="${esc(p.id)}" style="height:${Math.round(p.h * k)}px;background-image:url(${src});background-size:${Math.round(b.w * k)}px auto;background-position:-${Math.round(p.x * k)}px -${Math.round(p.y * k)}px"></span>`; };
     const lista = b.prods.map((p, k) => { const dv = p._duv || {};
       return `<div class="bfa-it${S.sel == p.id ? " on" : ""}${p.esg ? " esg" : ""}" id="bfai-${esc(p.id)}">${th(p)}<div style="min-width:0">
       <div class="${dv.nome ? "bfa-duv" : ""}"><input class="in" data-p="${esc(p.id)}" data-k="nome" value="${esc(p.nome)}" placeholder="Nome do produto ${k + 1}"${ro ? " disabled" : ""}></div>
       <div class="bfa-f3"><span class="${dv.preco ? "bfa-duv" : ""}"><input class="in" data-p="${esc(p.id)}" data-k="preco" type="text" inputmode="decimal" autocomplete="off" value="${p.preco ? fm(p.preco).replace(/\./g, "") : ""}" placeholder="Preço R$"${ro ? " disabled" : ""}></span><input class="in" data-p="${esc(p.id)}" data-k="un" value="${esc(p.un)}" placeholder="Un." maxlength="6"${ro ? " disabled" : ""}><input class="in" data-p="${esc(p.id)}" data-k="emb" value="${esc(p.emb)}" placeholder="Embalagem"${ro ? " disabled" : ""}></div>
-      <div class="bfa-row" style="margin-top:2px"><b style="font-size:12px;color:var(--m)">#${k + 1}</b>${conf ? (dv.nome || dv.preco ? `<span class="bfa-tag dv">confira</span>` : "") : `<label class="ck bfa-esg"><input type="checkbox" data-p="${esc(p.id)}" data-k="esg"${p.esg ? " checked" : ""}${ro ? " disabled" : ""}>Esgotado</label>${mudouNome(p) || mudouPreco(p) ? `<span class="bfa-tag bfa-ok">alterado</span>` : ""}${!p.at && mudouNome(p) ? `<span class="bfa-tag dv">sem área do nome</span>` : ""}`}<span class="bfa-sp"></span>${!conf && (mudouNome(p) || mudouPreco(p)) ? `<button class="b g sm" data-b="desfaz" data-v="${esc(p.id)}"${ro ? " disabled" : ""}>${IC.undo}Original</button>` : ""}</div></div></div>`; }).join("") || `<div class="bfa-hint">Nenhum produto nesta arte. Use <b>Desenhar bloco</b> para marcar os produtos.</div>`;
+      <div class="bfa-row" style="margin-top:2px"><b style="font-size:12px;color:var(--m)">#${k + 1}</b>${conf ? (dv.nome || dv.preco ? `<span class="bfa-tag dv">confira</span>` : "") : `<label class="ck bfa-esg"><input type="checkbox" data-p="${esc(p.id)}" data-k="esg"${p.esg ? " checked" : ""}${ro ? " disabled" : ""}>Esgotado</label>${mudouNome(p) || mudouPreco(p) ? `<span class="bfa-tag bfa-ok">alterado</span>` : ""}${!p.at && mudouNome(p) ? `<span class="bfa-tag dv">sem área do nome</span>` : ""}`}<span class="bfa-sp"></span>${!conf && temFoto(p) ? `<button class="b sm" data-b="edita" data-v="${esc(p.id)}"${ro ? " disabled" : ""}>${IC.pen}Trocar / foto</button>` : ""}${!conf && (mudouNome(p) || mudouPreco(p) || mudouFoto(p)) ? `<button class="b g sm" data-b="desfaz" data-v="${esc(p.id)}"${ro ? " disabled" : ""}>${IC.undo}Original</button>` : ""}</div></div></div>`; }).join("") || `<div class="bfa-hint">Nenhum produto nesta arte. Use <b>Desenhar bloco</b> para marcar os produtos.</div>`;
     const tools = conf ? `<div class="bfa-tools"><button class="b g sm" data-b="dw"${ro ? " disabled" : ""}>${IC.pen}${S.dw ? "Cancelar desenho" : "Desenhar bloco"}</button>${S.sel ? `<button class="b g sm" data-b="apaga"${ro ? " disabled" : ""}>${IC.del}Apagar bloco</button><button class="b g sm" data-b="relebloco"${ro ? " disabled" : ""}>${IC.scan}Ler este bloco de novo</button>` : ""}</div><div class="bfa-hint">${S.dw ? "Arraste na arte para marcar o produto inteiro (foto, nome e preço)." : "Toque num bloco para achar o produto na lista."}</div>`
       : `<div class="bfa-hint">Verde = alterado. Toque num bloco para achar o produto. Só o que mudou é redesenhado, no mesmo lugar e nas cores da arte.</div>`;
     const tx = !conf && S.ar.html ? (S.ar.txt || []).map((t, i) => ({ t, i })).filter(o => o.t.m == b.m) : [];
     const textos = tx.length ? `<div class="bfa-txt"><h4>Textos da arte</h4>${tx.map(({ t, i }) => `<label>${esc(t.label)}${txtMudou(t) ? ` <span class="bfa-tag bfa-ok">alterado</span>` : ""}</label><input class="in" data-t="${i}" value="${esc(t.v)}"${ro ? " disabled" : ""}>`).join("")}</div>` : "";
-    return seletor + `<div class="bfa-g"><div class="bfa-pv"><div class="bfa-cv${S.dw ? " dw" : ""}" id="bfacv" style="aspect-ratio:${b.w}/${b.h};background-image:url(${src})">${caixas}</div>${tools}</div><div class="bfa-l">${textos}${lista}</div></div>`;
+    return seletor + `<div class="bfa-g"><div class="bfa-pv"><div class="bfa-cv${S.dw ? " dw" : ""}" id="bfacv" style="aspect-ratio:${b.w}/${b.h};background-image:url(${src})">${caixas}<span class="bfa-pvb" id="bfapvb"${S.rend ? "" : " hidden"}><i class="bfa-spin"></i>Atualizando a prévia…</span></div>${tools}</div><div class="bfa-l">${textos}${lista}</div></div>`;
   }
   function telaPlanilha() {
     const P = S.prc;
@@ -600,7 +614,7 @@
         novos.push({ id: up.id, nome, tipo: "image/webp", tam: blob.size });
         const k = c.width / (M.w || c.width);
         const prods = an.prods.filter(p => p.m == i).map((p, j) => { const sc = a => a ? a.map(v => Math.round(v * k)) : null;
-          return { id: `h${i}-${j}`, x: Math.round(p.x * k), y: Math.round(p.y * k), w: Math.round(p.w * k), h: Math.round(p.h * k), ap: sc(p.ap), at: sc(p.at), nome: p.nome, emb: p.emb, preco: +p.preco || 0, un: p.un, esg: false, cb: "", ct: "", cf: "", ref: p.ref, o: { nome: p.nome, emb: p.emb, preco: +p.preco || 0, un: p.un } }; });
+          return { id: `h${i}-${j}`, x: Math.round(p.x * k), y: Math.round(p.y * k), w: Math.round(p.w * k), h: Math.round(p.h * k), ap: sc(p.ap), at: sc(p.at), nome: p.nome, emb: p.emb, preco: +p.preco || 0, un: p.un, esg: false, cb: "", ct: "", cf: "", foto: null, ref: Object.assign({}, p.ref, { fb: sc(p.ref.fb) }), o: { nome: p.nome, emb: p.emb, preco: +p.preco || 0, un: p.un, foto: null } }; });
         base.push({ id: up.id, w: c.width, h: c.height, m: i, prods });
       }
       /* as artes para baixar passam a ser os modelos do HTML (outros arquivos, como PDF, continuam) */
@@ -609,7 +623,7 @@
       ocupado("Salvando…", "", 1); await salvar({ arquivos });
       fecharVivo(); S.prev = {};
       /* cada produto com foto entra no banco do cliente (para ele montar os próximos encartes) */
-      try { await alimentarBanco(an.prods.filter(p => p.fsrc && p.nome)); } catch (x) { console.warn(x); }
+      try { await alimentarBanco(an.prods.filter(p => p.fsrc)); } catch (x) { console.warn(x); }
       const n = base.reduce((a, b) => a + b.prods.length, 0);
       toast(`${an.modelos.length} arte${an.modelos.length > 1 ? "s" : ""} e ${n} produtos lidos do HTML ✓ Confira a lista e comece a alterar`);
     } catch (x) { toast(x.message || "Não consegui ler esse HTML"); }
@@ -862,7 +876,7 @@
       html: () => { if (!ro && S.cfg.quem == "adm") escolher(".html,.htm,text/html", f => importarHtml(f)); },
       htmlarq: () => { if (!ro && S.cfg.quem == "adm") importarHtml(v); },
       reler: () => { if (!ro && confirma("reler", "Toque de novo para ler todas as artes do zero (as correções desta conferência se perdem)")) lerTudo(); },
-      arte: () => { S.i = +v; S.sel = null; S.dw = false; desenha(); },
+      arte: () => { S.i = +v; S.sel = null; S.dw = false; desenha(); const b = base(); if (S.ar.html && !S.prev[b.id] && (b.prods.some(mudou) || (S.ar.txt || []).some(t => t.m == b.m && txtMudou(t)))) prever(); },
       aba: () => { S.aba = v; desenha(); },
       sel: () => { if (S.dw) return; const p = achar(v); if (S.ar.ok && temFoto(p) && situacao() == "prod") { S.sel = v; return abreSheet(v); } S.sel = v; desenha(); const it = document.getElementById("bfai-" + v); if (it) it.scrollIntoView({ behavior: "smooth", block: "center" }); },
       edita: () => abreSheet(v),
@@ -886,7 +900,7 @@
       apaga: () => { if (ro || !S.sel) return; const b = base(); b.prods = b.prods.filter(p => p.id != S.sel); S.sel = null; salvarDepois(); desenha(); },
       relebloco: () => { if (ro) return; const p = base().prods.find(q => q.id == S.sel); if (p) lerBlocos(S.i, [p], false); },
       confirmar: async () => { if (ro) return; S.ar.base.forEach(b => b.prods.forEach(p => { p.o = { nome: p.nome || "", emb: p.emb || "", preco: +p.preco || 0, un: p.un || "" }; delete p._duv; })); S.ar.ok = true; S.aba = "prod"; try { ocupado("Salvando…"); await salvar(); toast("Leitura confirmada ✓ Agora é só alterar e gerar as artes"); } catch (x) { toast(x.message); } ocupado(null); desenha(); },
-      desfaz: () => { const p = achar(v); if (!p || ro) return; p.nome = p.o.nome; p.preco = p.o.preco; p.un = p.o.un; p.emb = p.o.emb; salvarDepois(); desenha(); },
+      desfaz: () => { const p = achar(v); if (!p || ro) return; p.nome = p.o.nome; p.preco = p.o.preco; p.un = p.o.un; p.emb = p.o.emb; p.foto = p.o.foto ? clone(p.o.foto) : p.foto; salvarDepois(); desenha(); prever(); },
       planilha: () => { if (!ro) escolher(".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf", planilha); },
       pflt: () => { S.prc.f = v; desenha(); },
       pcancela: () => { S.prc = null; desenha(); },
@@ -895,7 +909,7 @@
         S.prc.res.forEach(r => { const p = P[r.i] && P[r.i].p; if (!p) return; if (r.sel) { p.preco = r.novo; n++; } if (r.nomeSel && r.sug) { p.nome = r.sug; m++; }
           /* lembra esta ligação produto ↔ linha da planilha para as próximas planilhas */
           if ((r.sel || r.nomeSel) && r.ri >= 0) { const k = nrm(S.prc.linhas[r.ri].nome).replace(/[^a-z0-9]/g, ""); p.ali = [k, ...(p.ali || []).filter(x => x != k)].slice(0, 6); } });
-        S.prc = null; S.aba = "prod"; salvarDepois(); desenha(); window.scrollTo(0, 0);
+        S.prc = null; S.aba = "prod"; salvarDepois(); desenha(); window.scrollTo(0, 0); prever();
         toast(`${n} preço${n == 1 ? "" : "s"}${m ? ` e ${m} nome${m == 1 ? "" : "s"}` : ""} alterado${n + m == 1 ? "" : "s"}. Confira e toque em Gerar artes`);
       },
       gerar: () => { if (!ro) gerar(); },
@@ -917,5 +931,5 @@
     } else if (t.dataset.t != null && ev.type != "change") { const x = (S.ar.txt || [])[+t.dataset.t]; if (x) { x.v = t.value; salvarDepois(); prever(); }
     } else if (t.dataset.r && S.prc && S.prc.res && ev.type == "change") { const r = S.prc.res.find(x => x.i == +t.dataset.r); if (r) { r[t.dataset.k] = t.checked; desenha(); } }
   }
-  window.BFArte = { abrir, fechar, desenharArte };
+  window.BFArte = { abrir, fechar, desenharArte, estilos };
 })();
