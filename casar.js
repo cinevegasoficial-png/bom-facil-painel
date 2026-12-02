@@ -98,7 +98,9 @@
       const L = palavras(l.nome); L.alt.forEach(g => L.txt.push(...g));
       const usado = new Set(); let hit = 0;
       P.txt.forEach(w => { const k = L.txt.findIndex((x, i) => !usado.has(i) && (x == w || bate(w, x) || (w.length >= 4 && x.length >= 4 && lev1(w.slice(0, 8), x.slice(0, 8))))); if (k >= 0) { usado.add(k); hit++; } });
-      const med = P.med.filter(m => L.med.includes(m)).length, medRuim = P.med.length && L.med.length && !med;
+      /* medida: igual soma; mesmo número com unidade digitada errada ("230M" x "230ML") ainda serve; número diferente (21g x 19g) não */
+      const num = m => parseFloat(m), med = P.med.filter(m => L.med.includes(m)).length, mesmoNum = P.med.some(m => L.med.some(x => num(x) == num(m)));
+      const medRuim = P.med.length && L.med.length && !med && !mesmoNum;
       const s = hit / Math.max(P.txt.length, 1) + med * .25 - (medRuim ? .15 : 0);
       return { j, s, hit, medRuim };
     }).filter(o => !o.medRuim && o.hit >= Math.min(2, P.txt.length) && o.s >= .5).sort((a, b) => b.s - a.s).slice(0, n || 3).map(o => o.j);
