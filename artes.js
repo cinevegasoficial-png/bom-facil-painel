@@ -615,6 +615,23 @@
     } catch (x) { toast(x.message || "Não consegui ler esse HTML"); }
     ocupado(null); desenha();
   }
+  /* o que muda em cada produto, no formato que o motor entende */
+  async function modsDe(b) {
+    const prods = [];
+    for (const p of b.prods) {
+      if (!(mudouNome(p) || mudouPreco(p) || mudouEmb(p) || mudouFoto(p))) continue;
+      prods.push({ ref: p.ref, nome: mudouNome(p) ? mostra(p.nome) : null, preco: mudouPreco(p) ? +p.preco : null, un: (p.un || "") !== (p.o.un || "") ? p.un : null, emb: mudouEmb(p) ? p.emb : null,
+        foto: mudouFoto(p) && p.foto && p.foto.id ? { src: await dataUrl(p.foto.id), z: p.foto.z, dx: p.foto.dx, dy: p.foto.dy } : null });
+    }
+    return { prods, txt: (S.ar.txt || []).filter(t => t.m == b.m && txtMudou(t)).map(t => ({ path: t.path, v: t.v })) };
+  }
+  /* imagem do motor + selo de esgotado por cima */
+  async function comEsgotado(b, url) {
+    const { c } = await paraWebp(url), g = c.getContext("2d"), k = c.width / b.w;
+    if (b.prods.some(p => p.esg)) { const copia = document.createElement("canvas"); copia.width = c.width; copia.height = c.height; copia.getContext("2d").drawImage(c, 0, 0);
+      b.prods.forEach(p => { if (p.esg) desenharEsgotado(g, copia, { ...p, x: p.x * k, y: p.y * k, w: p.w * k, h: p.h * k, cb: p.cb || "#f58a00" }); }); }
+    return c;
+  }
   async function gerarHtml() {
     const orig = S.ar.orig || [], novos = [], ger = [];
     const muda = b => b.prods.some(mudou) || (S.ar.txt || []).some(t => t.m == b.m && txtMudou(t));
@@ -625,16 +642,12 @@
       const R = {};
       for (let k = 0; k < alvo.length; k++) {
         const b = S.ar.base[alvo[k]]; ocupado("Gerando as artes…", `Arte ${k + 1} de ${alvo.length}`, k / alvo.length);
-        const prods = b.prods.filter(p => mudouNome(p) || mudouPreco(p) || mudouEmb(p)).map(p => ({ ref: p.ref, nome: mudouNome(p) ? mostra(p.nome) : null, preco: mudouPreco(p) ? +p.preco : null, un: (p.un || "") !== (p.o.un || "") ? p.un : null, emb: mudouEmb(p) ? p.emb : null }));
-        const txt = (S.ar.txt || []).filter(t => t.m == b.m && txtMudou(t)).map(t => ({ path: t.path, v: t.v }));
-        R[alvo[k]] = await fala({ bf: "render", m: b.m, mods: { prods, txt } });
+        R[alvo[k]] = await fala({ bf: "render", m: b.m, mods: await modsDe(b) });
       }
       return R;
     });
     for (const i of alvo) {
-      const b = S.ar.base[i], { c } = await paraWebp(imgs[i].url), g = c.getContext("2d");
-      const k = c.width / b.w; const copia = document.createElement("canvas"); copia.width = c.width; copia.height = c.height; copia.getContext("2d").drawImage(c, 0, 0);
-      b.prods.forEach(p => { if (p.esg) desenharEsgotado(g, copia, { ...p, x: p.x * k, y: p.y * k, w: p.w * k, h: p.h * k, cb: p.cb || "#f58a00" }); });
+      const b = S.ar.base[i], c = await comEsgotado(b, imgs[i].url);
       const bl = await new Promise(ok => c.toBlob(ok, "image/webp", .93)), f0 = orig.find(f => f.id == b.id) || { nome: `arte-${i + 1}.webp` };
       const up = await S.cfg.subir(new File([bl], f0.nome || `arte-${i + 1}.webp`, { type: "image/webp" }));
       novos[i] = { id: up.id, nome: f0.nome || `arte-${i + 1}.webp`, tipo: "image/webp", tam: bl.size };
