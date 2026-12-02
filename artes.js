@@ -99,6 +99,9 @@
 .bfa-pede{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px 14px;border-radius:16px;border:1px dashed var(--l);background:none;color:var(--t);text-align:left;cursor:pointer}.bfa-pede svg{width:22px;height:22px;color:var(--y)}.bfa-pede b{display:block;font-size:14px}.bfa-pede small{color:var(--m);font-size:12px}
 .bfa-busca{position:relative;display:block;margin:0!important}.bfa-busca svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--m)}.bfa-busca .in{padding-left:38px}
 .bfa-bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px}.bfa-bg button{display:flex;flex-direction:column;border:1px solid var(--l);border-radius:14px;background:var(--c2);color:var(--t);padding:0;overflow:hidden;cursor:pointer;text-align:left;transition:border-color .15s,transform .15s}.bfa-bg button:hover{border-color:rgba(255,198,0,.6);transform:translateY(-2px)}.bfa-bg .ph{position:relative;overflow:hidden;aspect-ratio:1;display:block;background:#fff}.bfa-bg img{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:contain}.bfa-bg b{font-size:11.5px;line-height:1.25;padding:7px 8px 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bfa-bg button.on{border-color:var(--y);box-shadow:0 0 0 2px rgba(255,198,0,.5)}.bfa-bg .num{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--y);color:#111;font:800 12px/24px system-ui;font-style:normal;text-align:center}
+.bfa-junta{position:sticky;bottom:-16px;margin:12px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--c) 30%)}.bfa-junta .b{width:100%;justify-content:center}
+.bfa-ord{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px}.bfa-ord>div{position:relative;flex:none;width:92px;border-radius:12px;border:1px solid var(--l);background:var(--c2);padding:6px;opacity:.5;transition:opacity .15s}.bfa-ord>div.on{opacity:1;border-color:rgba(255,198,0,.6)}.bfa-ord img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px}.bfa-ord b{position:absolute;left:10px;top:10px;min-width:20px;height:20px;border-radius:10px;background:#111;color:var(--y);font:800 11px/20px system-ui;text-align:center}.bfa-ord .ck2{position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:7px;border:2px solid #fff;background:rgba(0,0,0,.35);color:#111;display:grid;place-items:center;padding:0;cursor:pointer}.bfa-ord .on .ck2{background:var(--y);border-color:var(--y)}.bfa-ord .ck2 svg{width:14px;height:14px}.bfa-ord .mv{display:flex;gap:4px;margin-top:6px}.bfa-ord .mv button{flex:1;height:28px;border-radius:8px;border:1px solid var(--l);background:var(--c);color:var(--t);display:grid;place-items:center;cursor:pointer;padding:0}.bfa-ord .mv button:disabled{opacity:.35}.bfa-ord .mv svg{width:14px;height:14px}
 .bfa-aj{position:relative;width:100%;margin:0 auto;border-radius:16px;overflow:hidden;background-repeat:no-repeat;background-color:#fff;touch-action:none;cursor:grab;box-shadow:inset 0 0 0 2px rgba(255,198,0,.6)}.bfa-aj:active{cursor:grabbing}.bfa-aj img{position:absolute;max-width:none;opacity:0;pointer-events:none;user-select:none;z-index:2;transition:opacity .15s}.bfa-aj::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.6);opacity:0;z-index:1;transition:opacity .15s}.bfa-aj.mx img,.bfa-aj.mx::before{opacity:1}`;
   let cssOk = false;
   function estilos() {
@@ -896,7 +899,8 @@
 
   /* ===== postar ou baixar: ordem das artes, legenda automática (sem IA) e compartilhar ===== */
   async function abrePostar() {
-    if (S.ar.base.some(mudou) && (!S.ar.gerado || (S.ult || 0) > S.ar.gerado) || S.ar.base.length != arts().length) { const ok = await gerar(); if (!ok) return; }
+    const pend = (todos().some(o => mudou(o.p)) || (S.ar.txt || []).some(txtMudou)) && (!S.ar.gerado || (S.ult || 0) > S.ar.gerado);
+    if (pend || S.ar.base.length != arts().length) { const ok = await gerar(); if (!ok) return; }
     else if (S.sujo) await salvar();
     await carregaBanco().catch(() => { });
     const n = arts().length; S.sh = { modo: "post", ordem: arts().map((f, i) => i), inc: arts().map(() => true), lg: 0 }; S.sh.txt = legendas()[0];
@@ -904,7 +908,7 @@
     desenhaSheet();
   }
   const R$ = v => "R$ " + fm(v);
-  const tit = s => mostra(s).toLowerCase().replace(/(^|[\s/(])([a-zà-ú])/g, (m, a, c) => a + c.toUpperCase()).replace(/\b(\d+)(ml|l|g|kg|un)\b/gi, (m, a, u) => a + u.toUpperCase());
+  const tit = s => mostra(s).toLowerCase().replace(/(^|[\s/(])([a-zà-ú])/g, (m, a, c) => a + c.toUpperCase()).replace(/\b(\d+)(ml|l|g|kg|un)\b/gi, (m, a, u) => a + u.toUpperCase()).replace(/ (De|Da|Do|Das|Dos|Com|E|Em) /g, m => m.toLowerCase());
   const tag = s => "#" + nrm(s).replace(/[^a-z0-9]/g, "");
   const HASH = [[/mercad|atacad|super/, "#mercado #supermercado #atacado #atacarejo #compras"], [/a[cç]a[ií]/, "#acai #acaiteria #sobremesa #acaidelivery"], [/pizz/, "#pizza #pizzaria #pizzadelivery #noitedepizza"], [/padar|pao|p[aã]o/, "#padaria #paofrancês #cafedamanha #confeitaria"], [/sex|lingerie/, "#sexshop #lingerie #bemestar #autocuidado"]];
   function legendas() {
@@ -1045,6 +1049,7 @@
   let tq = null;
   function digita(ev) {
     const t = ev.target; if (!S || S.cfg.bloq) return;
+    if (t.dataset.pt && S.sh) { S.sh.txt = t.value; return; }
     if (t.dataset.sq && S.sh) { S.sh.q = t.value; S.sh.n = 60; clearTimeout(tq); tq = setTimeout(() => { const pos = t.selectionStart; desenhaSheet(); const n = document.querySelector(".bfa-shw [data-sq]"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } }, 200); return; }
     if (t.dataset.p) {
       const p = achar(t.dataset.p); if (!p) return; const k = t.dataset.k;
