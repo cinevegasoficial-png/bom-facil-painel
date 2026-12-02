@@ -903,16 +903,18 @@
     };
     if (A[t.dataset.b]) { ev.preventDefault(); A[t.dataset.b](); }
   }
+  let tq = null;
   function digita(ev) {
     const t = ev.target; if (!S || S.cfg.bloq) return;
+    if (t.dataset.sq && S.sh) { S.sh.q = t.value; S.sh.n = 60; clearTimeout(tq); tq = setTimeout(() => { const pos = t.selectionStart; desenhaSheet(); const n = document.querySelector(".bfa-shw [data-sq]"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } }, 200); return; }
     if (t.dataset.p) {
       const p = achar(t.dataset.p); if (!p) return; const k = t.dataset.k;
-      if (k == "esg") { if (ev.type != "change") return; p.esg = t.checked; marcaItem(p); salvarDepois(); return; }
+      if (k == "esg") { if (ev.type != "change") return; p.esg = t.checked; marcaItem(p); salvarDepois(); prever(); return; }
       if (ev.type == "change") return;
       p[k] = k == "preco" ? lePreco(t.value) : t.value; if (p._duv) delete p._duv[k];
       const bx = document.querySelector(`.bfa-bx[data-v="${CSS.escape(p.id)}"]`); if (bx && S.ar.ok) bx.classList.toggle("mud", mudou(p));
-      salvarDepois();
-    } else if (t.dataset.t != null && ev.type != "change") { const x = (S.ar.txt || [])[+t.dataset.t]; if (x) { x.v = t.value; salvarDepois(); }
+      salvarDepois(); prever();
+    } else if (t.dataset.t != null && ev.type != "change") { const x = (S.ar.txt || [])[+t.dataset.t]; if (x) { x.v = t.value; salvarDepois(); prever(); }
     } else if (t.dataset.r && S.prc && S.prc.res && ev.type == "change") { const r = S.prc.res.find(x => x.i == +t.dataset.r); if (r) { r[t.dataset.k] = t.checked; desenha(); } }
   }
   window.BFArte = { abrir, fechar, desenharArte };
