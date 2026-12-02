@@ -27,7 +27,9 @@
     });
     return out;
   }
-  /* ( ) = sabores/fragrâncias, ignorados na busca · [x12] = multiplicador do preço · os dois somem do nome mostrado */
+  /* ( ) = sabores/fragrâncias: a busca é pelo nome sem eles (se a planilha tiver esses sabores escritos, só eles contam)
+     [x12] = multiplicador do preço · no nome mostrado os ( ) aparecem e o [x12] some */
+  const sabores = s => { const out = []; String(s || "").replace(/\(([^)]*)\)/g, (m, g) => { nrm(g).split(/[\/,;|]+|\s+e\s+|\s+ou\s+/).map(w => w.trim().replace(/[^a-z0-9 ]/g, "")).filter(w => w.length >= 2).forEach(w => out.push(w)); return ""; }); return out; };
   const limpo = s => String(s || "").replace(/\s*\([^)]*\)/g, " ").replace(/\s*\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
   const fator = s => { const m = String(s || "").match(/\[\s*[x×*]?\s*(\d+(?:[.,]\d+)?)\s*\]/i); const n = m ? parseFloat(m[1].replace(",", ".")) : 1; return n > 0 && n < 10000 ? n : 1; };
   /* nome mostrado no encarte/arte: os ( ) aparecem; só o [x12] some */
@@ -84,5 +86,5 @@
       return { i, ri, novo, st: "alt", sel: true, aviso: [conta, cand.length > 1 ? `${cand.length} variações na planilha, todas com o mesmo preço` : ""].filter(Boolean).join(" · "), memo, cand };
     });
   }
-  window.BFCasar = { casar, palavras, limpo, fator };
+  window.BFCasar = { casar, palavras, limpo, fator, mostra };
 })();
