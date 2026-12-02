@@ -15,7 +15,10 @@
     t = t.replace(/\b(cx|caixa|fd|fardo|dp|display|pct|pacote|c)\s*[\/:.-]?\s*(?:com\s*)?(\d{1,4})\b(?!\s*(?:kg|g|gr|ml|l|lt|m)\b)/g, (m, a, n) => " pk" + (+n) + " ");
     t = t.replace(/(\d+(?:\.\d+)?)\s*(kgs|kg|kilo|quilo|gramas|grama|grs|gr|g|mls|ml|litros|litro|lts|lt|l|und|unid|un|mts|mt|metros|metro|m|cm|mm|w|v)\b/g, (m, n, u) => " " + (+n) + (UN[u] || u) + " ");
     t = t.replace(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/g, " $1x$2 ");
-    const out = { med: [], pk: [], txt: [], num: [] };
+    /* sabores/fragrâncias separados por barra ("GUARANA/LARANJA") = opções: basta a planilha ter uma delas */
+    const alt = [];
+    t = t.replace(/[a-z][a-z0-9]*(?:\s*\/\s*[a-z][a-z0-9]*)+/g, m => { const g = m.split(/\s*\/\s*/).filter(w => w.length >= 2 && !PARADAS.has(w)); if (g.length >= 2) { alt.push(g); return " "; } return m.replace(/\//g, " "); });
+    const out = { med: [], pk: [], txt: [], num: [], alt };
     t.split(/[^a-z0-9.x]+/).map(w => w.replace(/^\.+|\.+$/g, "")).filter(Boolean).forEach(w => {
       if (/^pk\d+$/.test(w)) out.pk.push(w);
       else if (/^\d+(\.\d+)?(kg|g|ml|l|un|m|cm|mm|w|v)$/.test(w) || /^\d+(\.\d+)?x\d+(\.\d+)?$/.test(w)) out.med.push(w);
