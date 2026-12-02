@@ -236,8 +236,9 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <input type="file" id="gvpick" accept="image/*" multiple hidden>
 <input type="file" id="ppick" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf" hidden>
 <script src="comum.js"></script>
-<script src="areas.js?v=20261201e" defer></script>
-<script src="artes.js?v=20261201e" defer></script>
+<script src="areas.js?v=20261202a" defer></script>
+<script src="casar.js?v=20261202a" defer></script>
+<script src="artes.js?v=20261202a" defer></script>
 <script>
 /* ===== conexão: área do cliente usa rotas próprias (/cliente/...), separadas das do administrador ===== */
 const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
@@ -655,9 +656,9 @@ function prcV(e) {
   const ST = { alt: ["Alterar", "pe"], dup: ["Conferir", "pr"], igual: ["Sem mudança", "nv"], nao: ["Não achado", "al"] };
   return `<div class="card prc1"><div class="row"><span class="ci g">${ICON.sheet}</span><div class="sp" style="min-width:0"><b>${esc(PRC.arq)}</b><div class="sb">${PRC.linhas} linhas com preço · ${R.length} produtos no encarte</div></div><button class="b g sm" data-a="prcfile">Trocar arquivo</button></div>
   <div class="flt" style="margin:14px 0 0">${[["alt", "Alterar"], ["dup", "Conferir"], ["igual", "Sem mudança"], ["nao", "Não achados"], ["all", "Todos"]].map(([k, t]) => `<button class="${PRC.f == k ? "on" : ""}" data-a="prcflt" data-t="${k}">${t}<em>${k == "all" ? R.length : c(k)}</em></button>`).join("")}</div></div>
-  ${PRC.f == "dup" && c("dup") ? `<div class="sb" style="margin:-4px 0 10px">Nomes parecidos, mas não iguais. Confira e marque os que estão certos.</div>` : ""}
+  ${PRC.f == "dup" && c("dup") ? `<div class="sb" style="margin:-4px 0 10px">Variações com preços diferentes ou mudança grande de preço. Confira e marque os que estão certos.</div>` : ""}
   <div class="prl">${L.map(r => { const p = EVS.r.prod[r.i], l = r.ri >= 0 ? PRC.linhas_[r.ri] : null, s = ST[r.st];
-    return `<label class="pri ${r.st}${r.sel ? " on" : ""}">${r.st == "alt" || r.st == "dup" ? `<input type="checkbox" data-prc="${r.i}"${r.sel ? " checked" : ""}>` : `<span class="prx"></span>`}${th(p)}<span class="prn"><b>${esc(p.nome || "Produto sem nome")}</b><small>${l ? "Planilha: " + esc(l.nome) : "Não está na planilha"}</small></span>
+    return `<label class="pri ${r.st}${r.sel ? " on" : ""}">${r.st == "alt" || r.st == "dup" ? `<input type="checkbox" data-prc="${r.i}"${r.sel ? " checked" : ""}>` : `<span class="prx"></span>`}${th(p)}<span class="prn"><b>${esc(p.nome || "Produto sem nome")}</b><small>${l ? "Planilha: " + esc(l.nome) : "Não está na planilha"}</small>${r.aviso ? `<small style="color:#f5a000;font-weight:700">⚠ ${esc(r.aviso)}</small>` : ""}</span>
     <span class="prp">${l && r.st != "nao" ? `<s>${R$(p.preco)}</s><b>${R$(r.novo)}</b>` : `<b class="sb">${R$(p.preco)}</b>`}<i class="chip ${s[1]}">${s[0]}</i></span></label>`; }).join("") || `<div class="empty">Nada nesta lista.</div>`}</div>
   <div class="prf"><label class="ck" style="margin:0"><input type="checkbox" data-a="prcesg"${PRC.esg ? " checked" : ""}>Marcar como esgotado os ${c("nao")} que não estão na planilha</label><span class="sp"></span><button class="b" data-a="prcapl"${nSel || (PRC.esg && c("nao")) ? "" : " disabled"}>Aplicar ${nSel} preço${nSel == 1 ? "" : "s"}</button></div>`;
 }
