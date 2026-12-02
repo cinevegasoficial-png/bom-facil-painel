@@ -85,7 +85,9 @@
       const ri = cand[0], novo = vale(ri), igual = Math.abs(novo - ant) < .005, conta = mult != 1 ? `Planilha ${brl(+linhas[ri].preco)} × ${String(mult).replace(".", ",")} = ${brl(novo)}` : "";
       if (precos.length > 1) return { i, ri, novo, st: "dup", sel: false, memo, cand, aviso: `Variações com preços diferentes na planilha: ${precos.map(v => "R$ " + v.replace(".", ",")).join(" · ")}. Confira qual vale` };
       if (igual) return { i, ri, novo, st: "igual", sel: false, aviso: conta, memo, cand };
-      if (ant > 0 && (novo > ant * 1.5 || novo < ant / 1.5)) return { i, ri, novo, st: "dup", sel: false, memo, cand, aviso: (conta ? conta + ". " : "") + `Variação grande: ${novo > ant ? "+" : "−"}${Math.round(Math.abs(novo - ant) / ant * 100)}%. Confira se o preço está certo` };
+      /* variação grande = longe do preço atual E (com [x12]) longe do preço atual × 12 (quem estava com o preço unitário) */
+      const longe = v => novo > v * 1.5 || novo < v / 1.5;
+      if (ant > 0 && longe(ant) && (mult == 1 || longe(ant * mult))) return { i, ri, novo, st: "dup", sel: false, memo, cand, aviso: (conta ? conta + ". " : "") + `Variação grande: ${novo > ant ? "+" : "−"}${Math.round(Math.abs(novo - ant) / ant * 100)}%. Confira se o preço está certo` };
       return { i, ri, novo, st: "alt", sel: true, aviso: [conta, cand.length > 1 ? `${cand.length} variações na planilha, todas com o mesmo preço` : ""].filter(Boolean).join(" · "), memo, cand };
     });
   }
