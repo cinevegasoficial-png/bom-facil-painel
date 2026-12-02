@@ -1019,10 +1019,12 @@ const act = {
   prcflt(b) { if (PRC) { PRC.f = b.t; draw(); } },
   prcesg() { if (PRC) { PRC.esg = !PRC.esg; draw(); } },
   prcapl() {
-    if (!PRC || !PRC.res || bloq()) return; let n = 0, m = 0;
-    PRC.res.forEach(r => { const p = EVS.r.prod[r.i]; if (!p) return; if (r.sel) { p.preco = r.novo; n++; } else if (PRC.esg && r.st == "nao" && !p.esg) { p.esg = true; m++; } });
+    if (!PRC || !PRC.res || bloq()) return; let n = 0, m = 0, k = 0;
+    PRC.res.forEach(r => { const p = EVS.r.prod[r.i]; if (!p) return;
+      if (r.nome != null && r.nome.trim() && r.nome.trim() != p.nome) { p.nome = r.nome.trim(); k++; }
+      if (r.manual > 0) { p.preco = r.manual; n++; } else if (r.sel) { p.preco = r.novo; n++; } else if (PRC.esg && r.st == "nao" && !p.esg) { p.esg = true; m++; } });
     PRC.res = null; EVS.aba = "prod"; evSalvarDepois(); draw(); scrollTo({ top: 0, behavior: "smooth" });
-    toast(`${n} preço${n == 1 ? "" : "s"} atualizado${n == 1 ? "" : "s"}${m ? ` · ${m} marcado${m == 1 ? "" : "s"} como esgotado` : ""} no rascunho. Confira e toque em Publicar`);
+    toast(`${n} preço${n == 1 ? "" : "s"} atualizado${n == 1 ? "" : "s"}${k ? ` · ${k} nome${k == 1 ? "" : "s"} corrigido${k == 1 ? "" : "s"}` : ""}${m ? ` · ${m} marcado${m == 1 ? "" : "s"} como esgotado` : ""} no rascunho. Confira e toque em Publicar`);
   },
   eviadd: () => { EVS.r.info.push({ r: "", v: "" }); draw(); const l = app.querySelectorAll("[data-ei][data-k=r]"); if (l.length) l[l.length - 1].focus(); },
   evirm: b => { EVS.r.info.splice(+b.i, 1); evSalvarDepois(); draw(); },
