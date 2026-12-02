@@ -160,7 +160,7 @@
   }
   function desenharNome(g, p) {
     const a = p.at; if (!a) return;
-    const cf = p.cf || "#ffffff", tc = claro(cf) ? "#141414" : "#ffffff", txt = String(p.nome || "").toUpperCase();
+    const cf = p.cf || "#ffffff", tc = claro(cf) ? "#141414" : "#ffffff", txt = mostra(p.nome).toUpperCase();
     g.fillStyle = cf; rrect(g, a[0], a[1], a[2], a[3], Math.min(a[3] * .18, 8)); g.fill();
     let f = a[3] * .5, L = [];
     for (let i = 0; i < 40; i++) { g.font = `900 ${f}px ${FONTE}`; L = quebra(g, txt, a[2] * .92); const maior = Math.max(...L.map(l => g.measureText(l).width)); if (L.length * f * 1.12 <= a[3] * .9 && maior <= a[2] * .94) break; f *= .93; }
@@ -594,7 +594,7 @@
       const R = {};
       for (let k = 0; k < alvo.length; k++) {
         const b = S.ar.base[alvo[k]]; ocupado("Gerando as artes…", `Arte ${k + 1} de ${alvo.length}`, k / alvo.length);
-        const prods = b.prods.filter(p => mudouNome(p) || mudouPreco(p) || mudouEmb(p)).map(p => ({ ref: p.ref, nome: mudouNome(p) ? p.nome : null, preco: mudouPreco(p) ? +p.preco : null, un: (p.un || "") !== (p.o.un || "") ? p.un : null, emb: mudouEmb(p) ? p.emb : null }));
+        const prods = b.prods.filter(p => mudouNome(p) || mudouPreco(p) || mudouEmb(p)).map(p => ({ ref: p.ref, nome: mudouNome(p) ? mostra(p.nome) : null, preco: mudouPreco(p) ? +p.preco : null, un: (p.un || "") !== (p.o.un || "") ? p.un : null, emb: mudouEmb(p) ? p.emb : null }));
         const txt = (S.ar.txt || []).filter(t => t.m == b.m && txtMudou(t)).map(t => ({ path: t.path, v: t.v }));
         R[alvo[k]] = await fala({ bf: "render", m: b.m, mods: { prods, txt } });
       }
