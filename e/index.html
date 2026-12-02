@@ -273,9 +273,10 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f
       var pc = function (v, tot) { return (v / tot * 100) + "%"; }, cq = function (v) { return (v / M.W * 100) + "cqw"; };
       var nomeMud = p.nome !== o.nome, precoMud = p.preco > 0 && (p.preco !== o.preco || (p.un || "") !== (o.un || ""));
       if (precoMud) {
-        var b = M.pb, bw = b[2] - b[0], bh = b[3] - b[1], L = b[0] + Math.min(bw * .05, bh * .32), Rr = b[2] - Math.min(bw * .05, bh * .32), T = b[1] + bh * .1, B = b[3] - bh * .1;
+        /* cobre a faixa inteira do preço (mesmo tamanho e cantos arredondados), para nada do preço antigo aparecer */
+        var b = M.pb, bw = b[2] - b[0] + 1, bh = b[3] - b[1] + 1;
         h.querySelectorAll(".lv-pt,.lv-pa").forEach(function (n) { n.remove(); });
-        var el = mk("lv lv-aj lv-ajp", "left:" + pc(L, M.W) + ";top:" + pc(T, M.H) + ";width:" + pc(Rr - L, M.W) + ";height:" + pc(B - T, M.H) + ";background:" + hex(M.cb) + ";color:" + hex(M.ct) + ";font-size:" + cq(bh * .6),
+        var el = mk("lv lv-aj lv-ajp", "left:" + pc(b[0], M.W) + ";top:" + pc(b[1], M.H) + ";width:" + pc(bw, M.W) + ";height:" + pc(bh, M.H) + ";border-radius:" + cq(bh * .3) + ";padding:0 " + cq(bh * .25) + ";background:" + hex(M.cb) + ";color:" + hex(M.ct) + ";font-size:" + cq(bh * .56),
           "<i>R$:</i><b></b><u></u>");
         el.children[1].textContent = (+p.preco).toFixed(2).replace(".", ","); el.children[2].textContent = p.un || ""; h.appendChild(el); cabe(el);
       }
