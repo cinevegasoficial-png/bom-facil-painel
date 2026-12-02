@@ -27,6 +27,11 @@
     });
     return out;
   }
+  /* ( ) = sabores/fragrâncias, ignorados na busca · [x12] = multiplicador do preço · os dois somem do nome mostrado */
+  const limpo = s => String(s || "").replace(/\s*\([^)]*\)/g, " ").replace(/\s*\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
+  const fator = s => { const m = String(s || "").match(/\[\s*[x×*]?\s*(\d+(?:[.,]\d+)?)\s*\]/i); const n = m ? parseFloat(m[1].replace(",", ".")) : 1; return n > 0 && n < 10000 ? n : 1; };
+  /* nome mostrado no encarte/arte: os ( ) aparecem; só o [x12] some */
+  const mostra = s => String(s || "").replace(/\s*\[[^\]]*\]/g, "").replace(/\s+/g, " ").trim();
   function lev1(a, b) { /* diferença de no máximo 1 letra (leitura/digitação) */
     if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0;
     while (i < a.length && j < b.length) { if (a[i] == b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
@@ -56,26 +61,28 @@
     const L = linhas.map(l => { const x = palavras(l.nome); x.alt.forEach(g => x.txt.push(...g)); x.alt = []; return x; }), chave = s => nrm(s).replace(/[^a-z0-9]/g, "");
     const porChave = {}; linhas.forEach((l, j) => { (porChave[chave(l.nome)] = porChave[chave(l.nome)] || []).push(j); });
     return prods.map((p, i) => {
-      const ant = +p.preco || 0; let cand = [], memo = false;
+      const ant = +p.preco || 0, mult = fator(p.nome), base = limpo(p.nome); let cand = [], memo = false;
       /* 1. ligação já aprovada antes (memória das artes) */
       for (const a of p.ali || []) if (porChave[a]) { cand = porChave[a].slice(); memo = true; break; }
       /* 2. nome igual */
-      if (!cand.length && porChave[chave(p.nome)]) cand = porChave[chave(p.nome)].slice();
+      if (!cand.length && porChave[chave(base)]) cand = porChave[chave(base)].slice();
       /* 3. todas as palavras do encarte dentro da linha da planilha */
       if (!cand.length) {
-        const P = palavras(p.nome); let melhor = 1e9;
+        const P = palavras(base); let melhor = 1e9;
         L.forEach((x, j) => { const e = cabe(P, x); if (e < 0) return; if (e < melhor) { melhor = e; cand = [j]; } else if (e == melhor) cand.push(j); });
         /* linhas com mais palavras a mais também contam como variações (fragrância/sabor), se tiverem a mesma base */
         if (cand.length) { const q = Math.floor(melhor / 1000); L.forEach((x, j) => { const e = cabe(P, x); if (!cand.includes(j) && e >= 0 && Math.floor(e / 1000) == q) cand.push(j); }); }
       }
       if (!cand.length) return { i, ri: -1, novo: 0, st: "nao", sel: false, aviso: "", memo: false, cand: [] };
-      const precos = [...new Set(cand.map(j => (+linhas[j].preco).toFixed(2)))];
-      const ri = cand[0], novo = +linhas[ri].preco, igual = Math.abs(novo - ant) < .005;
+      /* [x12]: o preço da planilha vezes 12 (ex.: 1,98 x 12 = 23,76) */
+      const vale = j => Math.round(+linhas[j].preco * mult * 100) / 100, brl = v => "R$ " + v.toFixed(2).replace(".", ",");
+      const precos = [...new Set(cand.map(j => vale(j).toFixed(2)))];
+      const ri = cand[0], novo = vale(ri), igual = Math.abs(novo - ant) < .005, conta = mult != 1 ? `Planilha ${brl(+linhas[ri].preco)} × ${String(mult).replace(".", ",")} = ${brl(novo)}` : "";
       if (precos.length > 1) return { i, ri, novo, st: "dup", sel: false, memo, cand, aviso: `Variações com preços diferentes na planilha: ${precos.map(v => "R$ " + v.replace(".", ",")).join(" · ")}. Confira qual vale` };
-      if (igual) return { i, ri, novo, st: "igual", sel: false, aviso: "", memo, cand };
-      if (ant > 0 && (novo > ant * 1.5 || novo < ant / 1.5)) return { i, ri, novo, st: "dup", sel: false, memo, cand, aviso: `Variação grande: ${novo > ant ? "+" : "−"}${Math.round(Math.abs(novo - ant) / ant * 100)}%. Confira se o preço está certo` };
-      return { i, ri, novo, st: "alt", sel: true, aviso: cand.length > 1 ? `${cand.length} variações na planilha, todas com o mesmo preço` : "", memo, cand };
+      if (igual) return { i, ri, novo, st: "igual", sel: false, aviso: conta, memo, cand };
+      if (ant > 0 && (novo > ant * 1.5 || novo < ant / 1.5)) return { i, ri, novo, st: "dup", sel: false, memo, cand, aviso: (conta ? conta + ". " : "") + `Variação grande: ${novo > ant ? "+" : "−"}${Math.round(Math.abs(novo - ant) / ant * 100)}%. Confira se o preço está certo` };
+      return { i, ri, novo, st: "alt", sel: true, aviso: [conta, cand.length > 1 ? `${cand.length} variações na planilha, todas com o mesmo preço` : ""].filter(Boolean).join(" · "), memo, cand };
     });
   }
-  window.BFCasar = { casar, palavras };
+  window.BFCasar = { casar, palavras, limpo, fator };
 })();
