@@ -101,7 +101,8 @@
       const med = P.med.filter(m => L.med.includes(m)).length, medRuim = P.med.length && L.med.length && !med;
       const s = hit / Math.max(P.txt.length, 1) + med * .25 - (medRuim ? .15 : 0);
       return { j, s, hit };
-    }).filter(o => o.hit >= Math.min(2, P.txt.length) && o.s >= .5).sort((a, b) => b.s - a.s).slice(0, n || 3).map(o => o.j);
+      return { j, s, hit, medRuim };
+    }).filter(o => !o.medRuim && o.hit >= Math.min(2, P.txt.length) && o.s >= .5).sort((a, b) => b.s - a.s).slice(0, n || 3).map(o => o.j);
   }
   window.BFCasar = { casar, palavras, limpo, fator, mostra, sugerir };
 })();
