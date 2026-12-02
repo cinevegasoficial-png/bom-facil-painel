@@ -46,6 +46,13 @@
       return await new Promise(ok => c.toBlob(ok, "image/png"));
     } catch (x) { return out; }
   }
+  /* a foto tem fundo? (quase nenhum ponto transparente) */
+  async function temFundo(blob) {
+    const bm = await createImageBitmap(blob), k = Math.min(1, 300 / Math.max(bm.width, bm.height)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(bm.width * k)); c.height = Math.max(1, Math.round(bm.height * k)); const g = c.getContext("2d"); g.drawImage(bm, 0, 0, c.width, c.height); if (bm.close) bm.close();
+    const d = g.getImageData(0, 0, c.width, c.height).data; let t = 0; for (let i = 3; i < d.length; i += 4) if (d[i] <= 12) t++;
+    return t < (d.length / 4) * .02;
+  }
   const nomeDoArquivo = n => String(n || "").replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim().toUpperCase();
   window.BFFoto = { prep, tirarFundo, nomeDoArquivo };
 
