@@ -283,7 +283,10 @@
           var area = f ? f.r : { x: u0.x - 8, y: u0.y - 8, w: u0.w + 16, h: u0.h + 16 };
           var ql = q && q.el.closest("[class]") && q.el.closest("[class]").parentElement ? (function () { var par = q.el.parentElement; while (par && par !== M) { var lb = Array.prototype.slice.call(par.children).find(function (c) { return !c.contains(q.el) && /[a-z]/i.test(txt(c)) && txt(c).length <= 8; }); if (lb) return txt(lb); par = par.parentElement; } return ""; })() : "";
           var preco = g.pi ? parseFloat((g.pi.t + "." + g.pc.t.replace(/\D/g, ""))) : parseFloat(g.pf.t.replace(/[^\d,.]/g, "").replace(/\.(?=\d{3})/g, "").replace(",", "."));
-          out.prods.push({ m: mi, nome: n ? n.t.replace(/\s*\n\s*/g, " ") : "", preco: preco || 0, un: g.u ? txt(g.u).toUpperCase() : "", emb: q ? (ql ? ql + " " : "") + q.t.replace(/(\d)([a-z])/i, "$1 $2") : "",
+          var sl = null, so = 0; slots.forEach(function (o) { if (slotUsado.has(o)) return; var v = Math.max(0, sobreX(o.r, area)) * Math.max(0, sobreY(o.r, area)); if (v > so) { so = v; sl = o; } });
+          if (sl && so < sl.r.w * sl.r.h * .5) sl = null; if (sl) slotUsado.add(sl);
+          var fb = sl ? [sl.im.offsetLeft, sl.im.offsetTop, sl.im.offsetWidth, sl.im.offsetHeight].map(Math.round) : null;
+          out.prods.push({ m: mi, fsrc: sl ? (sl.im.currentSrc || sl.im.src || "") : "", nome: n ? n.t.replace(/\s*\n\s*/g, " ") : "", preco: preco || 0, un: g.u ? txt(g.u).toUpperCase() : "", emb: q ? (ql ? ql + " " : "") + q.t.replace(/(\d)([a-z])/i, "$1 $2") : "",
             x: Math.round(area.x), y: Math.round(area.y), w: Math.round(area.w), h: Math.round(area.h),
             ap: [g.r.x, g.r.y, g.r.w, g.r.h].map(Math.round), at: n ? [n.r.x, n.r.y, n.r.w, n.r.h].map(Math.round) : null,
             ref: { n: n ? caminho(n.el, top) : "", pi: g.pi ? caminho(g.pi.el, top) : "", pc: g.pc ? caminho(g.pc.el, top) : "", pf: g.pf ? caminho(g.pf.el, top) : "", u: g.u ? caminho(g.u, top) : "", q: q ? caminho(q.el, top) : "", ql: ql } });
