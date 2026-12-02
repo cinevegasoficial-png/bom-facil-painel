@@ -152,7 +152,10 @@
   const mudouNome = p => mostra(p.nome) !== mostra(p.o && p.o.nome);
   const mudouPreco = p => Math.abs((+p.preco || 0) - (+(p.o && p.o.preco) || 0)) > .004 || (p.un || "") !== ((p.o && p.o.un) || "");
   const mudouEmb = p => (p.emb || "") !== ((p.o && p.o.emb) || "");
-  const mudou = p => mudouNome(p) || mudouPreco(p) || p.esg || (!!(p.ref && p.ref.q) && mudouEmb(p));
+  /* foto do produto (arte em HTML): arquivo + zoom + posição */
+  const fk = f => f && f.id ? [f.id, (+f.z || 1).toFixed(3), (+f.dx || 0).toFixed(3), (+f.dy || 0).toFixed(3)].join("|") : "";
+  const mudouFoto = p => fk(p.foto) !== fk(p.o && p.o.foto);
+  const mudou = p => mudouNome(p) || mudouPreco(p) || p.esg || mudouFoto(p) || (!!(p.ref && p.ref.q) && mudouEmb(p));
   const txtMudou = t => (t.v || "") !== (t.o || "");
   function quebra(g, txt, larg) {
     const ws = String(txt).split(/\s+/).filter(Boolean), L = []; let cur = "";
