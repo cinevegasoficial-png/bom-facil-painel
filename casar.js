@@ -50,7 +50,8 @@
   /* produtos: [{ nome, preco, ali? }] · linhas: [{ nome, preco }]
      devolve por produto: { i, ri, novo, st: alt|igual|dup|nao, sel, aviso, memo, cand } */
   function casar(prods, linhas) {
-    const L = linhas.map(l => palavras(l.nome)), chave = s => nrm(s).replace(/[^a-z0-9]/g, "");
+    /* na planilha a barra é só separador: "LARANJA/GUARANA" vira as duas palavras */
+    const L = linhas.map(l => { const x = palavras(l.nome); x.alt.forEach(g => x.txt.push(...g)); x.alt = []; return x; }), chave = s => nrm(s).replace(/[^a-z0-9]/g, "");
     const porChave = {}; linhas.forEach((l, j) => { (porChave[chave(l.nome)] = porChave[chave(l.nome)] || []).push(j); });
     return prods.map((p, i) => {
       const ant = +p.preco || 0; let cand = [], memo = false;
