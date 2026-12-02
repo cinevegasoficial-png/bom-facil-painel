@@ -75,8 +75,8 @@
 .bfb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .bfb-i{position:relative;display:flex;flex-direction:column;border:1px solid var(--l);border-radius:16px;background:var(--c);overflow:hidden;cursor:pointer;text-align:left;padding:0;color:var(--t);transition:transform .15s,border-color .15s}
 .bfb-i:hover{transform:translateY(-2px);border-color:rgba(255,198,0,.5)}
-.bfb-ph{aspect-ratio:1;display:grid;place-items:center;padding:12px;background:conic-gradient(var(--c2) 25%,transparent 0 50%,var(--c2) 0 75%,transparent 0) 0 0/18px 18px,var(--c)}
-.bfb-ph img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.bfb-ph{position:relative;overflow:hidden;aspect-ratio:1;display:block;background:conic-gradient(var(--c2) 25%,transparent 0 50%,var(--c2) 0 75%,transparent 0) 0 0/18px 18px,var(--c)}
+.bfb-ph img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 .bfb-i b{display:block;padding:9px 10px 2px;font-size:12.5px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .bfb-i small{display:block;padding:0 10px 10px;color:var(--m);font-size:11.5px}
 .bfb-drop{display:block;width:100%;padding:38px 18px;border:1.5px dashed var(--l);border-radius:18px;background:var(--c);color:var(--t);text-align:center;font-weight:800;cursor:pointer}.bfb-drop small{display:block;color:var(--m);font-weight:600;margin-top:6px}
