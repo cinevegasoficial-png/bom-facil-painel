@@ -91,7 +91,7 @@
       if (igual) return { i, ri, novo, st: "igual", sel: false, aviso: conta, memo, cand };
       /* variação grande = longe do preço atual E (com [x12]) longe do preço atual × 12 (quem estava com o preço unitário) */
       const longe = v => novo > v * 1.5 || novo < v / 1.5;
-      if (ant > 0 && longe(ant) && (mult == 1 || longe(ant * mult))) return { i, ri, novo, st: "dup", sel: false, memo, cand, aviso: (conta ? conta + ". " : "") + `Variação grande: ${novo > ant ? "+" : "−"}${Math.round(Math.abs(novo - ant) / ant * 100)}%. Confira se o preço está certo` };
+      if (ant > 0 && longe(ant) && (k == 1 || longe(ant * k))) return { i, ri, novo, st: "dup", sel: false, memo, cand, aviso: (conta ? conta + ". " : "") + `Variação grande: ${novo > ant ? "+" : "−"}${Math.round(Math.abs(novo - ant) / ant * 100)}%. Confira se o preço está certo` };
       return { i, ri, novo, st: "alt", sel: true, aviso: [conta, cand.length > 1 ? `${cand.length} variações na planilha, todas com o mesmo preço` : ""].filter(Boolean).join(" · "), memo, cand };
     });
   }
