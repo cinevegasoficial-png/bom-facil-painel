@@ -243,6 +243,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <script src="comum.js?v=20261202c"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
+<script src="temas.js?v=20261203a" defer></script>
 <script src="banco.js?v=20261202c" defer></script>
 <script src="artes.js?v=20261202f" defer></script>
 <script>
@@ -389,6 +390,7 @@ function iniV() {
     <div class="h2c">${virt.length ? `<span class="pill${noAr ? " ok" : ""}"><i></i>${noAr ? `${noAr} virtual no ar` : "Virtual fora do ar"}</span>` : ""}${redes.length ? `<span class="pill">${redes.length} encarte${redes.length > 1 ? "s" : ""} para redes</span>` : ""}${nArq ? `<span class="pill">${nArq} arquivo${nArq > 1 ? "s" : ""} para baixar</span>` : ""}</div></div></section>
   ${alerta ? avisoMens() : ""}
   ${!L.length ? `<div class="empty2"><span class="ci g">${IC.layers}</span><b>Nenhum encarte ainda</b><span>Assim que a nossa equipe cadastrar seus encartes, eles aparecem aqui.</span></div>` : ""}
+  <button class="lojac" data-a="temas"><span class="ci g">${IC.layers}</span><span class="sp"><b>Minha loja · Temas</b><small>Escolha o visual, troque as cores e monte suas categorias e produtos</small></span><span class="go">${ICON.back}</span></button>
   ${virt.length ? secHead(ICON.globe, "Encarte virtual", "Você edita os preços e publica quando quiser") + virt.map(evCard).join("") : ""}
   ${redesHtml(redes)}`;
 }
@@ -991,6 +993,8 @@ const escolherImagem = cb => { IMGCB = cb; const i = $("#ipick"); i.value = ""; 
 let IMGCB = null, COMPM = null;
 const act = {
   gal(b) { GL = { eid: b.i, i: null }; galDraw(); },
+  /* minha loja: temas (galeria + editor) */
+  temas() { if (!window.BFTemas) return toast("Carregando… tente de novo em instantes"); BFTemas.cliente({ api: (p, b) => call(p, b), subir, furl, toast, banco: () => call("/cliente/banco", {}), nomeLoja: cli().nome || "", aoFechar: () => draw() }); },
   arte(b) {
     const e = encs().find(x => x.id == b.i); if (!e || !window.BFArte) return toast("Carregando o editor… tente de novo em instantes");
     if (bloq()) return toast("Edição bloqueada por mensalidade em atraso");

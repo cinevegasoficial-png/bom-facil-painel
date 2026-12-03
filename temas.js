@@ -30,7 +30,7 @@
     estrela: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
   };
   /* ===== estilos ===== */
-  const CSS = `.bft{position:fixed;inset:0;z-index:900;background:var(--bg);color:var(--t);overflow:auto;-webkit-overflow-scrolling:touch;animation:bftIn .22s ease-out}@keyframes bftIn{from{opacity:0;transform:translateY(8px)}}
+  const ESTILO = `.bft{position:fixed;inset:0;z-index:900;background:var(--bg);color:var(--t);overflow:auto;-webkit-overflow-scrolling:touch;animation:bftIn .22s ease-out}@keyframes bftIn{from{opacity:0;transform:translateY(8px)}}
 .bft *{box-sizing:border-box}.bft svg{width:18px;height:18px;flex:none}
 .bft-hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 18px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--l)}
 .bft-hd h2{margin:0;font-size:17px;font-weight:800}.bft-hd small{display:block;color:var(--m);font-size:12px;font-weight:600}
@@ -97,7 +97,7 @@
 .bft-vz{padding:30px 10px;text-align:center;color:var(--m)}
 .bft-hint{color:var(--m);font-size:12.5px;line-height:1.45;margin-top:8px}`;
   let css = false;
-  function estilo() { if (window.BFArte && BFArte.estilos) BFArte.estilos(); if (css) return; css = true; const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
+  function estilo() { if (window.BFArte && BFArte.estilos) BFArte.estilos(); if (css) return; css = true; const s = document.createElement("style"); s.textContent = ESTILO; document.head.appendChild(s); }
   let ST = null;
   const toast = m => ST && ST.cfg.toast ? ST.cfg.toast(m) : console.log(m);
   function ocupado(t, sub) { let o = $(".bfa-busy"); if (t === null) { if (o) o.remove(); return; } if (!o) { o = document.createElement("div"); o.className = "bfa-busy"; o.innerHTML = '<div><div class="bfa-spin"></div><b></b><small></small><div class="bfa-bar" style="display:none"><i></i></div></div>'; document.body.appendChild(o); } o.querySelector("b").textContent = t || ""; o.querySelector("small").textContent = sub || ""; }
@@ -137,8 +137,8 @@
     pintaCapas(L);
   }
   async function salvaT(body, msg) { try { const T = await ST.cfg.api("/admin/temas/salvar", body); ST.T = T; if (!T.cats.some(c => c.id == ST.cat)) ST.cat = ""; desenhaAdm(); if (msg) toast(msg); return T; } catch (x) { toast(x.message || "Não salvou"); throw x; } }
-  function janelaTema(t) {
-    const T = ST.T, novo = !t; t = t ? clone(t) : { id: "", nome: "", cat: ST.cat || (T.cats[0] || {}).id, caminho: "", arquivo: "", capa: "", desc: "", todos: false, planos: [], clientes: [] }; ST.tt = t;
+  function janelaTema(t, manter) {
+    const T = ST.T, novo = !t || !t.id || !T.itens.some(x => x.id == t.id); t = t ? (manter ? t : clone(t)) : { id: "", nome: "", cat: ST.cat || (T.cats[0] || {}).id, caminho: "", arquivo: "", capa: "", desc: "", todos: false, planos: [], clientes: [] }; ST.tt = t;
     md(`<h3>${novo ? "Adicionar tema" : "Editar tema"}</h3><div class="sub">O arquivo do tema segue o padrão (TEMAS-PADRAO.md). Os clientes veem todos os temas; os que não forem liberados aparecem com cadeado.</div>
       <div class="bft-f"><label>Nome</label><input class="in" data-tt="nome" value="${esc(t.nome)}" placeholder="Ex.: Mercado, Açaí Roxo"></div>
       <div class="bft-f"><label>Categoria</label><select class="in" data-tt="cat">${T.cats.map(k => `<option value="${esc(k.id)}"${k.id == t.cat ? " selected" : ""}>${esc(k.nome)}</option>`).join("")}</select></div>
@@ -256,9 +256,9 @@
       tcren: () => { const c = T.cats.find(x => x.id == ST.cat); md(`<h3>Renomear categoria</h3><div class="bft-f"><label>Nome</label><input class="in" id="bftcn" maxlength="40" value="${esc(c.nome)}"></div><div class="bft-row" style="margin-top:16px"><span class="bft-sp"></span><button class="b g" data-k="mdx">Cancelar</button><button class="b" data-k="tcrok">Salvar</button></div>`); },
       tcrok: async () => { const n = ($("#bftcn").value || "").trim(); if (!n) return; try { await salvaT({ cats: T.cats.map(c => c.id == ST.cat ? { ...c, nome: n } : c) }, "Categoria renomeada ✓"); md(null); } catch (x) { } },
       tcdel: async () => { const c = T.cats.find(x => x.id == ST.cat); if (!confirma("tcd" + c.id, `Toque de novo para apagar "${c.nome}" (os temas dela vão para outra categoria)`)) return; try { await salvaT({ cats: T.cats.filter(x => x.id != c.id) }, "Categoria apagada"); } catch (x) { } },
-      tarq: () => escolher(".html,.htm,text/html", async f => { try { ocupado("Enviando o tema…"); const h = await f.text(); if (!/window\.TEMA/.test(h)) toast("Atenção: esse HTML não lê window.TEMA (veja TEMAS-PADRAO.md)"); const up = await ST.cfg.subir(new File([h], f.name || "tema.html", { type: "text/html" })); ST.tt.arquivo = up.id; janelaTema(ST.tt); md(null); janelaTemaDe(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
-      tcapa: () => escolher("image/*", async f => { try { ocupado("Enviando a capa…"); ST.tt.capa = await subirImg(f, 900); janelaTemaDe(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
-      tcapax: () => { ST.tt.capa = ""; janelaTemaDe(); },
+      tarq: () => escolher(".html,.htm,text/html", async f => { try { ocupado("Enviando o tema…"); const h = await f.text(); if (!/window\.TEMA/.test(h)) toast("Atenção: esse HTML não lê window.TEMA (veja TEMAS-PADRAO.md)"); const up = await ST.cfg.subir(new File([h], f.name || "tema.html", { type: "text/html" })); lerTema(); ST.tt.arquivo = up.id; janelaTema(ST.tt, true); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
+      tcapa: () => escolher("image/*", async f => { try { ocupado("Enviando a capa…"); lerTema(); ST.tt.capa = await subirImg(f, 900); janelaTema(ST.tt, true); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
+      tcapax: () => { lerTema(); ST.tt.capa = ""; janelaTema(ST.tt, true); },
       tver: async () => { const t2 = ST.tt; try { const w = window.open("", "_blank"); const h = await fonte(t2); w.document.open(); w.document.write(h); w.document.close(); } catch (x) { toast("Não consegui abrir"); } },
       tdel: async () => { if (!confirma("td" + ST.tt.id, "Toque de novo para apagar o tema")) return; try { await salvaT({ del: [ST.tt.id] }, "Tema apagado"); md(null); } catch (x) { } },
       tsalva: async () => { const t2 = ST.tt; lerTema(); if (!t2.nome.trim()) return toast("Escreva o nome do tema"); if (!t2.caminho && !t2.arquivo) return toast("Envie o HTML do tema"); try { await salvaT({ add: [t2] }, "Tema salvo ✓"); md(null); } catch (x) { } },
@@ -289,9 +289,9 @@
         ocupado(null);
       },
       /* produto */
-      pfoto: () => escolher("image/*", async f => { try { ocupado("Enviando a foto…"); let r = await BFFoto.prep(f, { max: 1000 }); if (r.fundo && confirm("Essa foto tem fundo. Tirar o fundo agora? (grátis, no seu aparelho)")) { const sem = await BFFoto.tirarFundo(f, (m) => ocupado("Tirando o fundo…", m)); r = await BFFoto.prep(sem, { max: 1000 }); } const up = await ST.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type })); ST.pp.p.img = up.id; lerProd(); janelaProd(ST.pp.ci, ST.pp.pi, ST.pp.dest); ST.pp.p.img = up.id; atualizaThumb(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
+      pfoto: () => { lerProd(); escolher("image/*", async f => { try { ocupado("Enviando a foto…"); let r = await BFFoto.prep(f, { max: 1000 }); if (r.fundo && confirm("Essa foto tem fundo. Tirar o fundo agora? (grátis, no seu aparelho)")) { const sem = await BFFoto.tirarFundo(f, (m) => ocupado("Tirando o fundo…", m)); r = await BFFoto.prep(sem, { max: 1000 }); } const up = await ST.cfg.subir(new File([r.blob], "produto.webp", { type: r.blob.type })); ST.pp.p.img = up.id; reabreProd(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }); },
       pbanco: () => { lerProd(); ST.bq = ""; janelaBanco(); },
-      pusa: () => { const it = ST.banco.itens.find(x => x.id == v); if (!it) return; ST.pp.p.img = it.foto; if (!ST.pp.p.nome) ST.pp.p.nome = it.nome; const pp = ST.pp; janelaProd(pp.ci, pp.pi, pp.dest); Object.assign(ST.pp, { p: pp.p }); reabreProd(); },
+      pusa: () => { const it = ST.banco.itens.find(x => x.id == v); if (!it) return; ST.pp.p.img = it.foto; if (!ST.pp.p.nome) ST.pp.p.nome = it.nome; reabreProd(); },
       pvolta: () => reabreProd(),
       pok: () => { lerProd(); const pp = ST.pp, p = pp.p; if (!p.nome.trim()) return toast("Escreva o nome do produto"); if (pp.dest != null) d.destaques[pp.dest] = p; else if (pp.pi != null) d.categorias[pp.ci].produtos[pp.pi] = p; else d.categorias[pp.ci].produtos.push(p); md(null); mudou(); desenhaEditor(); },
       pdel: () => { const pp = ST.pp; if (pp.dest != null) d.destaques.splice(pp.dest, 1); else d.categorias[pp.ci].produtos.splice(pp.pi, 1); md(null); mudou(); desenhaEditor(); },
@@ -299,9 +299,6 @@
     if (A[k]) { ev.preventDefault(); A[k](); }
   }
   function lerTema() { const t = ST.tt, m = $(".bft-md"); if (!m || !t) return; m.querySelectorAll("[data-tt]").forEach(i => { t[i.dataset.tt] = i.type == "checkbox" ? i.checked : i.value; }); t.planos = [...m.querySelectorAll("[data-ttp]")].filter(i => i.checked).map(i => i.dataset.ttp); t.clientes = [...m.querySelectorAll("[data-ttc]")].filter(i => i.checked).map(i => i.dataset.ttc); }
-  function janelaTemaDe() { lerTemaSeguro(); janelaTemaReabre(); }
-  function lerTemaSeguro() { try { lerTema(); } catch (e) { } }
-  function janelaTemaReabre() { const t = ST.tt; const novo = !ST.T.itens.some(x => x.id == t.id && t.id); janelaTema(novo ? null : t); Object.assign(ST.tt, t); if (novo) { ST.tt = t; janelaTema(t); } }
   function lerProd() { const m = $(".bft-md"), p = ST.pp && ST.pp.p; if (!m || !p) return; m.querySelectorAll("[data-pp]").forEach(i => { const k = i.dataset.pp; p[k] = i.type == "checkbox" ? i.checked : (k == "preco" || k == "de") ? leP(i.value) : i.value; }); }
   function reabreProd() { const pp = ST.pp, keep = clone(pp.p); janelaProd(pp.ci, pp.pi, pp.dest); ST.pp.p = keep; const m = $(".bft-md"); if (m) { m.querySelectorAll("[data-pp]").forEach(i => { const k = i.dataset.pp; if (i.type == "checkbox") i.checked = !!keep[k]; else i.value = (k == "preco" || k == "de") ? fmP(keep[k]) : (keep[k] || ""); }); } atualizaThumb(); }
   function atualizaThumb() { const th = $("#bftpth"), p = ST.pp && ST.pp.p; if (th && p) { th.style.backgroundImage = p.img ? `url(${ST.cfg.furl(p.img)})` : ""; th.innerHTML = p.img ? "" : IC.img; } }
