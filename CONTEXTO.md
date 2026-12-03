@@ -62,7 +62,7 @@ Branch de trabalho: **`cliente-v2`**. O site é o GitHub Pages da branch **`main
 - `areas.js` (leitura de imagens/OCR), `casar.js` (planilha: `( )` ignora sabores, `[x12]` multiplica, preço da unidade × embalagem automático), `artes.js` (editor das artes de redes sociais, HTML editável com `data-foto`, prévia ao vivo, duplicar até 10 artes, Postar/ZIP), `banco.js` (banco de imagens do adm + BFFoto: preparar e tirar fundo), `atividade.js` + `brasil.js` (aba Atividade com mapa do Brasil do IBGE), `temas.js` (Temas: adm e editor do cliente).
 - `e/index.html`: encarte virtual público. Nome/preço trocados são medidos na própria imagem do cartão (função AJUSTE) para ficarem iguais ao original (Montserrat Black).
 - `t/index.html`: carrega o tema e injeta `window.TEMA` antes dos scripts do tema.
-- `temas/mercado/index.html`: tema oficial e modelo do padrão.
+- `temas/mercado/index.html`: tema oficial e modelo do padrão. `temas/pizzaria/index.html`: tema de nicho (tamanhos, meio a meio com regra e adicional, ilustrações SVG, modelo de exemplo no bloco `bf-exemplo`, nicho em `<meta name="bf-nicho">`). Temas do site entram sozinhos no catálogo (`TEMAS0` + `temasGet`).
 - `TEMAS-PADRAO.md`: prompt para criar temas novos (formato fixo de `window.TEMA`).
 
 ## 7. Regras de negócio que já foram decididas

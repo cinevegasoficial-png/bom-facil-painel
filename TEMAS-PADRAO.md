@@ -68,6 +68,25 @@ Todo o CSS do tema deve usar essas variáveis (nada de cor fixa nas partes que o
 - **Responsivo**: pensado para celular (até 560 px de largura, centralizado no computador), sem rolagem lateral.
 - Visual **sofisticado e leve**: bom espaçamento, ícones de **linha** com traço médio (2 a 2,2; nem fino demais, nem grosso), nada grosseiro.
 
+## 5b. Temas de nicho (pizzaria, hamburgueria…) e modelo de exemplo
+
+- Ponha no `<head>`: `<meta name="bf-nicho" content="pizzaria">` (o nome do nicho, minúsculo).
+- Deixe o **modelo de exemplo** num bloco JSON e use-o quando não vier `window.TEMA`:
+  ```html
+  <script type="application/json" id="bf-exemplo">{ ...dados completos de exemplo... }</script>
+  <script>window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").textContent);</script>
+  ```
+  O painel lê esse bloco: loja nova começa com esse cardápio, e o cliente pode usar "Começar com o cardápio de exemplo". Ele também vira a **capa** do tema na galeria, então capriche.
+- Sem fotos no exemplo: desenhe **ilustrações em SVG** (ex.: pizza com as coberturas pelo nome do sabor, garrafa/lata para bebidas). Elas também aparecem quando o cliente ainda não colocou foto.
+- Use também `loja.validade` (horário de funcionamento / validade das ofertas).
+- **Pizzaria** (já existe no painel, em `temas/pizzaria/index.html`):
+  ```js
+  pizza: { tamanhos: [{ id: "p", nome: "Pequena", fatias: 4 }], meio: true, regra: "media" /* ou "maior" */, adicional: 3 },
+  categorias: [{ nome: "Pizzas salgadas", tipo: "pizza", produtos: [{ id, nome, desc, precos: { p: 32, g: 52 }, preco: 32, img }] }]
+  ```
+  Categoria com `tipo: "pizza"` = preço por tamanho (`precos`) e meio a meio. Meio a meio: `media` = metade de cada sabor, `maior` = sabor mais caro; sempre `+ adicional`.
+- Um nicho novo que precise de outros campos (ex.: adicionais de hambúrguer) precisa de ajuste no servidor e no painel antes: fale comigo antes de criar.
+
 ## 6. O que NÃO fazer
 
 - Não buscar dados no servidor, não pedir login, não usar `fetch` para dados.
@@ -81,4 +100,4 @@ Entregue o arquivo HTML completo. Depois eu subo no painel do adm em **Temas →
 
 ### Referência
 
-O tema **Mercado** (`temas/mercado/index.html`) é o modelo oficial deste padrão: use-o como exemplo de estrutura e de código.
+O tema **Mercado** (`temas/mercado/index.html`) é o modelo oficial deste padrão: use-o como exemplo de estrutura e de código. Para temas de nicho, veja também o **Pizzaria** (`temas/pizzaria/index.html`).

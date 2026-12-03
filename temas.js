@@ -12,6 +12,8 @@
   const leP = v => { let s = String(v || "").replace(/[^\d,.]/g, ""); if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); const n = parseFloat(s); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; };
   const fmP = v => v ? (+v).toFixed(2).replace(".", ",") : "";
   const IC = {
+    pizza: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5 3.4 6.6a14.5 14.5 0 0 1 17.2 0Z"/><path d="M5.2 9.6a11 11 0 0 1 13.6 0"/><circle cx="10.4" cy="12" r="1.1"/><circle cx="13.8" cy="14.9" r="1.1"/></svg>',
+    meio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><circle cx="15.2" cy="9.4" r="1.1"/><circle cx="16" cy="14" r="1.1"/><circle cx="13.6" cy="16.6" r=".9"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -99,6 +101,7 @@
 .bft-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-12px);z-index:1200;max-width:min(520px,calc(100% - 24px));padding:12px 18px;border-radius:16px;background:#fff;color:#111;font-weight:700;font-size:14px;line-height:1.4;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.bft-toast.on{opacity:1;transform:translate(-50%,0)}
 .bft-ft small.erro{color:#f87171;font-weight:800}
 .bft-tams{display:grid;gap:8px;margin-top:10px}.bft-tam{display:grid;grid-template-columns:minmax(0,1fr) 92px 38px;gap:8px;align-items:center}.bft-tam .bft-ib{width:38px;height:38px}
+.bft-tamh span{font-size:11.5px;font-weight:700;color:var(--m);margin-bottom:-4px}
 .bft-sep{height:1px;background:var(--l);margin:18px 0 14px}
 .bft-sw svg{width:20px;height:20px;color:var(--y);flex:none}
 .bft-rgr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.bft-rgr button{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;border:1.5px solid var(--l);background:var(--c2);color:var(--t);text-align:left;cursor:pointer}.bft-rgr button b{font-size:13.5px}.bft-rgr button small{font-size:12px;color:var(--m)}.bft-rgr button.on{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,198,0,.16)}
@@ -292,14 +295,14 @@
   function pzResumo(d) { const z = d.pizza || {}; return `${(z.tamanhos || []).length} tamanho${(z.tamanhos || []).length == 1 ? "" : "s"} · ${z.meio === false ? "sem meio a meio" : "meio a meio " + (z.adicional ? "+ " + brl(z.adicional) : "sem adicional")}`; }
   function pizzaHtml(d) {
     const z = d.pizza || (d.pizza = PIZZA0()), T = z.tamanhos || (z.tamanhos = []), g = T[T.length - 1];
-    const ex = (a, b) => brl(Math.round(((z.regra == "maior" ? Math.max(a, b) : (a + b) / 2) + (+z.adicional || 0)) * 100) / 100);
+    const ex = (a, b, r) => brl(Math.round(((r == "maior" ? Math.max(a, b) : (a + b) / 2) + (+z.adicional || 0)) * 100) / 100);
     return `<label class="bft-lb">Tamanhos</label><div class="bft-hint" style="margin-top:2px">O preço de cada tamanho você coloca em cada sabor, no Cardápio.</div>
-      <div class="bft-tams">${T.map((t, i) => `<div class="bft-tam"><input class="in" data-tz="${i}" data-tk="nome" value="${esc(t.nome)}" placeholder="Ex.: Grande" maxlength="20"><input class="in" data-tz="${i}" data-tk="fatias" value="${t.fatias || ""}" inputmode="numeric" placeholder="Fatias" maxlength="2"><button class="bft-ib" data-k="ztdel" data-v="${i}" aria-label="Apagar tamanho">${IC.del}</button></div>`).join("")}</div>
+      <div class="bft-tams">${T.length ? `<div class="bft-tam bft-tamh"><span>Nome</span><span>Fatias</span><span></span></div>` : ""}${T.map((t, i) => `<div class="bft-tam"><input class="in" data-tz="${i}" data-tk="nome" value="${esc(t.nome)}" placeholder="Ex.: Grande" maxlength="20"><input class="in" data-tz="${i}" data-tk="fatias" value="${t.fatias || ""}" inputmode="numeric" placeholder="Fatias" maxlength="2"><button class="bft-ib" data-k="ztdel" data-v="${i}" aria-label="Apagar tamanho">${IC.del}</button></div>`).join("")}</div>
       ${T.length < 6 ? `<button class="bft-add" data-k="ztadd">${IC.plus}Adicionar tamanho</button>` : ""}
       <div class="bft-sep"></div>
       <label class="bft-sw"><input type="checkbox" data-zm="1"${z.meio !== false ? " checked" : ""}>${IC.meio}Aceitar meio a meio (dois sabores)</label>
       ${z.meio !== false ? `<label class="bft-lb" style="display:block;margin-top:16px">Como cobrar o meio a meio?</label>
-      <div class="bft-rgr"><button class="${z.regra != "maior" ? "on" : ""}" data-k="zregra" data-v="media"><b>Metade de cada sabor</b><small>Ex.: R$ 52 + R$ 56 → ${ex(52, 56)}</small></button><button class="${z.regra == "maior" ? "on" : ""}" data-k="zregra" data-v="maior"><b>Pelo sabor mais caro</b><small>Ex.: R$ 52 + R$ 56 → ${ex(52, 56)}</small></button></div>
+      <div class="bft-rgr"><button class="${z.regra != "maior" ? "on" : ""}" data-k="zregra" data-v="media"><b>Metade de cada sabor</b><small>Ex.: R$ 52 e R$ 56 → ${ex(52, 56, "media")}${z.adicional ? " (com adicional)" : ""}</small></button><button class="${z.regra == "maior" ? "on" : ""}" data-k="zregra" data-v="maior"><b>Pelo sabor mais caro</b><small>Ex.: R$ 52 e R$ 56 → ${ex(52, 56, "maior")}${z.adicional ? " (com adicional)" : ""}</small></button></div>
       <div class="bft-f" style="margin-top:14px"><label>Adicional no meio a meio (R$)</label><input class="in" data-za="1" value="${fmP(z.adicional)}" inputmode="decimal" placeholder="0,00 = sem adicional" style="max-width:220px"></div>
       <div class="bft-hint">Valor extra somado quando o cliente escolhe dois sabores. Ele vê essa regra na hora de montar a pizza.</div>` : ""}
       ${ST.ed.exemplo ? `<div class="bft-sep"></div><button class="b g sm" data-k="zmodelo">${IC.pizza}Começar com o cardápio de exemplo</button><div class="bft-hint">Coloca sabores salgados, doces e bebidas de exemplo para você só trocar nomes e preços.</div>` : ""}`;
