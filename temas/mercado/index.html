@@ -104,6 +104,7 @@ img{display:block;max-width:100%}
 .gv{position:fixed;z-index:61;background:var(--fundo);color:var(--texto);transition:transform .32s cubic-bezier(.2,.9,.3,1);overflow:auto;-webkit-overflow-scrolling:touch}
 .gv.lado{top:0;bottom:0;left:max(0px,calc(50% - 280px));width:min(320px,86vw);transform:translateX(-110%);padding:calc(18px + env(safe-area-inset-top)) 0 20px}
 .gv.lado.on{transform:none}
+.gv{visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.3,1),visibility 0s linear .32s}.gv.on{visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.3,1)}
 .gv.baixo{left:50%;bottom:0;width:min(560px,100%);max-height:88dvh;transform:translate(-50%,105%);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom))}
 .gv.baixo.on{transform:translate(-50%,0)}
 .gv .pega{width:44px;height:5px;border-radius:3px;background:var(--linha);margin:0 auto 14px}
