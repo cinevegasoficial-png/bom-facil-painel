@@ -96,6 +96,8 @@
 .bft-fp{display:flex;gap:12px;align-items:center;margin-top:10px}.bft-fp .th{width:84px;height:84px;border-radius:14px;background:#000 center/contain no-repeat;display:grid;place-items:center;color:#777;flex:none}.bft-fp .th svg{width:26px;height:26px}
 .bft-vz{padding:30px 10px;text-align:center;color:var(--m)}
 .bft-hint{color:var(--m);font-size:12.5px;line-height:1.45;margin-top:8px}
+.bft-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-12px);z-index:1200;max-width:min(520px,calc(100% - 24px));padding:12px 18px;border-radius:16px;background:#fff;color:#111;font-weight:700;font-size:14px;line-height:1.4;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.bft-toast.on{opacity:1;transform:translate(-50%,0)}
+.bft-ft small.erro{color:#f87171;font-weight:800}
 .bft-ests{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:8px}
 .bft-est{display:flex;flex-direction:column;gap:6px;padding:6px 6px 8px;border-radius:14px;border:1.5px solid var(--l);background:var(--c2);color:var(--t);cursor:pointer;font-weight:800;font-size:12px;text-align:center}
 .bft-est.on{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,198,0,.18)}
@@ -116,7 +118,9 @@
   let css = false;
   function estilo() { if (window.BFArte && BFArte.estilos) BFArte.estilos(); if (css) return; css = true; const s = document.createElement("style"); s.textContent = ESTILO; document.head.appendChild(s); }
   let ST = null;
-  const toast = m => ST && ST.cfg.toast ? ST.cfg.toast(m) : console.log(m);
+  /* aviso próprio, por cima da tela de temas (o aviso do painel fica atrás dela) */
+  let tt0 = null;
+  const toast = m => { let e = $(".bft-toast"); if (!e) { e = document.createElement("div"); e.className = "bft-toast"; document.body.appendChild(e); } e.textContent = m; e.classList.add("on"); clearTimeout(tt0); tt0 = setTimeout(() => e.classList.remove("on"), 4200); };
   function ocupado(t, sub) { let o = $(".bfa-busy"); if (t === null) { if (o) o.remove(); return; } if (!o) { o = document.createElement("div"); o.className = "bfa-busy"; o.innerHTML = '<div><div class="bfa-spin"></div><b></b><small></small><div class="bfa-bar" style="display:none"><i></i></div></div>'; document.body.appendChild(o); } o.querySelector("b").textContent = t || ""; o.querySelector("small").textContent = sub || ""; }
   function abreTela(cfg, desenha) {
     estilo(); fecha(true);
@@ -343,8 +347,10 @@
       cprod: () => { const [ci, pi] = v.split(":").map(Number); janelaProd(ci, pi); },
       ccopia: async () => { try { await navigator.clipboard.writeText(urlLoja(ST.D.loja.slug)); toast("Link copiado ✓"); } catch (x) { toast(urlLoja(ST.D.loja.slug)); } },
       csalva: async () => {
+        E.slug = (E.slug || "").replace(/-+/g, "-").replace(/^-|-$/g, "");
         if (E.ativo && !E.slug) { E.sec = "pub"; desenhaEditor(); return toast("Escolha o link da loja para colocar no ar"); }
-        try { ocupado("Salvando a loja…"); const r = await ST.cfg.api("/cliente/loja/salvar", { loja: { tema: E.t.id, slug: E.slug, ativo: E.ativo, dados: d } }); ST.D.loja = r.loja; E.slug = r.loja.slug; E.ativo = r.loja.ativo; ST.sujo = false; desenhaEditor(); toast(r.loja.ativo ? "Loja salva e no ar ✓" : "Loja salva ✓"); } catch (x) { toast(x.message || "Não salvou"); }
+        if (E.slug && E.slug.length < 3) { E.sec = "pub"; desenhaEditor(); return toast("O link da loja precisa de pelo menos 3 letras ou números"); }
+        try { ocupado("Salvando a loja…"); const r = await ST.cfg.api("/cliente/loja/salvar", { loja: { tema: E.t.id, slug: E.slug, ativo: E.ativo, dados: d } }); ST.D.loja = r.loja; E.slug = r.loja.slug; E.ativo = r.loja.ativo; ST.sujo = false; desenhaEditor(); toast(r.loja.ativo ? "Loja salva e no ar ✓" : "Loja salva ✓"); } catch (x) { const msg = "Não salvou: " + (x.message || "erro inesperado"); toast(msg); const s = $("#bftst"); if (s) { s.textContent = msg; s.className = "erro"; } }
         ocupado(null);
       },
       /* produto */
