@@ -749,7 +749,6 @@ const DEPOIMENTOS = [
     const lista = fase ? novos : velhos, r = $(`.pl-r[data-r="${i}"]`), t = $(`.tag[data-p="${i}"]`);
     $$(".pl-r").forEach(x => x.classList.remove("on"));
     r.classList.add("on"); $(".v", r).textContent = lista[i];
-    setTimeout(() => { t.innerHTML = "<small>R$</small>" + lista[i === 0 ? 0 : i]; }, 0);
     const k = i; setTimeout(() => { t.innerHTML = "<small>R$</small>" + lista[k]; t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); }, 450);
     i = (i + 1) % 4; if (i === 0) fase = 1 - fase;
   }, 1600);
