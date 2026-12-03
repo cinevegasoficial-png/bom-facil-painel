@@ -190,7 +190,9 @@ window.TEMA = window.TEMA || {
   document.title = (T.loja && T.loja.nome ? T.loja.nome + " · " : "") + "Ofertas";
 
   const foto = (img, cls) => img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<span class="foto0">${I.cam}</span>`;
-  const preco = (v, un) => { const [i, c] = (+v || 0).toFixed(2).split("."); return `<span class="preco"><span class="i">${(+i).toLocaleString("pt-BR")}</span><span class="c"><b>,${c}</b>${un ? `<span class="u">${esc(un)}</span>` : ""}</span></span>`; };
+  /* preço: R$: + inteiro + centavos em cima; embaixo dos centavos, o desconto (-9%) se houver preço antigo ("de"), senão a unidade (CX) */
+  const preco = (v, un, de) => { const [i, c] = (+v || 0).toFixed(2).split("."), d = +de > +v ? Math.round((1 - v / de) * 100) : 0, tag = d > 0 ? "-" + d + "%" : un;
+    return `<span class="preco"><span class="rs">R$:</span><span class="i">${(+i).toLocaleString("pt-BR")}</span><span class="c"><b>,${c}</b>${tag ? `<span class="u">${esc(tag)}</span>` : ""}</span></span>`; };
   const logo = () => `<div class="logo">${T.loja && T.loja.logo ? `<img src="${esc(T.loja.logo)}" alt="${esc(T.loja.nome)}">` : `<b>${esc((T.loja && T.loja.nome) || "Sua loja")}</b>`}</div>`;
   const todos = () => T.categorias.flatMap(c => c.produtos.map(p => ({ ...p, cat: c.nome })));
   const achar = id => todos().find(p => String(p.id) === String(id));
