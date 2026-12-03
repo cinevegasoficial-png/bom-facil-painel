@@ -235,14 +235,15 @@ function limpaLoja(d) {
     banners: (Array.isArray(d.banners) ? d.banners : []).slice(0, 10).map(b => ({ img: fidT(b && b.img), link: /^https?:\/\//.test((b && b.link) || "") ? str(b.link, 300) : "" })).filter(b => b.img),
     destaques: (Array.isArray(d.destaques) ? d.destaques : []).slice(0, 10).map(x => ({ titulo: str(x && x.titulo, 30), ...prod(x) })).filter(x => x.nome || x.preco),
     categorias: (Array.isArray(d.categorias) ? d.categorias : []).slice(0, 60).map(c => ({ nome: str(c && c.nome, 40), ...(c && c.tipo === "pizza" ? { tipo: "pizza" } : {}), produtos: (Array.isArray(c && c.produtos) ? c.produtos : []).slice(0, 500).map(prod).filter(p => p.nome) })).filter(c => c.nome),
-    ...(d.pizza ? { pizza: { tamanhos: tams, meio: pz.meio !== false, regra: pz.regra === "maior" ? "maior" : "media", adicional: num2(pz.adicional) } } : {}) };
+    ...(d.pizza ? { pizza: { tamanhos: tams, meio: pz.meio !== false, regra: pz.regra === "maior" ? "maior" : "media", adicional: num2(pz.adicional) } } : {}),
+    ...(d.layout ? { layout: { heroTit: str(d.layout.heroTit, 40), heroDest: str(d.layout.heroDest, 40), heroSub: str(d.layout.heroSub, 140), heroBtn: str(d.layout.heroBtn, 24), preco: d.layout.preco === "simples" ? "simples" : "grande", foto: d.layout.foto === "redonda" ? "redonda" : "quadrada" } } : {}) };
 }
 /* dados prontos para a página: imagens viram endereço completo */
 function lojaPublica(c, t, origem) {
   const L = c.loja || {}, d = L.dados || {}, u = id => id ? origem + "/f/" + id : "";
   const p = x => ({ ...x, img: u(x.img) });
   return { ativo: true, nome: c.nome, tema: { caminho: t.caminho || "", arquivo: t.arquivo || "" }, _c: c.id,
-    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, ...(cat.tipo ? { tipo: cat.tipo } : {}), produtos: cat.produtos.map(p) })), ...(d.pizza ? { pizza: d.pizza } : {}) } };
+    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, ...(cat.tipo ? { tipo: cat.tipo } : {}), produtos: cat.produtos.map(p) })), ...(d.pizza ? { pizza: d.pizza } : {}), ...(d.layout ? { layout: d.layout } : {}) } };
 }
 
 /* dia no horário de Brasília (AAAA-MM-DD), com deslocamento em dias */

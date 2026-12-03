@@ -102,6 +102,9 @@
 .bft-ft small.erro{color:#f87171;font-weight:800}
 .bft-tams{display:grid;gap:8px;margin-top:10px}.bft-tam{display:grid;grid-template-columns:minmax(0,1fr) 92px 38px;gap:8px;align-items:center}.bft-tam .bft-ib{width:38px;height:38px}
 .bft-tamh span{font-size:11.5px;font-weight:700;color:var(--m);margin-bottom:-4px}
+.bft-pv1{display:flex;align-items:flex-start;gap:2px;font-weight:900;color:#ff6b3d;font-size:12px;margin-bottom:6px}.bft-pv1 b{font-size:28px;line-height:.8}.bft-pv1 sup{font-size:13px;font-weight:900}
+.bft-pv2{display:block;font-weight:800;color:#ff6b3d;font-size:16px;margin-bottom:6px}
+.bft-pv3{display:block;width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#f0a35e,#c4462a);margin-bottom:6px}
 .bft-sep{height:1px;background:var(--l);margin:18px 0 14px}
 .bft-sw svg{width:20px;height:20px;color:var(--y);flex:none}
 .bft-rgr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.bft-rgr button{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;border:1.5px solid var(--l);background:var(--c2);color:var(--t);text-align:left;cursor:pointer}.bft-rgr button b{font-size:13.5px}.bft-rgr button small{font-size:12px;color:var(--m)}.bft-rgr button.on{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,198,0,.16)}
@@ -265,7 +268,7 @@
       ${GRUPOS.map(([g, L]) => `<div class="bft-grp"><h4>${g}</h4>${L.map(([k, n, s]) => `<label class="bft-cr" data-onde="${k.split(",")[0]}"><span class="sw" style="background:${cv(k)}"><input type="color" data-cor="${k}" value="${cv(k)}" aria-label="${n}"></span><span class="tx"><b>${n}</b><small>${s}</small></span><em>${cv(k).toUpperCase()}</em></label>`).join("")}</div>`).join("")}
       <label class="bft-sw" style="margin-top:14px;font-size:13px"><input type="checkbox" data-d="cores.logoFundoComImagem"${d.cores.logoFundoComImagem ? " checked" : ""}>Mostrar o fundo do logo também quando o logo for imagem</label></details>`;
     const bans = `<div class="bft-imgs">${d.banners.map((b, i) => `<div style="background-image:url(${ST.cfg.furl(b.img)})"><span class="tb"><button data-k="cbmv" data-v="${i}" aria-label="Mover">${IC.cima}</button><button data-k="cbdel" data-v="${i}" aria-label="Apagar">${IC.del}</button></span></div>`).join("")}</div>
-      <button class="bft-add" data-k="cbadd">${IC.plus}Adicionar banner</button><div class="bft-hint">Formato largo (2,35 × 1). Ex.: 1600 × 680 px. Passam sozinhos se tiver mais de um.</div>`;
+      <button class="bft-add" data-k="cbadd">${IC.plus}Adicionar banner</button><div class="bft-hint">Arte pronta do seu designer, formato largo (2,35 × 1). Ex.: 1600 × 680 px. Passam sozinhos se tiver mais de um.${ST.ed.nicho == "pizzaria" ? " Com banner, ele aparece no lugar da capa." : ""}</div>`;
     const dest = `${d.destaques.map((x, i) => `<div class="bft-pr" data-k="cdest" data-v="${i}"><span class="th" ${thumb(x.img)}>${x.img ? "" : IC.estrela}</span><span style="min-width:0"><b>${esc(x.titulo || "Promoção")} · ${esc(x.nome || "")}</b><small>${x.de > x.preco ? "de " + brl(x.de) + " por " : ""}${brl(x.preco)}</small></span><span class="vl">${IC.edit}</span></div>`).join("") || `<div class="bft-hint">Nenhum destaque. O destaque aparece em cima, no cartão colorido.</div>`}
       <button class="bft-add" data-k="cdadd">${IC.plus}Adicionar destaque</button>`;
     const pzOn = E.nicho == "pizzaria" || d.categorias.some(ehPizza);
@@ -283,6 +286,7 @@
         ${sec("cores", IC.pal, "Cores", "Estilo " + ESTILOS[ea].n + " · cor da sua marca", cores)}
         ${sec("ban", IC.img, "Banners", `${d.banners.length} banner${d.banners.length == 1 ? "" : "s"}`, bans)}
         ${sec("dest", IC.estrela, "Destaques", `${d.destaques.length} em destaque`, dest)}
+        ${E.nicho == "pizzaria" ? sec("lay", IC.edit, "Textos e layout", "Capa, estilo do preço e das fotos", layHtml(d)) : ""}
         ${E.nicho == "pizzaria" ? sec("pizza", IC.pizza, "Pizzas", pzResumo(d), pizzaHtml(d)) : ""}
         ${sec("cat", IC.cat, E.nicho == "pizzaria" ? "Cardápio" : "Categorias e produtos", `${d.categorias.length} categoria${d.categorias.length == 1 ? "" : "s"} · ${nP} produto${nP == 1 ? "" : "s"}`, cats)}
         ${sec("pub", IC.link, "Publicar", E.ativo && E.slug ? "No ar" : "Fora do ar", pub)}
@@ -291,6 +295,20 @@
     el.scrollTop = y; prever(true); coresLogo();
   }
   /* prévia: o próprio tema com os dados de agora (imagens já em endereço) */
+  /* ===== Textos e layout (temas que têm capa): textos da capa, estilo do preço e formato da foto ===== */
+  function layHtml(d) {
+    const L = d.layout || {}, op = (k, v, t, s, prev) => `<button class="${(L[k] || (k == "preco" ? "grande" : "quadrada")) == v ? "on" : ""}" data-k="cly" data-v="${k}:${v}">${prev}<b>${t}</b><small>${s}</small></button>`;
+    return `<label class="bft-lb">Capa (aparece quando não há banner)</label>
+      <div class="bft-2"><div class="bft-f"><label>Título</label><input class="in" data-ly="heroTit" value="${esc(L.heroTit || "")}" placeholder="Feita na hora," maxlength="40"></div><div class="bft-f"><label>Título em destaque (na cor da marca)</label><input class="in" data-ly="heroDest" value="${esc(L.heroDest || "")}" placeholder="direto do forno." maxlength="40"></div></div>
+      <div class="bft-f"><label>Texto</label><input class="in" data-ly="heroSub" value="${esc(L.heroSub || "")}" placeholder="Escolha o tamanho, monte meio a meio e peça pelo WhatsApp." maxlength="140"></div>
+      <div class="bft-f"><label>Botão</label><input class="in" data-ly="heroBtn" value="${esc(L.heroBtn || "")}" placeholder="Ver cardápio" maxlength="24" style="max-width:240px"></div>
+      <div class="bft-hint">Deixe vazio para usar o texto de exemplo (em cinza).</div>
+      <label class="bft-lb" style="display:block;margin-top:18px">Estilo do preço</label>
+      <div class="bft-rgr">${op("preco", "grande", "Grande", "Chama atenção, estilo encarte", `<span class="bft-pv1">R$:<b>32</b><sup>,00</sup></span>`)}${op("preco", "simples", "Simples", "Discreto, estilo app de delivery", `<span class="bft-pv2">R$ 32,00</span>`)}</div>
+      <label class="bft-lb" style="display:block;margin-top:18px">Fotos dos produtos</label>
+      <div class="bft-rgr">${op("foto", "quadrada", "Quadrada", "Cantos arredondados, como no iFood", `<span class="bft-pv3"></span>`)}${op("foto", "redonda", "Redonda", "Ótima para foto de pizza vista de cima", `<span class="bft-pv3" style="border-radius:50%"></span>`)}</div>
+      <div class="bft-hint">Use fotos quadradas (ex.: 800 × 800 px). Sem foto, aparece um desenho do produto.</div>`;
+  }
   /* ===== Pizzas: tamanhos, meio a meio (regra + adicional) ===== */
   function pzResumo(d) { const z = d.pizza || {}; return `${(z.tamanhos || []).length} tamanho${(z.tamanhos || []).length == 1 ? "" : "s"} · ${z.meio === false ? "sem meio a meio" : "meio a meio " + (z.adicional ? "+ " + brl(z.adicional) : "sem adicional")}`; }
   function pizzaHtml(d) {
@@ -333,7 +351,7 @@
     ST.pp = { ci, pi, dest, p: clone(p) };
     const pzCat = dest == null && ehPizza(d.categorias[ci]) && d.pizza && (d.pizza.tamanhos || []).length, pzT = pzCat ? d.pizza.tamanhos : [];
     md(`<h3>${dest != null ? "Destaque" : pi != null ? (pzCat ? "Editar sabor" : "Editar produto") : (pzCat ? "Novo sabor" : "Novo produto")}</h3>
-      <div class="bft-fp"><span class="th" id="bftpth" ${thumb(p.img)}>${p.img ? "" : IC.img}</span><div class="bft-row" style="gap:6px">${ST.cfg.banco ? `<button class="b g sm" data-k="pbanco">${IC.img}Do banco de imagens</button>` : ""}<button class="b g sm" data-k="pfoto">${IC.up}Do celular</button></div></div>
+      <div class="bft-fp"><span class="th" id="bftpth" ${thumb(p.img)}>${p.img ? "" : IC.img}</span><div class="bft-row" style="gap:6px">${ST.cfg.banco ? `<button class="b g sm" data-k="pbanco">${IC.img}Do banco de imagens</button>` : ""}<button class="b g sm" data-k="pfoto">${IC.up}Do celular</button><div class="bft-hint" style="width:100%;margin-top:2px">Foto quadrada fica melhor (como no iFood).</div></div></div>
       ${dest != null ? `<div class="bft-f"><label>Título do cartão</label><input class="in" data-pp="titulo" value="${esc(p.titulo || "")}" placeholder="Promoção" maxlength="30"></div>` : ""}
       <div class="bft-f"><label>Nome do produto</label><input class="in" data-pp="nome" value="${esc(p.nome)}" maxlength="160"></div>
       <div class="bft-f"><label>Descrição (opcional)</label><input class="in" data-pp="desc" value="${esc(p.desc || "")}" placeholder="Ex.: Caixa com 12 unidades" maxlength="160"></div>
@@ -385,6 +403,7 @@
       cmarca: () => { marca(v); mudou(); desenhaEditor(); },
       ztadd: () => { d.pizza.tamanhos.push({ id: "t" + rid().slice(0, 4), nome: "", fatias: 0 }); mudou(); desenhaEditor(); const L = ST.el.querySelectorAll('[data-tk="nome"]'); if (L.length) L[L.length - 1].focus(); },
       ztdel: () => { const t = d.pizza.tamanhos[+v]; if (!confirma("zt" + v, `Toque de novo para apagar o tamanho "${t.nome || "sem nome"}"`)) return; d.pizza.tamanhos.splice(+v, 1); mudou(); desenhaEditor(); },
+      cly: () => { const [a, b] = v.split(":"); d.layout = { ...(d.layout || {}), [a]: b }; mudou(); desenhaEditor(); },
       zregra: () => { d.pizza.regra = v; mudou(); desenhaEditor(); },
       zmodelo: () => { if (!confirma("zmod", "Toque de novo: o cardápio atual será trocado pelo de exemplo")) return; usaModelo(); E.modelo = true; E.sec = "cat"; mudou(); desenhaEditor(); },
       cfino: () => { E.fino = !E.fino; t.parentElement.open = E.fino; },
@@ -434,6 +453,7 @@
     }
     else if (t.dataset.marca) { const vars = marca(t.value); aoVivo(vars); const row = t.closest(".bft-cr"); row.querySelector(".sw").style.background = t.value; row.querySelector("em").textContent = t.value.toUpperCase(); if (ev.type == "change") { mudou(); desenhaEditor(); } else marcaSujo(); }
     else if (t.dataset.tz != null) { const z = d.pizza.tamanhos[+t.dataset.tz]; if (t.dataset.tk == "fatias") z.fatias = Math.min(32, parseInt(t.value.replace(/\D/g, "")) || 0); else z.nome = t.value; mudou(); }
+    else if (t.dataset.ly) { d.layout = { ...(d.layout || {}), [t.dataset.ly]: t.value }; mudou(); }
     else if (t.dataset.zm) { d.pizza.meio = t.checked; mudou(); desenhaEditor(); }
     else if (t.dataset.za) { d.pizza.adicional = leP(t.value); mudou(); if (ev.type == "change") desenhaEditor(); }
     else if (t.dataset.ct != null) { const c = d.categorias[+t.dataset.ct]; if (t.checked) { c.tipo = "pizza"; if (!d.pizza) d.pizza = PIZZA0(); } else delete c.tipo; mudou(); desenhaEditor(); }

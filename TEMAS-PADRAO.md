@@ -79,6 +79,7 @@ Todo o CSS do tema deve usar essas variáveis (nada de cor fixa nas partes que o
   O painel lê esse bloco: loja nova começa com esse cardápio, e o cliente pode usar "Começar com o cardápio de exemplo". Ele também vira a **capa** do tema na galeria, então capriche.
 - Sem fotos no exemplo: desenhe **ilustrações em SVG** (ex.: pizza com as coberturas pelo nome do sabor, garrafa/lata para bebidas). Elas também aparecem quando o cliente ainda não colocou foto.
 - Use também `loja.validade` (horário de funcionamento / validade das ofertas).
+- **Textos e layout** (opcional, o cliente escolhe no painel): `layout: { heroTit, heroDest, heroSub, heroBtn, preco: "grande"|"simples", foto: "quadrada"|"redonda" }`. Textos da capa com padrão quando vazios; com banner, o banner entra no lugar da capa. Foto do cliente quadrada com cantos arredondados (estilo app de delivery) por padrão.
 - **Pizzaria** (já existe no painel, em `temas/pizzaria/index.html`):
   ```js
   pizza: { tamanhos: [{ id: "p", nome: "Pequena", fatias: 4 }], meio: true, regra: "media" /* ou "maior" */, adicional: 3 },

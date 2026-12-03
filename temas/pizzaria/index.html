@@ -13,7 +13,8 @@
 /* ===== Tema "Pizzaria" (BOM FÁCIL) =====
    Mesmo formato de dados de todos os temas (window.TEMA) + o extra do nicho pizzaria:
    TEMA.pizza = { tamanhos:[{id,nome,fatias}], meio:true|false, regra:"media"|"maior", adicional:3 }
-   categorias[].tipo = "pizza" → os produtos dela têm preço por tamanho (produto.precos = { idDoTamanho: 42.9 }) e aceitam meio a meio */
+   categorias[].tipo = "pizza" → os produtos dela têm preço por tamanho (produto.precos = { idDoTamanho: 42.9 }) e aceitam meio a meio
+   TEMA.layout = { heroTit, heroDest, heroSub, heroBtn (textos da capa), preco: "grande"|"simples", foto: "quadrada"|"redonda" } (tudo opcional) */
 :root{--logoTam:1;--topoH:78px;--pri:#d9381e;--topo:#ffffff;--fundo:#ffffff;--texto:#17171a;--preco:#d9381e;--menuFundo:#f2f2f4;--menuIcone:#17171a;--carroFundo:#f2f2f4;--carroIcone:#17171a;--logoFundo:#ffffff;
   --sobrePri:#ffffff;--sobreTopo:#141414;--sobreLogo:#141414;--linha:color-mix(in srgb,var(--texto) 10%,var(--fundo));--sutil:color-mix(in srgb,var(--texto) 58%,var(--fundo));--suave:color-mix(in srgb,var(--pri) 8%,var(--fundo));--sombra:0 14px 34px rgba(0,0,0,.10)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -80,6 +81,11 @@ img{display:block;max-width:100%}
 .preco .i{font-size:var(--pz,64px)}
 .preco .c{display:flex;flex-direction:column;align-items:flex-start;margin-left:2px;margin-top:calc(var(--pz,64px) * .03)}
 .preco .c b{font-size:calc(var(--pz,64px) * .44);line-height:.85}
+.meia{position:relative;display:block;width:100%;height:100%;border-radius:22px;overflow:hidden}.redonda .meia{border-radius:50%}
+.meia>span{position:absolute;inset:0;display:block}.meia>span:first-child{clip-path:inset(0 50% 0 0)}.meia>span:nth-child(2){clip-path:inset(0 0 0 50%)}
+.meia img,.meia svg{width:100%;height:100%;object-fit:cover;border-radius:0!important;box-shadow:none!important}.meia b{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed #fff}
+.ps{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:17px;font-weight:800;color:var(--preco);letter-spacing:-.01em}.ps s{font-size:13px;font-weight:600;color:var(--sutil)}.ps i{font-style:normal;font-size:11px;font-weight:900;padding:3px 6px;border-radius:6px;background:var(--preco);color:var(--sobrePri)}
+.pd .ap+.ps{margin-top:2px}.simples .pd{grid-template-columns:minmax(0,1fr) 30%;padding-top:16px;padding-bottom:16px}.simples .pd .ap{margin-top:10px}.pv .ps{font-size:22px}
 .preco .u{margin-top:calc(var(--pz,64px) * .08);padding:calc(var(--pz,64px) * .04) calc(var(--pz,64px) * .07);border-radius:calc(var(--pz,64px) * .07);font-size:calc(var(--pz,64px) * .24);line-height:1;background:var(--preco);color:#fff;letter-spacing:0}
 
 /* ===== cardápio ===== */
@@ -97,7 +103,10 @@ img{display:block;max-width:100%}
 .pd .preco{--pz:clamp(42px,12vw,62px);margin-top:6px}
 .pd .ft{position:relative;aspect-ratio:1;border-radius:22px;background:var(--suave);display:grid;place-items:center}
 .pd .ft img{width:100%;height:100%;object-fit:contain;border-radius:22px;background:#fff}
-.pd .ft.pz{background:none}.pd .ft.pz img{object-fit:cover;border-radius:50%;background:none;box-shadow:0 10px 22px rgba(0,0,0,.16)}
+.pd .ft.pz{background:none}
+.pd .ft.foto{background:none}.pd .ft.foto img{object-fit:cover;border-radius:18px;background:var(--suave);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.redonda .pd .ft.foto img{border-radius:50%}
+.redonda .pv .ft.foto img,.redonda .ci .ft.foto img{border-radius:50%}
 .pd .ft.pz>svg{width:100%;height:100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.18));transition:transform .5s}
 .pd:hover .ft.pz>svg{transform:rotate(18deg)}
 .pd .ft.bb>svg{width:72%;height:72%}
@@ -137,7 +146,7 @@ img{display:block;max-width:100%}
 /* produto / montar a pizza */
 .pv{display:grid;grid-template-columns:118px 1fr;gap:16px;align-items:center}
 .pv .ft{aspect-ratio:1;border-radius:22px;background:var(--suave);display:grid;place-items:center;overflow:hidden}.pv .ft img{width:100%;height:100%;object-fit:contain;background:#fff}
-.pv .ft.pz{background:none;overflow:visible}.pv .ft.pz img{object-fit:cover;border-radius:50%}.pv .ft.pz>svg{width:100%;height:100%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.2))}
+.pv .ft.pz{background:none;overflow:visible}.pv .ft.foto{background:none}.pv .ft.foto img{object-fit:cover;border-radius:22px}.pv .ft.pz>svg{width:100%;height:100%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.2))}
 .pv .ft.bb>svg{width:72%;height:72%}
 .pv h4{font-size:17px;font-weight:900;text-transform:uppercase;line-height:1.12}.pv p{font-size:12px;color:var(--sutil);margin-top:5px;line-height:1.45}
 .pv .preco{--pz:48px;margin-top:10px}
@@ -168,7 +177,7 @@ img{display:block;max-width:100%}
 .obs{margin-top:16px;margin-bottom:0}
 .ci{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linha)}
 .ci .ft{aspect-ratio:1;border-radius:14px;background:var(--suave);overflow:hidden;display:grid;place-items:center}.ci .ft img{width:100%;height:100%;object-fit:contain;background:#fff}
-.ci .ft.pz{background:none;overflow:visible}.ci .ft.pz img{object-fit:cover;border-radius:50%}.ci .ft.pz>svg{width:100%;height:100%}.ci .ft.bb>svg{width:72%;height:72%}
+.ci .ft.pz{background:none;overflow:visible}.ci .ft.foto img{object-fit:cover;border-radius:14px}.ci .ft.pz>svg{width:100%;height:100%}.ci .ft.bb>svg{width:72%;height:72%}
 .ci b{display:block;font-size:12.5px;font-weight:800;text-transform:uppercase;line-height:1.2}.ci small{display:block;color:var(--sutil);font-size:12px;font-weight:700;margin-top:2px}.ci i{display:block;font-style:normal;font-size:11.5px;color:var(--sutil);margin-top:2px}
 .ci .mq{display:flex;align-items:center;gap:6px}.ci .mq button{width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--texto) 6%,var(--fundo));display:grid;place-items:center}.ci .mq svg{width:14px;height:14px}.ci .mq span{min-width:20px;text-align:center;font-weight:900}
 .tot{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:900;font-size:17px}
@@ -327,7 +336,16 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   const precoPizza = (p, t, s2) => { const a = pTam(p, t); if (!s2) return a; const b = pTam(s2, t); return Math.round(((MAIOR ? Math.max(a, b) : (a + b) / 2) + ADIC) * 100) / 100; };
   const tamNome = id => (TAMS.find(t => t.id == id) || {}).nome || "";
   const ilu = (p, n2) => p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async">` : p.pz ? pizzaSvg(p.nome, n2) : ehBebida(p.nome) ? bebidaSvg(p.nome) : `<span class="foto0">${I.cam}</span>`;
-  const ftCls = p => p.pz ? " pz" : (!p.img && ehBebida(p.nome) ? " bb" : "");
+  const ftCls = p => p.img ? " foto" : p.pz ? " pz" : (ehBebida(p.nome) ? " bb" : "");
+  const L = T.layout || {}, SIMPLES = L.preco == "simples";
+  if (L.foto == "redonda") document.documentElement.classList.add("redonda");
+  if (SIMPLES) document.documentElement.classList.add("simples");
+  /* preço simples (uma linha, estilo app de delivery) — o cartão de destaque mantém o preço grande */
+  const precoS = (v, un, de) => { const d = +de > +v ? Math.round((1 - v / de) * 100) : 0; return `<span class="ps">${brl(v)}${d > 0 ? `<s>${brl(de)}</s><i>-${d}%</i>` : un ? `<s>/ ${esc(un)}</s>` : ""}</span>`; };
+  const precoL = (v, un, de) => SIMPLES ? precoS(v, un, de) : preco(v, un, de);
+  /* meio a meio: duas ilustrações → uma pizza dividida; com foto, metade de cada foto */
+  const meiaCls = (a, b) => a.img || b.img ? " foto" : " pz";
+  const meia = (a, b) => !a.img && !b.img ? pizzaSvg(a.nome, b.nome) : `<span class="meia"><span>${a.img ? `<img src="${esc(a.img)}" alt="">` : pizzaSvg(a.nome)}</span><span>${b.img ? `<img src="${esc(b.img)}" alt="">` : pizzaSvg(b.nome)}</span><b></b></span>`;
   const preco = (v, un, de) => { const [i, c] = (+v || 0).toFixed(2).split("."), d = +de > +v ? Math.round((1 - v / de) * 100) : 0, tag = d > 0 ? "-" + d + "%" : un;
     return `<span class="preco"><span class="rs">R$:</span><span class="i">${(+i).toLocaleString("pt-BR")}</span><span class="c"><b>,${c}</b>${tag ? `<span class="u">${esc(tag)}</span>` : ""}</span></span>`; };
   const logo = () => `<div class="logo${T.loja && T.loja.logo ? " img" : ""}">${T.loja && T.loja.logo ? `<img src="${esc(T.loja.logo)}" alt="${esc(T.loja.nome)}">` : `<b>${I.pizza}${esc((T.loja && T.loja.nome) || "Sua pizzaria")}</b>`}</div>`;
@@ -348,10 +366,10 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     $("#app").innerHTML = `
       <header class="topo"><button class="bt-q bt-m" data-a="menu" aria-label="Cardápio">${I.menu}</button>${logo()}<button class="bt-q bt-c" data-a="carro" aria-label="Seu pedido">${I.carro}<span class="qt" id="qt"></span></button></header>
       ${nb.length ? `<section class="banners"><div class="bn-trk" id="bn">${nb.map(b => `<a href="${esc(b.link || "#")}" style="background-image:url('${esc(b.img)}')" aria-label="Banner"></a>`).join("")}</div>${nb.length > 1 ? `<div class="bn-dots" id="bnd">${nb.map((b, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</section>`
-        : `<section class="hero"><div><span class="tag">${I.pizza}Pizzaria</span><h1 class="ser">Feita na hora,<br><em>direto do forno.</em></h1><p>Escolha o tamanho, monte meio a meio e peça pelo WhatsApp.</p>${c0 ? `<button class="go" data-a="cat" data-v="${slug(c0.nome)}">Ver cardápio${I.seta}</button>` : ""}</div><div class="hp">${pizzaSvg(pz0 ? pz0.nome : "Calabresa")}</div></section>`}
+        : `<section class="hero"><div><span class="tag">${I.pizza}Pizzaria</span><h1 class="ser">${esc(L.heroTit || "Feita na hora,")}<br><em>${esc(L.heroDest || "direto do forno.")}</em></h1><p>${esc(L.heroSub || "Escolha o tamanho, monte meio a meio e peça pelo WhatsApp.")}</p>${c0 ? `<button class="go" data-a="cat" data-v="${slug(c0.nome)}">${esc(L.heroBtn || "Ver cardápio")}${I.seta}</button>` : ""}</div><div class="hp">${pizzaSvg(pz0 ? pz0.nome : "Calabresa")}</div></section>`}
       <div class="nav"><div class="chips" id="chips">${T.categorias.map((c, i) => `<button data-a="cat" data-v="${slug(c.nome)}" class="${i ? "" : "on"}">${c.tipo == "pizza" ? I.pizza : ""}${esc(c.nome)}</button>`).join("")}</div></div>
       ${ds.length ? `<div class="dest${ds.length > 1 ? " varios" : ""}">${ds.map((d, i) => { const p = achar(d.id) || todos().find(x => x.nome && d.nome && sem(d.nome).includes(sem(x.nome))); return `<button class="dc" data-a="dest" data-v="${i}"><div><h3 class="ser">${esc(d.titulo || "Promoção")}</h3>${d.nome ? `<p>${esc(d.nome)}</p>` : ""}${preco(d.preco, d.un, d.de)}</div><span class="ft">${d.img ? `<img src="${esc(d.img)}" alt="">` : pizzaSvg(p ? p.nome : d.nome)}</span></button>`; }).join("")}</div>` : ""}
-      ${T.categorias.some(c => c.produtos.length) ? T.categorias.filter(c => c.produtos.length).map(c => { const pz = c.tipo == "pizza"; return `<section class="cat" id="c-${slug(c.nome)}"><h2 class="ser">${pz ? I.pizza : ""}${esc(c.nome)}<small>${c.produtos.length} ${pz ? (c.produtos.length == 1 ? "sabor" : "sabores") : (c.produtos.length == 1 ? "item" : "itens")}</small></h2>${c.produtos.map(p0 => { const p = { ...p0, pz }; return `<button class="pd${p.esg ? " esg" : ""}" data-a="prod" data-v="${esc(p.id)}"><div style="min-width:0"><h4>${esc(p.nome)}</h4>${p.desc ? `<div class="ds">${esc(p.desc)}</div>` : ""}${pz && MEIO && TAMS.length && c.produtos.length > 1 ? `<span class="mm">${I.meio}Meio a meio</span>` : ""}${pz && TAMS.length > 1 ? `<div class="ap">A partir de</div>` : ""}${preco(aPartir(p), pz ? "" : p.un, pz ? 0 : p.de)}</div><span class="ft${ftCls(p)}">${ilu(p)}<span class="qn"></span>${p.esg ? `<span class="eg">ESGOTADO</span>` : `<span class="add">${I.mais}</span>`}</span></button>`; }).join("")}</section>`; }).join("") : `<div class="vazio">Nenhum produto cadastrado ainda.</div>`}
+      ${T.categorias.some(c => c.produtos.length) ? T.categorias.filter(c => c.produtos.length).map(c => { const pz = c.tipo == "pizza"; return `<section class="cat" id="c-${slug(c.nome)}"><h2 class="ser">${pz ? I.pizza : ""}${esc(c.nome)}<small>${c.produtos.length} ${pz ? (c.produtos.length == 1 ? "sabor" : "sabores") : (c.produtos.length == 1 ? "item" : "itens")}</small></h2>${c.produtos.map(p0 => { const p = { ...p0, pz }; return `<button class="pd${p.esg ? " esg" : ""}" data-a="prod" data-v="${esc(p.id)}"><div style="min-width:0"><h4>${esc(p.nome)}</h4>${p.desc ? `<div class="ds">${esc(p.desc)}</div>` : ""}${pz && MEIO && TAMS.length && c.produtos.length > 1 ? `<span class="mm">${I.meio}Meio a meio</span>` : ""}${pz && TAMS.length > 1 ? `<div class="ap">A partir de</div>` : ""}${precoL(aPartir(p), pz ? "" : p.un, pz ? 0 : p.de)}</div><span class="ft${ftCls(p)}">${ilu(p)}<span class="qn"></span>${p.esg ? `<span class="eg">ESGOTADO</span>` : `<span class="add">${I.mais}</span>`}</span></button>`; }).join("")}</section>`; }).join("") : `<div class="vazio">Nenhum produto cadastrado ainda.</div>`}
       <footer class="rod">${logo()}<p>${esc((T.loja && T.loja.endereco) || "")}</p>${T.loja && T.loja.validade ? `<p>${esc(T.loja.validade)}</p>` : ""}<div class="lk">${T.loja && T.loja.whatsapp ? `<a href="https://wa.me/${esc(T.loja.whatsapp)}" target="_blank" rel="noopener">${I.zap}WhatsApp</a>` : ""}${T.loja && T.loja.instagram ? `<a href="https://instagram.com/${esc(T.loja.instagram)}" target="_blank" rel="noopener">${I.insta}Instagram</a>` : ""}</div></footer>
       <div class="barra" id="barra"><div><small id="bri"></small><b id="brt"></b></div><button data-a="carro">${I.carro}Ver pedido</button></div>`;
     atualiza(); ligaBanners(); ligaChips(); alturaTopo();
@@ -401,7 +419,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     const outros = p.pz && c ? c.produtos.filter(x => x.id != p.id && !x.esg) : [];
     const y = $("#jan").scrollTop, nTam = ts.length ? 1 : 0;
     $("#jan").innerHTML = `<div class="pega"></div>
-      <div class="pv"><span class="ft${ftCls(p)}">${p.img && !s2p ? `<img src="${esc(p.img)}" alt="">` : p.pz ? pizzaSvg(p.nome, s2p && s2p.nome) : ilu(p)}</span><div><h4>${s2p ? `½ ${esc(p.nome)}<br>½ ${esc(s2p.nome)}` : esc(p.nome)}</h4>${p.desc && !s2p ? `<p>${esc(p.desc)}</p>` : ""}${s2p ? `<p>${esc(p.desc || "")}</p><p>${esc(s2p.desc || "")}</p>` : ""}${preco(precoJ(), p.pz ? "" : p.un, p.pz ? 0 : p.de)}</div></div>
+      <div class="pv"><span class="ft${s2p ? meiaCls(p, s2p) : ftCls(p)}">${s2p ? meia(p, s2p) : ilu(p)}</span><div><h4>${s2p ? `½ ${esc(p.nome)}<br>½ ${esc(s2p.nome)}` : esc(p.nome)}</h4>${p.desc && !s2p ? `<p>${esc(p.desc)}</p>` : ""}${s2p ? `<p>${esc(p.desc || "")}</p><p>${esc(s2p.desc || "")}</p>` : ""}${precoL(precoJ(), p.pz ? "" : p.un, p.pz ? 0 : p.de)}</div></div>
       ${p.esg ? `<div class="vazio" style="padding:22px 0 6px">Este item está esgotado no momento.</div>` : `
       ${ts.length ? `<div class="pz-h"><i>1</i>Qual tamanho?</div><div class="opc">${ts.map(t => `<button class="${t.id == tam ? "on" : ""}" data-a="tam" data-v="${esc(t.id)}"><b>${esc(t.nome)}</b>${t.fatias ? `<small>${+t.fatias} fatias</small>` : ""}<em>${brl(pTam(p, t.id))}</em></button>`).join("")}</div>` : ""}
       ${p.pz && MEIO && ts.length && outros.length ? `<div class="pz-h"><i>${nTam + 1}</i>Um sabor ou dois?</div><div class="opc modo"><button class="${modo == 1 ? "on" : ""}" data-a="modo" data-v="1">${I.inteira}<b>Um sabor</b></button><button class="${modo == 2 ? "on" : ""}" data-a="modo" data-v="2">${I.meio}<b>Dois sabores</b></button></div>
@@ -414,7 +432,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   }
   function janCarro() {
     $("#jan").innerHTML = `<div class="pega"></div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><h3>Seu pedido</h3><button class="fx" data-a="fecha" aria-label="Fechar">${I.x}</button></div>
-      ${ped.length ? ped.map((l, i) => { const p = { ...achar(l.id), pz: (catDe(l.id) || {}).tipo == "pizza" }, s2 = l.s2 && achar(l.s2); return `<div class="ci"><span class="ft${ftCls(p)}" data-a="edita" data-v="${i}">${p.pz && !p.img ? pizzaSvg(p.nome, s2 && s2.nome) : ilu(p)}</span><div style="min-width:0" data-a="edita" data-v="${i}"><b>${esc(linhaNome(l))}</b><small>${l.n} × ${brl(linhaP(l))}</small>${l.obs ? `<i>Obs.: ${esc(l.obs)}</i>` : ""}</div><div class="mq"><button data-a="cq" data-v="${i}" data-d="-1" aria-label="Menos">${I.menos}</button><span>${l.n}</span><button data-a="cq" data-v="${i}" data-d="1" aria-label="Mais">${I.mais}</button></div></div>`; }).join("")
+      ${ped.length ? ped.map((l, i) => { const p = { ...achar(l.id), pz: (catDe(l.id) || {}).tipo == "pizza" }, s2 = l.s2 && achar(l.s2); return `<div class="ci"><span class="ft${s2 ? meiaCls(p, s2) : ftCls(p)}" data-a="edita" data-v="${i}">${s2 ? meia(p, s2) : ilu(p)}</span><div style="min-width:0" data-a="edita" data-v="${i}"><b>${esc(linhaNome(l))}</b><small>${l.n} × ${brl(linhaP(l))}</small>${l.obs ? `<i>Obs.: ${esc(l.obs)}</i>` : ""}</div><div class="mq"><button data-a="cq" data-v="${i}" data-d="-1" aria-label="Menos">${I.menos}</button><span>${l.n}</span><button data-a="cq" data-v="${i}" data-d="1" aria-label="Mais">${I.mais}</button></div></div>`; }).join("")
         + `<div class="tot"><span>Total</span><span>${brl(total())}</span></div><input class="cp" id="cn" placeholder="Seu nome (opcional)" autocomplete="name"><input class="cp" id="ce" placeholder="Endereço de entrega (opcional)" autocomplete="street-address"><button class="cta zap" data-a="envia">${I.zap}Enviar pedido no WhatsApp</button>`
         : `<div class="vazio">Seu pedido está vazio.<br>Toque numa pizza para montar a sua.</div>`}`;
     abre($("#jan"));
