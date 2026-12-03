@@ -8,11 +8,13 @@
 <script>
 // Links bonitos dos encartes: /e/nome-do-cliente  ->  /e/?nome-do-cliente
 (function () {
-  var p = location.pathname, i = p.indexOf("/e/");
-  if (i >= 0) {
+  var p = location.pathname;
+  /* encarte virtual (/e/) e loja do tema (/t/) */
+  ["/e/", "/t/"].forEach(function (k) {
+    var i = p.indexOf(k); if (i < 0) return;
     var slug = p.slice(i + 3).replace(/\/+$/, "");
     if (slug && slug.indexOf("/") < 0) location.replace(p.slice(0, i + 3) + "?" + slug + location.hash);
-  }
+  });
 })();
 </script>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4f6;color:#18181b;font-family:system-ui,sans-serif;text-align:center;padding:24px}b{display:block;font-size:20px;margin-bottom:6px}span{color:#6b6b76}</style>
