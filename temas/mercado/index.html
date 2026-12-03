@@ -145,15 +145,19 @@ img{display:block;max-width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-/* ===== DADOS DO TEMA (o painel vai preencher isto; aqui está um exemplo) ===== */
+/* ===== DADOS DO TEMA: o painel preenche isto. É o MESMO formato em todos os temas (só o layout muda) =====
+   loja: nome, logo, whatsapp, endereco, instagram
+   cores: pri, topo, fundo, texto, preco, menuFundo, menuIcone, carroFundo, carroIcone, logoFundo (#rrggbb)
+   banners: [{ img, link }]   destaques: [{ titulo, nome, preco, de, un, img }]
+   categorias: [{ nome, produtos: [{ id, nome, desc, preco, de (preço antigo → mostra -X%), un, img, esg }] }] */
 window.TEMA = window.TEMA || {
   loja: { nome: "Seu Mercado", logo: "", whatsapp: "5581999999999", endereco: "Rua Exemplo, 123 · Centro", instagram: "seumercado", validade: "Ofertas válidas de 01/12 a 07/12 ou enquanto durarem os estoques" },
-  cores: { pri: "#ff9800", topo: "#000000", fundo: "#ffffff", texto: "#111111", preco: "#ff8a00" },
+  cores: { pri: "#ff9800", topo: "#000000", fundo: "#ffffff", texto: "#141414", preco: "#ff8a00", menuFundo: "#ffffff", menuIcone: "#111111", carroFundo: "#ffffff", carroIcone: "#111111", logoFundo: "#ffffff" },
   banners: [{ img: "" }, { img: "" }],
-  destaques: [{ titulo: "Promoção", nome: "Leite Condensado Damare 395g", preco: 29.9, un: "CX", img: "" }],
+  destaques: [{ titulo: "Promoção", nome: "Leite Condensado Damare 395g", preco: 29.9, de: 32.9, un: "CX", img: "" }],
   categorias: [
     { nome: "Mercado", produtos: [
-      { id: "m1", nome: "Leite Condensado Damare 395g Semidesnatado TP", desc: "Caixa com 27 unidades", preco: 29.9, un: "CX", img: "" },
+      { id: "m1", nome: "Leite Condensado Damare 395g Semidesnatado TP", desc: "Caixa com 27 unidades", preco: 29.9, de: 32.9, un: "CX", img: "" },
       { id: "m2", nome: "Creme de Leite Culinário Damare 200g", desc: "Caixa com 27 unidades", preco: 41.31, un: "CX", img: "" },
       { id: "m3", nome: "Arroz Tipo 1 Emoções 1kg", desc: "Fardo com 10 unidades", preco: 49.98, un: "FD", img: "" },
       { id: "m4", nome: "Óleo de Soja Liza 900ml", desc: "Caixa com 20 unidades", preco: 139.9, un: "CX", img: "", esg: true },
@@ -211,13 +215,11 @@ window.TEMA = window.TEMA || {
     const q = busca.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     const cats = T.categorias.map(c => ({ ...c, produtos: c.produtos.filter(p => !q || (p.nome + " " + (p.desc || "")).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q)) })).filter(c => c.produtos.length);
     $("#app").innerHTML = `
-      <header class="topo"><button class="bt-q" data-a="menu" aria-label="Categorias">${I.menu}</button>${logo()}<button class="bt-q" data-a="carro" aria-label="Carrinho">${I.carro}<span class="qt" id="qt"></span></button></header>
+      <header class="topo"><button class="bt-q bt-m" data-a="menu" aria-label="Categorias">${I.menu}</button>${logo()}<button class="bt-q bt-c" data-a="carro" aria-label="Carrinho">${I.carro}<span class="qt" id="qt"></span></button></header>
       ${nb.length ? `<section class="banners"><div class="bn-trk" id="bn">${nb.map(b => b.img ? `<a href="${esc(b.link || "#")}" style="background-image:url('${esc(b.img)}')" aria-label="Banner"></a>` : `<div class="foto0">${I.cam}</div>`).join("")}</div>${nb.length > 1 ? `<div class="bn-dots" id="bnd">${nb.map((b, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</section>` : ""}
-      ${T.loja && T.loja.validade ? `<div class="faixa">${I.rel}<span>${esc(T.loja.validade)}</span></div>` : ""}
-      <div class="nav"><label class="busca${busca ? " tem" : ""}">${I.lupa}<input id="bq" type="search" placeholder="Buscar produto" value="${esc(busca)}" autocomplete="off"><button data-a="limpa" aria-label="Limpar">${I.x}</button></label>
-        <div class="chips" id="chips">${T.categorias.map((c, i) => `<button data-a="cat" data-v="${slug(c.nome)}" class="${i ? "" : "on"}">${esc(c.nome)}</button>`).join("")}</div></div>
-      ${!q && ds.length ? `<div class="dest${ds.length > 1 ? " varios" : ""}">${ds.map((d, i) => `<button class="dc" data-a="dest" data-v="${i}"><div><h3>${esc(d.titulo || "Promoção")}</h3>${d.nome ? `<p>${esc(d.nome)}</p>` : ""}${preco(d.preco, d.un)}</div><span class="ft">${foto(d.img)}</span></button>`).join("")}</div>` : ""}
-      ${cats.length ? cats.map(c => `<section class="cat" id="c-${slug(c.nome)}"><h2>${esc(c.nome)}</h2>${c.produtos.map(p => `<button class="pd${p.esg ? " esg" : ""}${carro[p.id] ? " nocarro" : ""}" data-a="prod" data-v="${esc(p.id)}"><div style="min-width:0"><h4>${esc(p.nome)}</h4>${p.desc ? `<div class="ds">${esc(p.desc)}</div>` : ""}${preco(p.preco, p.un)}</div><span class="ft">${foto(p.img)}<span class="qn">${carro[p.id] || ""}</span>${p.esg ? `<span class="eg">ESGOTADO</span>` : `<span class="add">${I.mais}</span>`}</span></button>`).join("")}</section>`).join("") : `<div class="vazio">Nenhum produto encontrado para “${esc(busca)}”.</div>`}
+      <div class="nav"><div class="chips" id="chips">${T.categorias.map((c, i) => `<button data-a="cat" data-v="${slug(c.nome)}" class="${i ? "" : "on"}">${esc(c.nome)}</button>`).join("")}</div></div>
+      ${!q && ds.length ? `<div class="dest${ds.length > 1 ? " varios" : ""}">${ds.map((d, i) => `<button class="dc" data-a="dest" data-v="${i}"><div><h3>${esc(d.titulo || "Promoção")}</h3>${d.nome ? `<p>${esc(d.nome)}</p>` : ""}${preco(d.preco, d.un, d.de)}</div><span class="ft">${foto(d.img)}</span></button>`).join("")}</div>` : ""}
+      ${cats.length ? cats.map(c => `<section class="cat" id="c-${slug(c.nome)}"><h2>${esc(c.nome)}</h2>${c.produtos.map(p => `<button class="pd${p.esg ? " esg" : ""}${carro[p.id] ? " nocarro" : ""}" data-a="prod" data-v="${esc(p.id)}"><div style="min-width:0"><h4>${esc(p.nome)}</h4>${p.desc ? `<div class="ds">${esc(p.desc)}</div>` : ""}${preco(p.preco, p.un, p.de)}</div><span class="ft">${foto(p.img)}<span class="qn">${carro[p.id] || ""}</span>${p.esg ? `<span class="eg">ESGOTADO</span>` : `<span class="add">${I.mais}</span>`}</span></button>`).join("")}</section>`).join("") : `<div class="vazio">Nenhum produto encontrado para “${esc(busca)}”.</div>`}
       <footer class="rod">${logo()}<p>${esc((T.loja && T.loja.endereco) || "")}</p><div class="lk">${T.loja && T.loja.whatsapp ? `<a href="https://wa.me/${esc(T.loja.whatsapp)}" target="_blank" rel="noopener">${I.zap}WhatsApp</a>` : ""}${T.loja && T.loja.instagram ? `<a href="https://instagram.com/${esc(T.loja.instagram)}" target="_blank" rel="noopener">${I.insta}Instagram</a>` : ""}</div></footer>
       <div class="barra" id="barra"><div><small id="bri"></small><b id="brt"></b></div><button data-a="carro">${I.carro}Ver pedido</button></div>`;
     atualizaCarro(); ligaBanners(); ligaChips();
@@ -254,7 +256,7 @@ window.TEMA = window.TEMA || {
   let jp = null, jq = 1;
   function janProd(p) {
     jp = p; jq = carro[p.id] || 1;
-    $("#jan").innerHTML = `<div class="pega"></div><div class="pv"><span class="ft">${foto(p.img)}</span><div><h4>${esc(p.nome)}</h4>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}${preco(p.preco, p.un)}</div></div>
+    $("#jan").innerHTML = `<div class="pega"></div><div class="pv"><span class="ft">${foto(p.img)}</span><div><h4>${esc(p.nome)}</h4>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}${preco(p.preco, p.un, p.de)}</div></div>
       ${p.esg ? `<div class="vazio" style="padding:22px 0 6px">Este produto está esgotado no momento.</div>` : `<div class="qtd"><button data-a="q" data-v="-1" aria-label="Menos">${I.menos}</button><b id="jq">${jq}</b><button data-a="q" data-v="1" aria-label="Mais">${I.mais}</button></div>
       <button class="cta" data-a="poe">${I.carro}<span id="jt">${carro[p.id] ? "Atualizar pedido" : "Adicionar"} · ${brl(p.preco * jq)}</span></button>`}`;
     abre($("#jan"));
@@ -290,8 +292,7 @@ window.TEMA = window.TEMA || {
     else if (a == "envia") { const tel = String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""); window.open(`https://wa.me/${tel}?text=${encodeURIComponent(textoPedido())}`, "_blank"); }
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
-  document.addEventListener("input", ev => { if (ev.target.id != "bq") return; busca = ev.target.value; const pos = ev.target.selectionStart; desenha(); const n = $("#bq"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } });
-  document.addEventListener("keydown", ev => { if (ev.key == "Escape") fecha(); });
+    document.addEventListener("keydown", ev => { if (ev.key == "Escape") fecha(); });
   $("#vu").addEventListener("click", fecha);
   desenha();
 })();
