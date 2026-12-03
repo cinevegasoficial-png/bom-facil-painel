@@ -562,6 +562,57 @@ const DEPOIMENTOS = [
     return `<div class="slide cap">${midia}<div class="ci"><b>${marca(d.nome)}</b><span>${marca(d.contexto)}</span></div></div>`;
   }).join("");
 
+  // modelos de catálogo (lojas fictícias, fotos gratuitas do Unsplash)
+  const foto = (id, w) => `https://images.unsplash.com/photo-${id}?w=${w}&q=72&auto=format&fit=crop`;
+  const ic = {
+    cr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.2 11h10.4l2-8H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>',
+    rel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    moto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M8.5 16.5h5l3-6h-4M14 6h3l1.5 4.5M5.5 13.5l3-4h4"/></svg>',
+    seta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/></svg>'
+  };
+  const MODELOS = [
+    { nicho: "Pizzaria", loja: "Forno de Pedra", sg: "FP", tag: "Pizzaria artesanal", tit: "Pizza de verdade, no <em>forno a lenha.</em>", sub: "Massa de longa fermentação e ingredientes frescos.", hero: "1777891257674-36c5532e6654",
+      c: { tp: "#15100b", pr: "#e4572e", pr2: "#ff8a5c", btc: "#fff", fd: "#f8f4ee", cd: "#fff", bd: "#ece4d8", tx: "#1d1611", pc: "#d2461f", lgf: "#e4572e", lgc: "#fff" },
+      info: ["35–50 min", "Entrega grátis"], cats: ["Pizzas", "Doces", "Bebidas", "Combos"],
+      prods: [{ n: "Calabresa especial", d: "Calabresa fatiada, cebola roxa, azeitonas e orégano", p: "54,90", img: "1692737580547-b45bb4a02356" }, { n: "Pepperoni", d: "Pepperoni artesanal e muçarela gratinada", p: "62,90", de: "69,90", img: "1628840042765-356cda07504e" }, { n: "Portuguesa", d: "Presunto, ovos, cebola e azeitonas", p: "58,90", img: "1604382354936-07c5d9983bd3" }],
+      cart: "1 item · R$ 54,90", ped: "1x Pizza G · Calabresa" },
+    { nicho: "Hamburgueria", loja: "Brasa Burger", sg: "BB", tag: "Smash & grill", tit: "Hambúrguer na <em>brasa</em>, do jeito certo.", sub: "Blend da casa, pão brioche e muito queijo.", hero: "1673166516558-3f1b88a22db8",
+      c: { tp: "#0f0f10", pr: "#f2b705", pr2: "#ffd23f", btc: "#141414", fd: "#f4f4f2", cd: "#fff", bd: "#e6e6e2", tx: "#151515", pc: "#151515", lgf: "#f2b705", lgc: "#141414" },
+      info: ["25–40 min", "Retirada no balcão"], cats: ["Burgers", "Combos", "Porções", "Bebidas"],
+      prods: [{ n: "Smash Duplo", d: "2 carnes de 90g, cheddar, cebola caramelizada", p: "32,90", img: "1585238341710-4d3ff484184d" }, { n: "Bacon Supreme", d: "Blend 180g, bacon crocante e molho da casa", p: "38,90", img: "1571507622407-80df135676b8" }, { n: "Batata rústica", d: "Porção 400g com páprica e alho", p: "19,90", img: "1630384060421-cb20d0e0649d" }],
+      cart: "3 itens · R$ 91,70", ped: "2x Smash Duplo · 1x Batata" },
+    { nicho: "Açaiteria", loja: "Açaí da Praia", sg: "AP", tag: "Açaí & cremes", tit: "Monte o seu <em>açaí</em> do seu jeito.", sub: "Açaí puro do Pará e mais de 20 acompanhamentos.", hero: "1627308594190-a057cd4bfac8",
+      c: { tp: "#2a0f3d", pr: "#8e3fd6", pr2: "#d6a8ff", btc: "#fff", fd: "#f7f2fb", cd: "#fff", bd: "#e9def3", tx: "#22122f", pc: "#7a2fc2", lgf: "#8e3fd6", lgc: "#fff" },
+      info: ["20–35 min", "Aberto até 23h"], cats: ["Açaí", "Cremes", "Adicionais", "Sucos"],
+      prods: [{ n: "Açaí 500ml", d: "Banana, granola, leite em pó e mel", p: "22,90", img: "1684403620650-81dc661a69db" }, { n: "Açaí Tropical 700ml", d: "Morango, kiwi, leite condensado e paçoca", p: "29,90", de: "33,90", img: "1709139068234-f83a548f3bec" }, { n: "Bowl Fit", d: "Açaí zero, frutas vermelhas e castanhas", p: "26,90", img: "1654923064926-be7e64267a31" }],
+      cart: "2 itens · R$ 52,80", ped: "1x Açaí 500ml · 1x Tropical" },
+    { nicho: "Hortifrúti", loja: "Hortifrúti Bom Dia", sg: "BD", tag: "Direto do produtor", tit: "Feira fresquinha <em>na sua porta.</em>", sub: "Frutas, verduras e legumes selecionados todo dia.", hero: "1579113800032-c38bd7635818",
+      c: { tp: "#0f2a1a", pr: "#2e9d4f", pr2: "#8fe0a6", btc: "#fff", fd: "#f3f7f2", cd: "#fff", bd: "#dfeadf", tx: "#13261a", pc: "#1f8a3f", lgf: "#2e9d4f", lgc: "#fff" },
+      info: ["Entrega hoje", "Pedido mínimo R$ 30"], cats: ["Frutas", "Verduras", "Legumes", "Ovos"],
+      prods: [{ n: "Banana prata", d: "Cacho com aprox. 1kg", p: "6,49", un: "kg", img: "1571771894821-ce9b6c11b08e" }, { n: "Tomate italiano", d: "Selecionado, ideal para molhos", p: "8,90", de: "10,90", un: "kg", img: "1582284540020-8acbe03f4924" }, { n: "Cesta da semana", d: "Mix de legumes e verduras para 4 pessoas", p: "49,90", img: "1566385101042-1a0aa0c1268c" }],
+      cart: "4 itens · R$ 64,28", ped: "2kg Banana · 1kg Tomate" },
+    { nicho: "Açougue", loja: "Casa de Carnes Primo", sg: "CP", tag: "Açougue & churrasco", tit: "Cortes nobres para o seu <em>churrasco.</em>", sub: "Carne maturada, cortada na hora do pedido.", hero: "1772285466464-8ccda2c3be92",
+      c: { tp: "#1a0b0b", pr: "#b3261e", pr2: "#ff8c7e", btc: "#fff", fd: "#f7f3f1", cd: "#fff", bd: "#ece2de", tx: "#231514", pc: "#a51f17", lgf: "#b3261e", lgc: "#fff" },
+      info: ["40–60 min", "Corte na hora"], cats: ["Bovinos", "Suínos", "Linguiças", "Kits"],
+      prods: [{ n: "Picanha maturada", d: "Peça de aprox. 1,2kg, capa de gordura uniforme", p: "89,90", un: "kg", img: "1690983330536-3b0089d07cf9" }, { n: "Contrafilé", d: "Bifes de 2cm ou peça inteira", p: "54,90", un: "kg", img: "1603048297172-c92544798d5a" }, { n: "Linguiça toscana", d: "Pacote 1kg, receita da casa", p: "24,90", de: "28,90", img: "1598401863352-3de5501f4890" }],
+      cart: "3 itens · R$ 169,70", ped: "1,2kg Picanha · 1kg Linguiça" }
+  ];
+  $("#modelos").innerHTML = MODELOS.map(m => {
+    const vars = Object.entries(m.c).map(([k, v]) => `--${k}:${v}`).join(";");
+    return `<div class="modelo"><div class="cel"><div class="ecra"><div class="tela" style="${vars}">
+      <div class="t-st">9:41<i><svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><b></b></i></div>
+      <div class="t-top"><span class="t-lg">${m.sg}</span><div class="t-nm"><b>${m.loja}</b><span>Aberto agora</span></div><span class="t-cr">${ic.cr}<em>${m.cart[0]}</em></span></div>
+      <div class="t-hero" style="background-image:url('${foto(m.hero, 760)}')"><small>${m.tag}</small><h4>${m.tit}</h4><p>${m.sub}</p><a>Fazer meu pedido ${ic.seta}</a></div>
+      <div class="t-info"><span>${ic.rel}${m.info[0]}</span><span>${ic.moto}${m.info[1]}</span></div>
+      <div class="t-cats">${m.cats.map((c, i) => `<span class="${i ? "" : "on"}">${c}</span>`).join("")}</div>
+      <div class="t-lst">${m.prods.map(p => `<div class="t-it"><img src="${foto(p.img, 200)}" alt="" loading="lazy"><div><b>${p.n}</b><p>${p.d}</p><strong>R$ ${p.p}${p.un ? `<small style="font:500 11px var(--f);opacity:.6">/${p.un}</small>` : ""}${p.de ? `<s>R$ ${p.de}</s>` : ""}</strong></div><i>+</i></div>`).join("")}</div>
+      <div class="t-bar"><div>Ver pedido<small>${m.cart}</small></div><span>${ic.wa}Enviar</span></div>
+    </div></div></div>
+    <div class="ped"><i>${ic.wa}</i><div><b>NOVO PEDIDO</b><span>${m.ped}</span></div></div>
+    </div>`;
+  }).join("") + `<a class="slide mais" href="#oferta" style="width:190px"><strong style="font-size:30px;line-height:1.15">Sua loja<br>aqui</strong><p>Com a sua logo, suas cores e seus produtos.</p><em>Quero o meu →</em></a>`;
+
   // carrosséis: setas, pontinhos e passagem automática (pausa quando a pessoa mexe)
   $$(".car-w").forEach(w => {
     const car = $(".car", w), itens = [...car.children];
