@@ -207,8 +207,15 @@ const bancoDoCliente = (b, c) => { const ok = new Set(c.cats || []); return { ca
 /* ---------- temas (catálogo do adm) e loja do cliente ----------
    temas = { cats:[{id,nome}], itens:[{ id, nome, cat, caminho (tema do site) | arquivo (HTML enviado), capa, desc, todos, planos:[ids], clientes:[ids] }] }
    c.loja = { tema, slug, ativo, dados } · pubt:<link> = página pública pronta (tema + dados com as imagens já em endereço) */
-const TEMAS0 = () => ({ cats: [{ id: "tmerc", nome: "Mercado" }], itens: [{ id: "mercado", nome: "Mercado", cat: "tmerc", caminho: "temas/mercado/index.html", arquivo: "", capa: "", desc: "Topo escuro, banner, promoção em destaque e lista de produtos por categoria.", todos: true, planos: [], clientes: [] }] });
-const temasGet = async env => { const t = await env.DB.get("temas", "json"); return t && Array.isArray(t.itens) ? t : TEMAS0(); };
+const TEMAS0 = () => ({ cats: [{ id: "tmerc", nome: "Mercado" }, { id: "tpizza", nome: "Pizzaria" }], itens: [
+  { id: "mercado", nome: "Mercado", cat: "tmerc", caminho: "temas/mercado/index.html", arquivo: "", capa: "", desc: "Topo escuro, banner, promoção em destaque e lista de produtos por categoria.", todos: true, planos: [], clientes: [] },
+  { id: "pizzaria", nome: "Pizzaria", cat: "tpizza", caminho: "temas/pizzaria/index.html", arquivo: "", capa: "", desc: "Cardápio de pizzas com tamanhos, meio a meio, pizzas doces e bebidas.", todos: true, planos: [], clientes: [] }] });
+/* temas do site (caminho) que ainda não estão no catálogo salvo entram sozinhos, com a categoria deles */
+const temasGet = async env => {
+  const t = await env.DB.get("temas", "json"), b = TEMAS0(); if (!t || !Array.isArray(t.itens)) return b;
+  b.itens.forEach(x => { if (!t.itens.some(y => y.id === x.id || (y.caminho && y.caminho === x.caminho))) { t.itens.push(x); const c = b.cats.find(k => k.id === x.cat); if (c && !t.cats.some(k => k.id === c.id)) t.cats.push(c); } });
+  return t;
+};
 const okIdT = v => /^[a-z0-9-]{2,30}$/.test(v || "");
 const fidT = v => /^[a-z0-9]{6,40}$/.test(v || "") ? v : "";
 const limpaTema = (x, cats) => ({ id: okIdT(x && x.id) ? x.id : rid(8), nome: str(x && x.nome, 60), cat: cats.some(c => c.id === (x && x.cat)) ? x.cat : (cats[0] || {}).id || "",
@@ -220,18 +227,22 @@ const num2 = v => Math.max(0, Math.round((parseFloat(v) || 0) * 100) / 100);
 const CORES_T = ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIcone", "carroFundo", "carroIcone", "logoFundo"];
 function limpaLoja(d) {
   d = d || {}; const l = d.loja || {}, cores = {}; CORES_T.forEach(k => { const v = hexT((d.cores || {})[k]); if (v) cores[k] = v; }); cores.logoFundoComImagem = !!((d.cores || {}).logoFundoComImagem);
-  const prod = x => ({ id: str(x && x.id, 30) || rid(6), nome: str(x && x.nome, 160), desc: str(x && x.desc, 160), preco: num2(x && x.preco), de: num2(x && x.de), un: str(x && x.un, 6), img: fidT(x && x.img), esg: !!(x && x.esg) });
-  return { loja: { nome: str(l.nome, 60), logo: fidT(l.logo), logoTam: Math.min(200, Math.max(60, Math.round(+l.logoTam || 100))), whatsapp: String(l.whatsapp || "").replace(/\D/g, "").slice(0, 15), endereco: str(l.endereco, 160), instagram: str(l.instagram, 40).replace(/[^a-zA-Z0-9._]/g, "") }, cores,
+  /* nicho pizzaria: tamanhos, meio a meio (regra + adicional) e preço por tamanho em cada sabor */
+  const pz = d.pizza || {}, tams = (Array.isArray(pz.tamanhos) ? pz.tamanhos : []).slice(0, 6).map(t => ({ id: str(t && t.id, 12).replace(/[^a-z0-9]/gi, "") || rid(4), nome: str(t && t.nome, 20), fatias: Math.min(32, Math.max(0, parseInt(t && t.fatias) || 0)) })).filter(t => t.nome);
+  const precos = x => { const o = {}; if (x && x.precos && typeof x.precos === "object") tams.forEach(t => { const v = num2(x.precos[t.id]); if (v) o[t.id] = v; }); return o; };
+  const prod = x => { const o = { id: str(x && x.id, 30) || rid(6), nome: str(x && x.nome, 160), desc: str(x && x.desc, 160), preco: num2(x && x.preco), de: num2(x && x.de), un: str(x && x.un, 6), img: fidT(x && x.img), esg: !!(x && x.esg) }; const p = precos(x); if (Object.keys(p).length) { o.precos = p; if (!o.preco) o.preco = Math.min(...Object.values(p)); } return o; };
+  return { loja: { nome: str(l.nome, 60), logo: fidT(l.logo), logoTam: Math.min(200, Math.max(60, Math.round(+l.logoTam || 100))), whatsapp: String(l.whatsapp || "").replace(/\D/g, "").slice(0, 15), endereco: str(l.endereco, 160), validade: str(l.validade, 120), instagram: str(l.instagram, 40).replace(/[^a-zA-Z0-9._]/g, "") }, cores,
     banners: (Array.isArray(d.banners) ? d.banners : []).slice(0, 10).map(b => ({ img: fidT(b && b.img), link: /^https?:\/\//.test((b && b.link) || "") ? str(b.link, 300) : "" })).filter(b => b.img),
     destaques: (Array.isArray(d.destaques) ? d.destaques : []).slice(0, 10).map(x => ({ titulo: str(x && x.titulo, 30), ...prod(x) })).filter(x => x.nome || x.preco),
-    categorias: (Array.isArray(d.categorias) ? d.categorias : []).slice(0, 60).map(c => ({ nome: str(c && c.nome, 40), produtos: (Array.isArray(c && c.produtos) ? c.produtos : []).slice(0, 500).map(prod).filter(p => p.nome) })).filter(c => c.nome) };
+    categorias: (Array.isArray(d.categorias) ? d.categorias : []).slice(0, 60).map(c => ({ nome: str(c && c.nome, 40), ...(c && c.tipo === "pizza" ? { tipo: "pizza" } : {}), produtos: (Array.isArray(c && c.produtos) ? c.produtos : []).slice(0, 500).map(prod).filter(p => p.nome) })).filter(c => c.nome),
+    ...(d.pizza ? { pizza: { tamanhos: tams, meio: pz.meio !== false, regra: pz.regra === "maior" ? "maior" : "media", adicional: num2(pz.adicional) } } : {}) };
 }
 /* dados prontos para a página: imagens viram endereço completo */
 function lojaPublica(c, t, origem) {
   const L = c.loja || {}, d = L.dados || {}, u = id => id ? origem + "/f/" + id : "";
   const p = x => ({ ...x, img: u(x.img) });
   return { ativo: true, nome: c.nome, tema: { caminho: t.caminho || "", arquivo: t.arquivo || "" }, _c: c.id,
-    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, produtos: cat.produtos.map(p) })) } };
+    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, ...(cat.tipo ? { tipo: cat.tipo } : {}), produtos: cat.produtos.map(p) })), ...(d.pizza ? { pizza: d.pizza } : {}) } };
 }
 
 /* dia no horário de Brasília (AAAA-MM-DD), com deslocamento em dias */

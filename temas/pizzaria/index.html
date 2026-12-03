@@ -35,7 +35,8 @@ img{display:block;max-width:100%}
 .logo{justify-self:center;height:calc(clamp(40px,11vw,52px) * var(--logoTam));max-width:100%;width:calc(clamp(130px,42vw,190px) * var(--logoTam));background:var(--logoFundo);border-radius:6px;display:grid;place-items:center;padding:6px 10px;overflow:hidden}
 .logo img{height:100%;width:100%;object-fit:contain}
 .logo.img{background:var(--logoImgFundo,transparent);padding:0}
-.logo b{display:flex;align-items:center;gap:8px;font-weight:800;font-size:calc(15px * var(--logoTam));color:var(--sobreLogo);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo:not(.img){width:auto;padding:6px 4px}
+.logo b{display:flex;align-items:center;gap:8px;font-weight:800;font-size:calc(15px * var(--logoTam));color:var(--sobreLogo);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo b svg{width:1.3em;height:1.3em;color:var(--pri);flex:none}
 
 /* ===== capa (sem banners) e banners ===== */
@@ -314,7 +315,8 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   document.title = (T.loja && T.loja.nome ? T.loja.nome + " · " : "") + "Cardápio";
 
   /* ===== dados ===== */
-  const todos = () => T.categorias.flatMap(c => c.produtos.map(p => ({ ...p, cat: c.nome, pz: c.tipo == "pizza" })));
+  const EXTRA = []; /* destaques que não são um sabor do cardápio */
+  const todos = () => T.categorias.flatMap(c => c.produtos.map(p => ({ ...p, cat: c.nome, pz: c.tipo == "pizza" }))).concat(EXTRA);
   const achar = id => todos().find(p => String(p.id) === String(id));
   const catDe = id => T.categorias.find(c => c.produtos.some(p => String(p.id) === String(id)));
   /* preço de um sabor num tamanho (sem preço no tamanho = preço base) */
@@ -412,7 +414,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   }
   function janCarro() {
     $("#jan").innerHTML = `<div class="pega"></div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><h3>Seu pedido</h3><button class="fx" data-a="fecha" aria-label="Fechar">${I.x}</button></div>
-      ${ped.length ? ped.map((l, i) => { const p = { ...achar(l.id), pz: !!(catDe(l.id) || {}).tipo }, s2 = l.s2 && achar(l.s2); p.pz = (catDe(l.id) || {}).tipo == "pizza"; return `<div class="ci"><span class="ft${ftCls(p)}" data-a="edita" data-v="${i}">${p.pz && !p.img ? pizzaSvg(p.nome, s2 && s2.nome) : ilu(p)}</span><div style="min-width:0" data-a="edita" data-v="${i}"><b>${esc(linhaNome(l))}</b><small>${l.n} × ${brl(linhaP(l))}</small>${l.obs ? `<i>Obs.: ${esc(l.obs)}</i>` : ""}</div><div class="mq"><button data-a="cq" data-v="${i}" data-d="-1" aria-label="Menos">${I.menos}</button><span>${l.n}</span><button data-a="cq" data-v="${i}" data-d="1" aria-label="Mais">${I.mais}</button></div></div>`; }).join("")
+      ${ped.length ? ped.map((l, i) => { const p = { ...achar(l.id), pz: (catDe(l.id) || {}).tipo == "pizza" }, s2 = l.s2 && achar(l.s2); return `<div class="ci"><span class="ft${ftCls(p)}" data-a="edita" data-v="${i}">${p.pz && !p.img ? pizzaSvg(p.nome, s2 && s2.nome) : ilu(p)}</span><div style="min-width:0" data-a="edita" data-v="${i}"><b>${esc(linhaNome(l))}</b><small>${l.n} × ${brl(linhaP(l))}</small>${l.obs ? `<i>Obs.: ${esc(l.obs)}</i>` : ""}</div><div class="mq"><button data-a="cq" data-v="${i}" data-d="-1" aria-label="Menos">${I.menos}</button><span>${l.n}</span><button data-a="cq" data-v="${i}" data-d="1" aria-label="Mais">${I.mais}</button></div></div>`; }).join("")
         + `<div class="tot"><span>Total</span><span>${brl(total())}</span></div><input class="cp" id="cn" placeholder="Seu nome (opcional)" autocomplete="name"><input class="cp" id="ce" placeholder="Endereço de entrega (opcional)" autocomplete="street-address"><button class="cta zap" data-a="envia">${I.zap}Enviar pedido no WhatsApp</button>`
         : `<div class="vazio">Seu pedido está vazio.<br>Toque numa pizza para montar a sua.</div>`}`;
     abre($("#jan"));
@@ -434,7 +436,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     else if (a == "carro") janCarro();
     else if (a == "cat") { const s = document.getElementById("c-" + v); if (s) s.scrollIntoView({ behavior: "smooth" }); }
     else if (a == "prod") { const p = achar(v); if (p) janProd(p); }
-    else if (a == "dest") { const d = T.destaques[+v], p = d && (achar(d.id) || todos().find(x => sem(d.nome).includes(sem(x.nome)))); if (p && !(d.preco > 0)) janProd(p); else if (d) { const id = "d" + v; if (!achar(id)) T.categorias.push({ nome: "", produtos: [{ id, nome: (d.titulo ? d.titulo + " · " : "") + (d.nome || ""), desc: d.desc || "", preco: d.preco, img: d.img }], oculta: true }); janProd(achar(id)); } }
+    else if (a == "dest") { const d = T.destaques[+v], p = d && (achar(d.id) || todos().find(x => sem(d.nome).includes(sem(x.nome)))); if (p && !(d.preco > 0)) janProd(p); else if (d) { const id = "d" + v; if (!achar(id)) EXTRA.push({ id, nome: (d.titulo ? d.titulo + " · " : "") + (d.nome || ""), desc: d.desc || "", preco: d.preco, de: d.de, img: d.img }); janProd(achar(id)); } }
     else if (a == "tam") { J.tam = v; pintaJan(); }
     else if (a == "modo") { J.modo = +v; if (J.modo == 1) J.s2 = ""; pintaJan(); if (J.modo == 2) { const s = $(".sab"); if (s) s.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }
     else if (a == "s2") { J.s2 = v; pintaJan(); }
