@@ -646,7 +646,7 @@ const DEPOIMENTOS = [
   $$(".car-w").forEach(w => {
     const car = $(".car", w), itens = [...car.children];
     w.insertAdjacentHTML("beforeend", `<div class="car-nav"><button aria-label="Voltar"><svg><use href="#i-esq"/></svg></button><div class="dots">${itens.map(() => "<i></i>").join("")}</div><button aria-label="Avançar"><svg><use href="#i-dir"/></svg></button></div>`);
-    const [ant, prox] = $$("button", w), dots = $$(".dots i", w);
+    const [ant, prox] = $$(".car-nav button", w), dots = $$(".dots i", w);
     const atual = () => { const c = car.scrollLeft + car.clientWidth / 2; let m = 0, d = 1e9; itens.forEach((it, i) => { const x = Math.abs(it.offsetLeft + it.offsetWidth / 2 - c); if (x < d) { d = x; m = i; } }); return m; };
     const vai = i => { const it = itens[(i + itens.length) % itens.length]; car.scrollTo({ left: it.offsetLeft - (car.clientWidth - it.offsetWidth) / 2 }); };
     const marcaDot = () => { const a = atual(); dots.forEach((d, i) => d.classList.toggle("on", i === a)); };
