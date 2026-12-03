@@ -204,6 +204,36 @@ async function bancoSalvar(env, body, db) {
 }
 const bancoDoCliente = (b, c) => { const ok = new Set(c.cats || []); return { cats: b.cats.filter(x => ok.has(x.id)), itens: b.itens.filter(x => ok.has(x.cat)) }; };
 
+/* ---------- temas (catálogo do adm) e loja do cliente ----------
+   temas = { cats:[{id,nome}], itens:[{ id, nome, cat, caminho (tema do site) | arquivo (HTML enviado), capa, desc, todos, planos:[ids], clientes:[ids] }] }
+   c.loja = { tema, slug, ativo, dados } · pubt:<link> = página pública pronta (tema + dados com as imagens já em endereço) */
+const TEMAS0 = () => ({ cats: [{ id: "tmerc", nome: "Mercado" }], itens: [{ id: "mercado", nome: "Mercado", cat: "tmerc", caminho: "temas/mercado/index.html", arquivo: "", capa: "", desc: "Topo escuro, banner, promoção em destaque e lista de produtos por categoria.", todos: true, planos: [], clientes: [] }] });
+const temasGet = async env => { const t = await env.DB.get("temas", "json"); return t && Array.isArray(t.itens) ? t : TEMAS0(); };
+const okIdT = v => /^[a-z0-9-]{2,30}$/.test(v || "");
+const fidT = v => /^[a-z0-9]{6,40}$/.test(v || "") ? v : "";
+const limpaTema = (x, cats) => ({ id: okIdT(x && x.id) ? x.id : rid(8), nome: str(x && x.nome, 60), cat: cats.some(c => c.id === (x && x.cat)) ? x.cat : (cats[0] || {}).id || "",
+  caminho: /^temas\/[a-z0-9-]+\/index\.html$/.test((x && x.caminho) || "") ? x.caminho : "", arquivo: fidT(x && x.arquivo), capa: fidT(x && x.capa), desc: str(x && x.desc, 300),
+  todos: !!(x && x.todos), planos: (Array.isArray(x && x.planos) ? x.planos : []).map(String).slice(0, 30), clientes: (Array.isArray(x && x.clientes) ? x.clientes : []).map(String).slice(0, 500) });
+const temaLiberado = (t, c) => !!t && (t.todos || (t.planos || []).includes(c.plano) || (t.clientes || []).includes(c.id));
+const hexT = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : "";
+const num2 = v => Math.max(0, Math.round((parseFloat(v) || 0) * 100) / 100);
+const CORES_T = ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIcone", "carroFundo", "carroIcone", "logoFundo"];
+function limpaLoja(d) {
+  d = d || {}; const l = d.loja || {}, cores = {}; CORES_T.forEach(k => { const v = hexT((d.cores || {})[k]); if (v) cores[k] = v; }); cores.logoFundoComImagem = !!((d.cores || {}).logoFundoComImagem);
+  const prod = x => ({ id: str(x && x.id, 30) || rid(6), nome: str(x && x.nome, 160), desc: str(x && x.desc, 160), preco: num2(x && x.preco), de: num2(x && x.de), un: str(x && x.un, 6), img: fidT(x && x.img), esg: !!(x && x.esg) });
+  return { loja: { nome: str(l.nome, 60), logo: fidT(l.logo), whatsapp: String(l.whatsapp || "").replace(/D/g, "").slice(0, 15), endereco: str(l.endereco, 160), instagram: str(l.instagram, 40).replace(/[^a-zA-Z0-9._]/g, "") }, cores,
+    banners: (Array.isArray(d.banners) ? d.banners : []).slice(0, 10).map(b => ({ img: fidT(b && b.img), link: /^https?:///.test((b && b.link) || "") ? str(b.link, 300) : "" })).filter(b => b.img),
+    destaques: (Array.isArray(d.destaques) ? d.destaques : []).slice(0, 10).map(x => ({ titulo: str(x && x.titulo, 30), ...prod(x) })).filter(x => x.nome || x.preco),
+    categorias: (Array.isArray(d.categorias) ? d.categorias : []).slice(0, 60).map(c => ({ nome: str(c && c.nome, 40), produtos: (Array.isArray(c && c.produtos) ? c.produtos : []).slice(0, 500).map(prod).filter(p => p.nome) })).filter(c => c.nome) };
+}
+/* dados prontos para a página: imagens viram endereço completo */
+function lojaPublica(c, t, origem) {
+  const L = c.loja || {}, d = L.dados || {}, u = id => id ? origem + "/f/" + id : "";
+  const p = x => ({ ...x, img: u(x.img) });
+  return { ativo: true, nome: c.nome, tema: { caminho: t.caminho || "", arquivo: t.arquivo || "" }, _c: c.id,
+    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, produtos: cat.produtos.map(p) })) } };
+}
+
 /* dia no horário de Brasília (AAAA-MM-DD), com deslocamento em dias */
 const diaBR = (d = 0) => new Date(Date.now() - 3 * 36e5 + d * 864e5).toISOString().slice(0, 10);
 
@@ -266,6 +296,14 @@ export default {
         const nome = (metadata && metadata.n) || "arquivo";
         const disp = url.searchParams.has("dl") ? "attachment" : "inline";
         return new Response(value, { headers: { ...h, "Content-Type": (metadata && metadata.t) || "application/octet-stream", "Content-Disposition": `${disp}; filename*=UTF-8''${encodeURIComponent(nome)}`, "Cache-Control": "public, max-age=31536000, immutable" } });
+      }
+
+      // loja do tema (pública): tema + dados prontos
+      if (req.method === "GET" && p.startsWith("/tl/")) {
+        const slug = decodeURIComponent(p.slice(4)).toLowerCase(), H = { ...h, "Cache-Control": "public, max-age=10" };
+        const pv = /^[a-z0-9-]{3,60}$/.test(slug) ? await env.DB.get("pubt:" + slug, "json") : null;
+        if (!pv) return json({ ativo: false, motivo: "nao_existe" }, 404, H);
+        const { _c, ...pr } = pv; return json(pr, 200, H);
       }
 
       // encarte virtual publicado (público, leve: só os dados da versão publicada)
@@ -410,6 +448,25 @@ export default {
           }
           await putDB(env, db);
           return json({ ok: true, encartes: c.encartes || [], sit: situacao(c, db.config) }, 200, h);
+        }
+        /* temas: o cliente vê todos (os não liberados com o plano necessário) e edita a loja dele */
+        if (p === "/cliente/loja") {
+          const T = await temasGet(env), pl = id => ((db.config.planos || []).find(x => x.id === id) || {}).nome || "";
+          return json({ cats: T.cats, temas: T.itens.map(t => ({ id: t.id, nome: t.nome, cat: t.cat, desc: t.desc, capa: t.capa, caminho: t.caminho, arquivo: t.arquivo, liberado: temaLiberado(t, c), planos: (t.planos || []).map(pl).filter(Boolean) })), loja: c.loja || null, plano: pl(c.plano) }, 200, h);
+        }
+        if (p === "/cliente/loja/salvar") {
+          if (situacao(c, db.config).bloqueado) return fail("bloqueado", "Edição bloqueada por mensalidade em atraso. Pague para liberar.", 403, h);
+          const T = await temasGet(env), b = body.loja || {}, t = T.itens.find(x => x.id === b.tema);
+          if (!t) return fail("bad_request", "Escolha um tema", 400, h);
+          if (!temaLiberado(t, c)) return fail("forbidden", "Este tema não está liberado no seu plano", 403, h);
+          const slug = str(b.slug, 60).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+          if (slug && slug.length < 3) return fail("bad_request", "O link precisa de pelo menos 3 letras ou números", 400, h);
+          if (slug) { const o = await env.DB.get("pubt:" + slug, "json"); if (o && o._c !== c.id) return fail("bad_request", "Esse link já é usado por outra loja", 400, h); }
+          const antes = c.loja || {}; c.loja = { tema: t.id, slug, ativo: !!b.ativo && !!slug, dados: limpaLoja(b.dados), em: Date.now() };
+          if (antes.slug && antes.slug !== slug) await env.DB.delete("pubt:" + antes.slug);
+          if (slug) { if (c.loja.ativo) await env.DB.put("pubt:" + slug, JSON.stringify(lojaPublica(c, t, new URL(req.url).origin))); else await env.DB.put("pubt:" + slug, JSON.stringify({ ativo: false, motivo: "desligado", nome: c.nome, _c: c.id })); }
+          await putDB(env, db);
+          return json({ ok: true, loja: c.loja }, 200, h);
         }
         /* banco de imagens: só as categorias liberadas para este cliente (só leitura) */
         if (p === '/cliente/banco') return json(bancoDoCliente(await bancoGet(env), c), 200, h);
@@ -587,6 +644,16 @@ export default {
           if (body.arquivos !== undefined) { e.arquivos = cleanFiles(body.arquivos); e.atualizado = Date.now(); }
           await putDB(env, db);
           return out();
+        }
+        /* temas: catálogo, categorias, quem pode usar */
+        if (p === "/admin/temas") return json(await temasGet(env), 200, h);
+        if (p === "/admin/temas/salvar") {
+          const T = await temasGet(env);
+          if (Array.isArray(body.cats)) T.cats = body.cats.slice(0, 40).map(c => ({ id: okIdT(c && c.id) ? c.id : rid(6), nome: str(c && c.nome, 40) })).filter(c => c.nome);
+          const del = new Set((Array.isArray(body.del) ? body.del : []).map(String));
+          T.itens = T.itens.filter(x => !del.has(x.id)).map(x => T.cats.some(c => c.id === x.cat) ? x : { ...x, cat: (T.cats[0] || {}).id || "" });
+          (Array.isArray(body.add) ? body.add : []).slice(0, 50).map(x => limpaTema(x, T.cats)).filter(x => x.nome && (x.caminho || x.arquivo)).forEach(x => { const i = T.itens.findIndex(o => o.id === x.id); if (i >= 0) T.itens[i] = x; else T.itens.push(x); });
+          await env.DB.put("temas", JSON.stringify(T)); return json(T, 200, h);
         }
         /* banco de imagens de produtos */
         if (p === '/admin/banco') return json(await bancoGet(env), 200, h);

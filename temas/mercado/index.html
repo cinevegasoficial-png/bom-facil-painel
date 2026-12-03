@@ -29,6 +29,8 @@ img{display:block;max-width:100%}
 .bt-q .qt.on{transform:scale(1)}
 .logo{justify-self:center;height:50px;max-width:180px;width:100%;background:var(--logoFundo);border-radius:4px;display:grid;place-items:center;padding:6px 10px;overflow:hidden}
 .logo img{max-height:100%;max-width:100%;object-fit:contain}
+/* com logo: fundo transparente (a menos que o tema escolha uma cor em logoFundo) */
+.logo.img{background:var(--logoImgFundo,transparent);padding:0}
 .logo b{font-weight:800;font-size:15px;color:var(--topo);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ===== banners ===== */
@@ -147,7 +149,7 @@ img{display:block;max-width:100%}
 <script>
 /* ===== DADOS DO TEMA: o painel preenche isto. É o MESMO formato em todos os temas (só o layout muda) =====
    loja: nome, logo, whatsapp, endereco, instagram
-   cores: pri, topo, fundo, texto, preco, menuFundo, menuIcone, carroFundo, carroIcone, logoFundo (#rrggbb)
+   cores: pri, topo, fundo, texto, preco, menuFundo, menuIcone, carroFundo, carroIcone, logoFundo (#rrggbb; com logo em imagem o fundo fica transparente, a não ser que logoFundoComImagem: true)
    banners: [{ img, link }]   destaques: [{ titulo, nome, preco, de, un, img }]
    categorias: [{ nome, produtos: [{ id, nome, desc, preco, de (preço antigo → mostra -X%), un, img, esg }] }] */
 window.TEMA = window.TEMA || {
@@ -190,6 +192,7 @@ window.TEMA = window.TEMA || {
   };
   /* cores do tema (mesmos nomes em todos os temas) */
   const C = T.cores || {}; ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIcone", "carroFundo", "carroIcone", "logoFundo"].forEach(k => { const v = k == "preco" ? (C.preco || C.pri) : C[k]; if (/^#[0-9a-f]{6}$/i.test(v || "")) document.documentElement.style.setProperty("--" + k, v); });
+  if (/^#[0-9a-f]{6}$/i.test(C.logoFundo || "") && C.logoFundoComImagem) document.documentElement.style.setProperty("--logoImgFundo", C.logoFundo);
   document.querySelector('meta[name="theme-color"]').content = C.topo || "#000000";
   document.title = (T.loja && T.loja.nome ? T.loja.nome + " · " : "") + "Ofertas";
 
@@ -197,7 +200,7 @@ window.TEMA = window.TEMA || {
   /* preço: R$: + inteiro + centavos em cima; embaixo dos centavos, o desconto (-9%) se houver preço antigo ("de"), senão a unidade (CX) */
   const preco = (v, un, de) => { const [i, c] = (+v || 0).toFixed(2).split("."), d = +de > +v ? Math.round((1 - v / de) * 100) : 0, tag = d > 0 ? "-" + d + "%" : un;
     return `<span class="preco"><span class="rs">R$:</span><span class="i">${(+i).toLocaleString("pt-BR")}</span><span class="c"><b>,${c}</b>${tag ? `<span class="u">${esc(tag)}</span>` : ""}</span></span>`; };
-  const logo = () => `<div class="logo">${T.loja && T.loja.logo ? `<img src="${esc(T.loja.logo)}" alt="${esc(T.loja.nome)}">` : `<b>${esc((T.loja && T.loja.nome) || "Sua loja")}</b>`}</div>`;
+  const logo = () => `<div class="logo${T.loja && T.loja.logo ? " img" : ""}">${T.loja && T.loja.logo ? `<img src="${esc(T.loja.logo)}" alt="${esc(T.loja.nome)}">` : `<b>${esc((T.loja && T.loja.nome) || "Sua loja")}</b>`}</div>`;
   const todos = () => T.categorias.flatMap(c => c.produtos.map(p => ({ ...p, cat: c.nome })));
   const achar = id => todos().find(p => String(p.id) === String(id));
   const slug = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
