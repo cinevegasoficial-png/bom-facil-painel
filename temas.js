@@ -430,7 +430,7 @@
       if (ev.type == "change") { mudou(); const s = ST.el.querySelector(".bft-sec.on>button small"); const ea = estAtivo(d.cores); if (s) s.textContent = "Estilo " + ESTILOS[ea].n + " · cor da sua marca"; ST.el.querySelectorAll(".bft-est").forEach((b, i) => b.classList.toggle("on", i == ea)); } else marcaSujo();
     }
     else if (t.dataset.marca) { const vars = marca(t.value); aoVivo(vars); const row = t.closest(".bft-cr"); row.querySelector(".sw").style.background = t.value; row.querySelector("em").textContent = t.value.toUpperCase(); if (ev.type == "change") { mudou(); desenhaEditor(); } else marcaSujo(); }
-    else if (t.dataset.tz != null) { const z = d.pizza.tamanhos[+t.dataset.tz]; if (t.dataset.tk == "fatias") z.fatias = Math.min(32, parseInt(t.value.replace(/\\D/g, "")) || 0); else z.nome = t.value; mudou(); }
+    else if (t.dataset.tz != null) { const z = d.pizza.tamanhos[+t.dataset.tz]; if (t.dataset.tk == "fatias") z.fatias = Math.min(32, parseInt(t.value.replace(/\D/g, "")) || 0); else z.nome = t.value; mudou(); }
     else if (t.dataset.zm) { d.pizza.meio = t.checked; mudou(); desenhaEditor(); }
     else if (t.dataset.za) { d.pizza.adicional = leP(t.value); mudou(); if (ev.type == "change") desenhaEditor(); }
     else if (t.dataset.ct != null) { const c = d.categorias[+t.dataset.ct]; if (t.checked) { c.tipo = "pizza"; if (!d.pizza) d.pizza = PIZZA0(); } else delete c.tipo; mudou(); desenhaEditor(); }
