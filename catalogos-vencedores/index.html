@@ -42,7 +42,9 @@ const CONFIG = {
   --h:Montserrat,Arial,system-ui,sans-serif; --f:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden}
+html,body{max-width:100%}
+@supports (overflow:clip){html,body{overflow-x:clip}}
 body{font-family:var(--f);background:var(--bg);color:var(--t);line-height:1.6;font-size:16.5px;overflow-x:hidden;padding-bottom:78px}
 img,video,iframe{display:block;max-width:100%}
 a{color:inherit}
@@ -87,7 +89,7 @@ h2{font-size:clamp(26px,5.4vw,40px);margin:12px 0 8px}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}*{animation:none!important}}
 
 /* ================= TOPO: logo + headline + VSL ================= */
-.hero{padding:26px 0 40px;text-align:center;overflow:hidden}
+.hero{position:relative;padding:26px 0 40px;text-align:center;overflow:hidden}
 .hero::before{content:"";position:absolute;left:50%;top:0;width:1300px;height:1100px;transform:translateX(-50%);z-index:-1;pointer-events:none;
   background:radial-gradient(520px 360px at 50% 62%,rgba(255,198,0,.13),transparent 70%),radial-gradient(500px 260px at 50% 0%,rgba(255,170,0,.07),transparent 70%)}
 .logo{display:block;height:34px;width:auto;margin:0 auto}
