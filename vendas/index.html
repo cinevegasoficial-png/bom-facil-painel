@@ -628,7 +628,7 @@ const DEPOIMENTOS = [
   const bub = $("#bub"), typing = $("#typing"), cart = $("#cart");
   let q = [0, 0, 0, 0];
   const pinta = () => {
-    $$(".qt").forEach((el, i) => $("b", el).textContent = q[i]);
+    $$(".qt").forEach((el, i) => { $("b", el).textContent = q[i]; el.classList.toggle("z", !q[i]); });
     const n = q.reduce((a, b) => a + b, 0), t = q.reduce((a, x, i) => a + x * P[i].v, 0);
     $("#c-n").textContent = n + (n == 1 ? " item" : " itens"); $("#c-t").textContent = brl(t);
   };
