@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b0904">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&family=Bebas+Neue&family=Pacifico&family=Playfair+Display:ital,wght@0,800;1,800&display=swap" rel="stylesheet">
 
 <script>
 /* =====================================================================
@@ -158,7 +158,8 @@ h2{font-size:clamp(26px,5.4vw,40px);margin:16px 0 12px}
 .t-st i b{display:inline-block;width:24px;height:11px;border:1.5px solid rgba(255,255,255,.8);border-radius:3px;position:relative}
 .t-st i b::after{content:"";position:absolute;inset:1.5px;right:5px;background:#fff;border-radius:1px}
 .t-top{background:var(--tp);color:#fff;display:flex;align-items:center;gap:11px;padding:10px 18px 14px}
-.t-lg{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--lgf);color:var(--lgc);font:800 15px var(--h);border:2px solid var(--pr);flex:none}
+.t-lg{width:48px;height:48px;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.t-lg svg{width:100%;height:100%;display:block}
 .t-nm{flex:1;min-width:0}
 .t-nm b{display:block;font:700 16px var(--h);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-nm span{font-size:12px;color:rgba(255,255,255,.62);display:flex;align-items:center;gap:5px}
@@ -202,6 +203,25 @@ h2{font-size:clamp(26px,5.4vw,40px);margin:16px 0 12px}
 .modelo .ci b{display:block;font:600 14px var(--h)}
 .modelo .ci span{font-size:12.5px;color:var(--m)}
 @media (min-width:760px){.modelo{--s:.53;width:212px}}
+
+/* ================= DEPOIMENTOS ================= */
+.dep-car{align-items:flex-start}
+.dep-c{width:min(82vw,330px);background:linear-gradient(165deg,#1d180d 0%,#13100a 100%);border:1px solid var(--line);border-radius:22px;padding:24px 22px 20px;position:relative;overflow:hidden;text-align:left}
+.dep-c::before{content:"";position:absolute;top:-60px;right:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,198,0,.14),transparent 70%);pointer-events:none}
+.dep-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dep-q{width:30px;height:23px;color:var(--y);opacity:.9}
+.dep-st{color:var(--y);font-size:14px;letter-spacing:2px}
+.dep-t{color:#e4dfd1;font-size:15.5px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.dep-c.aberto .dep-t{display:block;-webkit-line-clamp:unset}
+.dep-mais{margin-top:8px;background:none;border:0;padding:0;color:var(--y2);font:600 13.5px var(--f);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.dep-a{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line2)}
+.dep-av{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--y2),var(--o));color:#1c1300;font:700 15px var(--h)}
+.dep-av svg{width:22px;height:22px}
+.dep-a b{display:block;font:600 14.5px var(--h)}
+.dep-a span{font-size:12.5px;color:var(--m)}
+.dep-a>div{flex:1;min-width:0}
+.dep-wa{display:flex;align-items:center;gap:5px;font-size:11.5px!important;color:var(--m2)!important;white-space:nowrap}
+.dep-wa svg{width:14px;height:14px;color:#25d366}
 
 /* ================= PARA QUEM ================= */
 .cols{display:grid;gap:14px;max-width:880px;margin:0 auto}
@@ -368,7 +388,7 @@ footer .logo{height:28px;margin:0 auto 12px}
       <span class="pill">Depoimentos</span>
       <h2>O que dizem os lojistas <span class="ac">que já usam</span></h2>
     </div>
-    <div class="car-w rv"><div class="car" id="dep"><!-- montado pela lista DEPOIMENTOS no fim do arquivo --></div></div>
+    <div class="car-w rv"><div class="car dep-car" id="dep"><!-- montado pela lista DEPOIMENTOS no fim do arquivo --></div></div>
     <div class="cta-row rv">
       <a class="btn" data-buy href="#">Quero meu catálogo</a>
     </div>
@@ -510,16 +530,12 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABkUAAAFoCAYAAADpffw2
 </script>
 <script>
 /* =====================================================================
-   DEPOIMENTOS: cole de 6 a 12 aqui
-   tipo: "video" (.mp4 vertical) ou "img" (print). arquivo: caminho ou link
+   DEPOIMENTOS: nome do cliente, loja e o texto. Copie uma linha para adicionar mais
    ===================================================================== */
 const DEPOIMENTOS = [
-  { nome: "[EDITAR: nome]", contexto: "[EDITAR: loja · nicho]", tipo: "video", arquivo: "" },
-  { nome: "[EDITAR: nome]", contexto: "[EDITAR: loja · nicho]", tipo: "img", arquivo: "" },
-  { nome: "[EDITAR: nome]", contexto: "[EDITAR: loja · nicho]", tipo: "video", arquivo: "" },
-  { nome: "[EDITAR: nome]", contexto: "[EDITAR: loja · nicho]", tipo: "img", arquivo: "" },
-  { nome: "[EDITAR: nome]", contexto: "[EDITAR: loja · nicho]", tipo: "video", arquivo: "" },
-  { nome: "[EDITAR: nome]", contexto: "[EDITAR: loja · nicho]", tipo: "img", arquivo: "" },
+  { nome: "[EDITAR: nome]", loja: "Hamburgueria", texto: "Opa, passando só pra dar um feedback. O catálogo ficou a cara da hamburgueria, bem profissional mesmo. Desafogou uns 80% do meu atendimento aqui no balcão e no zap, agora consigo focar só em fazer os lanches. Tmj!" },
+  { nome: "[EDITAR: nome]", loja: "[EDITAR: loja]", texto: "Mano, ficou animal o link! Os clientes tão elogiando muito porque agora dá pra escolher o ponto da carne e os adicionais sem ter que ficar me perguntando preço toda hora. Meu ticket médio já até subiu essa semana por causa disso. Parabéns pelo trampo!" },
+  { nome: "[EDITAR: nome]", loja: "[EDITAR: loja]", texto: "Cara, ontem foi a primeira sexta-feira rodando com o catálogo novo e eu tô sem acreditar kkk. Antes eu ficava doido no WhatsApp mandando cardápio em PDF e anotando tudo na mão, ontem o pedido já caía pronto aqui na cozinha. Vocês salvaram minha vida, ficou muito top!" },
 ];
 
 (function () {
@@ -554,13 +570,19 @@ const DEPOIMENTOS = [
       : `<video src="${esc(u)}" controls autoplay playsinline></video>`;
   };
 
-  // depoimentos
-  $("#dep").innerHTML = DEPOIMENTOS.map(d => {
-    const midia = !d.arquivo ? `<div class="ph"><div><svg><use href="#i-img"/></svg>[SUBSTITUIR ${d.tipo === "video" ? "VÍDEO" : "IMAGEM"}]<br>Depoimento vertical</div></div>`
-      : d.tipo === "video" ? `<div class="ph"><video src="${esc(d.arquivo)}" controls playsinline preload="metadata"></video></div>`
-      : `<div class="ph"><img src="${esc(d.arquivo)}" alt="Depoimento de ${esc(d.nome)}" loading="lazy"></div>`;
-    return `<div class="slide cap">${midia}<div class="ci"><b>${marca(d.nome)}</b><span>${marca(d.contexto)}</span></div></div>`;
-  }).join("");
+  // depoimentos em blocos de texto, com "Ler mais" quando o texto é longo
+  const ini = n => n.includes("[EDITAR") ? "" : n.trim().split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+  $("#dep").innerHTML = DEPOIMENTOS.map(d => `<article class="dep-c">
+      <div class="dep-h"><svg class="dep-q" viewBox="0 0 32 24" fill="currentColor"><path d="M0 24V14C0 6.3 4.3 1.6 12.6 0l1.3 3.4C9.2 4.7 7 7.4 6.6 11H13v13zm18 0V14c0-7.7 4.3-12.4 12.6-14l1.3 3.4c-4.7 1.3-6.9 4-7.3 7.6H31v13z"/></svg><span class="dep-st">★★★★★</span></div>
+      <p class="dep-t">${esc(d.texto)}</p>
+      <button class="dep-mais" type="button" hidden>Ler mais</button>
+      <div class="dep-a"><span class="dep-av">${ini(d.nome) || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>'}</span><div><b>${marca(d.nome)}</b><span>${marca(d.loja)}</span></div><span class="dep-wa"><svg><use href="#i-wa"/></svg>WhatsApp</span></div>
+    </article>`).join("");
+  $$(".dep-c").forEach(c => {
+    const t = $(".dep-t", c), btn = $(".dep-mais", c);
+    if (t.scrollHeight > t.clientHeight + 4) btn.hidden = false;
+    btn.onclick = () => { const ab = c.classList.toggle("aberto"); btn.textContent = ab ? "Ler menos" : "Ler mais"; };
+  });
 
   // modelos de catálogo (lojas fictícias, fotos gratuitas do Unsplash)
   const foto = (id, w) => `https://images.unsplash.com/photo-${id}?w=${w}&q=72&auto=format&fit=crop`;
@@ -587,22 +609,29 @@ const DEPOIMENTOS = [
       info: ["20–35 min", "Aberto até 23h"], cats: ["Açaí", "Cremes", "Adicionais", "Sucos"],
       prods: [{ n: "Açaí 500ml", d: "Banana, granola, leite em pó e mel", p: "22,90", img: "1684403620650-81dc661a69db" }, { n: "Açaí Tropical 700ml", d: "Morango, kiwi, leite condensado e paçoca", p: "29,90", de: "33,90", img: "1709139068234-f83a548f3bec" }, { n: "Bowl Fit", d: "Açaí zero, frutas vermelhas e castanhas", p: "26,90", img: "1654923064926-be7e64267a31" }],
       cart: "2 itens · R$ 52,80", ped: "1x Açaí 500ml · 1x Tropical" },
-    { nicho: "Hortifrúti", loja: "Hortifrúti Bom Dia", sg: "BD", tag: "Direto do produtor", tit: "Feira fresquinha <em>na sua porta.</em>", sub: "Frutas, verduras e legumes selecionados todo dia.", hero: "1579113800032-c38bd7635818",
-      c: { tp: "#0f2a1a", pr: "#2e9d4f", pr2: "#8fe0a6", btc: "#fff", fd: "#f3f7f2", cd: "#fff", bd: "#dfeadf", tx: "#13261a", pc: "#1f8a3f", lgf: "#2e9d4f", lgc: "#fff" },
-      info: ["Entrega hoje", "Pedido mínimo R$ 30"], cats: ["Frutas", "Verduras", "Legumes", "Ovos"],
-      prods: [{ n: "Banana prata", d: "Cacho com aprox. 1kg", p: "6,49", un: "kg", img: "1571771894821-ce9b6c11b08e" }, { n: "Tomate italiano", d: "Selecionado, ideal para molhos", p: "8,90", de: "10,90", un: "kg", img: "1582284540020-8acbe03f4924" }, { n: "Cesta da semana", d: "Mix de legumes e verduras para 4 pessoas", p: "49,90", img: "1566385101042-1a0aa0c1268c" }],
-      cart: "4 itens · R$ 64,28", ped: "2kg Banana · 1kg Tomate" },
-    { nicho: "Açougue", loja: "Casa de Carnes Primo", sg: "CP", tag: "Açougue & churrasco", tit: "Cortes nobres para o seu <em>churrasco.</em>", sub: "Carne maturada, cortada na hora do pedido.", hero: "1772285466464-8ccda2c3be92",
+    { nicho: "Casa de carnes", loja: "Casa de Carnes Primo", sg: "CP", tag: "Açougue & churrasco", tit: "Cortes nobres para o seu <em>churrasco.</em>", sub: "Carne maturada, cortada na hora do pedido.", hero: "1772285466464-8ccda2c3be92",
       c: { tp: "#1a0b0b", pr: "#b3261e", pr2: "#ff8c7e", btc: "#fff", fd: "#f7f3f1", cd: "#fff", bd: "#ece2de", tx: "#231514", pc: "#a51f17", lgf: "#b3261e", lgc: "#fff" },
       info: ["40–60 min", "Corte na hora"], cats: ["Bovinos", "Suínos", "Linguiças", "Kits"],
       prods: [{ n: "Picanha maturada", d: "Peça de aprox. 1,2kg, capa de gordura uniforme", p: "89,90", un: "kg", img: "1690983330536-3b0089d07cf9" }, { n: "Contrafilé", d: "Bifes de 2cm ou peça inteira", p: "54,90", un: "kg", img: "1603048297172-c92544798d5a" }, { n: "Linguiça toscana", d: "Pacote 1kg, receita da casa", p: "24,90", de: "28,90", img: "1598401863352-3de5501f4890" }],
       cart: "3 itens · R$ 169,70", ped: "1,2kg Picanha · 1kg Linguiça" }
   ];
+  const LOGOS = {
+    "Pizzaria": '<svg viewBox="0 0 48 48"><defs><linearGradient id="lg-pz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8452"/><stop offset="1" stop-color="#c2331a"/></linearGradient></defs><circle cx="24" cy="24" r="23" fill="url(#lg-pz)"/><circle cx="24" cy="24" r="19.6" fill="none" stroke="#fff" stroke-opacity=".4" stroke-dasharray="1.4 2.6"/><path d="M13 32v-8a11 11 0 0 1 22 0v8z" fill="#1b120c"/><path d="M24 31c-3.6 0-5.2-2.4-5.2-4.4 0-2.2 1.6-3.3 2.5-5.1.5 1.4 1.4 2 2.1 2.3-.3-2.7.8-5 2.9-6.5-.2 2.5 1.1 3.8 2 5.1.9 1.2 1.7 2.4 1.7 4.2 0 2-1.5 4.4-6 4.4z" fill="#ffb347"/><path d="M24 31c-1.6 0-2.4-1.1-2.4-2.1 0-1.1.8-1.7 1.3-2.6.3.8.8 1.1 1.2 1.2 0-1.2.5-2.2 1.3-2.9 0 1.3.6 1.9 1 2.5.4.6.6 1.2.6 1.9 0 1-.7 2-3 2z" fill="#fff3c4"/><rect x="10.5" y="32" width="27" height="2.6" rx="1.3" fill="#fff"/></svg>',
+    "Hamburgueria": '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#f2b705"/><circle cx="24" cy="24" r="20" fill="none" stroke="#141414" stroke-opacity=".18" stroke-width="1.2"/><path d="M12.5 22.5c0-5.2 5.1-8.5 11.5-8.5s11.5 3.3 11.5 8.5z" fill="#141414"/><g fill="#f2b705"><ellipse cx="19" cy="18" rx="1" ry=".6"/><ellipse cx="24" cy="16.6" rx="1" ry=".6"/><ellipse cx="29" cy="18" rx="1" ry=".6"/><ellipse cx="21.5" cy="20.2" rx="1" ry=".6"/><ellipse cx="26.6" cy="20.2" rx="1" ry=".6"/></g><path d="M11.5 24h25l-2.8 3.4-2.9-2.2-2.9 2.2-2.9-2.2-2.9 2.2-2.9-2.2-2.9 2.2z" fill="#fff"/><rect x="12" y="27.6" width="24" height="4.2" rx="2.1" fill="#141414"/><path d="M12.5 33.2h23a3.2 3.2 0 0 1-3.2 3.2H15.7a3.2 3.2 0 0 1-3.2-3.2z" fill="#141414"/></svg>',
+    "Açaiteria": '<svg viewBox="0 0 48 48"><defs><linearGradient id="lg-ac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b06cf0"/><stop offset="1" stop-color="#561c88"/></linearGradient></defs><circle cx="24" cy="24" r="23" fill="url(#lg-ac)"/><path d="M24 19c.4-4.8 4.6-8 10-7.4-.6 5-4.8 8-10 7.4z" fill="#86e39a"/><path d="M24 19c-.3-3-2.6-5.3-6-5.5.1 3.2 2.6 5.4 6 5.5z" fill="#5fc777"/><g fill="#2a0f3d"><circle cx="18.6" cy="26" r="5.6"/><circle cx="29.4" cy="26" r="5.6"/><circle cx="24" cy="33" r="5.6"/></g><g fill="#fff" opacity=".5"><circle cx="16.8" cy="24.2" r="1.4"/><circle cx="27.6" cy="24.2" r="1.4"/><circle cx="22.2" cy="31.2" r="1.4"/></g></svg>',
+    "Casa de carnes": '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#1a0b0b"/><circle cx="24" cy="24" r="20.6" fill="none" stroke="#c9a46a" stroke-width="1.1"/><path d="M11.5 14.5c.8 4.4 4 6.2 7.4 6.2M36.5 14.5c-.8 4.4-4 6.2-7.4 6.2" stroke="#c9a46a" stroke-width="2.1" fill="none" stroke-linecap="round"/><path d="M17.6 20.4h12.8l-1.6 9.8c-.4 2.6-2.5 4.3-4.8 4.3s-4.4-1.7-4.8-4.3z" fill="#b3261e"/><path d="M15 20.6l2.8 2.6M33 20.6l-2.8 2.6" stroke="#b3261e" stroke-width="2.2" stroke-linecap="round"/><g fill="#f3e3c3"><circle cx="21.4" cy="25" r="1.05"/><circle cx="26.6" cy="25" r="1.05"/></g><ellipse cx="24" cy="31" rx="2.8" ry="1.7" fill="#f3e3c3" opacity=".85"/></svg>'
+  };
+  const FONTES = {
+    "Pizzaria": "font:italic 800 18px 'Playfair Display',serif",
+    "Hamburgueria": "font:400 23px/1 'Bebas Neue',sans-serif;letter-spacing:.04em",
+    "Açaiteria": "font:400 18px/1.25 Pacifico,cursive",
+    "Casa de carnes": "font:800 16.5px 'Playfair Display',serif;letter-spacing:.01em"
+  };
   $("#modelos").innerHTML = MODELOS.map(m => {
     const vars = Object.entries(m.c).map(([k, v]) => `--${k}:${v}`).join(";");
     return `<div class="modelo"><div class="cel"><div class="ecra"><div class="tela" style="${vars}">
       <div class="t-st">9:41<i><svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><b></b></i></div>
-      <div class="t-top"><span class="t-lg">${m.sg}</span><div class="t-nm"><b>${m.loja}</b><span>Aberto agora</span></div><span class="t-cr">${ic.cr}<em>${m.cart[0]}</em></span></div>
+      <div class="t-top"><span class="t-lg">${LOGOS[m.nicho]}</span><div class="t-nm"><b style="${FONTES[m.nicho]}">${m.loja}</b><span>Aberto agora</span></div><span class="t-cr">${ic.cr}<em>${m.cart[0]}</em></span></div>
       <div class="t-hero" style="background-image:url('${foto(m.hero, 760)}')"><small>${m.tag}</small><h4>${m.tit}</h4><p>${m.sub}</p><a>Fazer meu pedido ${ic.seta}</a></div>
       <div class="t-info"><span>${ic.rel}${m.info[0]}</span><span>${ic.moto}${m.info[1]}</span></div>
       <div class="t-cats">${m.cats.map((c, i) => `<span class="${i ? "" : "on"}">${c}</span>`).join("")}</div>
