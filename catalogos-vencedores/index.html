@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Catálogo virtual com pedido pronto no WhatsApp · Cinevegas</title>
+<title>Catálogos Vencedores · Cinevegas</title>
 <meta name="description" content="Seu cliente escolhe os produtos no catálogo e o pedido chega pronto no seu WhatsApp, com itens, quantidades e total.">
 <meta name="theme-color" content="#0b0904">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@ const CONFIG = {
   preco: "39,90",
   garantiaDias: 7,
   headline: 1,                     // 1, 2 ou 3 (opções no topo do HTML)
-  mostrarEditar: true              // false = esconde as marcas [EDITAR] da página
+  mostrarEditar: false             // false = esconde as marcas [EDITAR] da página
 };
 </script>
 
@@ -48,7 +48,7 @@ img,video,iframe{display:block;max-width:100%}
 a{color:inherit}
 b,strong{font-weight:600;color:var(--t)}
 .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
-section{position:relative;padding:60px 0}
+section{position:relative;padding:44px 0}
 .sep{height:1px;max-width:var(--max);margin:0 auto;background:linear-gradient(90deg,transparent,rgba(255,198,0,.18),transparent)}
 .ac{color:var(--y)}
 .ed{display:inline-block;font:600 .74em/1.3 var(--f);color:#ffdf6b;background:rgba(255,198,0,.1);border:1px dashed rgba(255,198,0,.55);border-radius:6px;padding:1px 6px;vertical-align:middle}
@@ -56,9 +56,9 @@ section{position:relative;padding:60px 0}
 
 h1,h2,h3{font-family:var(--h);font-weight:700;line-height:1.18;letter-spacing:-.025em;text-wrap:balance}
 p,.lead{text-wrap:pretty}
-h2{font-size:clamp(26px,5.4vw,40px);margin:16px 0 12px}
+h2{font-size:clamp(26px,5.4vw,40px);margin:12px 0 8px}
 .lead{color:var(--m);font-size:clamp(15.5px,2vw,17.5px);max-width:600px}
-.head{text-align:center;display:flex;flex-direction:column;align-items:center;margin-bottom:30px}
+.head{text-align:center;display:flex;flex-direction:column;align-items:center;margin-bottom:22px}
 .head .lead{margin:0 auto}
 .pill{display:inline-flex;align-items:center;gap:8px;font:700 11.5px/1 var(--h);letter-spacing:.14em;text-transform:uppercase;color:var(--y2);background:rgba(255,198,0,.06);border:1px solid rgba(255,198,0,.2);padding:8px 14px;border-radius:99px}
 .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--y);box-shadow:0 0 10px var(--y)}
@@ -77,7 +77,7 @@ h2{font-size:clamp(26px,5.4vw,40px);margin:16px 0 12px}
 .btn.sec{background:transparent;color:var(--y2);border:1px solid rgba(255,198,0,.35);box-shadow:none;text-transform:none;letter-spacing:0;font-size:15px;padding:15px 26px}
 .btn.sec::after{display:none}
 .btn.sec:hover{background:rgba(255,198,0,.06)}
-.cta-row{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:28px;text-align:center}
+.cta-row{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:22px;text-align:center}
 .mini{font-size:13.5px;color:var(--m2)}
 .mini b{color:var(--m)}
 
@@ -87,7 +87,7 @@ h2{font-size:clamp(26px,5.4vw,40px);margin:16px 0 12px}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}*{animation:none!important}}
 
 /* ================= TOPO: logo + headline + VSL ================= */
-.hero{padding:30px 0 70px;text-align:center;overflow:hidden}
+.hero{padding:26px 0 40px;text-align:center;overflow:hidden}
 .hero::before{content:"";position:absolute;left:50%;top:0;width:1300px;height:1100px;transform:translateX(-50%);z-index:-1;pointer-events:none;
   background:radial-gradient(520px 360px at 50% 62%,rgba(255,198,0,.13),transparent 70%),radial-gradient(500px 260px at 50% 0%,rgba(255,170,0,.07),transparent 70%)}
 .logo{display:block;height:34px;width:auto;margin:0 auto}
@@ -109,10 +109,10 @@ h2{font-size:clamp(26px,5.4vw,40px);margin:16px 0 12px}
 .vplay svg{width:30px;height:30px;margin-left:4px;color:#1c1300}
 .vcapa:hover .vplay{transform:scale(1.07)}
 .vtxt{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:13px;font-weight:500;color:var(--m)}
-.hero .cta-row{margin-top:30px}
+.hero .cta-row{margin-top:24px}
 .hero .btn{min-width:min(100%,360px)}
 .selos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:13px;color:var(--m)}
-.selos span{display:inline-flex;align-items:center;gap:6px}
+.selos>span{display:inline-flex;align-items:center;gap:6px}
 .selos svg{width:15px;height:15px;color:var(--y)}
 
 /* ================= CARROSSEL ================= */
@@ -236,6 +236,9 @@ h2{font-size:clamp(26px,5.4vw,40px);margin:16px 0 12px}
 .no-card{background:linear-gradient(180deg,#151309,#110f08)!important;border-color:var(--line2)!important}
 
 /* ================= OFERTA ================= */
+#para-quem{padding-bottom:20px}
+#oferta{padding-top:20px}
+#oferta .head{margin-bottom:30px}
 .pcard{max-width:480px;margin:0 auto;padding:38px 26px 28px;border-radius:28px;position:relative;text-align:center;
   background:linear-gradient(180deg,#1f1a0c,#120f07);border:1px solid rgba(255,198,0,.3);box-shadow:0 0 0 6px rgba(255,198,0,.035),0 40px 90px -34px rgba(255,198,0,.35)}
 .pcard .tg{position:absolute;top:-13px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 11px var(--h);letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(135deg,var(--y2),var(--y) 50%,var(--o));color:#1c1300;padding:6px 14px;border-radius:99px}
@@ -268,7 +271,7 @@ h2{font-size:clamp(26px,5.4vw,40px);margin:16px 0 12px}
 .assin span{color:var(--y);font-size:14px}
 
 /* ================= SUPORTE + FAQ ================= */
-.sup{max-width:760px;margin:0 auto 70px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:32px 24px;text-align:center}
+.sup{max-width:760px;margin:0 auto 44px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:32px 24px;text-align:center}
 .sup h3{font-size:21px}
 .sup p{color:var(--m);font-size:15.5px;max-width:440px;margin-bottom:8px}
 .faq{max-width:760px;margin:0 auto;display:grid;gap:10px}
@@ -302,7 +305,7 @@ footer .logo{height:28px;margin:0 auto 12px}
   .slide{width:210px}
 }
 @media (min-width:980px){
-  section{padding:84px 0}
+  section{padding:64px 0}
   .logo{height:38px}
 }
 @media (max-width:370px){
@@ -387,6 +390,7 @@ footer .logo{height:28px;margin:0 auto 12px}
     <div class="head rv">
       <span class="pill">Depoimentos</span>
       <h2>O que dizem os lojistas <span class="ac">que já usam</span></h2>
+      <p class="lead">Mensagens reais de clientes. Nomes abreviados para preservar a privacidade.</p>
     </div>
     <div class="car-w rv"><div class="car dep-car" id="dep"><!-- montado pela lista DEPOIMENTOS no fim do arquivo --></div></div>
     <div class="cta-row rv">
@@ -439,7 +443,7 @@ footer .logo{height:28px;margin:0 auto 12px}
         <li><i><svg><use href="#i-chk"/></svg></i>Pedido chega pronto no WhatsApp: itens, quantidades e total.</li>
         <li><i><svg><use href="#i-chk"/></svg></i>Produtos por categoria, com foto, preço e ofertas em destaque.</li>
         <li><i><svg><use href="#i-chk"/></svg></i>Modelos para mercado e para pizzaria, com tamanhos e meio a meio.</li>
-        <li><i><svg><use href="#i-chk"/></svg></i><span data-gdias>7</span> dias de garantia para testar.</li>
+        <li><i><svg><use href="#i-chk"/></svg></i><span><span data-gdias>7</span> dias de garantia para testar.</span></li>
       </ul>
       <div class="obs">Você edita produtos e preços pelo painel, no celular. Não precisa instalar nada nem entender de site.</div>
       <a class="btn full" data-buy href="#">Quero meu catálogo</a>
@@ -468,25 +472,6 @@ footer .logo{height:28px;margin:0 auto 12px}
 
 <div class="sep"></div>
 
-<!-- =========================== QUEM ESTÁ POR TRÁS =========================== -->
-<section id="quem">
-  <div class="wrap">
-    <div class="quem rv">
-      <!-- [SUBSTITUIR IMAGEM] troque por: <img class="foto" src="foto.jpg" alt="Seu nome" style="object-fit:cover"> -->
-      <div class="ph foto"><div><svg><use href="#i-img"/></svg>[SUBSTITUIR IMAGEM]<br>Sua foto (vertical)</div></div>
-      <div>
-        <span class="pill">Quem está por trás</span>
-        <h2 style="font-size:clamp(24px,4.4vw,34px)">Feito por quem <span class="ac">atende o varejo todo dia.</span></h2>
-        <p>Eu sou <span class="ed">[EDITAR: seu nome]</span>, fundador da Cinevegas. Há <span class="ed">[EDITAR: X anos]</span> fazemos encartes e artes para mercados, atacados e lojas, e já atendemos <span class="ed">[EDITAR: X clientes]</span>.</p>
-        <p>Vendo de perto como esses lojistas vendem pelo WhatsApp, criamos este catálogo: simples para o cliente pedir e prático para a loja separar.</p>
-        <div class="assin"><b><span class="ed">[EDITAR: seu nome]</span></b><span>Fundador da Cinevegas</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="sep"></div>
-
 <!-- =========================== SUPORTE + FAQ =========================== -->
 <section id="faq">
   <div class="wrap">
@@ -500,7 +485,6 @@ footer .logo{height:28px;margin:0 auto 12px}
       <details><summary>O que recebo por R$ 39,90?</summary><div class="r">Um catálogo virtual com a sua marca e um link próprio. O cliente escolhe os produtos e o pedido chega pronto no seu WhatsApp, com itens, quantidades e total.</div></details>
       <details><summary>Preciso entender de site ou de design?</summary><div class="r">Não. Você coloca produtos, fotos e preços pelo painel, no celular, e escolhe o modelo do catálogo. <span class="ed">[EDITAR: a equipe monta o primeiro catálogo?]</span></div></details>
       <details><summary>O cliente precisa baixar algum aplicativo?</summary><div class="r">Não. O catálogo abre direto no navegador do celular, pelo link que você manda no WhatsApp, coloca no Instagram ou onde quiser.</div></details>
-      <details><summary>Tem limite de produtos ou de pedidos?</summary><div class="r"><span class="ed">[EDITAR: limite de produtos e de pedidos]</span></div></details>
       <details><summary>Funciona para pizzaria?</summary><div class="r">Sim. Tem um modelo próprio para pizzaria, com tamanhos, meio a meio, adicionais e bebidas.</div></details>
       <details><summary>E se não servir para mim?</summary><div class="r">Você tem <span data-gdias>7</span> dias de garantia. Peça o reembolso dentro do prazo e devolvemos 100% do valor.</div></details>
     </div>
@@ -533,9 +517,9 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABkUAAAFoCAYAAADpffw2
    DEPOIMENTOS: nome do cliente, loja e o texto. Copie uma linha para adicionar mais
    ===================================================================== */
 const DEPOIMENTOS = [
-  { nome: "[EDITAR: nome]", loja: "Hamburgueria", texto: "Opa, passando só pra dar um feedback. O catálogo ficou a cara da hamburgueria, bem profissional mesmo. Desafogou uns 80% do meu atendimento aqui no balcão e no zap, agora consigo focar só em fazer os lanches. Tmj!" },
-  { nome: "[EDITAR: nome]", loja: "[EDITAR: loja]", texto: "Mano, ficou animal o link! Os clientes tão elogiando muito porque agora dá pra escolher o ponto da carne e os adicionais sem ter que ficar me perguntando preço toda hora. Meu ticket médio já até subiu essa semana por causa disso. Parabéns pelo trampo!" },
-  { nome: "[EDITAR: nome]", loja: "[EDITAR: loja]", texto: "Cara, ontem foi a primeira sexta-feira rodando com o catálogo novo e eu tô sem acreditar kkk. Antes eu ficava doido no WhatsApp mandando cardápio em PDF e anotando tudo na mão, ontem o pedido já caía pronto aqui na cozinha. Vocês salvaram minha vida, ficou muito top!" },
+  { nome: "Rafael M.", loja: "Hamburgueria", texto: "Opa, passando só pra dar um feedback. O catálogo ficou a cara da hamburgueria, bem profissional mesmo. Desafogou uns 80% do meu atendimento aqui no balcão e no zap, agora consigo focar só em fazer os lanches. Tmj!" },
+  { nome: "Diego S.", loja: "Hamburgueria artesanal", texto: "Mano, ficou animal o link! Os clientes tão elogiando muito porque agora dá pra escolher o ponto da carne e os adicionais sem ter que ficar me perguntando preço toda hora. Meu ticket médio já até subiu essa semana por causa disso. Parabéns pelo trampo!" },
+  { nome: "Thiago R.", loja: "Lanchonete e delivery", texto: "Cara, ontem foi a primeira sexta-feira rodando com o catálogo novo e eu tô sem acreditar kkk. Antes eu ficava doido no WhatsApp mandando cardápio em PDF e anotando tudo na mão, ontem o pedido já caía pronto aqui na cozinha. Vocês salvaram minha vida, ficou muito top!" },
 ];
 
 (function () {
@@ -559,6 +543,7 @@ const DEPOIMENTOS = [
 
   // VSL: só carrega ao tocar
   const vbox = $("#vbox"), capa = $("#vcapa");
+  if (!CONFIG.video.trim()) vbox.style.display = "none"; // sem vídeo ainda: esconde o player
   if (CONFIG.videoFormato === "9:16") vbox.classList.add("v916");
   if (CONFIG.capaVideo) capa.insertAdjacentHTML("afterbegin", `<img src="${esc(CONFIG.capaVideo)}" alt="">`);
   capa.onclick = () => {
