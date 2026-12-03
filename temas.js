@@ -95,7 +95,24 @@
 .bft-bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:10px;max-height:46dvh;overflow:auto}.bft-bg button{display:flex;flex-direction:column;border:1px solid var(--l);border-radius:12px;background:var(--c2);color:var(--t);padding:0;overflow:hidden;cursor:pointer;text-align:left}.bft-bg .ph{position:relative;aspect-ratio:1;background:#fff}.bft-bg img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}.bft-bg b{font-size:11px;padding:6px 7px 8px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bft-fp{display:flex;gap:12px;align-items:center;margin-top:10px}.bft-fp .th{width:84px;height:84px;border-radius:14px;background:#000 center/contain no-repeat;display:grid;place-items:center;color:#777;flex:none}.bft-fp .th svg{width:26px;height:26px}
 .bft-vz{padding:30px 10px;text-align:center;color:var(--m)}
-.bft-hint{color:var(--m);font-size:12.5px;line-height:1.45;margin-top:8px}`;
+.bft-hint{color:var(--m);font-size:12.5px;line-height:1.45;margin-top:8px}
+.bft-ests{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:8px}
+.bft-est{display:flex;flex-direction:column;gap:6px;padding:6px 6px 8px;border-radius:14px;border:1.5px solid var(--l);background:var(--c2);color:var(--t);cursor:pointer;font-weight:800;font-size:12px;text-align:center}
+.bft-est.on{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,198,0,.18)}
+.bft-est .mk{display:block;border-radius:9px;overflow:hidden;height:74px;border:1px solid rgba(127,127,127,.25);text-align:left}
+.bft-est .tp{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px;height:20px}.bft-est .tp i{width:10px;height:10px;border-radius:3px}.bft-est .tp u{width:26px;height:6px;border-radius:2px;background:rgba(255,255,255,.85)}
+.bft-est>span:last-child{display:block;font-size:14px}.bft-est small{display:block;font-size:11.5px;font-weight:600;color:var(--m);margin-top:2px}
+.bft-ests{grid-template-columns:repeat(2,minmax(0,1fr))}.bft-est .mk{height:96px}
+.bft-sug{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.bft-sug button{width:30px;height:30px;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 0 1px var(--l);cursor:pointer;padding:0}.bft-sug button:hover{transform:scale(1.1)}
+.bft-fino{margin-top:20px;border-top:1px solid var(--l);padding-top:14px}.bft-fino>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--t);list-style:none}.bft-fino>summary::before{content:"+ ";color:var(--y)}.bft-fino[open]>summary::before{content:"− "}
+.bft-est .ln{display:block;height:3px}.bft-est .cd{display:block;margin:6px 6px 4px;height:18px;border-radius:5px}.bft-est .pr{display:block;padding:0 6px;font-weight:900;font-size:11px}
+.bft-grp{margin-top:16px}.bft-grp>h4{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--m);text-transform:uppercase;letter-spacing:.06em}
+.bft-cr{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--l);border-radius:14px;background:var(--c2);cursor:pointer;margin-top:6px;transition:border-color .2s}.bft-cr:hover{border-color:var(--y)}
+.bft-cr .sw{position:relative;width:38px;height:38px;border-radius:11px;flex:none;border:1px solid rgba(127,127,127,.4);overflow:hidden}.bft-cr .sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.bft-cr .tx{flex:1;min-width:0}.bft-cr b{display:block;font-size:14px}.bft-cr small{display:block;color:var(--m);font-size:12px;line-height:1.35;margin-top:1px}.bft-cr em{font-style:normal;font-size:12px;font-weight:700;color:var(--m);font-family:ui-monospace,monospace}
+.bft-rg{display:flex;align-items:center;gap:12px;margin-top:6px}.bft-rg input{flex:1;accent-color:#ffc600}.bft-rg b{min-width:48px;text-align:right;font-size:14px}
+.bft-ft .b.pend{animation:bftPend 1.6s ease-in-out infinite}@keyframes bftPend{50%{box-shadow:0 0 0 6px rgba(255,198,0,.25)}}
+.bft-ft small.pend{color:var(--y);font-weight:800}`;
   let css = false;
   function estilo() { if (window.BFArte && BFArte.estilos) BFArte.estilos(); if (css) return; css = true; const s = document.createElement("style"); s.textContent = ESTILO; document.head.appendChild(s); }
   let ST = null;
@@ -152,9 +169,23 @@
   }
 
   /* ================= CLIENTE ================= */
-  const DADOS0 = () => ({ loja: { nome: "", logo: "", whatsapp: "", endereco: "", instagram: "" }, cores: { pri: "#ff9800", topo: "#000000", fundo: "#ffffff", texto: "#141414", preco: "#ff8a00", menuFundo: "#ffffff", menuIcone: "#111111", carroFundo: "#ffffff", carroIcone: "#111111", logoFundo: "#ffffff", logoFundoComImagem: false }, banners: [], destaques: [], categorias: [{ nome: "Ofertas", produtos: [] }] });
-  const CORES = [["pri", "Principal"], ["topo", "Topo e rodapé"], ["fundo", "Fundo"], ["texto", "Texto"], ["preco", "Preço"], ["menuFundo", "Menu · fundo"], ["menuIcone", "Menu · ícone"], ["carroFundo", "Carrinho · fundo"], ["carroIcone", "Carrinho · ícone"], ["logoFundo", "Fundo do logo"]];
-  const PALETAS = [["#ff9800", "#000000", "#ff8a00"], ["#e11d48", "#111111", "#e11d48"], ["#16a34a", "#0b1f14", "#16a34a"], ["#2563eb", "#0b1230", "#2563eb"], ["#7c3aed", "#1a1033", "#7c3aed"], ["#ffc600", "#1a1a1a", "#f59e0b"]];
+  const DADOS0 = () => ({ loja: { nome: "", logo: "", logoTam: 100, whatsapp: "", endereco: "", instagram: "" }, cores: { pri: "#ff6b00", preco: "#ff6b00", topo: "#0b0b0c", fundo: "#141416", texto: "#f4f4f5", menuFundo: "#222225", menuIcone: "#ff6b00", carroFundo: "#222225", carroIcone: "#ff6b00", logoFundo: "#0b0b0c", logoFundoComImagem: false }, banners: [], destaques: [], categorias: [{ nome: "Ofertas", produtos: [] }] });
+  /* cores agrupadas por parte da loja (a mesma cor pode valer para mais de um campo: ex. os dois botões do topo) */
+  const GRUPOS = [
+    ["Topo e rodapé", [["topo", "Fundo do topo", "Barra de cima e rodapé"], ["menuFundo,carroFundo", "Botões do topo", "Fundo dos botões de menu e carrinho"], ["menuIcone,carroIcone", "Ícones dos botões", "O desenho dentro dos botões"], ["logoFundo", "Fundo do logo", "Quadro atrás do logo"]]],
+    ["Destaques e preços", [["pri", "Cor principal", "Faixa do topo, categorias, cartão de promoção e botões"], ["preco", "Preço", "Valor dos produtos e etiqueta (CX / -9%)"]]],
+    ["Página", [["fundo", "Fundo da página", "Atrás da lista de produtos"], ["texto", "Texto", "Nome e descrição dos produtos"]]],
+  ];
+  /* onde cada cor aparece na prévia (para piscar ao escolher) */
+  const ONDE = { topo: ".topo,.rod", menuFundo: ".bt-q", menuIcone: ".bt-q svg", logoFundo: ".topo .logo", pri: ".dc,.chips button.on,.cat>h2", preco: ".pd .preco", fundo: ".app", texto: ".pd h4" };
+  /* dois estilos-base (claro e escuro); a cor da marca do cliente entra por cima (botões, destaques, preço) */
+  const ESTILOS = [
+    { n: "Claro", s: "Fundo branco, limpo e elegante", c: m => ({ pri: m, preco: m, topo: "#ffffff", fundo: "#ffffff", texto: "#17171a", menuFundo: "#f2f2f4", menuIcone: "#17171a", carroFundo: "#f2f2f4", carroIcone: "#17171a", logoFundo: "#ffffff" }) },
+    { n: "Escuro", s: "Fundo preto, sofisticado e marcante", c: m => ({ pri: m, preco: m, topo: "#0b0b0c", fundo: "#141416", texto: "#f4f4f5", menuFundo: "#222225", menuIcone: m, carroFundo: "#222225", carroIcone: m, logoFundo: "#0b0b0c" }) },
+  ];
+  const luz = h => { const n = parseInt(String(h || "#000").slice(1), 16) || 0; return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+  const estAtivo = c => luz(c.fundo || "#ffffff") < .5 ? 1 : 0;
+  const SUGEST = ["#ff6b00", "#e11d48", "#ffc600", "#16a34a", "#2563eb", "#7c3aed", "#0f766e", "#c2410c"];
   function cliente(cfg) {
     abreTela(cfg, desenhaCli); ST.modo = "cli"; ST.D = null; ST.cat = ""; desenhaCli();
     cfg.api("/cliente/loja", {}).then(D => { if (!ST) return; ST.D = D; desenhaCli(); }).catch(x => toast(x.message || "Não consegui abrir os temas"));
@@ -176,7 +207,7 @@
     const D = ST.D, t = D.temas.find(x => x.id == tid); if (!t) return;
     const lj = D.loja || {}, dados = lj.dados ? clone(lj.dados) : DADOS0();
     if (!lj.dados) dados.loja.nome = (ST.cfg.nomeLoja || "");
-    ST.ed = { t, dados, slug: lj.slug || "", ativo: lj.dados ? !!lj.ativo : false, sec: "loja", ver: false }; ST.sujo = lj.tema && lj.tema != tid;
+    ST.ed = { t, dados, slug: lj.slug || "", ativo: lj.dados ? !!lj.ativo : false, sec: "loja", ver: false }; ST.sujo = !lj.dados || lj.tema != tid;
     desenhaEditor(); prever(true);
   }
   function voltaGaleria() { if (ST.sujo && !confirm("Sair do editor sem salvar?")) return; ST.ed = null; ST.sujo = false; desenhaCli(); }
@@ -186,12 +217,20 @@
     const E = ST.ed, d = E.dados, el = ST.el, y = el.scrollTop;
     const nP = d.categorias.reduce((a, c) => a + c.produtos.length, 0);
     const loja = `<div class="bft-fp"><span class="th" ${thumb(d.loja.logo)}>${d.loja.logo ? "" : IC.img}</span><div><button class="b g sm" data-k="clogo">${IC.up}${d.loja.logo ? "Trocar o logo" : "Enviar o logo"}</button>${d.loja.logo ? `<button class="b g sm" data-k="clogox" style="margin-left:6px">Tirar</button>` : ""}<div class="bft-hint">PNG com fundo transparente fica melhor. Sem logo, aparece o nome.</div></div></div>
+      <div class="bft-f"><label>Tamanho do logo</label><div class="bft-rg"><input type="range" min="60" max="200" step="5" data-tam="1" value="${+d.loja.logoTam || 100}"><b id="bfttam">${+d.loja.logoTam || 100}%</b></div><div class="bft-hint" style="margin-top:2px">Ajusta sozinho em celular e computador.</div></div>
       <div class="bft-f"><label>Nome da loja</label><input class="in" data-d="loja.nome" value="${esc(d.loja.nome)}" maxlength="60"></div>
       <div class="bft-2"><div class="bft-f"><label>WhatsApp (recebe os pedidos)</label><input class="in" data-d="loja.whatsapp" value="${esc(d.loja.whatsapp)}" inputmode="tel" placeholder="DDD + número"></div><div class="bft-f"><label>Instagram</label><input class="in" data-d="loja.instagram" value="${esc(d.loja.instagram)}" placeholder="seuperfil"></div></div>
       <div class="bft-f"><label>Endereço</label><input class="in" data-d="loja.endereco" value="${esc(d.loja.endereco)}" maxlength="160"></div>`;
-    const cores = `<label class="bft-lb">Combinações prontas</label><div class="bft-pals">${PALETAS.map((p, i) => `<button data-k="cpal" data-v="${i}" aria-label="Combinação ${i + 1}">${p.map(c => `<i style="background:${c}"></i>`).join("")}</button>`).join("")}</div>
-      <div class="bft-cores">${CORES.map(([k, n]) => `<label class="bft-cor"><input type="color" data-cor="${k}" value="${esc(d.cores[k] || "#000000")}">${n}</label>`).join("")}</div>
-      <label class="bft-sw" style="margin-top:12px;font-size:13px"><input type="checkbox" data-d="cores.logoFundoComImagem"${d.cores.logoFundoComImagem ? " checked" : ""}>Usar o fundo do logo mesmo com logo em imagem</label>`;
+    const ea = estAtivo(d.cores), cv = k => esc(d.cores[k.split(",")[0]] || "#000000"), m = d.cores.pri || "#ff6b00";
+    const cores = `<label class="bft-lb">1. Estilo da loja</label><div class="bft-ests">${ESTILOS.map((e, i) => { const c = e.c(m); return `<button class="bft-est${i == ea ? " on" : ""}" data-k="cest" data-v="${i}"><span class="mk" style="background:${c.fundo}"><span class="tp" style="background:${c.topo}"><i style="background:${c.menuFundo}"></i><u style="background:${luz(c.topo) < .5 ? "#fff" : "#17171a"};opacity:.85"></u><i style="background:${c.carroFundo}"></i></span><span class="ln" style="background:${c.pri}"></span><span class="cd" style="background:${c.pri}"></span><span class="pr" style="color:${c.preco}">R$ 9,99</span></span><span>${e.n}<small>${e.s}</small></span></button>`; }).join("")}</div>
+      <label class="bft-lb" style="display:block;margin-top:18px">2. Cor da sua marca</label>
+      <label class="bft-cr bft-marca" data-onde="pri"><span class="sw" style="background:${esc(m)}"><input type="color" data-marca="1" value="${esc(m)}" aria-label="Cor da marca"></span><span class="tx"><b>Cor principal</b><small>Botões, categorias, cartão de promoção e preço</small></span><em>${esc(m).toUpperCase()}</em></label>
+      <div id="bftlogocores"></div>
+      <div class="bft-sug">${SUGEST.map(c => `<button data-k="cmarca" data-v="${c}" style="background:${c}" aria-label="Usar ${c}"></button>`).join("")}</div>
+      <details class="bft-fino"${ST.ed.fino ? " open" : ""}><summary data-k="cfino">3. Ajuste fino (opcional) · cada parte separada</summary>
+      <div class="bft-hint">Toque numa cor e veja na prévia onde ela aparece.</div>
+      ${GRUPOS.map(([g, L]) => `<div class="bft-grp"><h4>${g}</h4>${L.map(([k, n, s]) => `<label class="bft-cr" data-onde="${k.split(",")[0]}"><span class="sw" style="background:${cv(k)}"><input type="color" data-cor="${k}" value="${cv(k)}" aria-label="${n}"></span><span class="tx"><b>${n}</b><small>${s}</small></span><em>${cv(k).toUpperCase()}</em></label>`).join("")}</div>`).join("")}
+      <label class="bft-sw" style="margin-top:14px;font-size:13px"><input type="checkbox" data-d="cores.logoFundoComImagem"${d.cores.logoFundoComImagem ? " checked" : ""}>Mostrar o fundo do logo também quando o logo for imagem</label></details>`;
     const bans = `<div class="bft-imgs">${d.banners.map((b, i) => `<div style="background-image:url(${ST.cfg.furl(b.img)})"><span class="tb"><button data-k="cbmv" data-v="${i}" aria-label="Mover">${IC.cima}</button><button data-k="cbdel" data-v="${i}" aria-label="Apagar">${IC.del}</button></span></div>`).join("")}</div>
       <button class="bft-add" data-k="cbadd">${IC.plus}Adicionar banner</button><div class="bft-hint">Formato largo (2,35 × 1). Ex.: 1600 × 680 px. Passam sozinhos se tiver mais de um.</div>`;
     const dest = `${d.destaques.map((x, i) => `<div class="bft-pr" data-k="cdest" data-v="${i}"><span class="th" ${thumb(x.img)}>${x.img ? "" : IC.estrela}</span><span style="min-width:0"><b>${esc(x.titulo || "Promoção")} · ${esc(x.nome || "")}</b><small>${x.de > x.preco ? "de " + brl(x.de) + " por " : ""}${brl(x.preco)}</small></span><span class="vl">${IC.edit}</span></div>`).join("") || `<div class="bft-hint">Nenhum destaque. O destaque aparece em cima, no cartão colorido.</div>`}
@@ -206,20 +245,37 @@
     el.innerHTML = `<div class="bft-hd"><button class="bft-x" data-k="cvolta" aria-label="Voltar">${IC.back}</button><div style="flex:1;min-width:0"><h2>Minha loja</h2><small>Tema ${esc(E.t.nome)} · ${nP} produto${nP == 1 ? "" : "s"}</small></div><div class="bft-tg"><button class="${E.ver ? "" : "on"}" data-k="cver" data-v="0">Editar</button><button class="${E.ver ? "on" : ""}" data-k="cver" data-v="1">Prévia</button></div></div>
       <div class="bft-w"><div class="bft-ed${E.ver ? " prev" : ""}"><div class="bft-form">
         ${sec("loja", IC.loja, "Loja", "Logo, nome, WhatsApp e endereço", loja)}
-        ${sec("cores", IC.pal, "Cores", "Combinações prontas ou cada cor do seu jeito", cores)}
+        ${sec("cores", IC.pal, "Cores", "Estilo " + ESTILOS[ea].n + " · cor da sua marca", cores)}
         ${sec("ban", IC.img, "Banners", `${d.banners.length} banner${d.banners.length == 1 ? "" : "s"}`, bans)}
         ${sec("dest", IC.estrela, "Destaques", `${d.destaques.length} em destaque`, dest)}
         ${sec("cat", IC.cat, "Categorias e produtos", `${d.categorias.length} categoria${d.categorias.length == 1 ? "" : "s"} · ${nP} produto${nP == 1 ? "" : "s"}`, cats)}
         ${sec("pub", IC.link, "Publicar", E.ativo && E.slug ? "No ar" : "Fora do ar", pub)}
       </div><div class="bft-pvw"><div class="bft-phone"><iframe id="bftpv" title="Prévia da loja"></iframe></div><small>Prévia ao vivo · é assim que seus clientes veem</small></div></div></div>
-      <div class="bft-ft"><div><small id="bftst">${ST.sujo ? "Alterações não salvas" : "Tudo salvo"}</small><span class="bft-sp"></span><button class="b" data-k="csalva">Salvar${E.ativo ? " e publicar" : ""}</button></div></div>`;
-    el.scrollTop = y; prever(true);
+      <div class="bft-ft"><div><small id="bftst"${ST.sujo ? ' class="pend"' : ""}>${stTxt()}</small><span class="bft-sp"></span><button class="b${ST.sujo ? " pend" : ""}" id="bftsv" data-k="csalva">Salvar${E.ativo ? " e publicar" : ""}</button></div></div>`;
+    el.scrollTop = y; prever(true); coresLogo();
   }
   /* prévia: o próprio tema com os dados de agora (imagens já em endereço) */
   function dadosComUrl(d) { const u = id => id ? ST.cfg.furl(id) : "", p = x => ({ ...x, img: u(x.img) }); return { ...d, loja: { ...d.loja, logo: u(d.loja.logo) }, banners: d.banners.map(b => ({ ...b, img: u(b.img) })), destaques: d.destaques.map(p), categorias: d.categorias.map(c => ({ nome: c.nome, produtos: c.produtos.map(p) })) }; }
   let tp = null;
   function prever(ja) { clearTimeout(tp); tp = setTimeout(async () => { const f = $("#bftpv"); if (!f || !ST || !ST.ed) return; try { const h = await fonte(ST.ed.t); const dd = dadosComUrl(ST.ed.dados); const y = f.contentWindow && f.contentWindow.scrollY; f.srcdoc = comDados(h, dd); f.onload = () => { try { if (y) f.contentWindow.scrollTo(0, y); } catch (e) { } }; } catch (x) { } }, ja ? 30 : 450); }
-  function mudou() { ST.sujo = true; const s = $("#bftst"); if (s) s.textContent = "Alterações não salvas"; prever(); }
+  const stTxt = () => !ST.sujo ? "Tudo salvo" : (ST.D.loja && ST.D.loja.tema == ST.ed.t.id ? "Alterações não salvas · toque em Salvar" : "Este tema ainda não foi salvo · toque em Salvar");
+  function marcaSujo() { ST.sujo = true; const s = $("#bftst"), b = $("#bftsv"); if (s) { s.textContent = stTxt(); s.classList.add("pend"); } if (b) b.classList.add("pend"); }
+  function mudou(semPrevia) { marcaSujo(); if (!semPrevia) prever(); }
+  /* prévia ao vivo sem recarregar: troca as variáveis de cor/tamanho direto na página do tema */
+  function aoVivo(vars) { try { const r = $("#bftpv").contentDocument.documentElement; Object.entries(vars).forEach(([k, v]) => r.style.setProperty("--" + k, v)); } catch (e) { } }
+  function marca(nv) { const c = ST.ed.dados.cores, ant = String(c.pri || "").toLowerCase(), vars = { pri: nv }; c.pri = nv; ["preco", "menuIcone", "carroIcone"].forEach(k => { if (String(c[k] || "").toLowerCase() == ant || (k == "preco" && !c[k])) { c[k] = nv; vars[k] = nv; } }); return vars; }
+  /* cores do logo: as mais fortes viram sugestão de cor da marca */
+  async function coresLogo() {
+    const box = $("#bftlogocores"), id = ST && ST.ed && ST.ed.dados.loja.logo; if (!box) return; if (!id) { box.innerHTML = ""; return; }
+    try {
+      if (!ST.lc || ST.lc.id != id) { const img = new Image(); img.crossOrigin = "anonymous"; img.src = ST.cfg.furl(id); await img.decode(); const cv = document.createElement("canvas"); cv.width = cv.height = 48; const x = cv.getContext("2d"); x.drawImage(img, 0, 0, 48, 48); const px = x.getImageData(0, 0, 48, 48).data, B = {};
+        for (let i = 0; i < px.length; i += 4) { const [r, g, b, a] = [px[i], px[i + 1], px[i + 2], px[i + 3]]; if (a < 200) continue; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 40 || mx < 50) continue; const k = (r >> 5) + "," + (g >> 5) + "," + (b >> 5); const o = B[k] || (B[k] = { n: 0, r: 0, g: 0, b: 0 }); o.n++; o.r += r; o.g += g; o.b += b; }
+        const hx = v => Math.round(v).toString(16).padStart(2, "0"); ST.lc = { id, L: Object.values(B).sort((a, b) => b.n - a.n).slice(0, 4).map(o => "#" + hx(o.r / o.n) + hx(o.g / o.n) + hx(o.b / o.n)) }; }
+      box.innerHTML = ST.lc.L.length ? `<div class="bft-hint" style="margin-top:10px">Cores do seu logo:</div><div class="bft-sug">${ST.lc.L.map(c => `<button data-k="cmarca" data-v="${c}" style="background:${c}" aria-label="Usar ${c}"></button>`).join("")}</div><div class="bft-hint" style="margin-top:10px">Outras sugestões:</div>` : "";
+    } catch (e) { box.innerHTML = ""; }
+  }
+  let th = null;
+  function pisca(k) { try { const doc = $("#bftpv").contentDocument, sel = ONDE[k]; if (!doc || !sel) return; if (!doc.getElementById("bfhl")) { const s = doc.createElement("style"); s.id = "bfhl"; s.textContent = ".bf-hl{outline:3px solid #ffc600!important;outline-offset:-3px;animation:bfhl .5s ease-in-out 3 alternate}@keyframes bfhl{to{outline-color:rgba(255,198,0,.15)}}"; doc.head.appendChild(s); } doc.querySelectorAll(".bf-hl").forEach(e => e.classList.remove("bf-hl")); const L = [...doc.querySelectorAll(sel)]; L.forEach(e => e.classList.add("bf-hl")); const e0 = L[0]; if (e0) { const r = e0.getBoundingClientRect(); if (r.top < 0 || r.top > doc.defaultView.innerHeight - 40) e0.scrollIntoView({ block: "center", behavior: "smooth" }); } clearTimeout(th); th = setTimeout(() => L.forEach(e => e.classList.remove("bf-hl")), 1800); } catch (e) { } }
   function janelaProd(ci, pi, dest) {
     const d = ST.ed.dados, p = dest != null ? (d.destaques[dest] || { titulo: "Promoção", nome: "", desc: "", preco: 0, de: 0, un: "CX", img: "" }) : (pi != null ? d.categorias[ci].produtos[pi] : { id: rid(), nome: "", desc: "", preco: 0, de: 0, un: "CX", img: "", esg: false });
     ST.pp = { ci, pi, dest, p: clone(p) };
@@ -243,6 +299,7 @@
 
   /* ================= eventos ================= */
   async function clique(ev) {
+    const on = ev.target.closest("[data-onde]"); if (on && ST && ST.ed) pisca(on.dataset.onde);
     const t = ev.target.closest("[data-k]"); if (!t || !ST) return; const k = t.dataset.k, v = t.dataset.v;
     const E = ST.ed, d = E && E.dados, T = ST.T;
     const A = {
@@ -271,7 +328,9 @@
       csec: () => { E.sec = E.sec == v ? "" : v; desenhaEditor(); },
       clogo: () => escolher("image/*", async f => { try { ocupado("Enviando o logo…"); d.loja.logo = await subirImg(f, 800); mudou(); desenhaEditor(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
       clogox: () => { d.loja.logo = ""; mudou(); desenhaEditor(); },
-      cpal: () => { const p = PALETAS[+v]; Object.assign(d.cores, { pri: p[0], topo: p[1], preco: p[2] }); mudou(); desenhaEditor(); },
+      cest: () => { Object.assign(d.cores, ESTILOS[+v].c(d.cores.pri || "#ff6b00")); mudou(); desenhaEditor(); },
+      cmarca: () => { marca(v); mudou(); desenhaEditor(); },
+      cfino: () => { E.fino = !E.fino; t.parentElement.open = E.fino; },
       cbadd: () => escolher("image/*", async fs => { try { for (let i = 0; i < fs.length; i++) { ocupado("Enviando banner…", `${i + 1} de ${fs.length}`); d.banners.push({ img: await subirImg(fs[i], 1800), link: "" }); } mudou(); desenhaEditor(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }, true),
       cbdel: () => { d.banners.splice(+v, 1); mudou(); desenhaEditor(); },
       cbmv: () => { const i = +v; if (i > 0) { [d.banners[i - 1], d.banners[i]] = [d.banners[i], d.banners[i - 1]]; mudou(); desenhaEditor(); } },
@@ -308,9 +367,15 @@
     if (t.dataset.bq != null) { ST.bq = t.value; clearTimeout(tq); tq = setTimeout(() => { const pos = t.selectionStart; janelaBanco().then(() => { const n = document.querySelector("[data-bq]"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } }); }, 220); return; }
     if (!E) return;
     if (t.dataset.d) { const [a, b] = t.dataset.d.split("."); d[a][b] = t.type == "checkbox" ? t.checked : t.value; mudou(); }
-    else if (t.dataset.cor) { d.cores[t.dataset.cor] = t.value; mudou(); }
+    else if (t.dataset.cor) {
+      const ks = t.dataset.cor.split(","), v = t.value, vars = {}; ks.forEach(k => { d.cores[k] = v; vars[k] = v; }); aoVivo(vars);
+      const row = t.closest(".bft-cr"); if (row) { row.querySelector(".sw").style.background = v; row.querySelector("em").textContent = v.toUpperCase(); }
+      if (ev.type == "change") { mudou(); const s = ST.el.querySelector(".bft-sec.on>button small"); const ea = estAtivo(d.cores); if (s) s.textContent = "Estilo " + ESTILOS[ea].n + " · cor da sua marca"; ST.el.querySelectorAll(".bft-est").forEach((b, i) => b.classList.toggle("on", i == ea)); } else marcaSujo();
+    }
+    else if (t.dataset.marca) { const vars = marca(t.value); aoVivo(vars); const row = t.closest(".bft-cr"); row.querySelector(".sw").style.background = t.value; row.querySelector("em").textContent = t.value.toUpperCase(); if (ev.type == "change") { mudou(); desenhaEditor(); } else marcaSujo(); }
+    else if (t.dataset.tam) { d.loja.logoTam = +t.value; const b = $("#bfttam"); if (b) b.textContent = t.value + "%"; aoVivo({ logoTam: t.value / 100 }); if (ev.type == "change") mudou(); else marcaSujo(); }
     else if (t.dataset.cn != null && ev.type == "input") { d.categorias[+t.dataset.cn].nome = t.value; mudou(); }
-    else if (t.dataset.e) { if (t.dataset.e == "slug") E.slug = t.value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+/, ""); else E.ativo = t.checked; ST.sujo = true; const s = $("#bftst"); if (s) s.textContent = "Alterações não salvas"; if (t.dataset.e == "ativo") desenhaEditor(); }
+    else if (t.dataset.e) { if (t.dataset.e == "slug") E.slug = t.value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+/, ""); else E.ativo = t.checked; marcaSujo(); if (t.dataset.e == "ativo") desenhaEditor(); }
   }
   window.BFTemas = { adm, cliente, fecha };
 })();

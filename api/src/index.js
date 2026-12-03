@@ -221,7 +221,7 @@ const CORES_T = ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIco
 function limpaLoja(d) {
   d = d || {}; const l = d.loja || {}, cores = {}; CORES_T.forEach(k => { const v = hexT((d.cores || {})[k]); if (v) cores[k] = v; }); cores.logoFundoComImagem = !!((d.cores || {}).logoFundoComImagem);
   const prod = x => ({ id: str(x && x.id, 30) || rid(6), nome: str(x && x.nome, 160), desc: str(x && x.desc, 160), preco: num2(x && x.preco), de: num2(x && x.de), un: str(x && x.un, 6), img: fidT(x && x.img), esg: !!(x && x.esg) });
-  return { loja: { nome: str(l.nome, 60), logo: fidT(l.logo), whatsapp: String(l.whatsapp || "").replace(/\D/g, "").slice(0, 15), endereco: str(l.endereco, 160), instagram: str(l.instagram, 40).replace(/[^a-zA-Z0-9._]/g, "") }, cores,
+  return { loja: { nome: str(l.nome, 60), logo: fidT(l.logo), logoTam: Math.min(200, Math.max(60, Math.round(+l.logoTam || 100))), whatsapp: String(l.whatsapp || "").replace(/\D/g, "").slice(0, 15), endereco: str(l.endereco, 160), instagram: str(l.instagram, 40).replace(/[^a-zA-Z0-9._]/g, "") }, cores,
     banners: (Array.isArray(d.banners) ? d.banners : []).slice(0, 10).map(b => ({ img: fidT(b && b.img), link: /^https?:\/\//.test((b && b.link) || "") ? str(b.link, 300) : "" })).filter(b => b.img),
     destaques: (Array.isArray(d.destaques) ? d.destaques : []).slice(0, 10).map(x => ({ titulo: str(x && x.titulo, 30), ...prod(x) })).filter(x => x.nome || x.preco),
     categorias: (Array.isArray(d.categorias) ? d.categorias : []).slice(0, 60).map(c => ({ nome: str(c && c.nome, 40), produtos: (Array.isArray(c && c.produtos) ? c.produtos : []).slice(0, 500).map(prod).filter(p => p.nome) })).filter(c => c.nome) };
