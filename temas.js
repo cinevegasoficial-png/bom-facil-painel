@@ -43,9 +43,23 @@
 .bft-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
 .bft-card{position:relative;display:flex;flex-direction:column;border:1px solid var(--l);border-radius:20px;background:var(--c);overflow:hidden;cursor:pointer;text-align:left;padding:0;color:var(--t);transition:transform .2s,border-color .2s,box-shadow .2s}
 .bft-card:hover{transform:translateY(-3px);border-color:rgba(255,198,0,.5);box-shadow:0 14px 34px rgba(0,0,0,.2)}
-.bft-cp{position:relative;aspect-ratio:9/12;background:linear-gradient(160deg,#1c1c22,#0d0d10);overflow:hidden}
-.bft-cp img{width:100%;height:100%;object-fit:cover;object-position:top}
-.bft-cp iframe{position:absolute;left:0;top:0;width:400%;height:400%;transform:scale(.25);transform-origin:0 0;border:0;pointer-events:none}
+.bft-cp{--cap:#ffc600;position:relative;display:block;aspect-ratio:9/12;background:radial-gradient(90% 60% at 50% 34%,color-mix(in srgb,var(--cap) 42%,transparent) 0,color-mix(in srgb,var(--cap) 12%,transparent) 45%,transparent 75%),linear-gradient(170deg,#1d1d22,#0c0c0f);overflow:hidden}
+.bft-cp::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.07),transparent 30%),radial-gradient(circle at 85% 80%,color-mix(in srgb,var(--cap) 18%,transparent),transparent 40%)}
+.bft-cp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(transparent,var(--c));pointer-events:none}
+.bft-cp>img{width:100%;height:100%;object-fit:cover;object-position:top}
+/* capa automática: a loja de exemplo dentro de um celular, no tamanho real de tela (390 px) reduzido */
+.bft-cel{position:absolute;left:50%;top:10%;width:62%;aspect-ratio:390/800;transform:translateX(-50%);padding:5px;border-radius:26px;background:#0a0a0c;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 26px 50px rgba(0,0,0,.55),0 0 60px color-mix(in srgb,var(--cap) 25%,transparent);transition:transform .35s cubic-bezier(.2,.9,.3,1)}
+.bft-card:hover .bft-cel{transform:translateX(-50%) translateY(-6px)}
+.bft-cel::before{content:"";position:absolute;top:9px;left:50%;width:26%;height:5px;border-radius:3px;background:#0a0a0c;transform:translateX(-50%);z-index:2}
+.bft-cel .tela{position:relative;display:block;width:100%;height:100%;border-radius:21px;overflow:hidden;background:#fff}
+.bft-cel iframe{position:absolute;left:0;top:0;width:390px;height:800px;border:0;transform-origin:0 0;transform:scale(var(--s,.4));pointer-events:none}
+.bft-vp{position:absolute;left:50%;bottom:12px;z-index:3;transform:translate(-50%,6px);display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;background:rgba(15,15,18,.78);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:12.5px;font-weight:800;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:.92;transition:opacity .2s,transform .2s,background .2s}
+.bft-vp svg{width:16px;height:16px}.bft-card:hover .bft-vp{opacity:1;transform:translate(-50%,0)}.bft-vp:hover{background:var(--y);color:#111;border-color:var(--y)}
+.bft-pvm{display:flex;flex-direction:column;align-items:center;gap:12px}
+.bft-pvm .tx{text-align:center}.bft-pvm .tx b{font-size:17px}.bft-pvm .tx small{display:block;color:var(--m);font-size:12.5px;margin-top:2px}
+.bft-ph2{width:min(375px,100%);height:min(68dvh,740px);padding:6px;border-radius:32px;background:#0a0a0c;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 20px 50px rgba(0,0,0,.5)}
+.bft-ph2 iframe{width:100%;height:100%;border:0;border-radius:27px;background:#fff;display:block}
+.bft-md>div:has(.bft-pvm){width:min(440px,100%)}
 .bft-card .bd{padding:12px 14px 14px}.bft-card b{display:block;font-size:15px}.bft-card small{display:block;color:var(--m);font-size:12px;margin-top:3px;line-height:1.4}
 .bft-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.bft-tags span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--c2);color:var(--m)}.bft-tags .ok{background:rgba(52,211,153,.14);color:#34d399}
 .bft-lk{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(10,10,12,.25),rgba(10,10,12,.78));color:#fff;text-align:center}
@@ -153,8 +167,19 @@
   const FONTES = {};
   async function fonte(t) { const k = t.arquivo || t.caminho; if (FONTES[k]) return FONTES[k]; const url = t.arquivo ? ST.cfg.furl(t.arquivo) : t.caminho; const h = await (await fetch(url)).text(); FONTES[k] = h; return h; }
   const comDados = (h, dados) => { const sc = "<script>window.TEMA=" + JSON.stringify(dados).replace(/</g, "\\u003c") + ";<\/script>"; return /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + sc) : sc + h; };
-  const capaHtml = t => t.capa ? `<img src="${ST.cfg.furl(t.capa)}" alt="" loading="lazy">` : `<iframe data-capa="${esc(t.id)}" tabindex="-1" aria-hidden="true"></iframe>`;
-  async function pintaCapas(L) { for (const t of L) { if (t.capa) continue; const f = document.querySelector(`iframe[data-capa="${CSS.escape(t.id)}"]`); if (!f || f.srcdoc) continue; try { f.srcdoc = await fonte(t); } catch (e) { } } }
+  const capaHtml = t => (t.capa ? `<img src="${ST.cfg.furl(t.capa)}" alt="" loading="lazy">` : `<span class="bft-cel"><span class="tela"><iframe data-capa="${esc(t.id)}" tabindex="-1" aria-hidden="true" loading="lazy"></iframe></span></span>`) + `<span class="bft-vp" data-k="tprev" data-v="${esc(t.id)}">${IC.olho}Ver prévia</span>`;
+  /* o celular da capa mostra a tela em 390 px, reduzida para caber no cartão */
+  function escalaCapas() { document.querySelectorAll(".bft-cel .tela").forEach(el => { const f = el.querySelector("iframe"); if (f && el.clientWidth) f.style.setProperty("--s", el.clientWidth / 390); }); }
+  addEventListener("resize", () => requestAnimationFrame(escalaCapas));
+  const corTema = h => { const m = h.match(/<meta[^>]+name=["']bf-capa-cor["'][^>]+content=["'](#[0-9a-f]{6})["']/i) || h.match(/--pri:\s*(#[0-9a-f]{6})/i); return m ? m[1] : ""; };
+  async function previa(id) {
+    const L = ST.modo == "cli" ? ST.D.temas : ST.T.itens, t = L.find(x => x.id == id); if (!t) return;
+    const cli = ST.modo == "cli";
+    md(`<div class="bft-pvm"><div class="tx"><b>Tema ${esc(t.nome)}</b><small>Modelo de exemplo · navegue e toque nos produtos</small></div><div class="bft-ph2"><iframe id="bftpvx" title="Prévia do tema"></iframe></div>
+      <div class="bft-row" style="width:100%"><button class="b g" data-k="mdx">Fechar</button><span class="bft-sp"></span>${cli ? (t.liberado ? `<button class="b" data-k="ced" data-v="${esc(t.id)}">${IC.edit}Usar este tema</button>` : `<button class="b g" data-k="clock" data-v="${esc(t.id)}">${IC.lock}Ver como liberar</button>`) : ""}</div></div>`);
+    try { const f = $("#bftpvx"); if (f) f.srcdoc = await fonte(t); } catch (e) { toast("Não consegui abrir a prévia"); }
+  }
+  async function pintaCapas(L) { escalaCapas(); for (const t of L) { const f = document.querySelector(`iframe[data-capa="${CSS.escape(t.id)}"]`), cp = f ? f.closest(".bft-cp") : document.querySelector(`.bft-vp[data-v="${CSS.escape(t.id)}"]`); try { const h = await fonte(t), c = corTema(h); if (cp && c) (cp.closest ? cp.closest(".bft-cp") || cp : cp).style.setProperty("--cap", c); if (f && !f.srcdoc) f.srcdoc = h; } catch (e) { } } escalaCapas(); }
 
   /* ================= ADM ================= */
   function adm(cfg) {
@@ -392,7 +417,8 @@
       tsalva: async () => { const t2 = ST.tt; lerTema(); if (!t2.nome.trim()) return toast("Escreva o nome do tema"); if (!t2.caminho && !t2.arquivo) return toast("Envie o HTML do tema"); try { await salvaT({ add: [t2] }, "Tema salvo ✓"); md(null); } catch (x) { } },
       /* cliente: galeria */
       clock: () => { const t2 = ST.D.temas.find(x => x.id == v); md(`<div style="text-align:center"><div style="width:62px;height:62px;border-radius:50%;margin:4px auto 12px;display:grid;place-items:center;background:rgba(255,198,0,.14);border:1px solid rgba(255,198,0,.5);color:var(--y)">${IC.lock}</div><h3>Tema ${esc(t2.nome)}</h3><div class="sub">${t2.planos.length ? `Este tema é liberado a partir do plano <b>${esc(t2.planos.join(" ou "))}</b>.` : "Este tema ainda não está liberado para você."}${ST.D.plano ? ` Seu plano atual: <b>${esc(ST.D.plano)}</b>.` : ""}<br>Fale com a equipe para liberar.</div><button class="b g" data-k="mdx">Entendi</button></div>`); },
-      ced: () => abreEditor(v),
+      ced: () => { md(null); abreEditor(v); },
+      tprev: () => previa(v),
       /* cliente: editor */
       cvolta: () => voltaGaleria(),
       cver: () => { E.ver = v == "1"; desenhaEditor(); },
