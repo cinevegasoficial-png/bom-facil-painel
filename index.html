@@ -93,7 +93,7 @@ function draw() {
   if (V.tab == "cli" && V.cli && cliOf(V.cli) && V.ev) { const c = cliOf(V.cli), e = (c.encartes || []).find(x => x.id == V.ev); if (e) { app.innerHTML = evV(c, e); evBind(); return; } V.ev = null; }
   if (V.tab == "cli" && V.cli && cliOf(V.cli)) { app.innerHTML = tabs + clienteV(cliOf(V.cli)); return; }
   V.cli = null;
-  const volta = V.tab == "pla" || V.tab == "aju" ? `<div class="row" style="margin-bottom:14px"><button class="b g sm" data-a="tab" data-t="cli">${ICON.back}Voltar</button></div>` : "";
+  const volta = V.tab == "pla" || V.tab == "aju" ? `<div class="row dkh" style="margin-bottom:14px"><button class="b g sm" data-a="tab" data-t="cli">${ICON.back}Voltar</button></div>` : "";
   app.innerHTML = (volta || tabs) + ({ cli: clientesV, fin: finV, pla: planosV, aju: ajustesV, atv: atvV })[V.tab]();
 }
 
