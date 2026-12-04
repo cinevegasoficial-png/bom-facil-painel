@@ -282,7 +282,7 @@
   }
   /* ===== Redes sociais: modelos de arte exclusivos (o cliente vê todos; usa só os liberados para ele) ===== */
   const FMT = { instagram: "Instagram (feed)", stories: "Stories", whatsapp: "WhatsApp" };
-  const capaRedes = t => t.capa ? `<img src="${ST.cfg.furl(t.capa)}" alt="" loading="lazy">` : `<span class="bft-rph">${IC.img}<small>Modelo de redes sociais</small></span>`;
+  const capaRedes = t => t.capa ? `<img src="${ST.cfg.furl(t.capa)}" alt="" loading="lazy">` : `<span class="bft-rph">${t.liberado ? `${IC.img}<small>Modelo de redes sociais</small>` : ""}</span>`;
   function redesVer(t) {
     const p = (n, a, b) => `<div class="bft-rvp"><span>${n}</span><div><b>${a}</b><small>${b}</small></div></div>`;
     md(`<div class="bft-rv"><div class="bft-rvc">${capaRedes(t)}${t.liberado ? "" : `<span class="bft-rvx">${IC.lock}Exclusivo</span>`}</div>
