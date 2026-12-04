@@ -7,7 +7,7 @@
 <title>Cinevegas · Área do cliente</title>
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261204d">
+<link rel="stylesheet" href="app.css?v=20261204e">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* ===== só da área do cliente (o visual base vem de app.css, o mesmo do painel do administrador) ===== */
@@ -230,6 +230,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <header class="ah" id="hdr" hidden></header>
 <main class="w" id="app" hidden></main>
 <aside id="sd"></aside>
+<nav id="bn" aria-label="Navegação"></nav>
 <div id="menu" hidden></div>
 <div id="mdl"></div>
 <div id="toast" role="status"></div>
@@ -359,6 +360,7 @@ function draw() {
   if (!D) return;
   const c = cli(), na = nAvisos(), nc = nChat();
   $("#sd").innerHTML = DSK.matches ? sideV(nc) : "";
+  $("#bn").innerHTML = !DSK.matches && !V.ev ? navV(nc) : "";
   $("#hdr").innerHTML = `<div class="aw">${brandHtml("Área do cliente")}<div class="hdb">
    ${DSK.matches && !V.ev && encs().some(e => e.tipo != "virtual") ? `<button class="b sm" data-a="pnovo">${ICON.plus}Pedir alteração</button>` : ""}
    <button class="ib2${V.tab == "chat" ? " on" : ""}" data-a="tab" data-t="chat" aria-label="Conversar com a equipe">${IC.chat}${nc ? `<i>${nc}</i>` : ""}</button>
@@ -385,6 +387,15 @@ function sideV(nc) {
   <div class="sdf"><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
 }
 const railMsgs = () => CH.m.length ? CH.m.slice(-3).map(m => `<div class="dk-msg${m.de == "cli" ? " eu" : ""}">${esc(m.txt.length > 160 ? m.txt.slice(0, 160) + "…" : m.txt)}</div>`).join("") : `<div class="sb" style="margin-bottom:6px">Fale com a nossa equipe por aqui.</div>`;
+function navV(nc) {
+  const nSol = peds().filter(p => p.status != "concluido").length, redes = encs().some(e => e.tipo != "virtual");
+  const it = (k, ic, t, n, id) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}"${V.tab == k ? " aria-current=\"page\"" : ""}>${ic}<span>${t}</span><i${id ? ` id="${id}"` : ""}${n ? "" : " hidden"}>${n || ""}</i></button>`;
+  return `${it("ini", IC.home, "Início")}${it("sol", IC.list, "Pedidos", nSol)}${redes ? `<button class="bnp" data-a="pnovo" aria-label="Pedir alteração"><b>${ICON.plus}</b><span>Pedir</span></button>` : `<button class="bnp" data-a="temas" aria-label="Minha loja"><b>${IC.layers}</b><span>Loja</span></button>`}${it("men", ICON.pix, "Mensalidade")}${it("chat", IC.chat, "Chat", nc, "bnc")}`;
+}
+function resumoV() {
+  const c = cli(), f = sit().fatura || {}, st = FST[f.status] || ["—", "nv"], n = peds().filter(p => p.status != "concluido").length;
+  return `<div class="rsm">${c.valor > 0 ? `<button data-a="tab" data-t="men"><small>Mensalidade</small><b>${R$(f.valor)}</b><span class="chip ${st[1]}">${st[0]}</span></button>` : ""}<button data-a="tab" data-t="sol"><small>Pedidos em andamento</small><b>${n}</b><span class="sb">${n ? "Ver etapas" : "Nenhum agora"}</span></button></div>`;
+}
 function railChat() { const el = $("#rchat"); if (el) el.innerHTML = railMsgs(); }
 function railV() {
   const c = cli(), f = sit().fatura || {}, st = FST[f.status] || ["—", "nv"], P = peds().slice(0, 4);
@@ -418,7 +429,7 @@ function iniV() {
     <span class="eyb">Área do cliente</span><h1>Olá, ${esc(c.nome || "cliente")}</h1>
     <p>Seus encartes prontos para baixar e o encarte virtual que você mesmo atualiza.</p>
     <div class="h2c">${virt.length ? `<span class="pill${noAr ? " ok" : ""}"><i></i>${noAr ? `${noAr} virtual no ar` : "Virtual fora do ar"}</span>` : ""}${redes.length ? `<span class="pill">${redes.length} encarte${redes.length > 1 ? "s" : ""} para redes</span>` : ""}${nArq ? `<span class="pill">${nArq} arquivo${nArq > 1 ? "s" : ""} para baixar</span>` : ""}</div></div></section>
-  ${alerta ? avisoMens() : ""}
+  ${alerta ? avisoMens() : ""}${DSK.matches ? "" : resumoV()}
   ${!L.length ? `<div class="empty2"><span class="ci g">${IC.layers}</span><b>Nenhum encarte ainda</b><span>Assim que a nossa equipe cadastrar seus encartes, eles aparecem aqui.</span></div>` : ""}
   <button class="lojac" data-a="temas"><span class="ci g">${IC.layers}</span><span class="sp"><b>Minha loja · Temas</b><small>Escolha o visual, troque as cores e monte suas categorias e produtos</small></span><span class="go">${ICON.back}</span></button>
   ${virt.length ? `<div id="s-ev" class="dk-anc"></div>` + secHead(ICON.globe, "Encarte virtual", "Você edita os preços e publica quando quiser") + virt.map(evCard).join("") : ""}
@@ -577,7 +588,7 @@ async function chatSync(quiet, lido) {
   try { const n = await call("/cliente/chat", { lido: !!lido || V.tab == "chat" }); const mud = JSON.stringify(n) != JSON.stringify(CH); CH = n; if (mud) { if (V.tab == "chat") { chatPinta(); hdrOnly(); } else { hdrOnly(); railChat(); } } } catch (x) { if (!quiet) toast(x.message); }
 }
 /* atualiza só os números do cabeçalho (chat e sininho), sem redesenhar a tela */
-function hdrOnly() { const b = $("#hdr") && $("#hdr").querySelectorAll(".ib2"); if (!D || !b || b.length < 2) return; const na = nAvisos(), nc = nChat(); b[0].innerHTML = IC.chat + (nc ? `<i>${nc}</i>` : ""); b[1].innerHTML = ICON.bell + (na ? `<i>${na}</i>` : ""); }
+function hdrOnly() { const b = $("#hdr") && $("#hdr").querySelectorAll(".ib2"); if (!D || !b || b.length < 2) return; const na = nAvisos(), nc = nChat(); b[0].innerHTML = IC.chat + (nc ? `<i>${nc}</i>` : ""); b[1].innerHTML = ICON.bell + (na ? `<i>${na}</i>` : ""); const bc = $("#bnc"); if (bc) { bc.textContent = nc || ""; bc.hidden = !nc; } }
 
 /* ===== notificações e menu ===== */
 function fecharPop() { const m = $("#menu"); m.hidden = true; m.innerHTML = ""; MK = ""; }

@@ -7,7 +7,7 @@
 <title>Cinevegas · Painel do administrador</title>
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261204d">
+<link rel="stylesheet" href="app.css?v=20261204e">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
@@ -89,14 +89,14 @@ function draw() {
    <button class="bell${nSol ? " on" : ""}" data-a="bellp" aria-label="Notificações" aria-haspopup="true">${BELL}${nSol ? `<i>${nSol}</i>` : ""}</button>
    <button class="pfb" data-a="menu" aria-haspopup="true" aria-expanded="${!$("#menu").hidden && MK == "perfil"}">${avatar(eu.foto, eu.nome)}<span class="pn">${esc(String(eu.nome || "").split(" ")[0])}</span></button></div></div>`;
   const tab = (k, t, ic) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}">${ic}${t}</button>`;
-  const tabs = `<nav class="tb tbm">${tab("cli", "Clientes", ICON.users)}${tab("fin", "Financeiro", ICON.chart)}${tab("atv", "Atividade", ICON.activity)}<button data-a="banco">${ICON.image}Banco de imagens</button><button data-a="temas">${ICON.edit}Temas</button></nav>`;
+  const tabs = `<nav class="tb tbm">${tab("cli", "Clientes", ICON.users)}${tab("fin", "Financeiro", ICON.chart)}${tab("atv", "Atividade", ICON.activity)}</nav>`;
   $("#sd").innerHTML = DSK.matches ? sideV(nSol) : "";
   if (V.tab == "cli" && V.cli && cliOf(V.cli) && V.ev) { const c = cliOf(V.cli), e = (c.encartes || []).find(x => x.id == V.ev); if (e) { app.innerHTML = evV(c, e); evBind(); return; } V.ev = null; }
   if (V.tab == "cli" && DSK.matches && D.clientes.length) { if (!V.cli || !cliOf(V.cli)) { V.cli = (cliOf(V.lc) || cliOrd()[0]).id; V.sub = V.sub || "geral"; } V.lc = V.cli; app.innerHTML = `<div class="dk-md">${listaV()}<div>${clienteV(cliOf(V.cli))}</div></div>`; filtraLista(); return; }
   if (V.tab == "cli" && V.cli && cliOf(V.cli)) { app.innerHTML = tabs + clienteV(cliOf(V.cli)); return; }
   V.cli = null;
   const volta = V.tab == "pla" || V.tab == "aju" ? `<div class="row dkh" style="margin-bottom:14px"><button class="b g sm" data-a="tab" data-t="cli">${ICON.back}Voltar</button></div>` : "";
-  app.innerHTML = (volta || tabs) + ({ cli: clientesV, fin: finV, pla: planosV, aju: ajustesV, atv: atvV })[V.tab]();
+  app.innerHTML = (volta || tabs) + ({ cli: () => D.clientes.length ? listaV() : clientesV(), fin: finV, pla: planosV, aju: ajustesV, atv: atvV })[V.tab]();
 }
 
 /* ===== computador: menu lateral e lista de clientes ao lado do detalhe ===== */
@@ -138,6 +138,8 @@ function menu(abrir) {
   <div class="mth">${l ? ICON.sun : ICON.moon}<span>Tema</span><div class="sg"><button class="${l ? "" : "on"}" data-a="ptema" data-t="dark">Escuro</button><button class="${l ? "on" : ""}" data-a="ptema" data-t="light">Claro</button></div></div>
   <div class="ms"></div>
   <button class="mi" data-a="pnome">${ICON.user}Meu perfil</button>
+  <button class="mi" data-a="mir" data-t="banco">${ICON.image}Banco de imagens</button>
+  <button class="mi" data-a="mir" data-t="temas">${ICON.edit}Temas</button>
   <button class="mi" data-a="tab" data-t="pla">${ICON.crown}Planos</button>
   <button class="mi" data-a="tab" data-t="aju">${ICON.gear}Ajustes</button>
   <div class="ms"></div>
@@ -471,6 +473,7 @@ const ACT = {
   vcli: b => { $("#menu").hidden = true; MK = ""; V.tab = "cli"; V.cli = b.i; V.sub = b.s || "geral"; draw(); scrollTo(0, 0); },
   sub: b => { V.sub = b.s; draw(); },
   cflt: b => { V.cf = b.t; draw(); },
+  mir: b => { fecharPop(); ACT[b.t](); },
   ncli: () => cliForm(),
   ecli: b => cliForm(cliOf(b.i)),
   cfpl: b => { CF.plano = b.i; $("#cfp").innerHTML = planPick(); $("#cfv").hidden = b.i != "custom"; },
