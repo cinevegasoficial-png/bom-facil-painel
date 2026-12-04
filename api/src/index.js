@@ -378,8 +378,10 @@ export default {
       if (p === "/cliente/login") {
         const u = str(body.usuario, 60).toLowerCase(), s = String(body.senha || "");
         if (!u || !s) return fail("bad_login", "Informe usuário e senha", 400, h);
+        if (await tentBloqueado(env, req, u)) return fail("too_many", TENT_MSG, 429, h);
         const db = await getDB(env), c = db.clientes.find(x => x.usuario === u);
-        if (!(c && c.senhaHash && c.senhaHash === await sha("bf-cli|" + c.id + "|" + s))) { await new Promise(r => setTimeout(r, 700)); return fail("bad_login", "Usuário ou senha incorretos", 401, h); }
+        if (!(c && c.senhaHash && c.senhaHash === await sha("bf-cli|" + c.id + "|" + s))) { await tentErro(env, req, u); await new Promise(r => setTimeout(r, 700)); return fail("bad_login", "Usuário ou senha incorretos", 401, h); }
+        await tentLimpa(env, req, u);
         const token = rid(32);
         await env.DB.put("sess:" + token, JSON.stringify({ r: "cli", id: c.id, nome: c.nome }), { expirationTtl: SESSION_TTL });
         return json({ token, role: "cli", nome: c.nome }, 200, h);
