@@ -306,7 +306,7 @@
       <button class="bft-add" data-k="cbadd">${IC.plus}Adicionar banner</button><div class="bft-hint">Arte pronta do seu designer, formato largo (2,35 × 1). Ex.: 1600 × 680 px. Passam sozinhos se tiver mais de um.${ST.ed.nicho ? " Com banner, ele aparece no lugar da capa." : ""}</div>`;
     const dest = `${d.destaques.map((x, i) => `<div class="bft-pr" data-k="cdest" data-v="${i}"><span class="th" ${thumb(x.img)}>${x.img ? "" : IC.estrela}</span><span style="min-width:0"><b>${esc(x.titulo || "Promoção")} · ${esc(x.nome || "")}</b><small>${x.de > x.preco ? "de " + brl(x.de) + " por " : ""}${brl(x.preco)}</small></span><span class="vl">${IC.edit}</span></div>`).join("") || `<div class="bft-hint">Nenhum destaque. O destaque aparece em cima, no cartão colorido.</div>`}
       <button class="bft-add" data-k="cdadd">${IC.plus}Adicionar destaque</button>`;
-    const pzOn = E.nicho == "pizzaria" || d.categorias.some(ehPizza), exOn = E.nicho == "hamburgueria" || d.categorias.some(ehExtras), icN = E.nicho == "hamburgueria" ? IC.burger : IC.pizza;
+    const pzOn = E.nicho == "pizzaria" || E.nicho == "hamburgueria" || d.categorias.some(ehPizza), exOn = E.nicho == "hamburgueria" || d.categorias.some(ehExtras), icN = E.nicho == "hamburgueria" ? IC.burger : IC.pizza;
     const cats = `${E.modelo ? `<div class="bft-mod">${icN}<span><b>Este é um cardápio de exemplo.</b> Troque pelos seus ${E.nicho == "hamburgueria" ? "lanches" : "sabores"}, preços e fotos. É só tocar em cada item.</span></div>` : ""}${d.categorias.map((c, ci) => `<div class="bft-cat"><div class="ch"><input data-cn="${ci}" value="${esc(c.nome)}" placeholder="Nome da categoria" maxlength="40"><button class="bft-ib" data-k="ccmv" data-v="${ci}" ${ci == 0 ? "disabled" : ""} aria-label="Subir">${IC.cima}</button><button class="bft-ib" data-k="ccdel" data-v="${ci}" aria-label="Apagar categoria">${IC.del}</button></div>
         ${pzOn ? `<label class="bft-ctp"><input type="checkbox" data-ct="${ci}"${ehPizza(c) ? " checked" : ""}>${IC.pizza}<span><b>Categoria de pizzas</b><small>${ehPizza(c) ? "Preço por tamanho e meio a meio" : "Ligue para ter tamanhos e meio a meio (deixe desligado em bebidas)"}</small></span></label>` : ""}
         ${exOn ? `<label class="bft-ctp"><input type="checkbox" data-cx="${ci}"${ehExtras(c) ? " checked" : ""}>${IC.burger}<span><b>Lanches com adicionais</b><small>${ehExtras(c) ? "Os produtos desta categoria mostram os adicionais" : "Ligue para mostrar os adicionais (deixe desligado em bebidas)"}</small></span></label>` : ""}
@@ -323,7 +323,7 @@
         ${sec("ban", IC.img, "Banners", `${d.banners.length} banner${d.banners.length == 1 ? "" : "s"}`, bans)}
         ${sec("dest", IC.estrela, "Destaques", `${d.destaques.length} em destaque`, dest)}
         ${E.nicho ? sec("lay", IC.edit, "Textos e layout", "Capa, estilo do preço e das fotos", layHtml(d)) : ""}
-        ${E.nicho == "pizzaria" ? sec("pizza", IC.pizza, "Pizzas", pzResumo(d), pizzaHtml(d)) : ""}
+        ${E.nicho == "pizzaria" || d.categorias.some(ehPizza) ? sec("pizza", IC.pizza, "Pizzas", pzResumo(d), pizzaHtml(d)) : ""}
         ${E.nicho == "hamburgueria" ? sec("extras", IC.burger, "Adicionais", exResumo(d), extrasHtml(d)) : ""}
         ${sec("cat", IC.cat, E.nicho ? "Cardápio" : "Categorias e produtos", `${d.categorias.length} categoria${d.categorias.length == 1 ? "" : "s"} · ${nP} produto${nP == 1 ? "" : "s"}`, cats)}
         ${sec("pub", IC.link, "Publicar", E.ativo && E.slug ? "No ar" : "Fora do ar", pub)}
@@ -360,7 +360,7 @@
       <div class="bft-rgr"><button class="${z.regra != "maior" ? "on" : ""}" data-k="zregra" data-v="media"><b>Metade de cada sabor</b><small>Ex.: R$ 52 e R$ 56 → ${ex(52, 56, "media")}${z.adicional ? " (com adicional)" : ""}</small></button><button class="${z.regra == "maior" ? "on" : ""}" data-k="zregra" data-v="maior"><b>Pelo sabor mais caro</b><small>Ex.: R$ 52 e R$ 56 → ${ex(52, 56, "maior")}${z.adicional ? " (com adicional)" : ""}</small></button></div>
       <div class="bft-f" style="margin-top:14px"><label>Adicional no meio a meio (R$)</label><input class="in" data-za="1" value="${fmP(z.adicional)}" inputmode="decimal" placeholder="0,00 = sem adicional" style="max-width:220px"></div>
       <div class="bft-hint">Valor extra somado quando o cliente escolhe dois sabores. Ele vê essa regra na hora de montar a pizza.</div>` : ""}
-      ${ST.ed.exemplo ? `<div class="bft-sep"></div><button class="b g sm" data-k="zmodelo">${IC.pizza}Começar com o cardápio de exemplo</button><div class="bft-hint">Coloca sabores salgados, doces e bebidas de exemplo para você só trocar nomes e preços.</div>` : ""}`;
+      ${ST.ed.exemplo && ST.ed.nicho == "pizzaria" ? `<div class="bft-sep"></div><button class="b g sm" data-k="zmodelo">${IC.pizza}Começar com o cardápio de exemplo</button><div class="bft-hint">Coloca sabores salgados, doces e bebidas de exemplo para você só trocar nomes e preços.</div>` : ""}`;
   }
   /* ===== Adicionais (hamburgueria): lista única, aparece nos lanches das categorias marcadas ===== */
   function exResumo(d) { const x = d.extras || {}, n = (x.itens || []).length; return n ? `${n} adiciona${n == 1 ? "l" : "is"}${+x.max ? " · até " + x.max + " por lanche" : ""}` : "Nenhum adicional"; }

@@ -14,6 +14,9 @@
    Mesmo formato de dados de todos os temas (window.TEMA) + o extra de adicionais:
    TEMA.extras = { titulo: "Turbine seu lanche", itens: [{ id, nome, preco }], max: 0 (0 = sem limite) }
    categorias[].tipo = "extras" → os produtos dela aceitam os adicionais
+   Pizzas (opcional, para quem vende lanche e pizza): igual ao modelo 1 (Pizzaria)
+   TEMA.pizza = { tamanhos:[{id,nome,fatias}], meio:true|false, regra:"media"|"maior", adicional:3 }
+   categorias[].tipo = "pizza" → preço por tamanho (produto.precos = { idDoTamanho: 42.9 }) e meio a meio
    TEMA.layout = { heroTit, heroDest, heroSub, heroBtn (textos da capa), preco: "grande"|"simples", foto: "quadrada"|"redonda" } (tudo opcional) */
 :root{--logoTam:1;--topoH:78px;--pri:#ffb400;--topo:#121212;--fundo:#121212;--texto:#f6f1e7;--preco:#ffb400;--menuFundo:#232323;--menuIcone:#f6f1e7;--carroFundo:#232323;--carroIcone:#f6f1e7;--logoFundo:#121212;
   --sobrePri:#141414;--sobreTopo:#ffffff;--sobreLogo:#ffffff;--linha:color-mix(in srgb,var(--texto) 11%,var(--fundo));--sutil:color-mix(in srgb,var(--texto) 58%,var(--fundo));--suave:color-mix(in srgb,var(--pri) 9%,var(--fundo));--caixa:color-mix(in srgb,var(--texto) 5%,var(--fundo));--sombra:0 14px 34px rgba(0,0,0,.16)}
@@ -116,6 +119,31 @@ img{display:block;max-width:100%}
 .pd .eg{position:absolute;inset:auto 0 6px 0;margin:auto;width:max-content;padding:5px 9px;border-radius:9px;background:rgba(17,17,17,.85);color:#fff;font-size:10px;font-weight:900;letter-spacing:.12em}
 .vazio{padding:50px 24px;text-align:center;color:var(--sutil);font-weight:600}
 .foto0{display:grid;place-items:center;color:var(--sutil)}.foto0 svg{width:38%;height:auto;opacity:.8}
+
+/* pizzas (mesmo estilo do modelo 1) */
+.meia{position:relative;display:block;width:100%;height:100%;border-radius:22px;overflow:hidden}.redonda .meia{border-radius:50%}
+.meia>span{position:absolute;inset:0;display:block}.meia>span:first-child{clip-path:inset(0 50% 0 0)}.meia>span:nth-child(2){clip-path:inset(0 0 0 50%)}
+.meia img,.meia svg{width:100%;height:100%;object-fit:cover;border-radius:0!important;box-shadow:none!important}.meia b{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed #fff}
+.opc{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px}
+.opc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:76px;padding:12px 8px;border-radius:16px;border:1.5px solid var(--linha);background:var(--fundo);text-align:center;transition:border-color .2s,background .2s,transform .15s}
+.opc button:active{transform:scale(.97)}
+.opc button b{font-size:14px;font-weight:800}.opc button small{font-size:11.5px;color:var(--sutil);font-weight:600}.opc button em{font-style:normal;font-size:12px;font-weight:800;color:var(--preco);margin-top:2px}
+.opc button.on{border-color:var(--pri);background:var(--suave);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 14%,transparent)}
+.opc button:disabled{opacity:.4}
+.opc.modo button{flex-direction:row;gap:10px;min-height:64px}.opc.modo svg{width:30px;height:30px;color:var(--pri);flex:none}
+.sab{margin-top:12px;padding:14px;border-radius:18px;background:var(--suave);border:1px solid color-mix(in srgb,var(--pri) 25%,var(--linha))}
+.sab h5{font-size:13px;font-weight:900;margin-bottom:10px}
+.sab-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;max-height:252px;overflow:auto;padding:2px}
+.sab-l button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border-radius:14px;background:var(--fundo);border:1.5px solid transparent;text-align:center;transition:border-color .2s}
+.sab-l button svg,.sab-l button img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.sab-l button b{font-size:11.5px;font-weight:800;line-height:1.2;text-transform:uppercase}.sab-l button em{font-style:normal;font-size:11px;font-weight:800;color:var(--sutil)}
+.sab-l button.on{border-color:var(--pri)}.sab-l button.on em{color:var(--pri)}
+.opc button{color:var(--texto)}.sab-l button{color:var(--texto)}
+.pd .ap{margin-top:12px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sutil)}.pd .ap+.preco{margin-top:4px}.pd .ap+.ps{margin-top:2px}
+.redonda .meia{border-radius:50%}
+.pd .ft.pz{background:none}.pd .ft.pz>svg{width:100%;height:100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));transition:transform .5s}.pd:hover .ft.pz>svg{transform:rotate(18deg)}
+.pv .ft.pz{background:none;overflow:visible}.pv .ft.pz>svg{width:100%;height:100%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.25))}
+.ci .ft.pz{background:none;overflow:visible}.ci .ft.pz>svg{width:100%;height:100%}
 
 /* ===== rodapé ===== */
 .rod{margin-top:26px;border-top:1px solid var(--linha);padding:28px 20px calc(110px + env(safe-area-inset-bottom));background:var(--topo);color:var(--sobreTopo);text-align:center}
@@ -240,6 +268,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   const slug = s => sem(s).replace(/[^a-z0-9]+/g, "-");
   /* adicionais (escolhidos no painel) */
   const EX = T.extras || {}, ADS = (EX.itens || []).filter(a => a && a.id && a.nome), MAXA = Math.max(0, parseInt(EX.max) || 0), TIT = EX.titulo || "Turbine seu lanche";
+  const PZ = T.pizza || {}, TAMS = (PZ.tamanhos || []).filter(t => t && t.id && t.nome), MEIO = PZ.meio !== false, ADIC = +PZ.adicional || 0, MAIOR = PZ.regra == "maior";
 
   /* ===== ícones de linha (traço 2) ===== */
   const sv = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 2}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -250,6 +279,9 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     burger: sv('<path d="M4.2 10.6a7.8 6.4 0 0 1 15.6 0Z"/><path d="M3.6 14c1.4 0 1.4-1 2.8-1s1.4 1 2.8 1 1.4-1 2.8-1 1.4 1 2.8 1 1.4-1 2.8-1 1.4 1 2.8 1"/><path d="M4.6 17h14.8v.4a2.6 2.6 0 0 1-2.6 2.6H7.2a2.6 2.6 0 0 1-2.6-2.6Z"/><path d="M9.5 7.6h.01M12 6.8h.01M14.5 7.6h.01"/>'),
     fritas: sv('<path d="M5.8 10.5h12.4l-1.6 9.7a1.2 1.2 0 0 1-1.2 1H8.6a1.2 1.2 0 0 1-1.2-1Z"/><path d="M8.4 10.5 7.6 4.6M11 10.5V3.5M13.5 10.5l.4-6.2M16 10.5l1-5"/>'),
     copo: sv('<path d="M6.5 8h11l-1.3 12a1.4 1.4 0 0 1-1.4 1.2H9.2A1.4 1.4 0 0 1 7.8 20Z"/><path d="M5.5 8h13"/><path d="M12 8l1.6-5h3"/>'),
+    pizza: sv('<path d="M12 21.5 3.4 6.6a14.5 14.5 0 0 1 17.2 0Z"/><path d="M5.2 9.6a11 11 0 0 1 13.6 0"/><circle cx="10.4" cy="12" r="1.1"/><circle cx="13.8" cy="14.9" r="1.1"/><circle cx="12.6" cy="10.6" r=".4"/>'),
+    inteira: sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.6"/><path d="M12 3v18M3 12h18"/>', 1.8),
+    meio: sv('<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 6.4a5.6 5.6 0 0 0 0 11.2" stroke-dasharray="1.6 2.2"/><circle cx="15.2" cy="9.4" r="1.1"/><circle cx="16" cy="14" r="1.1"/><circle cx="13.6" cy="16.6" r=".9"/>', 1.8),
     check: sv('<path d="M5 12.5l4.3 4.3L19 7.2"/>', 2.4),
     cam: sv('<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1.4-2h5.6l1.4 2h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/>', 1.8),
     x: sv('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>', 2.2),
@@ -263,6 +295,53 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
 
   /* ===== ilustrações (quando o produto ainda não tem foto) ===== */
   const semente = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  /* ===== pizza (mesmos desenhos do modelo 1) ===== */
+  const TOP = {
+    calab: (x, y, r) => `<circle cx="${x}" cy="${y}" r="4.8" fill="#9e2a1b"/><circle cx="${x}" cy="${y}" r="3.1" fill="none" stroke="#c9553f" stroke-width=".8"/><circle cx="${x + 1}" cy="${y - 1}" r=".7" fill="#e7a08f"/>`,
+    pep: (x, y) => `<circle cx="${x}" cy="${y}" r="5.4" fill="#b3261e"/><circle cx="${x + 1.6}" cy="${y - 1.2}" r="1" fill="#7f1712" opacity=".7"/><circle cx="${x - 1.8}" cy="${y + 1.4}" r=".8" fill="#7f1712" opacity=".6"/>`,
+    cebola: (x, y, r) => `<path d="M${x - 4} ${y}a4 4 0 0 1 8 0" fill="none" stroke="#9b4a8a" stroke-width="1.3" transform="rotate(${r * 360} ${x} ${y})"/>`,
+    tomate: (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="#d93b2b"/><circle cx="${x}" cy="${y}" r="3.1" fill="#f06a50"/><circle cx="${x}" cy="${y}" r="1" fill="#f9c0a8"/>`,
+    folha: (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="4.2" ry="2.1" fill="#2f7d32" transform="rotate(${r * 360} ${x} ${y})"/><path d="M${x - 3} ${y}h6" stroke="#5aa55d" stroke-width=".5" transform="rotate(${r * 360} ${x} ${y})"/>`,
+    azeit: (x, y) => `<circle cx="${x}" cy="${y}" r="2.5" fill="none" stroke="#1f1f1f" stroke-width="1.7"/>`,
+    frango: (x, y, r) => `<rect x="${x - 3.2}" y="${y - 2}" width="6.4" height="4" rx="1.8" fill="#e6bd88" transform="rotate(${r * 180} ${x} ${y})"/>`,
+    milho: (x, y) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#f2c230"/><circle cx="${x + 3}" cy="${y + 2}" r="1.4" fill="#f2c230"/>`,
+    presunto: (x, y, r) => `<rect x="${x - 3.6}" y="${y - 2.6}" width="7.2" height="5.2" rx="1.2" fill="#e79aa0" transform="rotate(${r * 180} ${x} ${y})"/>`,
+    ovo: (x, y) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#fffdf6"/><circle cx="${x + .4}" cy="${y - .3}" r="1.9" fill="#f4b400"/>`,
+    queijo: (x, y, r) => `<circle cx="${x}" cy="${y}" r="${3.6 + r * 2}" fill="${r > .5 ? "#fff6d8" : "#efe0a8"}"/>`,
+    gorg: (x, y) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#f4f1e6"/><circle cx="${x + .8}" cy="${y}" r=".8" fill="#6f8f8a"/>`,
+    morango: (x, y, r) => `<g transform="rotate(${r * 360} ${x} ${y})"><path d="M${x} ${y + 4.6}c-3.6-2.2-4.6-5.4-2.6-7.6 1-1 2-.8 2.6-.2.6-.6 1.6-.8 2.6.2 2 2.2 1 5.4-2.6 7.6z" fill="#e0303f"/><circle cx="${x - 1}" cy="${y}" r=".35" fill="#ffd9a0"/><circle cx="${x + 1}" cy="${y + 1.5}" r=".35" fill="#ffd9a0"/></g>`,
+    banana: (x, y) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#f6e7a1" stroke="#dcc160" stroke-width=".8"/><circle cx="${x}" cy="${y}" r=".9" fill="#cdb25a"/>`,
+    canela: (x, y) => `<circle cx="${x}" cy="${y}" r=".9" fill="#8a4b22"/><circle cx="${x + 2.5}" cy="${y - 1.5}" r=".7" fill="#8a4b22"/>`,
+    goiaba: (x, y, r) => `<rect x="${x - 3.2}" y="${y - 3.2}" width="6.4" height="6.4" rx="1.4" fill="#a32035" transform="rotate(${r * 90} ${x} ${y})"/>`,
+    granul: (x, y, r) => `<rect x="${x - 1.4}" y="${y - .5}" width="2.8" height="1" rx=".5" fill="${["#f4a3b5", "#ffffff", "#ffd166", "#7ad3c4"][Math.floor(r * 4)]}" transform="rotate(${r * 360} ${x} ${y})"/>`,
+  };
+  /* sabor → base e coberturas (pelo nome) */
+  const RECEITAS = [
+    [/calabres/, { t: ["calab", "cebola"] }], [/pepperoni|salame/, { t: ["pep"] }], [/marg(h)?erit|marguerit|napol|tomate/, { t: ["tomate", "folha"] }],
+    [/frango|catupiry/, { t: ["frango", "milho"] }], [/portugu/, { t: ["presunto", "ovo", "azeit"] }], [/queijo|mussarela|muçarela|gorgonzola/, { b: "branca", t: ["queijo", "gorg"] }],
+    [/bacon/, { t: ["presunto", "cebola"] }], [/atum/, { t: ["cebola", "azeit"] }], [/vegetar|legume|brocol/, { t: ["folha", "tomate", "milho"] }],
+    [/chocolate|brigadeiro|nutella|prest/, { b: "choco", t: ["granul"] }], [/morango/, { t: ["morango"] }], [/romeu|goiab/, { b: "branca", t: ["goiaba"] }],
+    [/banana/, { b: "doce", t: ["banana", "canela"] }], [/prest|coco/, { b: "choco", t: ["queijo"] }],
+  ];
+  const BASES = { tomate: ["#c9351f", "#f5cd5b"], branca: ["#f1d98d", "#f8e3a0"], choco: ["#3e1f12", "#5b2e1b"], doce: ["#f3dfa8", "#f7e9bf"] };
+  function receita(nome) {
+    const n = sem(nome); let b = "", t = [];
+    RECEITAS.forEach(([re, r]) => { if (re.test(n)) { if (r.b && !b) b = r.b; r.t.forEach(x => t.includes(x) || t.push(x)); } });
+    if (!t.length) t = ["tomate", "azeit", "folha"];
+    return { b: b || "tomate", t: t.slice(0, 3) };
+  }
+  let nId = 0;
+  function camada(nome, r) {
+    const { b, t } = receita(nome), [mol, qj] = BASES[b], rnd = semente(nome), pts = [], n = t.includes("granul") ? 30 : 15;
+    for (let i = 0; i < n; i++) { const a = i * 2.39996 + rnd() * .5, d = Math.sqrt((i + .6) / n) * 30 + rnd() * 2; pts.push(TOP[t[i % t.length]](+(50 + Math.cos(a) * d).toFixed(1), +(50 + Math.sin(a) * d).toFixed(1), rnd())); }
+    return `<circle cx="50" cy="50" r="41" fill="${mol}"/><path d="M50 13c10 .4 13 4.6 21 6.4 8 2 12 9 14 17 1.6 7-.6 11 1 18-1 9-7 14-13 19-6 5-12 4-20 6.6-8 1.4-13-1.6-20-4.6-7-3-12-8-15-15-3-7-1-12-2-19 0-8 6-14 12-19 7-5 13-9 22-9.4z" fill="${qj}" opacity="${b == "choco" ? 1 : .96}"/>${pts.join("")}`;
+  }
+  function pizzaSvg(n1, n2) {
+    const id = "pz" + (++nId), borda = `<circle cx="50" cy="50" r="48" fill="#c98a3f"/><circle cx="50" cy="50" r="46" fill="#dda15a"/><circle cx="50" cy="50" r="43.5" fill="#e9b673"/>`;
+    const fatias = `<g stroke="rgba(60,25,10,.18)" stroke-width=".8"><path d="M50 4v92M4 50h92M17.5 17.5l65 65M82.5 17.5l-65 65"/></g>`;
+    if (!n2) return `<svg viewBox="0 0 100 100" aria-hidden="true">${borda}${camada(n1)}${fatias}</svg>`;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}a"><rect width="50" height="100"/></clipPath><clipPath id="${id}b"><rect x="50" width="50" height="100"/></clipPath></defs>${borda}<g clip-path="url(#${id}a)">${camada(n1)}</g><g clip-path="url(#${id}b)">${camada(n2)}</g>${fatias}<path d="M50 4v92" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2.4" opacity=".9"/></svg>`;
+  }
   /* camadas do hambúrguer: cada uma recebe a base (y) e devolve [desenho, altura] */
   const CAM = {
     base: y => [`<path d="M14 ${y - 11}h72v5a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#c97f33"/><path d="M14 ${y - 11}h72v3H14z" fill="#e3a35a"/>`, 10],
@@ -341,7 +420,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     if (lanche || ehLanche(nome)) return ["b", burgerSvg(nome)];
     return null;
   }
-  const icoCat = c => { const n = c.nome || ""; return c.tipo == "extras" || ehLanche(n) ? I.burger : ehBebida(n) || ehShake(n) ? I.copo : ehFritas(n) || /acompanh|porc/.test(sem(n)) ? I.fritas : ""; };
+  const icoCat = c => { const n = c.nome || ""; return c.tipo == "pizza" ? I.pizza : c.tipo == "extras" || ehLanche(n) ? I.burger : ehBebida(n) || ehShake(n) ? I.copo : ehFritas(n) || /acompanh|porc/.test(sem(n)) ? I.fritas : ""; };
 
   /* ===== cores (mesmos nomes em todos os temas) ===== */
   const C = T.cores || {}; ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIcone", "carroFundo", "carroIcone", "logoFundo"].forEach(k => { const v = k == "preco" ? (C.preco || C.pri) : C[k]; if (/^#[0-9a-f]{6}$/i.test(v || "")) document.documentElement.style.setProperty("--" + k, v); });
@@ -356,15 +435,23 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
 
   /* ===== dados ===== */
   const EXTRA = []; /* destaques que não são um item do cardápio */
-  const todos = () => T.categorias.flatMap(c => c.produtos.map(p => ({ ...p, cat: c.nome, ex: c.tipo == "extras" }))).concat(EXTRA);
+  const todos = () => T.categorias.flatMap(c => c.produtos.map(p => ({ ...p, cat: c.nome, ex: c.tipo == "extras", pz: c.tipo == "pizza" }))).concat(EXTRA);
   const achar = id => todos().find(p => String(p.id) === String(id));
   const catDe = id => T.categorias.find(c => c.produtos.some(p => String(p.id) === String(id)));
   const comAd = p => !!(p && p.ex && ADS.length);
   const adDe = id => ADS.find(a => String(a.id) === String(id));
   const adSoma = L => (L || []).reduce((s, id) => s + (+(adDe(id) || {}).preco || 0), 0);
   const adNomes = L => (L || []).map(id => (adDe(id) || {}).nome).filter(Boolean).join(", ");
-  const ilu = p => { if (p.img) return `<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async">`; const d = desenho(p.nome, p.ex); return d ? d[1] : `<span class="foto0">${I.cam}</span>`; };
-  const ftCls = p => { if (p.img) return " foto"; const d = desenho(p.nome, p.ex); return d ? (d[0] == "b" ? " il" : " il bb") : ""; };
+  /* pizza: preço de um sabor num tamanho (sem preço no tamanho = preço base) e meio a meio */
+  const pTam = (p, t) => { const v = p.precos && +p.precos[t]; return v > 0 ? v : (+p.preco || 0); };
+  const tamsDe = p => TAMS.filter(t => !p.precos || +p.precos[t.id] > 0 || !Object.keys(p.precos).length);
+  const aPartir = p => { const L = p.pz && TAMS.length ? tamsDe(p).map(t => pTam(p, t.id)) : []; return L.length ? Math.min(...L) : (+p.preco || 0); };
+  const precoPizza = (p, t, s2) => { const a = pTam(p, t); if (!s2) return a; const b = pTam(s2, t); return Math.round(((MAIOR ? Math.max(a, b) : (a + b) / 2) + ADIC) * 100) / 100; };
+  const tamNome = id => (TAMS.find(t => t.id == id) || {}).nome || "";
+  const meiaCls = (a, b) => a.img || b.img ? " foto" : " pz";
+  const meia = (a, b) => !a.img && !b.img ? pizzaSvg(a.nome, b.nome) : `<span class="meia"><span>${a.img ? `<img src="${esc(a.img)}" alt="">` : pizzaSvg(a.nome)}</span><span>${b.img ? `<img src="${esc(b.img)}" alt="">` : pizzaSvg(b.nome)}</span><b></b></span>`;
+  const ilu = p => { if (p.img) return `<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async">`; if (p.pz) return pizzaSvg(p.nome); const d = desenho(p.nome, p.ex); return d ? d[1] : `<span class="foto0">${I.cam}</span>`; };
+  const ftCls = p => { if (p.img) return " foto"; if (p.pz) return " pz"; const d = desenho(p.nome, p.ex); return d ? (d[0] == "b" ? " il" : " il bb") : ""; };
   const L = T.layout || {}, SIMPLES = L.preco == "simples";
   if (L.foto == "redonda") document.documentElement.classList.add("redonda");
   if (SIMPLES) document.documentElement.classList.add("simples");
@@ -377,12 +464,13 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
 
   /* ===== pedido (fica salvo neste aparelho) — cada linha guarda os adicionais e a observação ===== */
   const CH = "bf-pedido-" + slug((T.loja && T.loja.nome) || "hamburgueria");
-  let ped = []; try { ped = JSON.parse(localStorage.getItem(CH) || "[]").filter(l => l && achar(l.id)).map(l => ({ ...l, ad: (l.ad || []).filter(adDe) })); } catch (e) { }
+  let ped = []; try { ped = JSON.parse(localStorage.getItem(CH) || "[]").filter(l => l && achar(l.id)).map(l => ({ ...l, ad: (l.ad || []).filter(adDe), tam: l.tam || "", s2: l.s2 || "" })); } catch (e) { }
   const guarda = () => { try { localStorage.setItem(CH, JSON.stringify(ped)); } catch (e) { } };
-  const linhaP = l => { const p = achar(l.id); if (!p) return 0; return Math.round(((+p.preco || 0) + adSoma(l.ad)) * 100) / 100; };
+  const linhaP = l => { const p = achar(l.id); if (!p) return 0; if (p.pz && TAMS.length) return precoPizza(p, l.tam, l.s2 && achar(l.s2)); return Math.round(((+p.preco || 0) + adSoma(l.ad)) * 100) / 100; };
   const nItens = () => ped.reduce((a, l) => a + l.n, 0);
   const total = () => ped.reduce((a, l) => a + linhaP(l) * l.n, 0);
-  const qtdDe = id => ped.filter(l => l.id == id).reduce((a, l) => a + l.n, 0);
+  const linhaNome = l => { const p = achar(l.id); if (!p) return ""; if (!p.pz) return p.nome; const s2 = l.s2 && achar(l.s2); return `Pizza${l.tam ? " " + tamNome(l.tam) : ""} · ${s2 ? "½ " + p.nome + " + ½ " + s2.nome : p.nome}`; };
+  const qtdDe = id => ped.filter(l => l.id == id || l.s2 == id).reduce((a, l) => a + l.n, 0);
 
   function desenha() {
     const nb = (T.banners || []).filter(b => b && b.img), ds = T.destaques;
@@ -392,8 +480,8 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
       ${nb.length ? `<section class="banners"><div class="bn-trk" id="bn">${nb.map(b => `<a href="${esc(b.link || "#")}" style="background-image:url('${esc(b.img)}')" aria-label="Banner"></a>`).join("")}</div>${nb.length > 1 ? `<div class="bn-dots" id="bnd">${nb.map((b, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</section>`
         : `<section class="hero"><div><span class="tag">${I.burger}Hamburgueria</span><h1 class="ser">${esc(L.heroTit || "Smash na chapa,")}<br><em>${esc(L.heroDest || "do seu jeito.")}</em></h1><p>${esc(L.heroSub || "Escolha seu lanche, turbine com adicionais e peça pelo WhatsApp.")}</p>${c0 ? `<button class="go" data-a="cat" data-v="${slug(c0.nome)}">${esc(L.heroBtn || "Ver cardápio")}${I.seta}</button>` : ""}</div><div class="hp">${burgerSvg(l0 ? l0.nome : "Smash Bacon")}</div></section>`}
       <div class="nav"><div class="chips" id="chips">${T.categorias.map((c, i) => `<button data-a="cat" data-v="${slug(c.nome)}" class="${i ? "" : "on"}">${icoCat(c)}${esc(c.nome)}</button>`).join("")}</div></div>
-      ${ds.length ? `<div class="dest${ds.length > 1 ? " varios" : ""}">${ds.map((d, i) => { const p = achar(d.id) || todos().find(x => x.nome && d.nome && sem(d.nome).includes(sem(x.nome))); const dz = desenho(((d.titulo || "") + " " + (d.nome || (p && p.nome) || "")).trim(), true); return `<button class="dc" data-a="dest" data-v="${i}"><div style="position:relative"><h3 class="ser">${esc(d.titulo || "Promoção")}</h3>${d.nome ? `<p>${esc(d.nome)}</p>` : ""}${preco(d.preco, d.un, d.de)}</div><span class="ft">${d.img ? `<img src="${esc(d.img)}" alt="">` : p && p.img ? `<img src="${esc(p.img)}" alt="">` : dz ? dz[1] : burgerSvg(d.nome || "")}</span></button>`; }).join("")}</div>` : ""}
-      ${T.categorias.some(c => c.produtos.length) ? T.categorias.filter(c => c.produtos.length).map(c => { const ex = c.tipo == "extras"; return `<section class="cat" id="c-${slug(c.nome)}"><h2 class="ser">${icoCat(c)}${esc(c.nome)}<small>${c.produtos.length} ${c.produtos.length == 1 ? "item" : "itens"}</small></h2>${c.produtos.map(p0 => { const p = { ...p0, ex }; return `<button class="pd${p.esg ? " esg" : ""}" data-a="prod" data-v="${esc(p.id)}"><div style="min-width:0"><h4>${esc(p.nome)}</h4>${p.desc ? `<div class="ds">${esc(p.desc)}</div>` : ""}${comAd(p) ? `<span class="mm">${I.mais}Adicionais</span>` : ""}${precoL(p.preco, ex ? "" : p.un, p.de)}</div><span class="ft${ftCls(p)}">${ilu(p)}<span class="qn"></span>${p.esg ? `<span class="eg">ESGOTADO</span>` : `<span class="add">${I.mais}</span>`}</span></button>`; }).join("")}</section>`; }).join("") : `<div class="vazio">Nenhum produto cadastrado ainda.</div>`}
+      ${ds.length ? `<div class="dest${ds.length > 1 ? " varios" : ""}">${ds.map((d, i) => { const p = achar(d.id) || todos().find(x => x.nome && d.nome && sem(d.nome).includes(sem(x.nome))); const dz = desenho(((d.titulo || "") + " " + (d.nome || (p && p.nome) || "")).trim(), true); return `<button class="dc" data-a="dest" data-v="${i}"><div style="position:relative"><h3 class="ser">${esc(d.titulo || "Promoção")}</h3>${d.nome ? `<p>${esc(d.nome)}</p>` : ""}${preco(d.preco, d.un, d.de)}</div><span class="ft">${d.img ? `<img src="${esc(d.img)}" alt="">` : p && p.img ? `<img src="${esc(p.img)}" alt="">` : p && p.pz ? pizzaSvg(p.nome) : dz ? dz[1] : burgerSvg(d.nome || "")}</span></button>`; }).join("")}</div>` : ""}
+      ${T.categorias.some(c => c.produtos.length) ? T.categorias.filter(c => c.produtos.length).map(c => { const ex = c.tipo == "extras", pz = c.tipo == "pizza"; return `<section class="cat" id="c-${slug(c.nome)}"><h2 class="ser">${icoCat(c)}${esc(c.nome)}<small>${c.produtos.length} ${pz ? (c.produtos.length == 1 ? "sabor" : "sabores") : (c.produtos.length == 1 ? "item" : "itens")}</small></h2>${c.produtos.map(p0 => { const p = { ...p0, ex, pz }; return `<button class="pd${p.esg ? " esg" : ""}" data-a="prod" data-v="${esc(p.id)}"><div style="min-width:0"><h4>${esc(p.nome)}</h4>${p.desc ? `<div class="ds">${esc(p.desc)}</div>` : ""}${comAd(p) ? `<span class="mm">${I.mais}Adicionais</span>` : ""}${pz && MEIO && TAMS.length && c.produtos.length > 1 ? `<span class="mm">${I.meio}Meio a meio</span>` : ""}${pz && TAMS.length > 1 ? `<div class="ap">A partir de</div>` : ""}${precoL(pz ? aPartir(p) : p.preco, ex || pz ? "" : p.un, pz ? 0 : p.de)}</div><span class="ft${ftCls(p)}">${ilu(p)}<span class="qn"></span>${p.esg ? `<span class="eg">ESGOTADO</span>` : `<span class="add">${I.mais}</span>`}</span></button>`; }).join("")}</section>`; }).join("") : `<div class="vazio">Nenhum produto cadastrado ainda.</div>`}
       <footer class="rod">${logo()}<p>${esc((T.loja && T.loja.endereco) || "")}</p>${T.loja && T.loja.validade ? `<p>${esc(T.loja.validade)}</p>` : ""}<div class="lk">${T.loja && T.loja.whatsapp ? `<a href="https://wa.me/${esc(T.loja.whatsapp)}" target="_blank" rel="noopener">${I.zap}WhatsApp</a>` : ""}${T.loja && T.loja.instagram ? `<a href="https://instagram.com/${esc(T.loja.instagram)}" target="_blank" rel="noopener">${I.insta}Instagram</a>` : ""}</div></footer>
       <div class="barra" id="barra"><div><small id="bri"></small><b id="brt"></b></div><button data-a="carro">${I.carro}Ver pedido</button></div>`;
     atualiza(); ligaBanners(); ligaChips(); alturaTopo();
@@ -432,12 +520,14 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   /* montar o item: J = { p, ad: [ids], n, obs, k (linha que está sendo editada) } */
   let J = null;
   function janProd(p, linha) {
-    const c = catDe(p.id); p = { ...p, ex: !!(c && c.tipo == "extras") };
-    J = linha ? { p, ad: [...(linha.ad || [])], n: linha.n, obs: linha.obs || "", k: linha } : { p, ad: [], n: 1, obs: "", k: null };
+    const c = catDe(p.id); p = { ...p, ex: !!(c && c.tipo == "extras"), pz: !!(c && c.tipo == "pizza") };
+    const ts = p.pz ? tamsDe(p) : [];
+    J = linha ? { p, ad: [...(linha.ad || [])], tam: linha.tam || "", modo: linha.s2 ? 2 : 1, s2: linha.s2 || "", n: linha.n, obs: linha.obs || "", k: linha } : { p, ad: [], tam: (ts[ts.length - 1] || {}).id || "", modo: 1, s2: "", n: 1, obs: "", k: null };
     pintaJan(); abre($("#jan"));
   }
-  const precoJ = () => Math.round(((+J.p.preco || 0) + adSoma(J.ad)) * 100) / 100;
+  const precoJ = () => J.p.pz && TAMS.length ? precoPizza(J.p, J.tam, J.modo == 2 && J.s2 ? achar(J.s2) : null) : Math.round(((+J.p.preco || 0) + adSoma(J.ad)) * 100) / 100;
   function pintaJan() {
+    if (J.p.pz) return pintaPizza();
     const { p, ad } = J, ca = comAd(p), cheio = MAXA && ad.length >= MAXA;
     const y = $("#jan").scrollTop;
     $("#jan").innerHTML = `<div class="pega"></div>
@@ -451,20 +541,37 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
       <button class="cta" data-a="poe">${p.ex ? I.burger : I.carro}<span>${J.k ? "Atualizar" : "Adicionar"} · ${brl(precoJ() * J.n)}</span></button>`}`;
     $("#jan").scrollTop = y;
   }
+  /* montar a pizza (igual ao modelo 1): tamanho, um ou dois sabores, observação */
+  function pintaPizza() {
+    const { p, tam, modo, s2 } = J, c = catDe(p.id), ts = tamsDe(p), s2p = modo == 2 && s2 ? achar(s2) : null;
+    const outros = c ? c.produtos.filter(x => x.id != p.id && !x.esg) : [];
+    const y = $("#jan").scrollTop, nTam = ts.length ? 1 : 0;
+    $("#jan").innerHTML = `<div class="pega"></div>
+      <div class="pv"><span class="ft${s2p ? meiaCls(p, s2p) : ftCls(p)}">${s2p ? meia(p, s2p) : ilu(p)}</span><div><h4>${s2p ? `½ ${esc(p.nome)}<br>½ ${esc(s2p.nome)}` : esc(p.nome)}</h4>${p.desc && !s2p ? `<p>${esc(p.desc)}</p>` : ""}${s2p ? `<p>${esc(p.desc || "")}</p><p>${esc(s2p.desc || "")}</p>` : ""}${precoL(precoJ(), "", 0)}</div></div>
+      ${p.esg ? `<div class="vazio" style="padding:22px 0 6px">Este item está esgotado no momento.</div>` : `
+      ${ts.length ? `<div class="pz-h"><i>1</i>Qual tamanho?</div><div class="opc">${ts.map(t => `<button class="${t.id == tam ? "on" : ""}" data-a="tam" data-v="${esc(t.id)}"><b>${esc(t.nome)}</b>${t.fatias ? `<small>${+t.fatias} fatias</small>` : ""}<em>${brl(pTam(p, t.id))}</em></button>`).join("")}</div>` : ""}
+      ${MEIO && ts.length && outros.length ? `<div class="pz-h"><i>${nTam + 1}</i>Um sabor ou dois?</div><div class="opc modo"><button class="${modo == 1 ? "on" : ""}" data-a="modo" data-v="1">${I.inteira}<b>Um sabor</b></button><button class="${modo == 2 ? "on" : ""}" data-a="modo" data-v="2">${I.meio}<b>Dois sabores</b></button></div>
+        ${modo == 2 ? `<div class="sab"><h5>Escolha o outro sabor</h5><div class="sab-l">${outros.map(x => `<button class="${x.id == s2 ? "on" : ""}" data-a="s2" data-v="${esc(x.id)}">${x.img ? `<img src="${esc(x.img)}" alt="">` : pizzaSvg(x.nome)}<b>${esc(x.nome)}</b><em>${brl(pTam(x, tam))}</em></button>`).join("")}</div>
+          <div class="nota">${I.info}<span>No meio a meio, você paga ${MAIOR ? "o valor do sabor mais caro" : "metade do valor de cada sabor"}${ADIC ? ` + ${brl(ADIC)} de adicional` : ""}.</span></div></div>` : ""}` : ""}
+      <textarea class="cp obs" id="jobs" rows="2" placeholder="Observação (ex.: sem cebola, bem assada)" maxlength="140" style="margin-top:16px">${esc(J.obs)}</textarea>
+      <div class="qtd"><button data-a="q" data-v="-1" aria-label="Menos">${I.menos}</button><b>${J.n}</b><button data-a="q" data-v="1" aria-label="Mais">${I.mais}</button></div>
+      <button class="cta" data-a="poe">${I.pizza}<span>${J.k ? "Atualizar" : modo == 2 && !s2 ? "Escolha o outro sabor" : "Adicionar"} · ${brl(precoJ() * J.n)}</span></button>`}`;
+    $("#jan").scrollTop = y;
+  }
   function janCarro() {
     $("#jan").innerHTML = `<div class="pega"></div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><h3>Seu pedido</h3><button class="fx" data-a="fecha" aria-label="Fechar">${I.x}</button></div>
-      ${ped.length ? ped.map((l, i) => { const p = { ...achar(l.id), ex: (catDe(l.id) || {}).tipo == "extras" }, an = adNomes(l.ad); return `<div class="ci"><span class="ft${ftCls(p)}" data-a="edita" data-v="${i}">${ilu(p)}</span><div style="min-width:0" data-a="edita" data-v="${i}"><b>${esc(p.nome)}</b><small>${l.n} × ${brl(linhaP(l))}</small>${an ? `<i class="ad">+ ${esc(an)}</i>` : ""}${l.obs ? `<i>Obs.: ${esc(l.obs)}</i>` : ""}</div><div class="mq"><button data-a="cq" data-v="${i}" data-d="-1" aria-label="Menos">${I.menos}</button><span>${l.n}</span><button data-a="cq" data-v="${i}" data-d="1" aria-label="Mais">${I.mais}</button></div></div>`; }).join("")
+      ${ped.length ? ped.map((l, i) => { const tp = (catDe(l.id) || {}).tipo, p = { ...achar(l.id), ex: tp == "extras", pz: tp == "pizza" }, s2 = p.pz && l.s2 && achar(l.s2), an = adNomes(l.ad); return `<div class="ci"><span class="ft${s2 ? meiaCls(p, s2) : ftCls(p)}" data-a="edita" data-v="${i}">${s2 ? meia(p, s2) : ilu(p)}</span><div style="min-width:0" data-a="edita" data-v="${i}"><b>${esc(linhaNome(l))}</b><small>${l.n} × ${brl(linhaP(l))}</small>${an ? `<i class="ad">+ ${esc(an)}</i>` : ""}${l.obs ? `<i>Obs.: ${esc(l.obs)}</i>` : ""}</div><div class="mq"><button data-a="cq" data-v="${i}" data-d="-1" aria-label="Menos">${I.menos}</button><span>${l.n}</span><button data-a="cq" data-v="${i}" data-d="1" aria-label="Mais">${I.mais}</button></div></div>`; }).join("")
         + `<div class="tot"><span>Total</span><span>${brl(total())}</span></div><input class="cp" id="cn" placeholder="Seu nome (opcional)" autocomplete="name"><input class="cp" id="ce" placeholder="Endereço de entrega (opcional)" autocomplete="street-address"><button class="cta zap" data-a="envia">${I.zap}Enviar pedido no WhatsApp</button>`
-        : `<div class="vazio">Seu pedido está vazio.<br>Toque num lanche para montar o seu.</div>`}`;
+        : `<div class="vazio">Seu pedido está vazio.<br>Toque num item do cardápio para começar.</div>`}`;
     abre($("#jan"));
   }
   function textoPedido() {
     const nome = (($("#cn") || {}).value || "").trim(), end = (($("#ce") || {}).value || "").trim();
     return [`🍔 *Novo pedido*${T.loja && T.loja.nome ? " · " + T.loja.nome : ""}`, nome ? `👤 ${nome}` : "", end ? `📍 ${end}` : "", "",
-      ...ped.flatMap(l => { const p = achar(l.id) || {}, an = adNomes(l.ad); return [`▫️ ${l.n}x ${p.nome}${p.un && !an ? " (" + p.un + ")" : ""} — ${brl(linhaP(l) * l.n)}`, an ? `     + ${an}` : "", l.obs ? `     _Obs.: ${l.obs}_` : ""]; }).filter(Boolean), "", `💰 *Total: ${brl(total())}*`].filter((l, i, a) => l || a[i - 1]).join("\n");
+      ...ped.flatMap(l => { const p = achar(l.id) || {}, an = adNomes(l.ad); return [`▫️ ${l.n}x ${linhaNome(l)}${p.un && !an && !p.pz ? " (" + p.un + ")" : ""} — ${brl(linhaP(l) * l.n)}`, an ? `     + ${an}` : "", l.obs ? `     _Obs.: ${l.obs}_` : ""]; }).filter(Boolean), "", `💰 *Total: ${brl(total())}*`].filter((l, i, a) => l || a[i - 1]).join("\n");
   }
   let tt = null; const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); };
-  const chave = l => l.id + "|" + [...(l.ad || [])].sort().join(",") + "|" + (l.obs || "");
+  const chave = l => l.id + "|" + (l.tam || "") + "|" + (l.s2 || "") + "|" + [...(l.ad || [])].sort().join(",") + "|" + (l.obs || "");
 
   document.addEventListener("input", ev => { if (ev.target.id == "jobs" && J) J.obs = ev.target.value; });
   document.addEventListener("click", ev => {
@@ -477,10 +584,14 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     else if (a == "cat") { const s = document.getElementById("c-" + v); if (s) s.scrollIntoView({ behavior: "smooth" }); }
     else if (a == "prod") { const p = achar(v); if (p) janProd(p); }
     else if (a == "dest") { const d = T.destaques[+v], p = d && (achar(d.id) || todos().find(x => sem(d.nome).includes(sem(x.nome)))); if (p && !(d.preco > 0)) janProd(p); else if (d) { const id = "d" + v; if (!achar(id)) EXTRA.push({ id, nome: (d.titulo ? d.titulo + " · " : "") + (d.nome || ""), desc: d.desc || "", preco: d.preco, de: d.de, img: d.img }); janProd(achar(id)); } }
+    else if (a == "tam") { J.tam = v; pintaJan(); }
+    else if (a == "modo") { J.modo = +v; if (J.modo == 1) J.s2 = ""; pintaJan(); if (J.modo == 2) { const s = $(".sab"); if (s) s.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }
+    else if (a == "s2") { J.s2 = v; pintaJan(); }
     else if (a == "ad") { const i = J.ad.indexOf(v); if (i >= 0) J.ad.splice(i, 1); else if (MAXA && J.ad.length >= MAXA) return toast(`Máximo de ${MAXA} adicionais`); else J.ad.push(v); pintaJan(); }
     else if (a == "q") { J.n = Math.max(1, Math.min(99, J.n + (+v))); pintaJan(); }
     else if (a == "poe") {
-      const nova = { id: J.p.id, ad: ADS.filter(x => J.ad.includes(x.id)).map(x => x.id), obs: (J.obs || "").trim(), n: J.n };
+      if (J.p.pz && J.modo == 2 && !J.s2) { toast("Escolha o outro sabor"); const s = $(".sab"); if (s) s.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+      const nova = { id: J.p.id, tam: J.p.pz ? J.tam : "", s2: J.p.pz && J.modo == 2 ? J.s2 : "", ad: J.p.pz ? [] : ADS.filter(x => J.ad.includes(x.id)).map(x => x.id), obs: (J.obs || "").trim(), n: J.n };
       if (J.k) Object.assign(J.k, nova); else { const ig = ped.find(l => chave(l) == chave(nova)); if (ig) ig.n += nova.n; else ped.push(nova); }
       guarda(); fecha(); atualiza(); toast(J.k ? "Pedido atualizado ✓" : "Adicionado ao pedido ✓");
     }
