@@ -372,6 +372,33 @@ function draw() {
     : chatV();
   if (V.tab == "chat") chatBind();
 }
+/* ===== computador: menu lateral e coluna da direita (mensalidade, solicitações e chat) ===== */
+const DSK = matchMedia("(min-width:1024px)");
+DSK.addEventListener("change", () => { if (D && TK && !$("#mdl").innerHTML) draw(); });
+function sideV(nc) {
+  const L = encs(), nSol = peds().filter(p => p.status != "concluido").length;
+  const it = (k, ic, t, n, a = "tab") => `<button class="sdi${a == "tab" && V.tab == k && !V.ev ? " on" : ""}" data-a="${a}" data-t="${k}">${ic}<span>${t}</span>${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
+  return `${brandHtml("Área do cliente")}${it("ini", IC.home, "Início")}
+  <div class="sdl">Meus encartes</div>${L.some(e => e.tipo == "virtual") ? it("s-ev", ICON.globe, "Encarte virtual", 0, "ir") : ""}${L.some(e => e.tipo != "virtual") ? it("s-red", ICON.image, "Artes para redes", 0, "ir") : ""}${it("", IC.layers, "Minha loja · Temas", 0, "temas")}
+  <div class="sdl">Minha conta</div>${it("sol", IC.list, "Solicitações", nSol)}${it("men", ICON.pix, "Mensalidade")}${it("chat", IC.chat, "Conversar", nc)}
+  <div class="sdf"><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
+}
+const railMsgs = () => CH.m.length ? CH.m.slice(-3).map(m => `<div class="dk-msg${m.de == "cli" ? " eu" : ""}">${esc(m.txt.length > 160 ? m.txt.slice(0, 160) + "…" : m.txt)}</div>`).join("") : `<div class="sb" style="margin-bottom:6px">Fale com a nossa equipe por aqui.</div>`;
+function railChat() { const el = $("#rchat"); if (el) el.innerHTML = railMsgs(); }
+function railV() {
+  const c = cli(), f = sit().fatura || {}, st = FST[f.status] || ["—", "nv"], P = peds().slice(0, 4);
+  const men = c.valor > 0 ? `<div class="card"><h3>${ICON.pix}Mensalidade</h3><div class="row" style="flex-wrap:nowrap"><div class="sp"><b style="font-size:18px">${R$(f.valor)}</b><div class="sb">${mesNome(f.mes)} · vence ${dataBR(f.vence)}</div></div><span class="chip ${st[1]}">${st[0]}</span></div><button class="b g sm full" style="margin-top:10px" data-a="tab" data-t="men">Ver Pix e histórico</button></div>` : "";
+  const sol = `<div class="card"><h3>${IC.list}Solicitações</h3>${P.length ? P.map(p => { const e = ETP.find(x => x[0] == p.status) || ETP[0]; return `<button class="dk-mi" data-a="tab" data-t="sol"><span>${esc(p.encarteNome)}</span><span class="chip ${ETC[p.status] || "pe"}" style="flex:none">${e[1]}</span></button>`; }).join("") + `<button class="b g sm full" style="margin-top:8px" data-a="tab" data-t="sol">Ver todas</button>` : `<div class="sb">Nenhuma solicitação ainda.</div>`}</div>`;
+  const ch = `<div class="card"><h3>${IC.chat}Conversar com a equipe</h3><div id="rchat">${railMsgs()}</div><form class="dk-cf" id="rcmp"><input id="rctx" maxlength="2000" placeholder="Escreva uma mensagem" aria-label="Mensagem" autocomplete="off"><button class="b sm" aria-label="Enviar">${IC.send}</button></form><button class="lk" style="padding:8px 0 0;font-size:12px" data-a="tab" data-t="chat">Abrir conversa completa</button></div>`;
+  return `<aside class="dk-rail">${men}${sol}${ch}</aside>`;
+}
+document.addEventListener("submit", async e => {
+  if (e.target.id != "rcmp") return; e.preventDefault();
+  const F = e.target, T = $("#rctx"), txt = T.value.trim(); if (!txt || F.dataset.b) return;
+  F.dataset.b = 1; T.value = "";
+  try { CH = await call("/cliente/chat/enviar", { txt }); railChat(); } catch (x) { toast(x.message); T.value = txt; }
+  delete F.dataset.b; T.focus();
+});
 const avatarC = () => { const b = cli().foto; return `<span class="av"${b ? ` style="background-image:url(${furl(b)});background-size:cover;background-position:center"` : ""}>${b ? "" : esc(ini(cli().nome))}</span>`; };
 function avisoMens() {
   const s = sit();
