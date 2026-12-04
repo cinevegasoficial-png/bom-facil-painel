@@ -196,19 +196,23 @@ img{display:block;max-width:100%}
 .logo b svg{width:.8em;height:.8em}
 .busca{border-radius:12px}
 
-.hero{grid-template-columns:1fr;justify-items:center;text-align:center;gap:0;margin-top:2px;padding:30px 26px 34px;color:var(--texto);background:linear-gradient(180deg,color-mix(in srgb,var(--pri) 16%,var(--fundo)) 0,var(--fundo) 100%);border-bottom:1px solid var(--linha)}
-.hero>div:first-child{display:flex;flex-direction:column;align-items:center}
-.hero .hp{order:-1;position:relative;width:min(124px,34vw);aspect-ratio:.82;margin:0 0 18px;padding:30px 12px 14px;border-radius:999px 999px 14px 14px;background:linear-gradient(180deg,#fff 0,color-mix(in srgb,var(--pri) 14%,#fff) 100%);border:1px solid color-mix(in srgb,var(--pri) 40%,transparent);box-shadow:0 16px 30px color-mix(in srgb,var(--pri) 22%,transparent);filter:none;display:grid;place-items:center}
-.hero .hp::before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--pri) 22%,transparent);border-radius:999px 999px 10px 10px;pointer-events:none}
-.hero .hp::after{content:"";position:absolute;left:22%;right:22%;bottom:10%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(60,40,10,.22),transparent)}
-.hero .hp svg{position:relative;z-index:1;width:100%;height:100%;animation:flutua 5s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(60,40,10,.18))}
-.hero .tag{padding:0;border:0;gap:10px;font-size:10px;letter-spacing:.26em;color:color-mix(in srgb,var(--pri) 80%,#000)}
+/* capa em formato de banner: fundo escuro com linhas art déco, texto à esquerda e pingente pendurado à direita */
+.hero{display:block;margin-top:2px;padding:0;min-height:0;aspect-ratio:1.42/1;max-height:380px;color:#fff;background:linear-gradient(115deg,var(--topo) 0,var(--topo) 45%,color-mix(in srgb,var(--pri) 26%,var(--topo)) 100%);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--pri) 38%,transparent);pointer-events:none;z-index:2}
+.hero>div:first-child{position:absolute;z-index:3;left:0;top:0;bottom:0;width:60%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 0 0 clamp(22px,7vw,34px)}
+.hero .tag{padding:0;border:0;border-radius:0;gap:9px;font-size:clamp(8.5px,2.5vw,10px);font-weight:700;letter-spacing:.24em;white-space:nowrap;color:color-mix(in srgb,var(--pri) 70%,#fff)}
 .hero .tag svg{display:none}
-.hero .tag::before,.hero .tag::after{content:"";width:22px;height:1px;background:currentColor;opacity:.6}
-.hero h1{margin-top:12px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clamp(32px,9.4vw,42px);line-height:1;letter-spacing:0;color:var(--texto)}
-.hero h1 em{font-weight:600;font-size:1em;white-space:nowrap;color:color-mix(in srgb,var(--pri) 85%,#000)}
-.hero p{margin-top:12px;font-weight:500;opacity:1;color:var(--sutil);max-width:290px;line-height:1.6}
-.hero .go{margin-top:20px;padding:13px 22px;border-radius:10px;letter-spacing:.06em;background:var(--topo);color:var(--sobreTopo);box-shadow:0 10px 22px rgba(20,14,4,.18)}.hero .go svg{color:var(--pri)}
+.hero .tag::before{content:"";width:18px;height:1px;background:currentColor}
+.hero h1{margin-top:10px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(27px,8vw,40px);line-height:1;letter-spacing:0;color:#fff}
+.hero h1 em{display:block;font-weight:500;font-size:1em;color:color-mix(in srgb,var(--pri) 62%,#fff)}
+.hero p{margin-top:8px;font-size:clamp(10.5px,3vw,12px);font-weight:500;line-height:1.5;opacity:.72;max-width:24em}
+.hero .go{margin-top:14px;padding:9px 14px;border-radius:0;background:transparent;border:1px solid color-mix(in srgb,var(--pri) 75%,#fff);color:#fff;font-size:clamp(9.5px,2.7vw,11px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;box-shadow:none;transition:background .25s,color .25s}
+.hero .go:hover{background:var(--pri);color:var(--sobrePri)}.hero .go svg{width:13px;height:13px;color:var(--pri)}.hero .go:hover svg{color:inherit}
+.hero .hp{position:absolute;z-index:1;right:0;top:0;bottom:0;width:44%;margin:0;padding:0;aspect-ratio:auto;border:0;border-radius:0;background:none;box-shadow:none;filter:none;display:block}
+.hero .hp::before,.hero .hp::after{display:none}
+.hero .hp svg{width:100%;height:100%;animation:none;filter:none}
+.hero .pend{transform-origin:50% 0;animation:balanca 6s ease-in-out infinite}
+@keyframes balanca{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
 
 
 .chips button{border-radius:10px;background:transparent;color:var(--texto);border:1px solid color-mix(in srgb,var(--texto) 16%,var(--fundo));letter-spacing:.08em}
@@ -574,7 +578,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
       <header class="topo"><div class="tl"><button class="bt-q bt-m" data-a="menu" aria-label="Categorias">${I.menu}</button>${logo()}<button class="bt-q bt-c" data-a="carro" aria-label="Seu pedido">${I.sacola}<span class="qt" id="qt"></span></button></div>
         <label class="busca"><input id="q" type="search" placeholder="Pesquise o seu produto aqui..." autocomplete="off" enterkeyhint="search"><button data-a="busca" aria-label="Buscar">${I.busca}</button></label></header>
       ${nb.length ? `<section class="banners"><div class="bn-trk" id="bn">${nb.map(b => `<a href="${esc(b.link || "#")}" style="background-image:url('${esc(b.img)}')" aria-label="Banner"></a>`).join("")}</div>${nb.length > 1 ? `<div class="bn-dots" id="bnd">${nb.map((b, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</section>`
-        : `<section class="hero"><div><span class="tag">${I.escudo}Garantia e certificado</span><h1>${esc(L.heroTit || "Brilho que")}<em>${esc(L.heroDest || "fica para sempre.")}</em></h1><p>${esc(L.heroSub || "Joias e relógios com garantia, embalagem para presente e pedido pelo WhatsApp.")}</p>${cats[0] ? `<button class="go" data-a="cat" data-v="${slug(cats[0].nome)}">${esc(L.heroBtn || "Ver produtos")}${I.seta2}</button>` : ""}</div><div class="hp">${iluSvg("anel solitario")}</div></section>`}
+        : `<section class="hero"><div><span class="tag">${I.escudo}Garantia e certificado</span><h1>${esc(L.heroTit || "Brilho que")}<em>${esc(L.heroDest || "fica para sempre.")}</em></h1><p>${esc(L.heroSub || "Joias e relógios com garantia, embalagem para presente e pedido pelo WhatsApp.")}</p>${cats[0] ? `<button class="go" data-a="cat" data-v="${slug(cats[0].nome)}">${esc(L.heroBtn || "Ver produtos")}${I.seta2}</button>` : ""}</div><div class="hp"><svg viewBox="0 0 200 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf8fc"/><stop offset=".5" stop-color="#a9dcee"/><stop offset="1" stop-color="#5fa9c6"/></linearGradient><linearGradient id="ho" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a6"/><stop offset=".5" stop-color="#d4a64a"/><stop offset="1" stop-color="#9c7426"/></linearGradient></defs><g fill="none" stroke="#d4a64a" stroke-width=".7" opacity=".32"><circle cx="112" cy="150" r="52"/><circle cx="112" cy="150" r="68"/><circle cx="112" cy="150" r="84" stroke-dasharray="1.5 3"/><path d="M112 40v18M112 242v-8M20 150h10M194 150h10"/></g><g class="pend"><path d="M52 -4 108 128M172 -4 116 128" stroke="url(#ho)" stroke-width="1.3" stroke-dasharray="2.6 1.4" fill="none"/><circle cx="112" cy="132" r="5" fill="none" stroke="url(#ho)" stroke-width="2.2"/><path d="M112 140c11 14 17 24 17 33a17 17 0 0 1-34 0c0-9 6-19 17-33z" fill="url(#hz)" stroke="url(#ho)" stroke-width="2.6"/><path d="M112 146v43M100 170l12-8 12 8M103 181l9-6 9 6" stroke="#fff" stroke-width=".8" fill="none" opacity=".75"/><path d="M104 164c1-5 4-9 6-12" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/></g></svg></div></section>`}
       ${cats.length ? `<div class="nav"><div class="chips" id="chips">${cats.map((c, i) => `<button data-a="cat" data-v="${slug(c.nome)}" class="${i ? "" : "on"}">${icCat(c.nome)}${esc(c.nome)}</button>`).join("")}</div></div>` : ""}
       <div id="lista">
         <div class="selos"><div>${I.escudo}<b>Garantia e certificado</b></div><div>${I.presente}<b>Embalagem para presente</b></div><div>${I.chat}<b>Pedido no WhatsApp</b></div></div>
