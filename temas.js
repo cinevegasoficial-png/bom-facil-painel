@@ -268,17 +268,19 @@
         else if (!E.dados.extras) E.dados.extras = clone(E.exemplo.extras || EXTRAS0());
         E.sec = lj.dados ? E.sec : "extras";
       }
+      if (E.nicho && !NICHO_FIXO.includes(E.nicho) && E.exemplo && !lj.dados) { usaModelo(); E.modelo = true; E.sec = "cat"; }
       desenhaEditor();
     }).catch(() => { });
   }
   const PIZZA0 = () => ({ tamanhos: [{ id: "p", nome: "Pequena", fatias: 4 }, { id: "m", nome: "Média", fatias: 6 }, { id: "g", nome: "Grande", fatias: 8 }], meio: true, regra: "media", adicional: 0 });
+  const NICHO_FIXO = ["pizzaria", "hamburgueria"];
   const EXTRAS0 = () => ({ titulo: "Turbine seu lanche", max: 0, itens: [] });
   /* modelo de exemplo do tema: troca cardápio, destaques e regras; mantém logo, nome, WhatsApp e endereço */
   function usaModelo() { const E = ST.ed, x = clone(E.exemplo), d = E.dados; d.categorias = x.categorias || []; d.destaques = x.destaques || []; if (x.pizza) d.pizza = x.pizza; if (x.extras) d.extras = x.extras; if (x.cores && !d.loja.logo && !(ST.D.loja && ST.D.loja.dados)) d.cores = { ...d.cores, ...x.cores }; if (!d.loja.validade && x.loja && x.loja.validade) d.loja.validade = x.loja.validade; }
   const ehPizza = c => c && c.tipo == "pizza";
   const ehExtras = c => c && c.tipo == "extras";
   /* textos de exemplo da capa, por nicho */
-  const CAPA = { pizzaria: ["Feita na hora,", "direto do forno.", "Escolha o tamanho, monte meio a meio e peça pelo WhatsApp."], hamburgueria: ["Smash na chapa,", "do seu jeito.", "Escolha seu lanche, turbine com adicionais e peça pelo WhatsApp."] };
+  const CAPA = { pizzaria: ["Feita na hora,", "direto do forno.", "Escolha o tamanho, monte meio a meio e peça pelo WhatsApp."], hamburgueria: ["Smash na chapa,", "do seu jeito.", "Escolha seu lanche, turbine com adicionais e peça pelo WhatsApp."], sexshop: ["Prazer sem", "pressa.", "Embalagem sem identificação e pedido direto pelo WhatsApp."] };
   const aPartirP = (p, d) => { const v = Object.values(p.precos || {}).filter(n => n > 0); return v.length ? Math.min(...v) : p.preco; };
   function voltaGaleria() { if (ST.sujo && !confirm("Sair do editor sem salvar?")) return; ST.ed = null; ST.sujo = false; desenhaCli(); }
   const sec = (k, ic, t, s, ct) => `<div class="bft-sec${ST.ed.sec == k ? " on" : ""}"><button data-k="csec" data-v="${k}"><span class="ic">${ic}</span><span class="sp"><b>${t}</b><small>${s}</small></span><span class="sta">${IC.seta}</span></button><div class="ct">${ct}</div></div>`;
@@ -306,13 +308,14 @@
       <button class="bft-add" data-k="cbadd">${IC.plus}Adicionar banner</button><div class="bft-hint">Arte pronta do seu designer, formato largo (2,35 × 1). Ex.: 1600 × 680 px. Passam sozinhos se tiver mais de um.${ST.ed.nicho ? " Com banner, ele aparece no lugar da capa." : ""}</div>`;
     const dest = `${d.destaques.map((x, i) => `<div class="bft-pr" data-k="cdest" data-v="${i}"><span class="th" ${thumb(x.img)}>${x.img ? "" : IC.estrela}</span><span style="min-width:0"><b>${esc(x.titulo || "Promoção")} · ${esc(x.nome || "")}</b><small>${x.de > x.preco ? "de " + brl(x.de) + " por " : ""}${brl(x.preco)}</small></span><span class="vl">${IC.edit}</span></div>`).join("") || `<div class="bft-hint">Nenhum destaque. O destaque aparece em cima, no cartão colorido.</div>`}
       <button class="bft-add" data-k="cdadd">${IC.plus}Adicionar destaque</button>`;
-    const pzOn = E.nicho == "pizzaria" || E.nicho == "hamburgueria" || d.categorias.some(ehPizza), exOn = E.nicho == "hamburgueria" || d.categorias.some(ehExtras), icN = E.nicho == "hamburgueria" ? IC.burger : IC.pizza;
-    const cats = `${E.modelo ? `<div class="bft-mod">${icN}<span><b>Este é um cardápio de exemplo.</b> Troque pelos seus ${E.nicho == "hamburgueria" ? "lanches" : "sabores"}, preços e fotos. É só tocar em cada item.</span></div>` : ""}${d.categorias.map((c, ci) => `<div class="bft-cat"><div class="ch"><input data-cn="${ci}" value="${esc(c.nome)}" placeholder="Nome da categoria" maxlength="40"><button class="bft-ib" data-k="ccmv" data-v="${ci}" ${ci == 0 ? "disabled" : ""} aria-label="Subir">${IC.cima}</button><button class="bft-ib" data-k="ccdel" data-v="${ci}" aria-label="Apagar categoria">${IC.del}</button></div>
+    const pzOn = E.nicho == "pizzaria" || E.nicho == "hamburgueria" || d.categorias.some(ehPizza), exOn = E.nicho == "hamburgueria" || d.categorias.some(ehExtras), icN = E.nicho == "hamburgueria" ? IC.burger : E.nicho == "pizzaria" ? IC.pizza : IC.cat;
+    const cats = `${E.modelo ? `<div class="bft-mod">${icN}<span><b>Este é um ${NICHO_FIXO.includes(E.nicho) ? "cardápio" : "catálogo"} de exemplo.</b> Troque pelos seus ${E.nicho == "hamburgueria" ? "lanches" : E.nicho == "pizzaria" ? "sabores" : "produtos"}, preços e fotos. É só tocar em cada item.</span></div>` : ""}${d.categorias.map((c, ci) => `<div class="bft-cat"><div class="ch"><input data-cn="${ci}" value="${esc(c.nome)}" placeholder="Nome da categoria" maxlength="40"><button class="bft-ib" data-k="ccmv" data-v="${ci}" ${ci == 0 ? "disabled" : ""} aria-label="Subir">${IC.cima}</button><button class="bft-ib" data-k="ccdel" data-v="${ci}" aria-label="Apagar categoria">${IC.del}</button></div>
         ${pzOn ? `<label class="bft-ctp"><input type="checkbox" data-ct="${ci}"${ehPizza(c) ? " checked" : ""}>${IC.pizza}<span><b>Categoria de pizzas</b><small>${ehPizza(c) ? "Preço por tamanho e meio a meio" : "Ligue para ter tamanhos e meio a meio (deixe desligado em bebidas)"}</small></span></label>` : ""}
         ${exOn ? `<label class="bft-ctp"><input type="checkbox" data-cx="${ci}"${ehExtras(c) ? " checked" : ""}>${IC.burger}<span><b>Lanches com adicionais</b><small>${ehExtras(c) ? "Os produtos desta categoria mostram os adicionais" : "Ligue para mostrar os adicionais (deixe desligado em bebidas)"}</small></span></label>` : ""}
         ${c.produtos.map((p, pi) => `<div class="bft-pr" data-k="cprod" data-v="${ci}:${pi}"><span class="th" ${thumb(p.img)}>${p.img ? "" : ehPizza(c) ? IC.pizza : ehExtras(c) ? IC.burger : IC.img}</span><span style="min-width:0"><b>${esc(p.nome)}</b><small>${esc(p.desc || "")}</small></span><span class="vl">${ehPizza(c) && p.precos && Object.keys(p.precos).length ? `<small style="display:block;font-weight:700;color:var(--m);font-size:10.5px">a partir de</small>${brl(aPartirP(p))}` : brl(p.preco)}${p.esg ? `<div class="es">ESGOTADO</div>` : ""}</span></div>`).join("")}
         <button class="bft-add" style="margin:0;border:0;border-top:1px solid var(--l);border-radius:0" data-k="cpadd" data-v="${ci}">${IC.plus}${ehPizza(c) ? "Adicionar sabor" : ehExtras(c) ? "Adicionar lanche" : "Adicionar produto"}</button></div>`).join("")}
-      <button class="bft-add" data-k="ccadd">${IC.plus}Nova categoria</button>`;
+      <button class="bft-add" data-k="ccadd">${IC.plus}Nova categoria</button>
+      ${E.exemplo && E.nicho && !NICHO_FIXO.includes(E.nicho) ? `<button class="b g sm" data-k="zmodelo" style="margin-top:12px">${IC.cat}Começar com os produtos de exemplo</button><div class="bft-hint">Troca as categorias e produtos pelos do exemplo do tema, para você só trocar nomes, preços e fotos.</div>` : ""}`;
     const pub = `<div class="bft-f"><label>Link da sua loja</label><div class="bft-row" style="gap:6px"><span class="bft-hint" style="margin:0">${esc(urlLoja(""))}</span><input class="in" data-e="slug" value="${esc(E.slug)}" placeholder="nome-da-loja" style="flex:1;min-width:140px"></div></div>
       <label class="bft-sw" style="margin-top:14px"><input type="checkbox" data-e="ativo"${E.ativo ? " checked" : ""}>Loja no ar (o link funciona para os clientes)</label>
       ${E.slug && ST.D.loja && ST.D.loja.ativo ? `<div class="bft-row" style="margin-top:12px"><a class="b g sm" href="${esc(urlLoja(ST.D.loja.slug))}" target="_blank" rel="noopener">${IC.link}Abrir a loja</a><button class="b g sm" data-k="ccopia">Copiar o link</button></div>` : ""}`;
@@ -322,10 +325,10 @@
         ${sec("cores", IC.pal, "Cores", "Estilo " + ESTILOS[ea].n + " · cor da sua marca", cores)}
         ${sec("ban", IC.img, "Banners", `${d.banners.length} banner${d.banners.length == 1 ? "" : "s"}`, bans)}
         ${sec("dest", IC.estrela, "Destaques", `${d.destaques.length} em destaque`, dest)}
-        ${E.nicho ? sec("lay", IC.edit, "Textos e layout", "Capa, estilo do preço e das fotos", layHtml(d)) : ""}
+        ${CAPA[E.nicho] ? sec("lay", IC.edit, "Textos e layout", "Capa, estilo do preço e das fotos", layHtml(d)) : ""}
         ${E.nicho == "pizzaria" || d.categorias.some(ehPizza) ? sec("pizza", IC.pizza, "Pizzas", pzResumo(d), pizzaHtml(d)) : ""}
         ${E.nicho == "hamburgueria" ? sec("extras", IC.burger, "Adicionais", exResumo(d), extrasHtml(d)) : ""}
-        ${sec("cat", IC.cat, E.nicho ? "Cardápio" : "Categorias e produtos", `${d.categorias.length} categoria${d.categorias.length == 1 ? "" : "s"} · ${nP} produto${nP == 1 ? "" : "s"}`, cats)}
+        ${sec("cat", IC.cat, NICHO_FIXO.includes(E.nicho) ? "Cardápio" : "Categorias e produtos", `${d.categorias.length} categoria${d.categorias.length == 1 ? "" : "s"} · ${nP} produto${nP == 1 ? "" : "s"}`, cats)}
         ${sec("pub", IC.link, "Publicar", E.ativo && E.slug ? "No ar" : "Fora do ar", pub)}
       </div><div class="bft-pvw"><div class="bft-phone"><iframe id="bftpv" title="Prévia da loja"></iframe></div><small>Prévia ao vivo · é assim que seus clientes veem</small></div></div></div>
       <div class="bft-ft"><div><small id="bftst"${ST.sujo ? ' class="pend"' : ""}>${stTxt()}</small><span class="bft-sp"></span><button class="b${ST.sujo ? " pend" : ""}" id="bftsv" data-k="csalva">Salvar${E.ativo ? " e publicar" : ""}</button></div></div>`;

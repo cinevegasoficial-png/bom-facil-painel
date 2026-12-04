@@ -278,7 +278,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     coracao: `<path d="M32 54S10 41 10 25a11 11 0 0 1 22-3 11 11 0 0 1 22 3c0 16-22 29-22 29z" fill="${R}"/><path d="M32 54S10 41 10 25a11 11 0 0 1 22-3 11 11 0 0 1 22 3c0 16-22 29-22 29z" fill="url(#bfg)" opacity=".45"/><path d="M19 22a6 6 0 0 1 7-4" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>`,
   };
   const qualIlu = n => { n = sem(n);
-    return /sutia|conjunto|lingerie|body|corpete|espartilho/.test(n) ? "lingerie" : /calcinha|tanga|fio|cueca|boxer/.test(n) ? "calcinha" : /camisola|baby ?doll|robe|pijama|vestido|fantasia/.test(n) ? "camisola"
+    return /\bkit\b|presente|caixa|cesta/.test(n) ? "presente" : /sutia|conjunto|lingerie|body|corpete|espartilho/.test(n) ? "lingerie" : /calcinha|tanga|fio|cueca|boxer/.test(n) ? "calcinha" : /camisola|baby ?doll|robe|pijama|vestido|fantasia/.test(n) ? "camisola"
       : /vela/.test(n) ? "vela" : /perfume|colonia|feromon|body splash/.test(n) ? "perfume" : /gel|oleo|lubrific|creme|spray|cosmet|essencia|hidrat|sabonete|bolinha/.test(n) ? "frasco"
       : /massage|vibr|capsula|bullet|plug|estimul|sugador|anel/.test(n) ? "capsula" : /venda/.test(n) ? "venda" : /mascara|algema|chicote|fantasia/.test(n) ? "mascara"
       : /kit|presente|caixa|cesta/.test(n) ? "presente" : "coracao"; };
