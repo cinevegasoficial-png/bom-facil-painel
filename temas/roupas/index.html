@@ -261,6 +261,46 @@ img{display:block;max-width:100%}
 .preco .rs{font-weight:500}
 .cd,.cd .im,.add,.stp,.chips button,.selos div,.sh button,.dc,.dc::before,.px,.barra,.cta,.hero .go{border-radius:6px}
 .dc .tt{border-radius:4px}
+
+/* tamanho e cor */
+.vr{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:7px;min-height:14px}
+.vr i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.vr em{font-style:normal;font-size:10px;font-weight:700;color:var(--sutil)}
+.vr small{margin-left:3px;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--sutil)}
+.op{margin-top:16px}
+.op>b{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sutil)}.op>b span{color:var(--texto)}
+.tms{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.tms button{min-width:46px;height:42px;padding:0 12px;border-radius:8px;border:1.5px solid var(--linha);background:var(--cartao);font-weight:800;font-size:13px;transition:border-color .15s,background .15s,color .15s}
+.tms button.on{border-color:var(--texto);background:var(--texto);color:var(--fundo)}
+.crs{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px}
+.crs button{width:38px;height:38px;border-radius:50%;padding:3px;border:1.5px solid transparent;transition:border-color .15s}
+.crs button i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.crs button.on{border-color:var(--texto)}
+.ci small.vv{display:flex;align-items:center;gap:5px;color:var(--texto);font-weight:700}.ci small.vv i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+
+/* harmonia: página clara, escuro só no topo e nos botões */
+:root{--cartao:#fff}
+.hero{color:var(--texto);background:linear-gradient(115deg,color-mix(in srgb,var(--texto) 5%,var(--fundo)) 0,color-mix(in srgb,var(--pri) 18%,var(--fundo)) 100%);border-bottom:1px solid var(--linha)}
+.hero::before{border-color:color-mix(in srgb,var(--pri) 35%,transparent)}
+.hero .tag{color:color-mix(in srgb,var(--pri) 80%,#000)}
+.hero h1{color:var(--texto)}
+.hero h1 em{color:color-mix(in srgb,var(--pri) 88%,#000)}
+.hero p{color:var(--sutil);opacity:1}
+.hero .go{background:var(--topo);border-color:var(--topo);color:var(--sobreTopo)}.hero .go svg{color:var(--pri)}
+.hero .go:hover{background:var(--pri);border-color:var(--pri)}
+.selos{gap:0;padding:18px 18px 4px}
+.selos div{background:transparent;border:0;border-radius:0;padding:4px 6px}
+.selos div+div{border-left:1px solid var(--linha)}
+.selos b{color:var(--sutil);font-weight:700}
+.dc{background:var(--cartao);color:var(--texto);border:1px solid var(--linha);box-shadow:none}
+.dc::before{border-color:color-mix(in srgb,var(--pri) 30%,transparent)}
+.dc .tt{background:var(--suave);border-color:transparent;color:color-mix(in srgb,var(--pri) 85%,#000)}
+.dc .preco{color:var(--preco)}.dc .preco .u{background:var(--pri);color:var(--sobrePri)}
+.dc s{opacity:1;color:var(--sutil)}
+.dc .ft{filter:drop-shadow(0 10px 14px rgba(0,0,0,.14))}
+.cd{border-color:var(--linha)}
+.cd .im{background:radial-gradient(circle at 50% 42%,#fff 0,color-mix(in srgb,var(--texto) 4%,var(--fundo)) 78%)}
+.chips button{background:var(--cartao)}
 </style>
 </head>
 <body>
@@ -317,7 +357,9 @@ img{display:block;max-width:100%}
      "preco": 49.9,
      "de": 59.9,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "tams": "P, M, G, GG, XG",
+     "cores": "Preto, Branco, Azul-marinho, Verde-musgo, Cinza, Caramelo"
     },
     {
      "id": "c2",
@@ -326,7 +368,9 @@ img{display:block;max-width:100%}
      "preco": 89.9,
      "de": 0,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "tams": "P, M, G, GG",
+     "cores": "Azul-marinho, Branco, Vinho"
     },
     {
      "id": "c3",
@@ -335,7 +379,9 @@ img{display:block;max-width:100%}
      "preco": 69.9,
      "de": 79.9,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "tams": "P, M, G, GG",
+     "cores": "Preto, Off-white, Areia"
     }
    ]
   },
@@ -349,7 +395,9 @@ img{display:block;max-width:100%}
      "preco": 159.9,
      "de": 0,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "tams": "P, M, G, GG",
+     "cores": "Branco, Azul-claro, Bege"
     },
     {
      "id": "s2",
@@ -358,7 +406,9 @@ img{display:block;max-width:100%}
      "preco": 129.9,
      "de": 149.9,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "tams": "P, M, G, GG",
+     "cores": "Vermelho, Verde"
     },
     {
      "id": "s3",
@@ -367,7 +417,9 @@ img{display:block;max-width:100%}
      "preco": 249.9,
      "de": 0,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "tams": "P, M, G, GG",
+     "cores": "Preto, Verde militar"
     }
    ]
   },
@@ -381,7 +433,9 @@ img{display:block;max-width:100%}
      "preco": 149.9,
      "de": 179.9,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "tams": "38, 40, 42, 44, 46, 48",
+     "cores": "Jeans, Preto"
     },
     {
      "id": "p2",
@@ -390,7 +444,9 @@ img{display:block;max-width:100%}
      "preco": 89.9,
      "de": 0,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "tams": "38, 40, 42, 44, 46",
+     "cores": "Caqui, Azul-marinho, Preto"
     }
    ]
   },
@@ -404,7 +460,9 @@ img{display:block;max-width:100%}
      "preco": 179.9,
      "de": 219.9,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "tams": "38, 39, 40, 41, 42, 43, 44",
+     "cores": "Branco"
     },
     {
      "id": "t2",
@@ -413,7 +471,9 @@ img{display:block;max-width:100%}
      "preco": 199.9,
      "de": 0,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "tams": "38, 39, 40, 41, 42, 43, 44",
+     "cores": "Marrom, Preto"
     }
    ]
   },
@@ -459,7 +519,8 @@ img{display:block;max-width:100%}
      "preco": 59.9,
      "de": 69.9,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "cores": "Marrom, Preto"
     },
     {
      "id": "b2",
@@ -500,7 +561,9 @@ img{display:block;max-width:100%}
      "preco": 79.9,
      "de": 0,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "tams": "90, 95, 100, 105",
+     "cores": "Marrom, Preto"
     },
     {
      "id": "a3",
@@ -509,7 +572,8 @@ img{display:block;max-width:100%}
      "preco": 59.9,
      "de": 0,
      "un": "UN",
-     "img": ""
+     "img": "",
+     "cores": "Preto, Azul-marinho, Bege"
     },
     {
      "id": "a4",
@@ -634,20 +698,29 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
 
   /* ===== pedido (fica salvo neste aparelho) ===== */
   const CH = "bf-pedido-" + slug((T.loja && T.loja.nome) || "loja");
-  let ped = []; try { ped = JSON.parse(localStorage.getItem(CH) || "[]").filter(l => l && l.n > 0 && achar(l.id)); } catch (e) { }
+  let ped = []; try { ped = JSON.parse(localStorage.getItem(CH) || "[]").filter(l => l && l.n > 0 && achar(l.id)).map(l => ({ ...l, k: l.k || String(l.id) })); } catch (e) { }
   const guarda = () => { try { localStorage.setItem(CH, JSON.stringify(ped)); } catch (e) { } };
-  const qtd = id => (ped.find(l => l.id == id) || {}).n || 0;
-  const poe = (id, n) => { const l = ped.find(x => x.id == id); if (l) l.n = n; else if (n > 0) ped.push({ id, n }); ped = ped.filter(x => x.n > 0); guarda(); };
+  /* tamanhos e cores (texto separado por vírgula no produto) */
+  const lista = v => String(v || "").split(/[,;]/).map(t => t.trim()).filter(Boolean).slice(0, 14);
+  const COR = { preto: "#1b1b1b", preta: "#1b1b1b", branco: "#ffffff", branca: "#ffffff", "off-white": "#f3efe6", offwhite: "#f3efe6", cinza: "#9a9da3", grafite: "#4a4e55", chumbo: "#3d4046", azul: "#2f5fa8", "azul-marinho": "#1f2d4a", marinho: "#1f2d4a", "azul marinho": "#1f2d4a", "azul-claro": "#8fb8de", "azul claro": "#8fb8de", jeans: "#4f6d8f", vermelho: "#c0392b", vermelha: "#c0392b", vinho: "#6d1f2c", bordo: "#6d1f2c", verde: "#3f7d4e", "verde-musgo": "#5b6b3a", musgo: "#5b6b3a", oliva: "#6b6b3a", "verde militar": "#4b5320", militar: "#4b5320", amarelo: "#e8c547", mostarda: "#c9a227", laranja: "#e07b2e", rosa: "#e79bb4", lilas: "#b39bd6", roxo: "#6d4a9b", marrom: "#6b4a32", caramelo: "#a8743a", cafe: "#4a3324", bege: "#d8c7a8", areia: "#d9ccb4", caqui: "#b9a678", nude: "#e3c6a8", creme: "#f1e7d0", dourado: "#d4a64a", prata: "#c9ccd1", terracota: "#b5583c", coral: "#ef7d6a", "verde-agua": "#7fc8b8", turquesa: "#3bb3b0" };
+  const corHex = n => { const t = sem(n).trim(); if (/^#[0-9a-f]{6}$/.test(t)) return t; return COR[t] || COR[t.replace(/\s+/g, "-")] || COR[t.split(/[\s-]/)[0]] || "#c9c4bb"; };
+  const temVar = p => !!(p && (lista(p.tams).length || lista(p.cores).length));
+  const chave = (id, tam, cor) => [id, tam || "", cor || ""].join("|");
+  const qtdK = k => (ped.find(l => l.k == k) || {}).n || 0;
+  const qtd = id => ped.filter(l => l.id == id).reduce((a, l) => a + l.n, 0);
+  const poe = (k, n, o) => { const l = ped.find(x => x.k == k); if (l) l.n = n; else if (n > 0) ped.push({ k, id: (o && o.id) || k, tam: (o && o.tam) || "", cor: (o && o.cor) || "", n }); ped = ped.filter(x => x.n > 0); guarda(); };
   const nItens = () => ped.reduce((a, l) => a + l.n, 0);
   const total = () => ped.reduce((a, l) => a + (+(achar(l.id) || {}).preco || 0) * l.n, 0);
   const economia = () => ped.reduce((a, l) => { const p = achar(l.id) || {}; return a + (desc(p) ? (p.de - p.preco) * l.n : 0); }, 0);
 
   /* botão do cartão: Adicionar ou − n + */
-  const acao = p => { if (p.esg) return `<button class="add" disabled>Esgotado</button>`; const n = qtd(p.id);
+  const acao = p => { if (p.esg) return `<button class="add" disabled>Esgotado</button>`; if (temVar(p)) { const q = qtd(p.id); return `<button class="add" data-a="prod" data-v="${esc(p.id)}">${q ? `Escolher (${q})` : `Escolher ${I.sacola}`}</button>`; } const n = qtdK(String(p.id));
     return n ? `<div class="stp"><button data-a="menos" data-v="${esc(p.id)}" aria-label="Menos">${I.menos}</button><b>${n}</b><button data-a="mais" data-v="${esc(p.id)}" aria-label="Mais">${I.mais}</button></div>` : `<button class="add" data-a="mais" data-v="${esc(p.id)}">Adicionar ${I.sacola}</button>`; };
+  const varCard = p => { const cs = lista(p.cores), ts = lista(p.tams); if (!cs.length && !ts.length) return "";
+    return `<span class="vr">${cs.slice(0, 5).map(c => `<i style="background:${corHex(c)}" title="${esc(c)}"></i>`).join("")}${cs.length > 5 ? `<em>+${cs.length - 5}</em>` : ""}${ts.length ? `<small>${esc(ts.length > 4 ? ts[0] + " ao " + ts[ts.length - 1] : ts.join(" · "))}</small>` : ""}</span>`; };
   const cartao = p => { const d = desc(p);
     return `<article class="cd${p.esg ? " esg" : ""}"><button class="im${p.img ? " foto" : ""}" data-a="prod" data-v="${esc(p.id)}" aria-label="${esc(p.nome)}">${ilu(p)}${d > 0 ? `<span class="off">-${d}%</span>` : ""}${p.esg ? `<span class="eg">ESGOTADO</span>` : ""}</button>
-      <div class="cb"><button class="nm" data-a="prod" data-v="${esc(p.id)}">${esc(p.nome)}</button><span class="px">${d > 0 ? I.pct + d + "% OFF NO PIX" : I.tag + "OFERTA"}</span><div class="pb"><s>${d > 0 ? brl(p.de) : ""}</s>${precoP(p)}</div><div class="ac" data-ac="${esc(p.id)}">${acao(p)}</div></div></article>`; };
+      <div class="cb"><button class="nm" data-a="prod" data-v="${esc(p.id)}">${esc(p.nome)}</button>${varCard(p)}<span class="px">${d > 0 ? I.pct + d + "% OFF NO PIX" : I.tag + "OFERTA"}</span><div class="pb"><s>${d > 0 ? brl(p.de) : ""}</s>${precoP(p)}</div><div class="ac" data-ac="${esc(p.id)}">${acao(p)}</div></div></article>`; };
 
   function desenha() {
     const nb = (T.banners || []).filter(b => b && b.img), cats = T.categorias.filter(c => (c.produtos || []).length);
@@ -708,31 +781,33 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     abre($("#menu"));
   }
   let J = null;
-  function janProd(p) { J = { p, n: Math.max(1, qtd(p.id)) }; pintaJan(); abre($("#jan")); }
+  function janProd(p) { const v = temVar(p), ts = lista(p.tams), cs = lista(p.cores); J = { p, n: v ? 1 : Math.max(1, qtdK(String(p.id))), tam: ts.length == 1 ? ts[0] : "", cor: cs.length == 1 ? cs[0] : "" }; pintaJan(); abre($("#jan")); }
   function pintaJan() {
-    const { p } = J, d = desc(p), ja = qtd(p.id);
+    const { p } = J, d = desc(p), v = temVar(p), ts = lista(p.tams), cs = lista(p.cores), ja = v ? qtdK(chave(p.id, J.tam, J.cor)) : qtdK(String(p.id));
     $("#jan").innerHTML = `<div class="pega"></div>
       <div class="pv-im${p.img ? " foto" : ""}">${ilu(p)}</div>
       <div class="pv-b"><h4>${esc(p.nome)}</h4>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
         <div class="pv-p"><div>${d > 0 ? `<s>${brl(p.de)}</s>` : ""}${preco(p.preco, d > 0 ? "NO PIX" : p.un)}</div>${d > 0 ? `<span class="px">${I.pct}${d}% OFF NO PIX</span>` : ""}</div></div>
       ${p.esg ? `<div class="vazio" style="padding:22px 0 6px">Este produto está esgotado no momento.</div>` : `
+      ${ts.length ? `<div class="op"><b>Tamanho${J.tam ? `: <span>${esc(J.tam)}</span>` : ""}</b><div class="tms">${ts.map(t => `<button class="${J.tam == t ? "on" : ""}" data-a="jt" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>` : ""}
+      ${cs.length ? `<div class="op"><b>Cor${J.cor ? `: <span>${esc(J.cor)}</span>` : ""}</b><div class="crs">${cs.map(c => `<button class="${J.cor == c ? "on" : ""}" data-a="jc" data-v="${esc(c)}" aria-label="${esc(c)}" title="${esc(c)}"><i style="background:${corHex(c)}"></i></button>`).join("")}</div></div>` : ""}
       <div class="qtd"><button data-a="jq" data-v="-1" aria-label="Menos">${I.menos}</button><b>${J.n}</b><button data-a="jq" data-v="1" aria-label="Mais">${I.mais}</button></div>
-      <button class="cta" data-a="jpoe">${I.sacola}<span>${ja ? "Atualizar" : "Adicionar"} · ${brl(p.preco * J.n)}</span></button>`}`;
+      <button class="cta" data-a="jpoe">${I.sacola}<span>${ja && !v ? "Atualizar" : "Adicionar"} · ${brl(p.preco * J.n)}</span></button>`}`;
   }
   function janCarro() {
     const ec = economia();
     $("#jan").innerHTML = `<div class="pega"></div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><h3>Seu pedido</h3><button class="fx" data-a="fecha" aria-label="Fechar">${I.x}</button></div>
-      ${ped.length ? ped.map(l => { const p = achar(l.id); return `<div class="ci"><span class="ft${p.img ? " foto" : ""}" data-a="prod" data-v="${esc(p.id)}">${ilu(p)}</span><div style="min-width:0" data-a="prod" data-v="${esc(p.id)}"><b>${esc(p.nome)}</b><small>${l.n} × ${brl(p.preco)}${desc(p) ? " no Pix" : ""}</small></div><div class="mq"><button data-a="cq" data-v="${esc(p.id)}" data-d="-1" aria-label="Menos">${I.menos}</button><span>${l.n}</span><button data-a="cq" data-v="${esc(p.id)}" data-d="1" aria-label="Mais">${I.mais}</button></div></div>`; }).join("")
+      ${ped.length ? ped.map(l => { const p = achar(l.id); return `<div class="ci"><span class="ft${p.img ? " foto" : ""}" data-a="prod" data-v="${esc(p.id)}">${ilu(p)}</span><div style="min-width:0" data-a="prod" data-v="${esc(p.id)}"><b>${esc(p.nome)}</b>${l.tam || l.cor ? `<small class="vv">${[l.tam ? "Tam. " + esc(l.tam) : "", l.cor ? `<i style="background:${corHex(l.cor)}"></i>${esc(l.cor)}` : ""].filter(Boolean).join(" · ")}</small>` : ""}<small>${l.n} × ${brl(p.preco)}${desc(p) ? " no Pix" : ""}</small></div><div class="mq"><button data-a="cq" data-v="${esc(l.k)}" data-d="-1" aria-label="Menos">${I.menos}</button><span>${l.n}</span><button data-a="cq" data-v="${esc(l.k)}" data-d="1" aria-label="Mais">${I.mais}</button></div></div>`; }).join("")
         + `<div class="tot"><span>Total</span><span>${brl(total())}</span></div>${ec > 0 ? `<div class="eco"><span>Economia no Pix</span><span>${brl(ec)}</span></div>` : `<div style="height:10px"></div>`}
-        <div class="sig">${I.troca}<span>Troca fácil em até 7 dias. Se precisar, informe tamanho e cor no campo abaixo.</span></div>
-        <input class="cp" id="cn" placeholder="Seu nome (opcional)" autocomplete="name"><input class="cp" id="ce" placeholder="Tamanho, cor ou endereço (opcional)" autocomplete="street-address"><button class="cta zap" data-a="envia">${I.zap}Enviar pedido no WhatsApp</button>`
+        <div class="sig">${I.troca}<span>Troca fácil em até 7 dias. Confira tamanho e cor antes de enviar.</span></div>
+        <input class="cp" id="cn" placeholder="Seu nome (opcional)" autocomplete="name"><input class="cp" id="ce" placeholder="Endereço de entrega (opcional)" autocomplete="street-address"><button class="cta zap" data-a="envia">${I.zap}Enviar pedido no WhatsApp</button>`
         : `<div class="vazio">${I.sacola}<br>Seu pedido está vazio.<br>Toque em Adicionar para escolher.</div>`}`;
     abre($("#jan"));
   }
   function textoPedido() {
     const nome = (($("#cn") || {}).value || "").trim(), end = (($("#ce") || {}).value || "").trim(), ec = economia();
     return [`🛍️ *Novo pedido*${T.loja && T.loja.nome ? " · " + T.loja.nome : ""}`, nome ? `👤 ${nome}` : "", end ? `📍 ${end}` : "", "",
-      ...ped.map(l => { const p = achar(l.id); return `▫️ ${l.n}x ${p.nome}${p.un ? " (" + p.un + ")" : ""} — ${brl(p.preco * l.n)}`; }), "", `💰 *Total: ${brl(total())}*${ec > 0 ? " (no Pix)" : ""}`, ec > 0 ? `Economia no Pix: ${brl(ec)}` : ""].filter((l, i, a) => l || a[i - 1]).join("\n");
+      ...ped.map(l => { const p = achar(l.id); const vv = [l.tam ? "Tam. " + l.tam : "", l.cor || ""].filter(Boolean).join(", "); return `▫️ ${l.n}x ${p.nome}${vv ? " (" + vv + ")" : p.un ? " (" + p.un + ")" : ""} — ${brl(p.preco * l.n)}`; }), "", `💰 *Total: ${brl(total())}*${ec > 0 ? " (no Pix)" : ""}`, ec > 0 ? `Economia no Pix: ${brl(ec)}` : ""].filter((l, i, a) => l || a[i - 1]).join("\n");
   }
   let tt = null; const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1700); };
 
@@ -750,10 +825,12 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     else if (a == "cat") { const q = $("#q"); if (q && q.value) { q.value = ""; busca(""); } const s = document.getElementById("c-" + v); if (s) s.scrollIntoView({ behavior: "smooth" }); }
     else if (a == "todos") { const s = document.getElementById("c-" + v); if (s) { const on = s.classList.toggle("todos"); b.firstChild.textContent = on ? "Ver menos" : "Ver todos"; if (!on) s.scrollIntoView({ behavior: "smooth" }); } }
     else if (a == "prod") { const p = achar(v); if (p) janProd(p); }
-    else if (a == "mais" || a == "menos") { const p = achar(v); if (!p || p.esg) return; const n = qtd(v) + (a == "mais" ? 1 : -1); poe(v, Math.max(0, n)); atualizaCartoes(v); atualiza(); if (a == "mais" && n == 1) toast("Adicionado ao pedido ✓"); }
+    else if (a == "mais" || a == "menos") { const p = achar(v); if (!p || p.esg) return; if (temVar(p)) { janProd(p); return; } const n = qtdK(String(v)) + (a == "mais" ? 1 : -1); poe(String(v), Math.max(0, n)); atualizaCartoes(v); atualiza(); if (a == "mais" && n == 1) toast("Adicionado ao pedido ✓"); }
+    else if (a == "jt") { J.tam = v; pintaJan(); }
+    else if (a == "jc") { J.cor = v; pintaJan(); }
     else if (a == "jq") { J.n = Math.max(1, Math.min(99, J.n + (+v))); pintaJan(); }
-    else if (a == "jpoe") { const ja = qtd(J.p.id); poe(J.p.id, J.n); atualizaCartoes(J.p.id); atualiza(); fecha(); toast(ja ? "Pedido atualizado ✓" : "Adicionado ao pedido ✓"); }
-    else if (a == "cq") { const n = qtd(v) + (+b.dataset.d); poe(v, Math.max(0, n)); atualizaCartoes(v); atualiza(); if (ped.length) janCarro(); else fecha(); }
+    else if (a == "jpoe") { const p = J.p, v2 = temVar(p); if (lista(p.tams).length && !J.tam) return toast("Escolha o tamanho"); if (lista(p.cores).length && !J.cor) return toast("Escolha a cor"); const k = v2 ? chave(p.id, J.tam, J.cor) : String(p.id), ja = qtdK(k); poe(k, v2 ? ja + J.n : J.n, { id: p.id, tam: J.tam, cor: J.cor }); atualizaCartoes(J.p.id); atualiza(); fecha(); toast(ja ? "Pedido atualizado ✓" : "Adicionado ao pedido ✓"); }
+    else if (a == "cq") { const l = ped.find(x => x.k == v); if (!l) return; const id = l.id; poe(v, Math.max(0, l.n + (+b.dataset.d))); atualizaCartoes(id); atualiza(); if (ped.length) janCarro(); else fecha(); }
     else if (a == "envia") { const tel = String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""); window.open(`https://wa.me/${tel}?text=${encodeURIComponent(textoPedido())}`, "_blank"); }
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
