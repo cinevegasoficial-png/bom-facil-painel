@@ -263,10 +263,15 @@ img{display:block;max-width:100%}
 .dc .tt{border-radius:4px}
 
 /* tamanho e cor */
-.vr{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:7px;min-height:14px}
-.vr i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
-.vr em{font-style:normal;font-size:10px;font-weight:700;color:var(--sutil)}
-.vr small{margin-left:3px;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--sutil)}
+.vr{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:9px;width:100%}
+.vc,.vt{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.vc button{width:22px;height:22px;padding:2px;border-radius:50%;border:1.5px solid transparent;transition:border-color .15s}
+.vc button i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.vc button.on{border-color:var(--texto)}
+.vt button{min-width:28px;height:26px;padding:0 6px;border-radius:6px;border:1px solid var(--linha);background:var(--cartao);font-size:10.5px;font-weight:800;color:var(--texto);transition:background .15s,color .15s,border-color .15s}
+.vt button.on{background:var(--texto);border-color:var(--texto);color:var(--fundo)}
+.vt.pede button{animation:pede .45s}
+@keyframes pede{25%{transform:translateX(-3px);border-color:var(--pri)}75%{transform:translateX(3px);border-color:var(--pri)}}
 .op{margin-top:16px}
 .op>b{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sutil)}.op>b span{color:var(--texto)}
 .tms{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
@@ -301,6 +306,10 @@ img{display:block;max-width:100%}
 .cd{border-color:var(--linha)}
 .cd .im{background:radial-gradient(circle at 50% 42%,#fff 0,color-mix(in srgb,var(--texto) 4%,var(--fundo)) 78%)}
 .chips button{background:var(--cartao)}
+.pv-b .pxt{margin:0 0 8px}
+.hero .hp.foto{width:54%;z-index:1}
+.hero .hp.foto img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.hero .hp.foto::before{display:block;content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,color-mix(in srgb,var(--texto) 5%,var(--fundo)) 0,color-mix(in srgb,var(--texto) 5%,var(--fundo)) 4%,transparent 50%)}
 </style>
 </head>
 <body>
@@ -714,10 +723,14 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   const economia = () => ped.reduce((a, l) => { const p = achar(l.id) || {}; return a + (desc(p) ? (p.de - p.preco) * l.n : 0); }, 0);
 
   /* botão do cartão: Adicionar ou − n + */
-  const acao = p => { if (p.esg) return `<button class="add" disabled>Esgotado</button>`; if (temVar(p)) { const q = qtd(p.id); return `<button class="add" data-a="prod" data-v="${esc(p.id)}">${q ? `Escolher (${q})` : `Escolher ${I.sacola}`}</button>`; } const n = qtdK(String(p.id));
+  const acao = p => { if (p.esg) return `<button class="add" disabled>Esgotado</button>`; if (temVar(p)) { const q = qtd(p.id); return `<button class="add" data-a="cadd" data-v="${esc(p.id)}">${q ? `Adicionar (${q})` : `Adicionar ${I.sacola}`}</button>`; } const n = qtdK(String(p.id));
     return n ? `<div class="stp"><button data-a="menos" data-v="${esc(p.id)}" aria-label="Menos">${I.menos}</button><b>${n}</b><button data-a="mais" data-v="${esc(p.id)}" aria-label="Mais">${I.mais}</button></div>` : `<button class="add" data-a="mais" data-v="${esc(p.id)}">Adicionar ${I.sacola}</button>`; };
-  const varCard = p => { const cs = lista(p.cores), ts = lista(p.tams); if (!cs.length && !ts.length) return "";
-    return `<span class="vr">${cs.slice(0, 5).map(c => `<i style="background:${corHex(c)}" title="${esc(c)}"></i>`).join("")}${cs.length > 5 ? `<em>+${cs.length - 5}</em>` : ""}${ts.length ? `<small>${esc(ts.length > 4 ? ts[0] + " ao " + ts[ts.length - 1] : ts.join(" · "))}</small>` : ""}</span>`; };
+  const SEL = {};
+  const selDe = p => { const ts = lista(p.tams), cs = lista(p.cores); return SEL[p.id] || (SEL[p.id] = { tam: ts.length == 1 ? ts[0] : "", cor: cs[0] || "" }); };
+  const varIn = p => { const cs = lista(p.cores), ts = lista(p.tams), sl = selDe(p), id = esc(p.id);
+    return `${cs.length ? `<div class="vc">${cs.map(c => `<button class="${sl.cor == c ? "on" : ""}" data-a="vc" data-v="${id}" data-o="${esc(c)}" title="${esc(c)}" aria-label="Cor ${esc(c)}"><i style="background:${corHex(c)}"></i></button>`).join("")}</div>` : ""}${ts.length ? `<div class="vt">${ts.map(t => `<button class="${sl.tam == t ? "on" : ""}" data-a="vt" data-v="${id}" data-o="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}`; };
+  const varCard = p => ""; /* tamanho e cor só na janela do produto */
+  const atualizaVar = id => { const p = achar(id); if (p) document.querySelectorAll(`[data-vr="${CSS.escape(String(id))}"]`).forEach(el => { el.innerHTML = varIn(p); }); };
   const cartao = p => { const d = desc(p);
     return `<article class="cd${p.esg ? " esg" : ""}"><button class="im${p.img ? " foto" : ""}" data-a="prod" data-v="${esc(p.id)}" aria-label="${esc(p.nome)}">${ilu(p)}${d > 0 ? `<span class="off">-${d}%</span>` : ""}${p.esg ? `<span class="eg">ESGOTADO</span>` : ""}</button>
       <div class="cb"><button class="nm" data-a="prod" data-v="${esc(p.id)}">${esc(p.nome)}</button>${varCard(p)}<span class="px">${d > 0 ? I.pct + d + "% OFF NO PIX" : I.tag + "OFERTA"}</span><div class="pb"><s>${d > 0 ? brl(p.de) : ""}</s>${precoP(p)}</div><div class="ac" data-ac="${esc(p.id)}">${acao(p)}</div></div></article>`; };
@@ -728,7 +741,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
       <header class="topo"><div class="tl"><button class="bt-q bt-m" data-a="menu" aria-label="Categorias">${I.menu}</button>${logo()}<button class="bt-q bt-c" data-a="carro" aria-label="Seu pedido">${I.sacola}<span class="qt" id="qt"></span></button></div>
         <label class="busca"><input id="q" type="search" placeholder="Pesquise o seu produto aqui..." autocomplete="off" enterkeyhint="search"><button data-a="busca" aria-label="Buscar">${I.busca}</button></label></header>
       ${nb.length ? `<section class="banners"><div class="bn-trk" id="bn">${nb.map(b => `<a href="${esc(b.link || "#")}" style="background-image:url('${esc(b.img)}')" aria-label="Banner"></a>`).join("")}</div>${nb.length > 1 ? `<div class="bn-dots" id="bnd">${nb.map((b, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</section>`
-        : `<section class="hero"><div><span class="tag">${I.cabide}Nova coleção</span><h1>${esc(L.heroTit || "Estilo que")}<em>${esc(L.heroDest || "fala por você.")}</em></h1><p>${esc(L.heroSub || "Roupas, relógios e acessórios masculinos com troca fácil e pedido pelo WhatsApp.")}</p>${cats[0] ? `<button class="go" data-a="cat" data-v="${slug(cats[0].nome)}">${esc(L.heroBtn || "Ver produtos")}${I.seta2}</button>` : ""}</div><div class="hp"><svg viewBox="0 0 200 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d6f88"/><stop offset=".6" stop-color="#3e4c60"/><stop offset="1" stop-color="#232b37"/></linearGradient></defs><g fill="none" stroke="#c9a57a" stroke-width=".7" opacity=".26"><circle cx="112" cy="140" r="56"/><circle cx="112" cy="140" r="72"/><circle cx="112" cy="140" r="88" stroke-dasharray="1.5 3"/></g><g class="pend"><path d="M112 -4V34" stroke="#c9a57a" stroke-width="1.2"/><path d="M112 46a6 6 0 1 1 6-6c0 3.4-6 4.4-6 8v3" stroke="#c9a57a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M88 68 64 80l-12 58 18 4 8-34v88h68v-88l8 34 18-4-12-58-24-12-24 14z" fill="url(#hv)"/><path d="M112 51 64 78h96z" stroke="#a8743a" stroke-width="3.4" fill="none" stroke-linejoin="round"/><path d="M88 68l24 28 24-28-9-5-15 15-15-15z" fill="#e9e4da"/><path d="M112 96v100" stroke="#232b37" stroke-width="1.4"/><circle cx="116" cy="112" r="1.8" fill="#e9e4da"/><circle cx="116" cy="132" r="1.8" fill="#e9e4da"/><circle cx="116" cy="152" r="1.8" fill="#e9e4da"/><circle cx="116" cy="172" r="1.8" fill="#e9e4da"/><path d="M124 110h16v14h-16z" fill="none" stroke="#e9e4da" stroke-width="1" opacity=".5"/><path d="M70 142l8-34M154 142l-8-34" stroke="#fff" stroke-width=".8" opacity=".15"/></g></svg></div></section>`}
+        : `<section class="hero"><div><span class="tag">${I.cabide}Nova coleção</span><h1>${esc(L.heroTit || "Estilo que")}<em>${esc(L.heroDest || "fala por você.")}</em></h1><p>${esc(L.heroSub || "Roupas, relógios e acessórios masculinos com troca fácil e pedido pelo WhatsApp.")}</p>${cats[0] ? `<button class="go" data-a="cat" data-v="${slug(cats[0].nome)}">${esc(L.heroBtn || "Ver produtos")}${I.seta2}</button>` : ""}</div>${L.heroImg ? `<div class="hp foto"><img src="${esc(L.heroImg)}" alt="" decoding="async"></div>` : `<div class="hp"><svg viewBox="0 0 200 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d6f88"/><stop offset=".6" stop-color="#3e4c60"/><stop offset="1" stop-color="#232b37"/></linearGradient></defs><g fill="none" stroke="#c9a57a" stroke-width=".7" opacity=".26"><circle cx="112" cy="140" r="56"/><circle cx="112" cy="140" r="72"/><circle cx="112" cy="140" r="88" stroke-dasharray="1.5 3"/></g><g class="pend"><path d="M112 -4V34" stroke="#c9a57a" stroke-width="1.2"/><path d="M112 46a6 6 0 1 1 6-6c0 3.4-6 4.4-6 8v3" stroke="#c9a57a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M88 68 64 80l-12 58 18 4 8-34v88h68v-88l8 34 18-4-12-58-24-12-24 14z" fill="url(#hv)"/><path d="M112 51 64 78h96z" stroke="#a8743a" stroke-width="3.4" fill="none" stroke-linejoin="round"/><path d="M88 68l24 28 24-28-9-5-15 15-15-15z" fill="#e9e4da"/><path d="M112 96v100" stroke="#232b37" stroke-width="1.4"/><circle cx="116" cy="112" r="1.8" fill="#e9e4da"/><circle cx="116" cy="132" r="1.8" fill="#e9e4da"/><circle cx="116" cy="152" r="1.8" fill="#e9e4da"/><circle cx="116" cy="172" r="1.8" fill="#e9e4da"/><path d="M124 110h16v14h-16z" fill="none" stroke="#e9e4da" stroke-width="1" opacity=".5"/><path d="M70 142l8-34M154 142l-8-34" stroke="#fff" stroke-width=".8" opacity=".15"/></g></svg></div>`}</section>`}
       ${cats.length ? `<div class="nav"><div class="chips" id="chips">${cats.map((c, i) => `<button data-a="cat" data-v="${slug(c.nome)}" class="${i ? "" : "on"}">${icCat(c.nome)}${esc(c.nome)}</button>`).join("")}</div></div>` : ""}
       <div id="lista">
         <div class="selos"><div>${I.troca}<b>Troca fácil</b></div><div>${I.caminhao}<b>Entrega rápida</b></div><div>${I.chat}<b>Pedido no WhatsApp</b></div></div>
@@ -781,13 +794,13 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     abre($("#menu"));
   }
   let J = null;
-  function janProd(p) { const v = temVar(p), ts = lista(p.tams), cs = lista(p.cores); J = { p, n: v ? 1 : Math.max(1, qtdK(String(p.id))), tam: ts.length == 1 ? ts[0] : "", cor: cs.length == 1 ? cs[0] : "" }; pintaJan(); abre($("#jan")); }
+  function janProd(p) { const v = temVar(p), ts = lista(p.tams), cs = lista(p.cores); const sl = v ? selDe(p) : {}; J = { p, n: v ? 1 : Math.max(1, qtdK(String(p.id))), tam: sl.tam || (ts.length == 1 ? ts[0] : ""), cor: sl.cor || (cs.length == 1 ? cs[0] : "") }; pintaJan(); abre($("#jan")); }
   function pintaJan() {
     const { p } = J, d = desc(p), v = temVar(p), ts = lista(p.tams), cs = lista(p.cores), ja = v ? qtdK(chave(p.id, J.tam, J.cor)) : qtdK(String(p.id));
     $("#jan").innerHTML = `<div class="pega"></div>
       <div class="pv-im${p.img ? " foto" : ""}">${ilu(p)}</div>
-      <div class="pv-b"><h4>${esc(p.nome)}</h4>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
-        <div class="pv-p"><div>${d > 0 ? `<s>${brl(p.de)}</s>` : ""}${preco(p.preco, d > 0 ? "NO PIX" : p.un)}</div>${d > 0 ? `<span class="px">${I.pct}${d}% OFF NO PIX</span>` : ""}</div></div>
+      <div class="pv-b">${d > 0 ? `<span class="px pxt">${I.pct}${d}% OFF NO PIX</span>` : ""}<h4>${esc(p.nome)}</h4>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
+        <div class="pv-p"><div>${d > 0 ? `<s>${brl(p.de)}</s>` : ""}${preco(p.preco, d > 0 ? "NO PIX" : p.un)}</div></div></div>
       ${p.esg ? `<div class="vazio" style="padding:22px 0 6px">Este produto está esgotado no momento.</div>` : `
       ${ts.length ? `<div class="op"><b>Tamanho${J.tam ? `: <span>${esc(J.tam)}</span>` : ""}</b><div class="tms">${ts.map(t => `<button class="${J.tam == t ? "on" : ""}" data-a="jt" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>` : ""}
       ${cs.length ? `<div class="op"><b>Cor${J.cor ? `: <span>${esc(J.cor)}</span>` : ""}</b><div class="crs">${cs.map(c => `<button class="${J.cor == c ? "on" : ""}" data-a="jc" data-v="${esc(c)}" aria-label="${esc(c)}" title="${esc(c)}"><i style="background:${corHex(c)}"></i></button>`).join("")}</div></div>` : ""}
@@ -826,8 +839,11 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     else if (a == "todos") { const s = document.getElementById("c-" + v); if (s) { const on = s.classList.toggle("todos"); b.firstChild.textContent = on ? "Ver menos" : "Ver todos"; if (!on) s.scrollIntoView({ behavior: "smooth" }); } }
     else if (a == "prod") { const p = achar(v); if (p) janProd(p); }
     else if (a == "mais" || a == "menos") { const p = achar(v); if (!p || p.esg) return; if (temVar(p)) { janProd(p); return; } const n = qtdK(String(v)) + (a == "mais" ? 1 : -1); poe(String(v), Math.max(0, n)); atualizaCartoes(v); atualiza(); if (a == "mais" && n == 1) toast("Adicionado ao pedido ✓"); }
-    else if (a == "jt") { J.tam = v; pintaJan(); }
-    else if (a == "jc") { J.cor = v; pintaJan(); }
+    else if (a == "vc" || a == "vt") { const sl = selDe(achar(v) || {}); if (a == "vc") sl.cor = b.dataset.o; else sl.tam = b.dataset.o; atualizaVar(v); }
+    else if (a == "cadd") { const p = achar(v); if (!p || p.esg) return; janProd(p); return; const sl = selDe(p); if (lista(p.tams).length && !sl.tam) { toast("Escolha o tamanho"); document.querySelectorAll(`[data-vr="${CSS.escape(String(v))}"] .vt`).forEach(e => { e.classList.remove("pede"); void e.offsetWidth; e.classList.add("pede"); }); return; }
+      if (lista(p.cores).length && !sl.cor) return toast("Escolha a cor"); const k = chave(p.id, sl.tam, sl.cor); poe(k, qtdK(k) + 1, { id: p.id, tam: sl.tam, cor: sl.cor }); atualizaCartoes(v); atualiza(); toast("Adicionado: " + [sl.tam ? "Tam. " + sl.tam : "", sl.cor].filter(Boolean).join(" · ") + " ✓"); }
+    else if (a == "jt") { J.tam = v; selDe(J.p).tam = v; atualizaVar(J.p.id); pintaJan(); }
+    else if (a == "jc") { J.cor = v; selDe(J.p).cor = v; atualizaVar(J.p.id); pintaJan(); }
     else if (a == "jq") { J.n = Math.max(1, Math.min(99, J.n + (+v))); pintaJan(); }
     else if (a == "jpoe") { const p = J.p, v2 = temVar(p); if (lista(p.tams).length && !J.tam) return toast("Escolha o tamanho"); if (lista(p.cores).length && !J.cor) return toast("Escolha a cor"); const k = v2 ? chave(p.id, J.tam, J.cor) : String(p.id), ja = qtdK(k); poe(k, v2 ? ja + J.n : J.n, { id: p.id, tam: J.tam, cor: J.cor }); atualizaCartoes(J.p.id); atualiza(); fecha(); toast(ja ? "Pedido atualizado ✓" : "Adicionado ao pedido ✓"); }
     else if (a == "cq") { const l = ped.find(x => x.k == v); if (!l) return; const id = l.id; poe(v, Math.max(0, l.n + (+b.dataset.d))); atualizaCartoes(id); atualiza(); if (ped.length) janCarro(); else fecha(); }

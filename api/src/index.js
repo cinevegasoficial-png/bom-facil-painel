@@ -242,14 +242,14 @@ function limpaLoja(d) {
     ...(d.pizza ? { pizza: { tamanhos: tams, meio: pz.meio !== false, regra: pz.regra === "maior" ? "maior" : "media", adicional: num2(pz.adicional) } } : {}),
     /* nicho hamburgueria: adicionais (lista única) para as categorias com tipo "extras" */
     ...(d.extras ? { extras: { titulo: str(d.extras.titulo, 40), max: Math.min(20, Math.max(0, parseInt(d.extras.max) || 0)), itens: (Array.isArray(d.extras.itens) ? d.extras.itens : []).slice(0, 40).map(a => ({ id: str(a && a.id, 12).replace(/[^a-z0-9]/gi, "") || rid(4), nome: str(a && a.nome, 60), preco: num2(a && a.preco) })).filter(a => a.nome) } } : {}),
-    ...(d.layout ? { layout: { heroTit: str(d.layout.heroTit, 40), heroDest: str(d.layout.heroDest, 40), heroSub: str(d.layout.heroSub, 140), heroBtn: str(d.layout.heroBtn, 24), preco: d.layout.preco === "simples" ? "simples" : "grande", foto: d.layout.foto === "redonda" ? "redonda" : "quadrada" } } : {}) };
+    ...(d.layout ? { layout: { heroTit: str(d.layout.heroTit, 40), heroDest: str(d.layout.heroDest, 40), heroSub: str(d.layout.heroSub, 140), heroBtn: str(d.layout.heroBtn, 24), preco: d.layout.preco === "simples" ? "simples" : "grande", foto: d.layout.foto === "redonda" ? "redonda" : "quadrada", ...(fidT(d.layout.heroImg) ? { heroImg: fidT(d.layout.heroImg) } : {}) } } : {}) };
 }
 /* dados prontos para a página: imagens viram endereço completo */
 function lojaPublica(c, t, origem) {
   const L = c.loja || {}, d = L.dados || {}, u = id => id ? origem + "/f/" + id : "";
   const p = x => ({ ...x, img: u(x.img) });
   return { ativo: true, nome: c.nome, tema: { caminho: t.caminho || "", arquivo: t.arquivo || "" }, _c: c.id,
-    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, ...(cat.tipo ? { tipo: cat.tipo } : {}), produtos: cat.produtos.map(p) })), ...(d.pizza ? { pizza: d.pizza } : {}), ...(d.extras ? { extras: d.extras } : {}), ...(d.layout ? { layout: d.layout } : {}) } };
+    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, ...(cat.tipo ? { tipo: cat.tipo } : {}), produtos: cat.produtos.map(p) })), ...(d.pizza ? { pizza: d.pizza } : {}), ...(d.extras ? { extras: d.extras } : {}), ...(d.layout ? { layout: { ...d.layout, ...(d.layout.heroImg ? { heroImg: u(d.layout.heroImg) } : {}) } } : {}) } };
 }
 
 /* dia no horário de Brasília (AAAA-MM-DD), com deslocamento em dias */

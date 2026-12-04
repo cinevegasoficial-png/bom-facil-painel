@@ -280,6 +280,7 @@
   const ehPizza = c => c && c.tipo == "pizza";
   const ehExtras = c => c && c.tipo == "extras";
   /* textos de exemplo da capa, por nicho */
+  const FOTO_CAPA = ["roupas"];
   const CAPA = { pizzaria: ["Feita na hora,", "direto do forno.", "Escolha o tamanho, monte meio a meio e peça pelo WhatsApp."], hamburgueria: ["Smash na chapa,", "do seu jeito.", "Escolha seu lanche, turbine com adicionais e peça pelo WhatsApp."], sexshop: ["Prazer sem", "pressa.", "Embalagem sem identificação e pedido direto pelo WhatsApp."], joias: ["Brilho que", "fica para sempre.", "Joias e relógios com garantia, embalagem para presente e pedido pelo WhatsApp."], roupas: ["Estilo que", "fala por você.", "Roupas, relógios e acessórios masculinos com troca fácil e pedido pelo WhatsApp."] };
   const aPartirP = (p, d) => { const v = Object.values(p.precos || {}).filter(n => n > 0); return v.length ? Math.min(...v) : p.preco; };
   function voltaGaleria() { if (ST.sujo && !confirm("Sair do editor sem salvar?")) return; ST.ed = null; ST.sujo = false; desenhaCli(); }
@@ -342,6 +343,7 @@
       <div class="bft-2"><div class="bft-f"><label>Título</label><input class="in" data-ly="heroTit" value="${esc(L.heroTit || "")}" placeholder="${esc(ph[0])}" maxlength="40"></div><div class="bft-f"><label>Título em destaque (na cor da marca)</label><input class="in" data-ly="heroDest" value="${esc(L.heroDest || "")}" placeholder="${esc(ph[1])}" maxlength="40"></div></div>
       <div class="bft-f"><label>Texto</label><input class="in" data-ly="heroSub" value="${esc(L.heroSub || "")}" placeholder="${esc(ph[2])}" maxlength="140"></div>
       <div class="bft-f"><label>Botão</label><input class="in" data-ly="heroBtn" value="${esc(L.heroBtn || "")}" placeholder="Ver cardápio" maxlength="24" style="max-width:240px"></div>
+      ${FOTO_CAPA.includes(ST.ed.nicho) ? `<div class="bft-f"><label>Foto da capa (opcional)</label><div class="bft-fp"><span class="th" ${thumb(L.heroImg)}>${L.heroImg ? "" : IC.img}</span><div><button class="b g sm" data-k="lyfoto">${IC.up}${L.heroImg ? "Trocar a foto" : "Enviar a foto"}</button>${L.heroImg ? `<button class="b g sm" data-k="lyfotox" style="margin-left:6px">Tirar</button>` : ""}<div class="bft-hint">Aparece no lado direito da capa e vai sumindo atrás do texto. Foto em pé ou quadrada fica melhor. Sem foto, aparece o desenho.</div></div></div></div>` : ""}
       <div class="bft-hint">Deixe vazio para usar o texto de exemplo (em cinza).</div>
       <label class="bft-lb" style="display:block;margin-top:18px">Estilo do preço</label>
       <div class="bft-rgr">${op("preco", "grande", "Grande", "Chama atenção, estilo encarte", `<span class="bft-pv1">R$:<b>32</b><sup>,00</sup></span>`)}${op("preco", "simples", "Simples", "Discreto, estilo app de delivery", `<span class="bft-pv2">R$ 32,00</span>`)}</div>
@@ -377,7 +379,7 @@
       <div class="bft-f" style="margin-top:14px"><label>Máximo de adicionais por lanche</label><input class="in" data-xt="max" value="${+x.max || ""}" inputmode="numeric" placeholder="Vazio = sem limite" maxlength="2" style="max-width:220px"></div>
       ${ST.ed.exemplo ? `<div class="bft-sep"></div><button class="b g sm" data-k="zmodelo">${IC.burger}Começar com o cardápio de exemplo</button><div class="bft-hint">Coloca lanches, acompanhamentos, bebidas e adicionais de exemplo para você só trocar nomes e preços.</div>` : ""}`;
   }
-  function dadosComUrl(d) { const u = id => id ? ST.cfg.furl(id) : "", p = x => ({ ...x, img: u(x.img) }); return { ...d, loja: { ...d.loja, logo: u(d.loja.logo) }, banners: d.banners.map(b => ({ ...b, img: u(b.img) })), destaques: d.destaques.map(p), categorias: d.categorias.map(c => ({ nome: c.nome, ...(c.tipo ? { tipo: c.tipo } : {}), produtos: c.produtos.map(p) })) }; }
+  function dadosComUrl(d) { const u = id => id ? ST.cfg.furl(id) : "", p = x => ({ ...x, img: u(x.img) }); return { ...d, loja: { ...d.loja, logo: u(d.loja.logo) }, banners: d.banners.map(b => ({ ...b, img: u(b.img) })), destaques: d.destaques.map(p), categorias: d.categorias.map(c => ({ nome: c.nome, ...(c.tipo ? { tipo: c.tipo } : {}), produtos: c.produtos.map(p) })), ...(d.layout && d.layout.heroImg ? { layout: { ...d.layout, heroImg: u(d.layout.heroImg) } } : {}) }; }
   let tp = null;
   function prever(ja) { clearTimeout(tp); tp = setTimeout(async () => { const f = $("#bftpv"); if (!f || !ST || !ST.ed) return; try { const h = await fonte(ST.ed.t); const dd = dadosComUrl(ST.ed.dados); const y = f.contentWindow && f.contentWindow.scrollY; f.srcdoc = comDados(h, dd); f.onload = () => { try { if (y) f.contentWindow.scrollTo(0, y); } catch (e) { } }; } catch (x) { } }, ja ? 30 : 450); }
   const stTxt = () => !ST.sujo ? "Tudo salvo" : (ST.D.loja && ST.D.loja.tema == ST.ed.t.id ? "Alterações não salvas · toque em Salvar" : "Este tema ainda não foi salvo · toque em Salvar");
@@ -457,6 +459,8 @@
       cmarca: () => { marca(v); mudou(); desenhaEditor(); },
       ztadd: () => { d.pizza.tamanhos.push({ id: "t" + rid().slice(0, 4), nome: "", fatias: 0 }); mudou(); desenhaEditor(); const L = ST.el.querySelectorAll('[data-tk="nome"]'); if (L.length) L[L.length - 1].focus(); },
       ztdel: () => { const t = d.pizza.tamanhos[+v]; if (!confirma("zt" + v, `Toque de novo para apagar o tamanho "${t.nome || "sem nome"}"`)) return; d.pizza.tamanhos.splice(+v, 1); mudou(); desenhaEditor(); },
+      lyfoto: () => escolher("image/*", async f => { try { ocupado("Enviando a foto…"); d.layout = { ...(d.layout || {}), heroImg: await subirImg(f, 1200) }; mudou(); desenhaEditor(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
+      lyfotox: () => { d.layout = { ...(d.layout || {}), heroImg: "" }; mudou(); desenhaEditor(); },
       cly: () => { const [a, b] = v.split(":"); d.layout = { ...(d.layout || {}), [a]: b }; mudou(); desenhaEditor(); },
       xadd: () => { d.extras.itens.push({ id: "a" + rid().slice(0, 5), nome: "", preco: 0 }); mudou(); desenhaEditor(); const L = ST.el.querySelectorAll('[data-xk="nome"]'); if (L.length) L[L.length - 1].focus(); },
       xdel: () => { const a = d.extras.itens[+v]; if (a.nome && !confirma("xd" + v, `Toque de novo para apagar "${a.nome}"`)) return; d.extras.itens.splice(+v, 1); mudou(); desenhaEditor(); },
