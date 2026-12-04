@@ -92,6 +92,7 @@ function draw() {
   const tabs = `<nav class="tb tbm">${tab("cli", "Clientes", ICON.users)}${tab("fin", "Financeiro", ICON.chart)}${tab("atv", "Atividade", ICON.activity)}<button data-a="banco">${ICON.image}Banco de imagens</button><button data-a="temas">${ICON.edit}Temas</button></nav>`;
   $("#sd").innerHTML = DSK.matches ? sideV(nSol) : "";
   if (V.tab == "cli" && V.cli && cliOf(V.cli) && V.ev) { const c = cliOf(V.cli), e = (c.encartes || []).find(x => x.id == V.ev); if (e) { app.innerHTML = evV(c, e); evBind(); return; } V.ev = null; }
+  if (V.tab == "cli" && DSK.matches && D.clientes.length) { if (!V.cli || !cliOf(V.cli)) { V.cli = cliOrd()[0].id; V.sub = V.sub || "geral"; } app.innerHTML = `<div class="dk-md">${listaV()}<div>${clienteV(cliOf(V.cli))}</div></div>`; filtraLista(); return; }
   if (V.tab == "cli" && V.cli && cliOf(V.cli)) { app.innerHTML = tabs + clienteV(cliOf(V.cli)); return; }
   V.cli = null;
   const volta = V.tab == "pla" || V.tab == "aju" ? `<div class="row dkh" style="margin-bottom:14px"><button class="b g sm" data-a="tab" data-t="cli">${ICON.back}Voltar</button></div>` : "";
