@@ -255,7 +255,7 @@ function limpaLoja(d) {
   /* nicho pizzaria: tamanhos, meio a meio (regra + adicional) e preço por tamanho em cada sabor */
   const pz = d.pizza || {}, tams = (Array.isArray(pz.tamanhos) ? pz.tamanhos : []).slice(0, 6).map(t => ({ id: str(t && t.id, 12).replace(/[^a-z0-9]/gi, "") || rid(4), nome: str(t && t.nome, 20), fatias: Math.min(32, Math.max(0, parseInt(t && t.fatias) || 0)) })).filter(t => t.nome);
   const precos = x => { const o = {}; if (x && x.precos && typeof x.precos === "object") tams.forEach(t => { const v = num2(x.precos[t.id]); if (v) o[t.id] = v; }); return o; };
-  const prod = x => { const o = { id: str(x && x.id, 30) || rid(6), nome: str(x && x.nome, 160), desc: str(x && x.desc, 160), preco: num2(x && x.preco), de: num2(x && x.de), un: str(x && x.un, 6), img: fidT(x && x.img), esg: !!(x && x.esg) }; const vt = str(x && x.tams, 80), vc = str(x && x.cores, 120); if (vt) o.tams = vt; if (vc) o.cores = vc; const p = precos(x); if (Object.keys(p).length) { o.precos = p; if (!o.preco) o.preco = Math.min(...Object.values(p)); } return o; };
+  const prod = x => { const o = { id: str(x && x.id, 30) || rid(6), nome: str(x && x.nome, 160), desc: str(x && x.desc, 160), preco: num2(x && x.preco), de: num2(x && x.de), un: str(x && x.un, 6), img: fidT(x && x.img), esg: !!(x && x.esg) }; if (x && x.pend) o.pend = 1; const vt = str(x && x.tams, 80), vc = str(x && x.cores, 120); if (vt) o.tams = vt; if (vc) o.cores = vc; const p = precos(x); if (Object.keys(p).length) { o.precos = p; if (!o.preco) o.preco = Math.min(...Object.values(p)); } return o; };
   return { loja: { nome: str(l.nome, 60), logo: fidT(l.logo), logoTam: Math.min(200, Math.max(60, Math.round(+l.logoTam || 100))), whatsapp: String(l.whatsapp || "").replace(/\D/g, "").slice(0, 15), endereco: str(l.endereco, 160), validade: str(l.validade, 120), instagram: str(l.instagram, 40).replace(/[^a-zA-Z0-9._]/g, "") }, cores,
     banners: (Array.isArray(d.banners) ? d.banners : []).slice(0, 10).map(b => ({ img: fidT(b && b.img), link: /^https?:\/\//.test((b && b.link) || "") ? str(b.link, 300) : "" })).filter(b => b.img),
     destaques: (Array.isArray(d.destaques) ? d.destaques : []).slice(0, 10).map(x => ({ titulo: str(x && x.titulo, 30), ...prod(x) })).filter(x => x.nome || x.preco),
@@ -266,11 +266,21 @@ function limpaLoja(d) {
     ...(d.layout ? { layout: { heroTit: str(d.layout.heroTit, 40), heroDest: str(d.layout.heroDest, 40), heroSub: str(d.layout.heroSub, 140), heroBtn: str(d.layout.heroBtn, 24), preco: d.layout.preco === "simples" ? "simples" : "grande", foto: d.layout.foto === "redonda" ? "redonda" : "quadrada", ...(fidT(d.layout.heroImg) ? { heroImg: fidT(d.layout.heroImg) } : {}) } } : {}) };
 }
 /* dados prontos para a página: imagens viram endereço completo */
+/* produtos novos da planilha esperando a foto da equipe */
+const pendDe = d => ((d && d.categorias) || []).reduce((a, cat) => a + (cat.produtos || []).filter(x => x.pend).length, 0);
+function avisoFotos(db, c) {
+  const n = pendDe(c.loja && c.loja.dados), ab = db.pedidos.find(x => x.clienteId === c.id && x.tipo === "fotos" && x.status !== "concluido");
+  if (!n) { if (ab) { ab.status = "concluido"; ab.atualizado = Date.now(); } return; }
+  const obs = `${n} produto${n == 1 ? "" : "s"} da loja aguardando foto. Coloque as fotos e publique.`;
+  if (ab) { ab.obs = obs; ab.atualizado = Date.now(); return; }
+  db.pedidos.unshift({ id: rid(8), tipo: "fotos", clienteId: c.id, clienteNome: c.nome, encarteId: "", encarteNome: "Loja: produtos novos pela planilha", obs, arquivos: [], status: "novo", criado: Date.now() });
+  db.pedidos = db.pedidos.slice(0, 1000);
+}
 function lojaPublica(c, t, origem) {
   const L = c.loja || {}, d = L.dados || {}, u = id => id ? origem + "/f/" + id : "";
   const p = x => ({ ...x, img: u(x.img) });
   return { ativo: true, nome: c.nome, tema: { caminho: t.caminho || "", arquivo: t.arquivo || "" }, _c: c.id,
-    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, ...(cat.tipo ? { tipo: cat.tipo } : {}), produtos: cat.produtos.map(p) })), ...(d.pizza ? { pizza: d.pizza } : {}), ...(d.extras ? { extras: d.extras } : {}), ...(d.layout ? { layout: { ...d.layout, ...(d.layout.heroImg ? { heroImg: u(d.layout.heroImg) } : {}) } } : {}) } };
+    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, ...(cat.tipo ? { tipo: cat.tipo } : {}), produtos: cat.produtos.filter(x => !x.pend).map(p), _n: cat.produtos.length })).filter(cat => cat.produtos.length || !cat._n).map(({ _n, ...cat }) => cat), ...(d.pizza ? { pizza: d.pizza } : {}), ...(d.extras ? { extras: d.extras } : {}), ...(d.layout ? { layout: { ...d.layout, ...(d.layout.heroImg ? { heroImg: u(d.layout.heroImg) } : {}) } } : {}) } };
 }
 
 /* dia no horário de Brasília (AAAA-MM-DD), com deslocamento em dias */
@@ -528,7 +538,8 @@ export default {
           const slug = str(b.slug, 60).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
           if (slug && slug.length < 3) return fail("bad_request", "O link precisa de pelo menos 3 letras ou números", 400, h);
           if (slug) { const o = await env.DB.get("pubt:" + slug, "json"); if (o && o._c !== c.id) return fail("bad_request", "Esse link já é usado por outra loja", 400, h); }
-          const antes = c.loja || {}; c.loja = { tema: t.id, slug, ativo: !!b.ativo && !!slug, dados: limpaLoja(b.dados), em: Date.now() };
+          const antes = c.loja || {}, pend0 = pendDe(antes.dados); c.loja = { tema: t.id, slug, ativo: !!b.ativo && !!slug, dados: limpaLoja(b.dados), em: Date.now() };
+          if (pendDe(c.loja.dados) !== pend0) avisoFotos(db, c);
           if (antes.slug && antes.slug !== slug) await env.DB.delete("pubt:" + antes.slug);
           if (slug) { if (c.loja.ativo) await env.DB.put("pubt:" + slug, JSON.stringify(lojaPublica(c, t, new URL(req.url).origin))); else await env.DB.put("pubt:" + slug, JSON.stringify({ ativo: false, motivo: "desligado", nome: c.nome, _c: c.id })); }
           await putDB(env, db);
@@ -714,6 +725,17 @@ export default {
         }
         /* temas: catálogo, categorias, quem pode usar */
         if (p === "/admin/temas") return json(await temasGet(env), 200, h);
+        if (p === "/admin/loja/fotos") {
+          const c = cli(body.clienteId); if (!c || !c.loja || !c.loja.dados) return fail("not_found", "Loja não encontrada", 404, h);
+          const muda = Array.isArray(body.muda) ? body.muda.slice(0, 500) : [], porId = {};
+          (c.loja.dados.categorias || []).forEach(cat => (cat.produtos || []).forEach(x => { porId[x.id] = x; }));
+          muda.forEach(m => { const x = m && porId[m.id]; if (!x) return; if ("img" in m) x.img = fidT(m.img); if (m.pub) delete x.pend; });
+          if (body.todos) Object.values(porId).forEach(x => { delete x.pend; });
+          c.loja.em = Date.now(); avisoFotos(db, c);
+          if (c.loja.ativo && c.loja.slug) { const T = await temasGet(env), t = T.itens.find(x => x.id === c.loja.tema); if (t) await env.DB.put("pubt:" + c.loja.slug, JSON.stringify(lojaPublica(c, t, new URL(req.url).origin))); }
+          await putDB(env, db);
+          return out();
+        }
         if (p === "/admin/temas/salvar") {
           const T = await temasGet(env);
           if (Array.isArray(body.cats)) T.cats = body.cats.slice(0, 40).map(c => ({ id: okIdT(c && c.id) ? c.id : rid(6), nome: str(c && c.nome, 40) })).filter(c => c.nome);
