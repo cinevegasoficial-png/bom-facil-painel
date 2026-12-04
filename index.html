@@ -102,6 +102,7 @@ function draw() {
 /* ===== computador: menu lateral e lista de clientes ao lado do detalhe ===== */
 const DSK = matchMedia("(min-width:1024px)");
 DSK.addEventListener("change", () => { if (TK && D && !ocupado()) draw(); });
+const podeP = c => c.pedir == "sim" || (c.pedir != "nao" && ["atacado", "rede"].some(k => c.plano == k || String((planoOf(c) || {}).nome || "").toLowerCase() == k));
 const cliOrd = () => D.clientes.slice().sort((a, b) => pend(b) - pend(a) || a.nome.localeCompare(b.nome));
 const cliCor = c => { const s = c.sit || {}; return s.bloqueado || (s.atrasados && s.atrasados.length) ? "al" : c.valorAtual > 0 && !["pago", "comprovante"].includes(s.fatura && s.fatura.status) ? "pe" : "ok"; };
 function sideV(nSol) {
@@ -190,7 +191,7 @@ function clienteV(c) {
   if (V.sub == "geral") {
     corpo = `<div class="grid g2"><div class="card"><h2 style="margin-bottom:10px">Dados</h2>
       <div class="files"><div class="file"><span class="nm">Usuário de acesso</span><b>@${esc(c.usuario)}</b></div><div class="file"><span class="nm">WhatsApp</span>${c.tel ? `<a href="https://wa.me/${esc(c.tel.length <= 11 ? "55" + c.tel : c.tel)}" target="_blank" rel="noopener">${esc(c.tel)}</a>` : `<span class="sb">—</span>`}</div>
-      <div class="file"><span class="nm">Plano</span><b>${pl ? esc(pl.nome) : c.valorAtual > 0 ? "Personalizado" : "—"}</b></div><div class="file"><span class="nm">Cliente desde</span><b>${dataBR(c.criado)}</b></div></div>
+      <div class="file"><span class="nm">Plano</span><b>${pl ? esc(pl.nome) : c.valorAtual > 0 ? "Personalizado" : "—"}</b></div><div class="file"><span class="nm">Pedir alteração</span><b>${podeP(c) ? "Pode pedir" : "Só altera sozinho"}</b><span class="sb">${c.pedir ? "definido por você" : "pelo plano"}</span></div><div class="file"><span class="nm">Cliente desde</span><b>${dataBR(c.criado)}</b></div></div>
       ${c.obs ? `<div class="sb" style="margin-top:12px;white-space:pre-wrap">${esc(c.obs)}</div>` : ""}</div>
       <div class="card"><h2 style="margin-bottom:10px">Últimas solicitações</h2>${peds.slice(0, 4).map(p => `<div class="file" style="cursor:pointer" data-a="sub" data-s="ped"><span class="ic">${ICON.edit}</span><span class="nm">${esc(p.obs || p.encarteNome)}</span><span class="chip ${PST[p.status][1]}">${PST[p.status][0]}</span></div>`).join("") || `<div class="sb">Nenhum pedido ainda.</div>`}</div></div>`;
   } else if (V.sub == "ped") {
@@ -485,7 +486,7 @@ const ACT = {
   cfban: () => escolherImagem(async f => { toast("Enviando banner…"); try { const r = await enviarArquivo(f, TK); CF.banner = r.id; const el = $("#cfb"); el.style.backgroundImage = `url(${fileUrl(r.id)})`; el.innerHTML = ""; toast("Banner pronto. Toque em Salvar"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
   cbanner: b => escolherImagem(async f => { const c = cliOf(b.i); toast("Enviando banner…"); try { const r = await enviarArquivo(f, TK); await chamar("/admin/cliente", { ...dadosCli(c), banner: r.id }); toast("Banner atualizado ✓"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
   async scli() {
-    const body = { foto: CF.foto || "", id: CF.id, nome: $("#cn").value, usuario: $("#cu").value, senha: $("#cs").value, tel: $("#ct").value, plano: CF.plano == "custom" ? "" : CF.plano, valor: CF.plano == "custom" ? $("#cv").value : 0, dia: $("#cd").value, inicio: $("#ci").value, obs: $("#co").value, bloqueioManual: $("#cb").checked, banner: CF.banner };
+    const body = { foto: CF.foto || "", id: CF.id, nome: $("#cn").value, usuario: $("#cu").value, senha: $("#cs").value, tel: $("#ct").value, plano: CF.plano == "custom" ? "" : CF.plano, valor: CF.plano == "custom" ? $("#cv").value : 0, dia: $("#cd").value, inicio: $("#ci").value, obs: $("#co").value, pedir: $("#cpd").value, bloqueioManual: $("#cb").checked, banner: CF.banner };
     if (CF.plano == "custom" && !(parseFloat(String(body.valor).replace(",", ".")) > 0)) return toast("Informe o valor personalizado");
     const novo = !CF.id;
     try { const d = await chamar("/admin/cliente", body); if (novo) { const c = d.clientes.find(x => x.usuario == body.usuario.trim().toLowerCase()); if (c) { V.cli = c.id; V.sub = "geral"; } } fechar(); toast("Cliente salvo ✓"); } catch (x) { }
@@ -557,7 +558,7 @@ const ACT = {
   async notif() { if (!("Notification" in window)) return toast("Este navegador não tem notificações"); const r = await Notification.requestPermission(); toast(r == "granted" ? "Avisos ativados ✓" : "Avisos não permitidos no navegador"); draw(); },
 };
 function baixarJson(o, nome) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: "application/json" })); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); }
-const dadosCli = c => ({ foto: c.foto || "", id: c.id, nome: c.nome, usuario: c.usuario, tel: c.tel, plano: c.plano || "", valor: c.plano ? 0 : c.valor, dia: c.dia, inicio: c.inicio, obs: c.obs, bloqueioManual: c.bloqueioManual, banner: c.banner || "" });
+const dadosCli = c => ({ foto: c.foto || "", id: c.id, nome: c.nome, usuario: c.usuario, tel: c.tel, plano: c.plano || "", valor: c.plano ? 0 : c.valor, dia: c.dia, inicio: c.inicio, obs: c.obs, bloqueioManual: c.bloqueioManual, banner: c.banner || "", pedir: c.pedir || "" });
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || !ACT[b.dataset.a]) return; if (b.tagName != "A") e.preventDefault(); ACT[b.dataset.a](b.dataset); });
 document.addEventListener("keydown", e => { if (e.key == "Escape") { if (!$("#menu").hidden) menu(false); else if ($("#mdl").innerHTML) fechar(); } });
 app.addEventListener("input", e => { const t = e.target, i = t.dataset.pe; if (i === undefined || !PE) return; const k = t.dataset.k, p = PE[+i]; p[k] = k == "dest" ? t.checked : (k == "nome" || k == "para") ? t.value : parseFloat(String(t.value).replace(",", ".")) || 0; const s = app.querySelector("[data-a=spla]"); if (s) s.disabled = false; });
