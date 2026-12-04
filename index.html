@@ -90,6 +90,7 @@ function draw() {
    <button class="pfb" data-a="menu" aria-haspopup="true" aria-expanded="${!$("#menu").hidden && MK == "perfil"}">${avatar(eu.foto, eu.nome)}<span class="pn">${esc(String(eu.nome || "").split(" ")[0])}</span></button></div></div>`;
   const tab = (k, t, ic) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}">${ic}${t}</button>`;
   const tabs = `<nav class="tb tbm">${tab("cli", "Clientes", ICON.users)}${tab("fin", "Financeiro", ICON.chart)}${tab("atv", "Atividade", ICON.activity)}<button data-a="banco">${ICON.image}Banco de imagens</button><button data-a="temas">${ICON.edit}Temas</button></nav>`;
+  $("#sd").innerHTML = DSK.matches ? sideV(nSol) : "";
   if (V.tab == "cli" && V.cli && cliOf(V.cli) && V.ev) { const c = cliOf(V.cli), e = (c.encartes || []).find(x => x.id == V.ev); if (e) { app.innerHTML = evV(c, e); evBind(); return; } V.ev = null; }
   if (V.tab == "cli" && V.cli && cliOf(V.cli)) { app.innerHTML = tabs + clienteV(cliOf(V.cli)); return; }
   V.cli = null;
