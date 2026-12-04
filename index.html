@@ -7,7 +7,7 @@
 <title>Cinevegas · Painel do administrador</title>
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261204f">
+<link rel="stylesheet" href="app.css?v=20261204g">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
@@ -23,7 +23,7 @@
 <script src="comum.js?v=20261202c"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
-<script src="temas.js?v=20261204j" defer></script>
+<script src="temas.js?v=20261204k" defer></script>
 <script src="brasil.js?v=20261202a" defer></script>
 <script src="atividade.js?v=20261202d" defer></script>
 <script src="banco.js?v=20261202c" defer></script>
@@ -153,7 +153,7 @@ function notif(abrir) {
   if (!abrir) return fecharPop();
   MK = "notif";
   const L = [];
-  D.pedidos.filter(p => p.status == "novo").forEach(p => L.push({ t: p.criado, html: `<button class="nt" data-a="vcli" data-i="${p.clienteId}" data-s="ped"><span class="nti pe">${ICON.edit}</span><span class="ntx"><b>${esc(p.clienteNome)}</b><small>${p.tipo == "banco" ? "Pedido de produto novo para o banco" : p.tipo == "modelo" ? "Quer um modelo exclusivo de redes sociais" : "Novo pedido de alteração"}${p.arquivos && p.arquivos.length ? ` · ${p.arquivos.length} arquivo(s)` : ""}</small></span><span class="ntt">${quando(p.criado)}</span></button>` }));
+  D.pedidos.filter(p => p.status == "novo").forEach(p => L.push({ t: p.criado, html: `<button class="nt" data-a="vcli" data-i="${p.clienteId}" data-s="${p.tipo == "fotos" ? "fot" : "ped"}"><span class="nti pe">${ICON.edit}</span><span class="ntx"><b>${esc(p.clienteNome)}</b><small>${p.tipo == "banco" ? "Pedido de produto novo para o banco" : p.tipo == "modelo" ? "Quer um modelo exclusivo de redes sociais" : p.tipo == "fotos" ? "Produtos novos na loja aguardando foto" : "Novo pedido de alteração"}${p.arquivos && p.arquivos.length ? ` · ${p.arquivos.length} arquivo(s)` : ""}</small></span><span class="ntt">${quando(p.criado)}</span></button>` }));
   D.clientes.forEach(c => Object.entries(c.pagamentos || {}).forEach(([mes, p]) => { if (p.status == "comprovante") L.push({ t: p.em, html: `<button class="nt" data-a="vcli" data-i="${c.id}" data-s="men"><span class="nti info">${ICON.pix}</span><span class="ntx"><b>${esc(c.nome)}</b><small>Comprovante de Pix · ${mesNome(mes)}</small></span><span class="ntt">${quando(p.em)}</span></button>` }); }));
   L.sort((a, b) => b.t - a.t);
   m.innerHTML = `<div class="bk" data-a="mclose"></div><div class="pm nf" role="dialog" aria-label="Notificações">
@@ -183,9 +183,17 @@ function pedCard(p) {
   ${p.arquivos && p.arquivos.length ? `<div class="files">${p.arquivos.map(f => fileRow(f)).join("")}</div>` : ""}
   <div class="row" style="margin-top:12px">${p.status == "novo" ? `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="andamento">Começar</button>` : ""}${p.status != "concluido" ? `<button class="b ok sm" data-a="pst" data-i="${p.id}" data-s="concluido">Marcar como concluído</button>` : `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="novo">Reabrir</button>`}<span class="sp"></span><button class="b dg sm" data-a="pdel" data-i="${p.id}">Excluir</button></div></div>`;
 }
+/* produtos da loja que o cliente mandou pela planilha e esperam foto */
+const pendL = c => { const L = []; ((c.loja && c.loja.dados && c.loja.dados.categorias) || []).forEach(cat => (cat.produtos || []).forEach(p => { if (p.pend) L.push({ p, cat: cat.nome }); })); return L; };
+let BCO = null;
+const fotoProd = (cid, pid, img, pub) => chamar("/admin/loja/fotos", { clienteId: cid, muda: [{ id: pid, ...(img != null ? { img } : {}), ...(pub ? { pub: 1 } : {}) }] });
+function bancoLista() {
+  const q = slugify($("#fbq") ? $("#fbq").value : "").replace(/-/g, " "), it = ((BCO && BCO.itens) || []).filter(x => x.foto && (!q || slugify(x.nome + " " + (x.emb || "")).replace(/-/g, " ").includes(q))).slice(0, 60);
+  return it.map(x => `<button class="fbi" data-a="fbsel" data-f="${esc(x.foto)}"><img src="${fileUrl(x.foto)}" alt="" loading="lazy"><span>${esc(x.nome)}${x.emb ? " " + esc(x.emb) : ""}</span></button>`).join("") || `<div class="sb" style="padding:12px">Nada encontrado.</div>`;
+}
 function clienteV(c) {
   const s = c.sit || {}, pl = planoOf(c), peds = D.pedidos.filter(p => p.clienteId == c.id), abertos = peds.filter(p => p.status != "concluido").length, nNovo = peds.filter(p => p.status == "novo").length;
-  const nComp = Object.values(c.pagamentos || {}).filter(p => p.status == "comprovante").length;
+  const nComp = Object.values(c.pagamentos || {}).filter(p => p.status == "comprovante").length, pend = pendL(c);
   const sub = (k, t, n) => `<button class="${V.sub == k ? "on" : ""}" data-a="sub" data-s="${k}">${t}${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
   let corpo = "";
   if (V.sub == "geral") {
@@ -194,6 +202,12 @@ function clienteV(c) {
       <div class="file"><span class="nm">Plano</span><b>${pl ? esc(pl.nome) : c.valorAtual > 0 ? "Personalizado" : "—"}</b></div><div class="file"><span class="nm">Pedir alteração</span><b>${podeP(c) ? "Pode pedir" : "Só altera sozinho"}</b><span class="sb">${c.pedir ? "definido por você" : "pelo plano"}</span></div><div class="file"><span class="nm">Cliente desde</span><b>${dataBR(c.criado)}</b></div></div>
       ${c.obs ? `<div class="sb" style="margin-top:12px;white-space:pre-wrap">${esc(c.obs)}</div>` : ""}</div>
       <div class="card"><h2 style="margin-bottom:10px">Últimas solicitações</h2>${peds.slice(0, 4).map(p => `<div class="file" style="cursor:pointer" data-a="sub" data-s="ped"><span class="ic">${ICON.edit}</span><span class="nm">${esc(p.obs || p.encarteNome)}</span><span class="chip ${PST[p.status][1]}">${PST[p.status][0]}</span></div>`).join("") || `<div class="sb">Nenhum pedido ainda.</div>`}</div></div>`;
+  } else if (V.sub == "fot") {
+    corpo = pend.length ? `<div class="row" style="margin-bottom:12px;gap:8px;flex-wrap:wrap"><div class="sp sb" style="min-width:200px">${pend.length} produto${pend.length == 1 ? "" : "s"} que o cliente mandou pela planilha. Eles só aparecem na loja depois de publicados.${pend.some(x => x.p.img) ? "" : ""}</div><button class="b sm" data-a="fpubt" data-i="${c.id}">Publicar todos (${pend.length})</button></div>
+      <div class="fpl">${pend.map(({ p, cat }) => `<div class="fpi"><button class="fpf" data-a="fimg" data-i="${c.id}" data-p="${esc(p.id)}" title="Enviar foto">${p.img ? `<img src="${fileUrl(p.img)}" alt="" loading="lazy">` : ICON.camera}</button>
+        <div class="fpn"><b>${esc(p.nome)}</b><small>${esc(cat)} · ${R$(p.preco || 0)}${p.img ? "" : " · sem foto"}</small>
+        <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="b g sm" data-a="fban" data-i="${c.id}" data-p="${esc(p.id)}">Do banco</button><button class="b g sm" data-a="fimg" data-i="${c.id}" data-p="${esc(p.id)}">Enviar foto</button><button class="b ok sm" data-a="fpub" data-i="${c.id}" data-p="${esc(p.id)}">Publicar</button></div></div></div>`).join("")}</div>`
+      : `<div class="empty">Nenhum produto aguardando foto. Quando o cliente adicionar produtos pela planilha, eles aparecem aqui.</div>`;
   } else if (V.sub == "ped") {
     corpo = peds.length ? `<div class="grid g2">${peds.map(pedCard).join("")}</div>` : `<div class="empty">Nenhum pedido ainda. Quando o cliente enviar uma planilha, ela aparece aqui.</div>`;
   } else if (V.sub == "enc") {
@@ -221,7 +235,7 @@ function clienteV(c) {
   <div class="phd"><button class="phav" data-a="cfoto" data-i="${c.id}" title="${c.foto ? "Trocar a foto" : "Adicionar uma foto"}" aria-label="Foto de perfil">${avatarCli(c, "big")}<i class="pcam">${ICON.camera}</i></button><div class="sp" style="min-width:0"><h1>${esc(c.nome)}</h1><div class="sb">@${esc(c.usuario)}${pl ? ` · plano ${esc(pl.nome)}` : ""}${c.tel ? ` · WhatsApp ${esc(c.tel)}` : ""}</div></div>${chipF(c)}<button class="b g sm" data-a="ecli" data-i="${c.id}">Editar</button></div>
   ${s.bloqueado ? `<div class="banner al" style="margin-top:14px"><div><b>Cliente bloqueado</b>${s.manual ? "Bloqueio manual ativado nos dados do cliente." : `Mensalidade com mais de ${D.config.diasBloqueio} dias de atraso. Ele não consegue enviar pedidos até pagar.`}</div></div>` : s.atrasados && s.atrasados.length ? `<div class="banner pe" style="margin-top:14px"><div><b>Mensalidade atrasada</b>Se não pagar, será bloqueado em ${dataBR(s.bloqueioEm)}.</div></div>` : ""}
   <div class="st2"><div class="stat"><b>${c.valorAtual > 0 ? R$(c.valorAtual) : "—"}</b><span>${pl ? esc(pl.nome) : "mensalidade"}</span></div><div class="stat"><b>${c.valorAtual > 0 ? "dia " + c.dia : "—"}</b><span>vencimento</span></div><div class="stat${abertos ? " pe" : ""}"><b>${abertos}</b><span>pedidos em aberto</span></div><div class="stat"><b>${(c.encartes || []).length}</b><span>encartes</span></div></div>
-  <div class="stb">${sub("geral", "Visão geral")}${sub("ped", "Pedidos", nNovo)}${sub("enc", "Encartes")}${sub("men", "Mensalidades", nComp)}</div>
+  <div class="stb">${sub("geral", "Visão geral")}${sub("ped", "Pedidos", nNovo)}${sub("enc", "Encartes")}${pend.length || V.sub == "fot" ? sub("fot", "Fotos da loja", pend.length) : ""}${sub("men", "Mensalidades", nComp)}</div>
   ${corpo}
   <div style="margin-top:28px"><button class="b dg sm" data-a="dcli" data-i="${c.id}">Excluir cliente</button></div>`;
 }
@@ -459,6 +473,7 @@ function pixModal(c) {
 /* ===== ações ===== */
 let armed = null;
 const confirma = (k, msg) => { if (armed == k) { armed = null; return true; } armed = k; toast(msg); setTimeout(() => { if (armed == k) armed = null; }, 3000); return false; };
+let FB = null;
 const escolherImagem = cb => { IMGCB = cb; const i = $("#ipick"); i.value = ""; i.click(); };
 const ACT = {
   sair: () => { $("#menu").hidden = true; MK = ""; sair(); },
@@ -474,6 +489,16 @@ const ACT = {
   back: () => { V.cli = null; draw(); },
   vcli: b => { $("#menu").hidden = true; MK = ""; V.tab = "cli"; V.cli = b.i; V.sub = b.s || "geral"; draw(); scrollTo(0, 0); },
   sub: b => { V.sub = b.s; draw(); },
+  fimg: b => escolherImagem(async f => { toast("Enviando foto…"); try { const r = await enviarArquivo(await paraWebp(f), TK); await fotoProd(b.i, b.p, r.id); toast("Foto colocada ✓"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
+  async fpub(b) { const it = pendL(cliOf(b.i)).find(x => x.p.id == b.p); if (it && !it.p.img && !confirma("fp" + b.p, "Está sem foto. Toque de novo para publicar assim mesmo")) return; await fotoProd(b.i, b.p, null, 1); toast("Publicado na loja ✓"); },
+  async fpubt(b) { const L = pendL(cliOf(b.i)), sem = L.filter(x => !x.p.img).length; if (!confirma("fpt" + b.i, `Toque de novo para publicar ${L.length} produto${L.length == 1 ? "" : "s"}${sem ? ` (${sem} sem foto)` : ""}`)) return; await chamar("/admin/loja/fotos", { clienteId: b.i, todos: 1 }); toast("Produtos publicados ✓"); },
+  async fban(b) {
+    const it = pendL(cliOf(b.i)).find(x => x.p.id == b.p); if (!it) return; FB = { c: b.i, p: b.p };
+    modal(`<h3>Foto do banco</h3><div class="sb" style="margin-bottom:12px">${esc(it.p.nome)}</div><input class="in" id="fbq" placeholder="Buscar no banco de imagens" value="${esc(it.p.nome.split(/s+/).slice(0, 2).join(" "))}"><div class="fbl" id="fbl"><div class="sb" style="padding:12px">Carregando…</div></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="b g" data-a="mclose">Fechar</button></div>`);
+    try { if (!BCO) BCO = await api("/admin/banco", {}, TK); } catch (x) { toast("Não consegui abrir o banco"); }
+    const q = $("#fbq"); if (!q) return; q.oninput = () => { $("#fbl").innerHTML = bancoLista(); }; $("#fbl").innerHTML = bancoLista(); q.focus();
+  },
+  async fbsel(b) { if (!FB) return; const { c, p } = FB; FB = null; fechar(); await fotoProd(c, p, b.f); toast("Foto colocada ✓"); },
   cflt: b => { V.cf = b.t; draw(); },
   mir: b => { fecharPop(); ACT[b.t](); },
   ncli: () => cliForm(),

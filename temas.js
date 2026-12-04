@@ -5,6 +5,7 @@
    Todo tema segue o mesmo formato de dados (window.TEMA): ver TEMAS-PADRAO.md */
 (function () {
   const $ = s => document.querySelector(s);
+  const nrm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clone = o => JSON.parse(JSON.stringify(o));
   const rid = () => Math.random().toString(36).slice(2, 9);
@@ -136,6 +137,7 @@
 .bft-plr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--l);background:var(--bg);color:var(--t)}
 .bft-plr:disabled{cursor:default;opacity:.7}.bft-plr.on{border-color:rgba(255,198,0,.6);background:rgba(255,198,0,.06)}
 .bft-plr .ck{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--l);flex:none;display:grid;place-items:center;color:#111}.bft-plr.on .ck{background:var(--y);border-color:var(--y)}.bft-plr .ck svg{width:14px;height:14px}.bft-plr:disabled .ck{border-color:transparent}
+.bft-pend{font-style:normal;color:var(--y);font-weight:600}.bft-nvh{display:flex;gap:8px;align-items:flex-end;margin:0 0 8px;flex-wrap:wrap}.bft-nvh>input{flex:1;min-width:150px}.bft-nvh label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--m)}.bft-nv .pr select{margin-top:3px;max-width:140px;font-size:11.5px;padding:3px 6px;border-radius:8px;border:1px solid var(--l);background:var(--bg);color:var(--t)}.bft-nv .ck{background:none;cursor:pointer}
 .bft-plr .nm{flex:1;min-width:0}.bft-plr .nm b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bft-plr .nm small{display:block;color:var(--m);font-size:11.5px}
 .bft-plr .pr{display:flex;flex-direction:column;align-items:flex-end;flex:none;font-size:13px}.bft-plr .pr s{color:var(--m);font-size:11.5px}.bft-plr.alt .pr b{color:var(--g)}.bft-plr.dup .pr b{color:var(--y)}.bft-plr .pr em{font-style:normal;color:var(--r);font-size:12px;font-weight:700}
 .bft-plft{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -364,10 +366,10 @@
     const dest = `${d.destaques.map((x, i) => `<div class="bft-pr" data-k="cdest" data-v="${i}"><span class="th" ${thumb(x.img)}>${x.img ? "" : IC.estrela}</span><span style="min-width:0"><b>${esc(x.titulo || "Promoção")} · ${esc(x.nome || "")}</b><small>${x.de > x.preco ? "de " + brl(x.de) + " por " : ""}${brl(x.preco)}</small></span><span class="vl">${IC.edit}</span></div>`).join("") || `<div class="bft-hint">Nenhum destaque. O destaque aparece em cima, no cartão colorido.</div>`}
       <button class="bft-add" data-k="cdadd">${IC.plus}Adicionar destaque</button>`;
     const pzOn = E.nicho == "pizzaria" || E.nicho == "hamburgueria" || d.categorias.some(ehPizza), exOn = E.nicho == "hamburgueria" || d.categorias.some(ehExtras), icN = E.nicho == "hamburgueria" ? IC.burger : E.nicho == "pizzaria" ? IC.pizza : IC.cat;
-    const cats = `<button class="bft-plb" data-k="cplan">${IC.sheet}<span><b>Atualizar preços pela planilha</b><small>Envie a planilha e o sistema acha cada produto. Só os preços mudam.</small></span></button>${E.modelo ? `<div class="bft-mod">${icN}<span><b>Este é um ${NICHO_FIXO.includes(E.nicho) ? "cardápio" : "catálogo"} de exemplo.</b> Troque pelos seus ${E.nicho == "hamburgueria" ? "lanches" : E.nicho == "pizzaria" ? "sabores" : "produtos"}, preços e fotos. É só tocar em cada item.</span></div>` : ""}${d.categorias.map((c, ci) => `<div class="bft-cat"><div class="ch"><input data-cn="${ci}" value="${esc(c.nome)}" placeholder="Nome da categoria" maxlength="40"><button class="bft-ib" data-k="ccmv" data-v="${ci}" ${ci == 0 ? "disabled" : ""} aria-label="Subir">${IC.cima}</button><button class="bft-ib" data-k="ccdel" data-v="${ci}" aria-label="Apagar categoria">${IC.del}</button></div>
+    const cats = `<button class="bft-plb" data-k="cplan">${IC.sheet}<span><b>Planilha: preços e produtos novos</b><small>Atualiza os preços e adiciona os produtos que ainda não estão na loja. A nossa equipe coloca as fotos.</small></span></button>${E.modelo ? `<div class="bft-mod">${icN}<span><b>Este é um ${NICHO_FIXO.includes(E.nicho) ? "cardápio" : "catálogo"} de exemplo.</b> Troque pelos seus ${E.nicho == "hamburgueria" ? "lanches" : E.nicho == "pizzaria" ? "sabores" : "produtos"}, preços e fotos. É só tocar em cada item.</span></div>` : ""}${d.categorias.map((c, ci) => `<div class="bft-cat"><div class="ch"><input data-cn="${ci}" value="${esc(c.nome)}" placeholder="Nome da categoria" maxlength="40"><button class="bft-ib" data-k="ccmv" data-v="${ci}" ${ci == 0 ? "disabled" : ""} aria-label="Subir">${IC.cima}</button><button class="bft-ib" data-k="ccdel" data-v="${ci}" aria-label="Apagar categoria">${IC.del}</button></div>
         ${pzOn ? `<label class="bft-ctp"><input type="checkbox" data-ct="${ci}"${ehPizza(c) ? " checked" : ""}>${IC.pizza}<span><b>Categoria de pizzas</b><small>${ehPizza(c) ? "Preço por tamanho e meio a meio" : "Ligue para ter tamanhos e meio a meio (deixe desligado em bebidas)"}</small></span></label>` : ""}
         ${exOn ? `<label class="bft-ctp"><input type="checkbox" data-cx="${ci}"${ehExtras(c) ? " checked" : ""}>${IC.burger}<span><b>Lanches com adicionais</b><small>${ehExtras(c) ? "Os produtos desta categoria mostram os adicionais" : "Ligue para mostrar os adicionais (deixe desligado em bebidas)"}</small></span></label>` : ""}
-        ${c.produtos.map((p, pi) => `<div class="bft-pr" data-k="cprod" data-v="${ci}:${pi}"><span class="th" ${thumb(p.img)}>${p.img ? "" : ehPizza(c) ? IC.pizza : ehExtras(c) ? IC.burger : IC.img}</span><span style="min-width:0"><b>${esc(p.nome)}</b><small>${esc(p.desc || "")}</small></span><span class="vl">${ehPizza(c) && p.precos && Object.keys(p.precos).length ? `<small style="display:block;font-weight:700;color:var(--m);font-size:10.5px">a partir de</small>${brl(aPartirP(p))}` : brl(p.preco)}${p.esg ? `<div class="es">ESGOTADO</div>` : ""}</span></div>`).join("")}
+        ${c.produtos.map((p, pi) => `<div class="bft-pr" data-k="cprod" data-v="${ci}:${pi}"><span class="th" ${thumb(p.img)}>${p.img ? "" : ehPizza(c) ? IC.pizza : ehExtras(c) ? IC.burger : IC.img}</span><span style="min-width:0"><b>${esc(p.nome)}</b><small>${p.pend ? `<em class="bft-pend">${p.img ? "Aguardando a equipe publicar" : "Aguardando foto da equipe"}</em>` : esc(p.desc || "")}</small></span><span class="vl">${ehPizza(c) && p.precos && Object.keys(p.precos).length ? `<small style="display:block;font-weight:700;color:var(--m);font-size:10.5px">a partir de</small>${brl(aPartirP(p))}` : brl(p.preco)}${p.esg ? `<div class="es">ESGOTADO</div>` : ""}</span></div>`).join("")}
         <button class="bft-add" style="margin:0;border:0;border-top:1px solid var(--l);border-radius:0" data-k="cpadd" data-v="${ci}">${IC.plus}${ehPizza(c) ? "Adicionar sabor" : ehExtras(c) ? "Adicionar lanche" : "Adicionar produto"}</button></div>`).join("")}
       <button class="bft-add" data-k="ccadd">${IC.plus}Nova categoria</button>
       ${E.exemplo && E.nicho && !NICHO_FIXO.includes(E.nicho) ? `<button class="b g sm" data-k="zmodelo" style="margin-top:12px">${IC.cat}Começar com os produtos de exemplo</button><div class="bft-hint">Troca as categorias e produtos pelos do exemplo do tema, para você só trocar nomes, preços e fotos.</div>` : ""}`;
@@ -433,7 +435,7 @@
       <div class="bft-f" style="margin-top:14px"><label>Máximo de adicionais por lanche</label><input class="in" data-xt="max" value="${+x.max || ""}" inputmode="numeric" placeholder="Vazio = sem limite" maxlength="2" style="max-width:220px"></div>
       ${ST.ed.exemplo ? `<div class="bft-sep"></div><button class="b g sm" data-k="zmodelo">${IC.burger}Começar com o cardápio de exemplo</button><div class="bft-hint">Coloca lanches, acompanhamentos, bebidas e adicionais de exemplo para você só trocar nomes e preços.</div>` : ""}`;
   }
-  function dadosComUrl(d) { const u = id => id ? ST.cfg.furl(id) : "", p = x => ({ ...x, img: u(x.img) }); return { ...d, loja: { ...d.loja, logo: u(d.loja.logo) }, banners: d.banners.map(b => ({ ...b, img: u(b.img) })), destaques: d.destaques.map(p), categorias: d.categorias.map(c => ({ nome: c.nome, ...(c.tipo ? { tipo: c.tipo } : {}), produtos: c.produtos.map(p) })), ...(d.layout && d.layout.heroImg ? { layout: { ...d.layout, heroImg: u(d.layout.heroImg) } } : {}) }; }
+  function dadosComUrl(d) { const u = id => id ? ST.cfg.furl(id) : "", p = x => ({ ...x, img: u(x.img) }); return { ...d, loja: { ...d.loja, logo: u(d.loja.logo) }, banners: d.banners.map(b => ({ ...b, img: u(b.img) })), destaques: d.destaques.map(p), categorias: d.categorias.map(c => ({ nome: c.nome, ...(c.tipo ? { tipo: c.tipo } : {}), produtos: c.produtos.filter(x => !x.pend).map(p) })), ...(d.layout && d.layout.heroImg ? { layout: { ...d.layout, heroImg: u(d.layout.heroImg) } } : {}) }; }
   let tp = null;
   function prever(ja) { clearTimeout(tp); tp = setTimeout(async () => { const f = $("#bftpv"); if (!f || !ST || !ST.ed) return; try { const h = await fonte(ST.ed.t); const dd = dadosComUrl(ST.ed.dados); const y = f.contentWindow && f.contentWindow.scrollY; f.srcdoc = comDados(h, dd); f.onload = () => { try { if (y) f.contentWindow.scrollTo(0, y); } catch (e) { } }; } catch (x) { } }, ja ? 30 : 450); }
   const stTxt = () => !ST.sujo ? "Tudo salvo" : (ST.D.loja && ST.D.loja.tema == ST.ed.t.id ? "Alterações não salvas · toque em Salvar" : "Este tema ainda não foi salvo · toque em Salvar");
@@ -450,20 +452,43 @@
       ocupado("Lendo a planilha…");
       const linhas = await BFPlanilha.ler(f), P = planProds(d);
       if (!linhas.length) throw { message: "Não achei produtos com preço nessa planilha" };
-      if (!P.length) throw { message: "Cadastre os produtos da loja antes de usar a planilha" };
-      const R = BFCasar.casar(P, linhas);
-      ST.pl = { arq: f.name, P, R, f: R.some(r => r.st == "alt") ? "alt" : "all" };
-      ocupado(null); md(planHtml());
+      const R = P.length ? BFCasar.casar(P, linhas) : [], usadas = new Set(); R.forEach(r => (r.cand || []).forEach(j => usadas.add(j)));
+      const vistos = new Set(), N = linhas.filter((l, j) => { const k = nrm(l.nome).replace(/[^a-z0-9]/g, ""); if (usadas.has(j) || vistos.has(k)) return false; vistos.add(k); return true; })
+        .map(l => ({ nome: titulo(BFCasar.mostra ? BFCasar.mostra(l.nome) : l.nome), preco: Math.round(l.preco * (BFCasar.fator ? BFCasar.fator(l.nome) || 1 : 1) * 100) / 100, sel: false, cat: "", foto: "" }));
+      N.forEach(n => n.sel = N.length <= 150);
+      if (N.length && ST.cfg.banco) { try { ocupado("Procurando as fotos no banco de imagens…"); const B = await ST.cfg.banco(), it = (B.itens || []).filter(x => x.foto); if (it.length) BFCasar.casar(N.map(n => ({ nome: n.nome, preco: 0 })), it.map(x => ({ nome: [x.nome, x.emb].filter(Boolean).join(" "), preco: 0 }))).forEach((r, i) => { if (r.st != "nao" && r.ri >= 0 && it[r.ri]) N[i].foto = it[r.ri].foto; }); } catch (x) { console.warn(x); } }
+      const cat0 = (d.categorias.find(c => !c.tipo) || {}).nome || "Novos produtos"; N.forEach(n => n.cat = cat0);
+      ST.pl = { arq: f.name, P, R, N, q: "", f: R.some(r => r.st == "alt") ? "alt" : N.length ? "novos" : "all" };
+      ocupado(null); md(planHtml()); novosBind();
     } catch (x) { ocupado(null); toast(x.message || "Não consegui ler a planilha"); }
   }
   function planHtml() {
-    const P = ST.pl, R = P.R, c = k => R.filter(r => r.st == k).length, L = P.f == "all" ? R : R.filter(r => r.st == P.f), nSel = R.filter(r => r.sel).length;
+    const P = ST.pl, R = P.R, c = k => R.filter(r => r.st == k).length, L = P.f == "all" ? R : R.filter(r => r.st == P.f), nSel = R.filter(r => r.sel).length, nNov = P.N.filter(n => n.sel).length;
     const st = { alt: ["Alterar", "alt"], dup: ["Conferir", "dup"], igual: ["Sem mudança", "igual"], nao: ["Não achado", "nao"] };
-    return `<div class="bft-plh"><span class="ic">${IC.sheet}</span><div style="min-width:0;flex:1"><h3>Preços pela planilha</h3><small>${esc(P.arq)} · ${R.length} produtos da loja</small></div></div>
-    <div class="bft-plf">${[["alt", "Alterar"], ["dup", "Conferir"], ["igual", "Sem mudança"], ["nao", "Não achados"], ["all", "Todos"]].map(([k, t]) => `<button class="${P.f == k ? "on" : ""}" data-k="pflt" data-v="${k}">${t}<em>${k == "all" ? R.length : c(k)}</em></button>`).join("")}</div>
-    <div class="bft-pll">${L.map(r => { const p = P.P[r.i], pode = r.st == "alt" || r.st == "dup"; return `<button class="bft-plr ${r.st}${r.sel ? " on" : ""}" data-k="ptg" data-v="${R.indexOf(r)}"${pode ? "" : " disabled"}><span class="ck">${pode ? (r.sel ? IC.ok : "") : ""}</span><span class="nm"><b>${esc(p.nome)}</b><small>${esc(p.onde)}${r.aviso ? " · " + esc(r.aviso) : ""}</small></span><span class="pr">${r.st == "nao" ? `<em>${st.nao[0]}</em>` : r.st == "igual" ? `<b>R$ ${fmP(p.preco)}</b>` : `<s>R$ ${fmP(p.preco) || "0,00"}</s><b>R$ ${fmP(r.novo)}</b>`}</span></button>`; }).join("") || `<div class="bft-hint" style="padding:16px;text-align:center">Nada aqui.</div>`}</div>
-    <div class="bft-hint" style="margin:10px 0 0">Só os preços mudam. Nome, foto e descrição ficam como estão. Produtos fora da planilha não mudam.</div>
-    <div class="bft-plft">${c("alt") + c("dup") ? `<button class="b g sm" data-k="ptodos">Marcar/desmarcar</button>` : ""}<span style="flex:1"></span><button class="b g" data-k="pcanc">Cancelar</button><button class="b" data-k="papl"${nSel ? "" : " disabled"}>Aplicar ${nSel} preço${nSel == 1 ? "" : "s"}</button></div>`;
+    return `<div class="bft-plh"><span class="ic">${IC.sheet}</span><div style="min-width:0;flex:1"><h3>Planilha</h3><small>${esc(P.arq)} · ${R.length} produto${R.length == 1 ? "" : "s"} da loja${P.N.length ? ` · ${P.N.length} novo${P.N.length == 1 ? "" : "s"}` : ""}</small></div></div>
+    <div class="bft-plf">${[["alt", "Alterar"], ["dup", "Conferir"], ["novos", "Novos"], ["igual", "Sem mudança"], ["nao", "Não achados"], ["all", "Todos"]].filter(([k]) => k != "novos" || P.N.length).map(([k, t]) => `<button class="${P.f == k ? "on" : ""}" data-k="pflt" data-v="${k}">${t}<em>${k == "all" ? R.length : k == "novos" ? P.N.length : c(k)}</em></button>`).join("")}</div>
+    ${P.f == "novos" ? novosHtml() : `<div class="bft-pll">${L.map(r => { const p = P.P[r.i], pode = r.st == "alt" || r.st == "dup"; return `<button class="bft-plr ${r.st}${r.sel ? " on" : ""}" data-k="ptg" data-v="${R.indexOf(r)}"${pode ? "" : " disabled"}><span class="ck">${pode ? (r.sel ? IC.ok : "") : ""}</span><span class="nm"><b>${esc(p.nome)}</b><small>${esc(p.onde)}${r.aviso ? " · " + esc(r.aviso) : ""}</small></span><span class="pr">${r.st == "nao" ? `<em>${st.nao[0]}</em>` : r.st == "igual" ? `<b>R$ ${fmP(p.preco)}</b>` : `<s>R$ ${fmP(p.preco) || "0,00"}</s><b>R$ ${fmP(r.novo)}</b>`}</span></button>`; }).join("") || `<div class="bft-hint" style="padding:16px;text-align:center">Nada aqui.</div>`}</div>`}
+    <div class="bft-hint" style="margin:10px 0 0">${P.f == "novos" ? "Escolha a categoria de cada um. Os produtos novos entram escondidos e aparecem na loja quando a nossa equipe colocar as fotos." : "Só os preços mudam. Nome, foto e descrição ficam como estão. Produtos fora da planilha não mudam."}</div>
+    <div class="bft-plft">${c("alt") + c("dup") ? `<button class="b g sm" data-k="ptodos">Marcar/desmarcar</button>` : ""}<span style="flex:1"></span><button class="b g" data-k="pcanc">Cancelar</button><button class="b" data-k="papl"${nSel + nNov ? "" : " disabled"}>${[nSel ? `${nSel} preço${nSel == 1 ? "" : "s"}` : "", nNov ? `${nNov} novo${nNov == 1 ? "" : "s"}` : ""].filter(Boolean).join(" + ") || "Aplicar"}</button></div>`;
+  }
+  const titulo = s => String(s || "").trim().split(/\s+/).map(w => { const l = w.toLowerCase(); if (/^(cx|fd|dp|pct)\d+$/.test(l)) return l.toUpperCase(); if (/\d/.test(l)) return l; if (/^(de|da|do|das|dos|com|e|em|ou|c\/)$/.test(l)) return l; return l.charAt(0).toUpperCase() + l.slice(1); }).join(" ");
+  function novosHtml() {
+    const P = ST.pl, d = ST.ed.dados, cats = [...new Set(d.categorias.filter(c => !c.tipo).map(c => c.nome).concat(P.N.map(n => n.cat)))], q = nrm(P.q), op = v => cats.map(c => `<option${c == v ? " selected" : ""}>${esc(c)}</option>`).join("") + `<option value="__nova">+ Nova categoria…</option>`;
+    return `<div class="bft-nvh"><input class="in" data-nq="1" placeholder="Buscar na lista" value="${esc(P.q)}"><label>Categoria dos marcados<select class="in" data-ncall="1"><option value="">Escolher…</option>${op("")}</select></label></div>
+    <div class="bft-pll" id="bftnv">${novosLista(op, q)}</div>`;
+  }
+  function novosLista(op, q) {
+    const P = ST.pl; op = op || (v => { const d = ST.ed.dados, cats = [...new Set(d.categorias.filter(c => !c.tipo).map(c => c.nome).concat(P.N.map(n => n.cat)))]; return cats.map(c => `<option${c == v ? " selected" : ""}>${esc(c)}</option>`).join("") + `<option value="__nova">+ Nova categoria…</option>`; });
+    const L = P.N.map((n, i) => [n, i]).filter(([n]) => !q || nrm(n.nome).includes(q));
+    return L.map(([n, i]) => `<div class="bft-plr bft-nv${n.sel ? " on" : ""}"><button class="ck" data-k="ptn" data-v="${i}" aria-label="Marcar">${n.sel ? IC.ok : ""}</button><span class="nm"><b>${esc(n.nome)}</b><small>${n.foto ? "Foto achada no banco de imagens" : "A equipe coloca a foto"}</small></span><span class="pr"><b>R$ ${fmP(n.preco)}</b><select data-nc="${i}">${op(n.cat)}</select></span></div>`).join("") || `<div class="bft-hint" style="padding:16px;text-align:center">Nada aqui.</div>`;
+  }
+  function novaCat() { const n = (prompt("Nome da nova categoria") || "").trim().slice(0, 40); return n; }
+  function novosBind() {
+    const m = $(".bft-md"); if (!m || !ST.pl) return; const P = ST.pl;
+    const q = m.querySelector("[data-nq]"); if (q) q.oninput = () => { P.q = q.value; const l = $("#bftnv"); if (l) l.innerHTML = novosLista(null, nrm(P.q)); };
+    m.onchange = ev => { const t = ev.target;
+      if (t.dataset.nc != null) { let v = t.value; if (v == "__nova") { v = novaCat(); if (!v) { t.value = P.N[+t.dataset.nc].cat; return; } } P.N[+t.dataset.nc].cat = v; md(planHtml()); novosBind(); }
+      else if (t.dataset.ncall) { let v = t.value; if (!v) return; if (v == "__nova") { v = novaCat(); if (!v) { t.value = ""; return; } } P.N.forEach(n => { if (n.sel) n.cat = v; }); md(planHtml()); novosBind(); } };
   }
   function mudou(semPrevia) { marcaSujo(); if (!semPrevia) prever(); }
   /* prévia ao vivo sem recarregar: troca as variáveis de cor/tamanho direto na página do tema */
@@ -538,11 +563,15 @@
       rusar: async () => { try { ocupado("Preparando o modelo…"); const r = await ST.cfg.api("/cliente/modelo/usar", { tema: v }); ocupado(null); md(null); if (ST.cfg.usarModelo) ST.cfg.usarModelo(r); } catch (x) { ocupado(null); toast(x.message || "Não consegui abrir o modelo"); } },
       rsol: async () => { try { ocupado("Enviando…"); await ST.cfg.api("/cliente/modelo/solicitar", { tema: v }); ocupado(null); md(null); toast("Pedido enviado ✓ A nossa equipe vai falar com você"); } catch (x) { ocupado(null); toast(x.message || "Não consegui enviar"); } },
       cplan: () => { if (!window.BFPlanilha || !window.BFCasar) return toast("Carregando… tente de novo em instantes"); escolher(".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf", f => planLer(f, d)); },
-      pflt: () => { ST.pl.f = v; md(planHtml()); },
+      pflt: () => { ST.pl.f = v; md(planHtml()); novosBind(); },
+      ptn: () => { const n = ST.pl.N[+v]; if (n) { n.sel = !n.sel; md(planHtml()); novosBind(); } },
       ptg: () => { const r = ST.pl.R[+v]; if (r && (r.st == "alt" || r.st == "dup")) { r.sel = !r.sel; md(planHtml()); } },
-      ptodos: () => { const L = ST.pl.R.filter(r => r.st == "alt" || r.st == "dup"), on = !L.every(r => r.sel); L.forEach(r => r.sel = on); md(planHtml()); },
+      ptodos: () => { const P = ST.pl; if (P.f == "novos") { const q = nrm(P.q), L = P.N.filter(n => !q || nrm(n.nome).includes(q)), on = !L.every(n => n.sel); L.forEach(n => n.sel = on); md(planHtml()); novosBind(); return; } const L = P.R.filter(r => r.st == "alt" || r.st == "dup"), on = !L.every(r => r.sel); L.forEach(r => r.sel = on); md(planHtml()); },
       pcanc: () => { ST.pl = null; md(null); },
-      papl: () => { const P = ST.pl; let n = 0; P.R.forEach(r => { if (r.sel && r.novo > 0) { P.P[r.i].ref.preco = r.novo; n++; } }); ST.pl = null; md(null); if (!n) return; mudou(); desenhaEditor(); toast(`${n} preço${n == 1 ? "" : "s"} atualizado${n == 1 ? "" : "s"}. Confira e toque em Salvar`); },
+      papl: () => { const P = ST.pl; let n = 0, k = 0; P.R.forEach(r => { if (r.sel && r.novo > 0) { P.P[r.i].ref.preco = r.novo; n++; } });
+        P.N.forEach(x => { if (!x.sel) return; let c = d.categorias.find(c => !c.tipo && c.nome == x.cat); if (!c) { c = { nome: x.cat || "Novos produtos", produtos: [] }; d.categorias.push(c); } c.produtos.push({ id: "n" + rid(), nome: x.nome, desc: "", preco: x.preco, de: 0, un: "", img: x.foto || "", pend: 1 }); k++; });
+        ST.pl = null; md(null); if (!n && !k) return; mudou(); desenhaEditor();
+        toast([n ? `${n} preço${n == 1 ? "" : "s"} atualizado${n == 1 ? "" : "s"}` : "", k ? `${k} produto${k == 1 ? "" : "s"} novo${k == 1 ? "" : "s"} aguardando foto` : ""].filter(Boolean).join(" e ") + ". Toque em Salvar para enviar"); },
       clogo: () => escolher("image/*", async f => { try { ocupado("Enviando o logo…"); d.loja.logo = await subirImg(f, 800); mudou(); desenhaEditor(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
       clogox: () => { d.loja.logo = ""; mudou(); desenhaEditor(); },
       cest: () => { Object.assign(d.cores, ESTILOS[+v].c(d.cores.pri || "#ff6b00")); mudou(); desenhaEditor(); },
