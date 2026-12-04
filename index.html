@@ -470,6 +470,7 @@ const ACT = {
   back: () => { V.cli = null; draw(); },
   vcli: b => { $("#menu").hidden = true; MK = ""; V.tab = "cli"; V.cli = b.i; V.sub = b.s || "geral"; draw(); scrollTo(0, 0); },
   sub: b => { V.sub = b.s; draw(); },
+  cflt: b => { V.cf = b.t; draw(); },
   ncli: () => cliForm(),
   ecli: b => cliForm(cliOf(b.i)),
   cfpl: b => { CF.plano = b.i; $("#cfp").innerHTML = planPick(); $("#cfv").hidden = b.i != "custom"; },
