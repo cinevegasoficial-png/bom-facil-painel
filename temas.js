@@ -280,7 +280,7 @@
   const ehPizza = c => c && c.tipo == "pizza";
   const ehExtras = c => c && c.tipo == "extras";
   /* textos de exemplo da capa, por nicho */
-  const CAPA = { pizzaria: ["Feita na hora,", "direto do forno.", "Escolha o tamanho, monte meio a meio e peça pelo WhatsApp."], hamburgueria: ["Smash na chapa,", "do seu jeito.", "Escolha seu lanche, turbine com adicionais e peça pelo WhatsApp."], sexshop: ["Prazer sem", "pressa.", "Embalagem sem identificação e pedido direto pelo WhatsApp."], joias: ["Brilho que", "fica para sempre.", "Joias e relógios com garantia, embalagem para presente e pedido pelo WhatsApp."] };
+  const CAPA = { pizzaria: ["Feita na hora,", "direto do forno.", "Escolha o tamanho, monte meio a meio e peça pelo WhatsApp."], hamburgueria: ["Smash na chapa,", "do seu jeito.", "Escolha seu lanche, turbine com adicionais e peça pelo WhatsApp."], sexshop: ["Prazer sem", "pressa.", "Embalagem sem identificação e pedido direto pelo WhatsApp."], joias: ["Brilho que", "fica para sempre.", "Joias e relógios com garantia, embalagem para presente e pedido pelo WhatsApp."], roupas: ["Seu estilo,", "do seu jeito.", "Roupas, relógios e acessórios com troca fácil e pedido pelo WhatsApp."] };
   const aPartirP = (p, d) => { const v = Object.values(p.precos || {}).filter(n => n > 0); return v.length ? Math.min(...v) : p.preco; };
   function voltaGaleria() { if (ST.sujo && !confirm("Sair do editor sem salvar?")) return; ST.ed = null; ST.sujo = false; desenhaCli(); }
   const sec = (k, ic, t, s, ct) => `<div class="bft-sec${ST.ed.sec == k ? " on" : ""}"><button data-k="csec" data-v="${k}"><span class="ic">${ic}</span><span class="sp"><b>${t}</b><small>${s}</small></span><span class="sta">${IC.seta}</span></button><div class="ct">${ct}</div></div>`;
