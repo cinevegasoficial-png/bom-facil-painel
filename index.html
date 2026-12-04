@@ -99,6 +99,32 @@ function draw() {
   app.innerHTML = (volta || tabs) + ({ cli: clientesV, fin: finV, pla: planosV, aju: ajustesV, atv: atvV })[V.tab]();
 }
 
+/* ===== computador: menu lateral e lista de clientes ao lado do detalhe ===== */
+const DSK = matchMedia("(min-width:1024px)");
+DSK.addEventListener("change", () => { if (TK && D && !ocupado()) draw(); });
+const cliOrd = () => D.clientes.slice().sort((a, b) => pend(b) - pend(a) || a.nome.localeCompare(b.nome));
+const cliCor = c => { const s = c.sit || {}; return s.bloqueado || (s.atrasados && s.atrasados.length) ? "al" : c.valorAtual > 0 && !["pago", "comprovante"].includes(s.fatura && s.fatura.status) ? "pe" : "ok"; };
+function sideV(nSol) {
+  const it = (k, ic, t, n, a = "tab") => `<button class="sdi${a == "tab" && V.tab == k ? " on" : ""}" data-a="${a}" data-t="${k}">${ic}<span>${t}</span>${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
+  return `${brandHtml("Painel do administrador")}${it("cli", ICON.users, "Clientes", nSol)}${it("fin", ICON.chart, "Financeiro")}${it("atv", ICON.activity, "Atividade")}
+  <div class="sdl">Conteúdo</div>${it("", ICON.image, "Banco de imagens", 0, "banco")}${it("", ICON.edit, "Temas", 0, "temas")}
+  <div class="sdl">Configuração</div>${it("pla", ICON.crown, "Planos")}${it("aju", ICON.gear, "Ajustes")}
+  <div class="sdf"><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
+}
+function listaV() {
+  const C = cliOrd(), f = V.cf || "all", nP = C.filter(c => pend(c)).length, nA = C.filter(c => cliCor(c) == "al").length;
+  const L = f == "ped" ? C.filter(c => pend(c)) : f == "atr" ? C.filter(c => cliCor(c) == "al") : C;
+  const fb = (k, t, n) => `<button class="${f == k ? "on" : ""}" data-a="cflt" data-t="${k}">${t} ${n}</button>`;
+  return `<div class="dk-lst"><div class="dk-lh"><div class="row" style="flex-wrap:nowrap"><b class="sp">Clientes</b><button class="b sm" data-a="ncli">${ICON.plus}Novo</button></div>
+   <label class="dk-sr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="bcli" placeholder="Buscar cliente" autocomplete="off" value="${esc(V.bq || "")}"><kbd>/</kbd></label>
+   <div class="dk-fc">${fb("all", "Todos", C.length)}${fb("ped", "Com pedido", nP)}${fb("atr", "Atrasados", nA)}</div></div>
+   <div class="dk-lb">${L.map(c => { const n = pend(c), pl = planoOf(c), ne = (c.encartes || []).length;
+     return `<div class="dk-lr${c.id == V.cli ? " on" : ""}" data-a="vcli" data-i="${c.id}" data-n="${esc((c.nome + " " + c.usuario).toLowerCase())}">${avatarCli(c)}<span class="mn"><b>${esc(c.nome)}</b><small>${pl ? esc(pl.nome) : c.valorAtual > 0 ? "Personalizado" : "Sem plano"} · ${ne} encarte${ne == 1 ? "" : "s"}</small></span>${n ? `<span class="cnt">${n}</span>` : ""}<span class="dk-dot ${cliCor(c)}"></span></div>`; }).join("") || `<div class="sb" style="padding:14px">Nenhum cliente aqui.</div>`}</div></div>`;
+}
+const filtraLista = () => { const q = (V.bq || "").trim().toLowerCase(); document.querySelectorAll(".dk-lr").forEach(r => r.hidden = !!q && !r.dataset.n.includes(q)); };
+document.addEventListener("input", e => { if (e.target.id == "bcli") { V.bq = e.target.value; filtraLista(); } });
+document.addEventListener("keydown", e => { const a = document.activeElement; if (e.key == "/" && !/INPUT|TEXTAREA|SELECT/.test(a.tagName) && !a.isContentEditable && $("#bcli")) { e.preventDefault(); $("#bcli").focus(); } });
+
 /* ===== menu do perfil e notificações ===== */
 let MK = "";
 function fecharPop() { const m = $("#menu"); m.hidden = true; m.innerHTML = ""; MK = ""; draw(); }
