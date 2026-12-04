@@ -265,7 +265,7 @@
   const SUGEST = ["#ff6b00", "#e11d48", "#ffc600", "#16a34a", "#2563eb", "#7c3aed", "#0f766e", "#c2410c"];
   function cliente(cfg) {
     abreTela(cfg, desenhaCli); ST.modo = "cli"; ST.D = null; ST.cat = ""; desenhaCli();
-    cfg.api("/cliente/loja", {}).then(D => { if (!ST) return; ST.D = D; desenhaCli(); }).catch(x => toast(x.message || "Não consegui abrir os temas"));
+    cfg.api("/cliente/loja", {}).then(D => { if (!ST) return; ST.D = D; if (cfg.editar && D.loja && D.loja.tema && D.temas.some(t => t.id == D.loja.tema)) abreEditor(D.loja.tema); else desenhaCli(); }).catch(x => toast(x.message || "Não consegui abrir os temas"));
   }
   const urlLoja = slug => location.origin + location.pathname.replace(/[^/]*$/, "") + "t/" + slug;
   function desenhaCli() {

@@ -245,7 +245,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <script src="comum.js?v=20261202c"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
-<script src="temas.js?v=20261204i" defer></script>
+<script src="temas.js?v=20261204j" defer></script>
 <script src="banco.js?v=20261202c" defer></script>
 <script src="artes.js?v=20261204b" defer></script>
 <script>
@@ -362,7 +362,7 @@ function draw() {
   $("#sd").innerHTML = DSK.matches ? sideV(nc) : "";
   $("#bn").innerHTML = !DSK.matches && !V.ev ? navV(nc) : "";
   $("#hdr").innerHTML = `<div class="aw">${brandHtml("Área do cliente")}<div class="hdb">
-   ${DSK.matches && !V.ev && encs().length ? `<button class="b sm" data-a="alterar">${ICON.plus}Alterar encarte</button>` : ""}
+   ${DSK.matches && !V.ev ? `<button class="b sm" data-a="alterar">${ICON.plus}Alterar encarte</button>` : ""}
    <button class="ib2${V.tab == "chat" ? " on" : ""}" data-a="tab" data-t="chat" aria-label="Conversar com a equipe">${IC.chat}${nc ? `<i>${nc}</i>` : ""}</button>
    <button class="ib2" data-a="bell" aria-label="Notificações">${ICON.bell}${na ? `<i>${na}</i>` : ""}</button>
    <button class="pfb" data-a="menu" aria-haspopup="true">${avatarC()}<span class="pn">${esc(String(c.nome || "").split(" ")[0])}</span></button></div></div>`;
@@ -388,7 +388,7 @@ function sideV(nc) {
 }
 const railMsgs = () => CH.m.length ? CH.m.slice(-3).map(m => `<div class="dk-msg${m.de == "cli" ? " eu" : ""}">${esc(m.txt.length > 160 ? m.txt.slice(0, 160) + "…" : m.txt)}</div>`).join("") : `<div class="sb" style="margin-bottom:6px">Fale com a nossa equipe por aqui.</div>`;
 function navV(nc) {
-  const nSol = peds().filter(p => p.status != "concluido").length, redes = encs().length > 0;
+  const nSol = peds().filter(p => p.status != "concluido").length, redes = true;
   const it = (k, ic, t, n, id) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}"${V.tab == k ? " aria-current=\"page\"" : ""}>${ic}<span>${t}</span><i${id ? ` id="${id}"` : ""}${n ? "" : " hidden"}>${n || ""}</i></button>`;
   return `${it("ini", IC.home, "Início")}${it("sol", IC.list, "Pedidos", nSol)}${redes ? `<button class="bnp" data-a="alterar" aria-label="Alterar um encarte"><b>${ICON.plus}</b><span>Alterar</span></button>` : `<button class="bnp" data-a="temas" aria-label="Minha loja"><b>${IC.layers}</b><span>Loja</span></button>`}${it("men", ICON.pix, "Mensalidade")}${it("chat", IC.chat, "Chat", nc, "bnc")}`;
 }
@@ -1036,7 +1036,7 @@ let IMGCB = null, COMPM = null;
 const act = {
   gal(b) { GL = { eid: b.i, i: null }; galDraw(); },
   /* minha loja: temas (galeria + editor) */
-  temas() { if (!window.BFTemas) return toast("Carregando… tente de novo em instantes"); BFTemas.cliente({ api: (p, b) => call(p, b), subir, furl, toast, banco: () => call("/cliente/banco", {}), nomeLoja: cli().nome || "", aoFechar: () => draw(),
+  temas(b) { if (!window.BFTemas) return toast("Carregando… tente de novo em instantes"); BFTemas.cliente({ editar: !!(b && b.editar), api: (p, b) => call(p, b), subir, furl, toast, banco: () => call("/cliente/banco", {}), nomeLoja: cli().nome || "", aoFechar: () => draw(),
     usarModelo: r => { D.cliente.encartes = r.encartes; D.sit = r.sit; BFTemas.fecha(true); draw(); act.arte({ i: r.encarteId }); } }); },
   arte(b) {
     const e = encs().find(x => x.id == b.i); if (!e || !window.BFArte) return toast("Carregando o editor… tente de novo em instantes");
@@ -1069,14 +1069,15 @@ const act = {
   copy(b) { copiar(b.t); },
   qk(b) { const t = $("#ctx"); if (t) { t.value = b.t + ": "; t.focus(); t.dispatchEvent(new Event("input")); } },
   alterar() {
-    const L = encs(); if (!L.length) return toast("Nenhum encarte ainda");
+    const L = encs();
     modal(`<div class="row" style="align-items:flex-start;margin-bottom:14px"><span class="ci">${ICON.edit}</span><div class="sp" style="min-width:0"><h3>Alterar um encarte</h3><div class="sb">Escolha o encarte e altere você mesmo os produtos e preços.</div></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
-    <div class="alt-l">${L.map(e => `<button class="alt-i" data-a="altx" data-x="${e.tipo == "virtual" ? "vev" : "arte"}" data-i="${e.id}"><span class="ic">${e.tipo == "virtual" ? ICON.globe : ICON.image}</span><span class="sp"><b>${esc(e.nome)}</b><small>${TIPOS[e.tipo] || "Outro"}</small></span><i class="chev"></i></button>`).join("")}</div>
+    <div class="alt-l"><button class="alt-i" data-a="altx" data-x="site"><span class="ic">${IC.layers}</span><span class="sp"><b>Site</b><small>Minha loja · produtos e preços</small></span><i class="chev"></i></button>${L.map(e => `<button class="alt-i" data-a="altx" data-x="${e.tipo == "virtual" ? "vev" : "arte"}" data-i="${e.id}"><span class="ic">${e.tipo == "virtual" ? ICON.globe : ICON.image}</span><span class="sp"><b>${esc(e.nome)}</b><small>${TIPOS[e.tipo] || "Outro"}</small></span><i class="chev"></i></button>`).join("")}</div>
     <div class="alt-or"><span>ou</span></div>
     ${podeSol() ? `<button class="b g full" data-a="altx" data-x="pnovo">${IC.up}Pedir solicitação de alteração</button><div class="sb" style="text-align:center;margin-top:6px">A nossa equipe faz a alteração por você</div>`
       : `<button class="b g full alt-lk" data-a="semsol">${SVG.lock}Pedir solicitação de alteração</button><div class="sb" style="text-align:center;margin-top:6px">Disponível nos planos Atacado e Rede</div>`}`);
   },
   altx(b) { fechar(); act[b.x](b); },
+  site() { act.temas({ editar: 1 }); },
   semsol() { toast("Pedir para a equipe alterar está disponível nos planos Atacado e Rede. Fale com a gente pelo chat para mudar de plano."); },
   pnovo(b) { if (!podeSol()) return act.semsol(); if (bloq()) return toast("Solicitações bloqueadas por mensalidade em atraso"); const o = encs().filter(e => e.tipo != "virtual"); PD = { enc: b.i || (o[0] && o[0].id) || "", arqs: [], obs: "", nt: false, env: false }; pedModal(); },
   pfile() { const i = $("#fpick"); i.value = ""; i.click(); },
