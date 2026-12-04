@@ -149,6 +149,19 @@ async function session(env, req) {
   const m = /^Bearer\s+(\S+)$/.exec(req.headers.get("Authorization") || "");
   return m ? await env.DB.get("sess:" + m[1], "json") : null;
 }
+/* limite de tentativas de login: 8 erros no mesmo usuário ou 30 na mesma conexão = espera 15 min (o IP é guardado só como código, e some sozinho) */
+const TENT_MAX_U = 8, TENT_MAX_IP = 30, TENT_TTL = 15 * 60;
+async function tentChaves(req, u) { return ["tent:u:" + u, "tent:ip:" + (await sha("ip|" + (req.headers.get("CF-Connecting-IP") || "?"))).slice(0, 24)]; }
+async function tentBloqueado(env, req, u) {
+  const [ku, ki] = await tentChaves(req, u), [a, b] = await Promise.all([env.DB.get(ku), env.DB.get(ki)]);
+  return (+a || 0) >= TENT_MAX_U || (+b || 0) >= TENT_MAX_IP;
+}
+async function tentErro(env, req, u) {
+  const ks = await tentChaves(req, u);
+  await Promise.all(ks.map(async k => env.DB.put(k, String((+(await env.DB.get(k)) || 0) + 1), { expirationTtl: TENT_TTL })));
+}
+const tentLimpa = async (env, req, u) => { await env.DB.delete((await tentChaves(req, u))[0]); };
+const TENT_MSG = "Muitas tentativas erradas. Espere 15 minutos e tente de novo";
 function b64ToBytes(b64) {
   const bin = atob(b64), a = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
