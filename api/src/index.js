@@ -50,6 +50,9 @@ const okPay = p => !!p && (p.status === "pago" || p.status === "comprovante");
 
 // Valor mensal: o preço do plano escolhido ou um valor personalizado
 const planoDe = (c, cfg) => (c.plano && (cfg.planos || []).find(x => x.id === c.plano)) || null;
+/* quem pode pedir para a equipe alterar: planos Atacado e Rede por padrão; o adm libera ("sim") ou bloqueia ("nao") cliente por cliente */
+const PLANOS_PEDIR = ["atacado", "rede"];
+const podePedir = (c, cfg) => c.pedir === "sim" ? true : c.pedir === "nao" ? false : PLANOS_PEDIR.some(k => c.plano === k || ((planoDe(c, cfg) || {}).nome || "").toLowerCase() === k);
 const valorDe = (c, cfg) => { const p = planoDe(c, cfg); return p ? +p.preco || 0 : +c.valor || 0; };
 
 // Situação da mensalidade e do bloqueio de um cliente
@@ -439,12 +442,14 @@ export default {
           return json({
             cliente: { id: c.id, nome: c.nome, valor: valorDe(c, db.config), plano: (planoDe(c, db.config) || {}).nome || "", dia: c.dia, banner: c.banner || "", foto: c.foto || "", encartes: c.encartes || [], pagamentos: c.pagamentos || {} },
             sit: situacao(c, db.config),
+            podePedir: podePedir(c, db.config),
             pedidos: db.pedidos.filter(x => x.clienteId === c.id).slice(0, 50),
             pix: db.config.pix,
           }, 200, h);
         }
         if (p === "/cliente/pedido") {
           if (situacao(c, db.config).bloqueado) return fail("bloqueado", "Envio bloqueado por mensalidade em atraso. Pague para liberar.", 403, h);
+          if (body.tipo !== "banco" && !podePedir(c, db.config)) return fail("sem_plano", "Pedir alteração para a equipe está disponível nos planos Atacado e Rede.", 403, h);
           const arquivos = cleanFiles(body.arquivos), obs = str(body.obs, 3000);
           if (!arquivos.length && !obs) return fail("bad_request", "Anexe a planilha ou escreva uma observação", 400, h);
           const e = (c.encartes || []).find(x => x.id === body.encarteId);
@@ -596,6 +601,7 @@ export default {
           /* foto de perfil (redonda, ao lado do nome); sem foto enviada, mantém a que já tinha */
           const foto = body.foto === "" ? "" : /^[a-z0-9]{6,40}$/.test(body.foto || "") ? body.foto : (c.foto || "");
           Object.assign(c, { nome: str(body.nome, 120), usuario, plano, banner, foto, tel: str(body.tel, 20).replace(/\D/g, ""), valor: plano ? 0 : num(body.valor), dia: Math.min(28, Math.max(1, parseInt(body.dia) || 10)), obs: str(body.obs, 1000), bloqueioManual: !!body.bloqueioManual });
+          if ("pedir" in body) c.pedir = ["sim", "nao"].includes(body.pedir) ? body.pedir : "";
           if (/^\d{4}-\d{2}$/.test(body.inicio || "")) c.inicio = body.inicio;
           // cliente novo: se o vencimento deste mês já passou, a primeira cobrança é no mês seguinte
           if (!body.id) { const n = nowBR(); if (c.inicio === ymOf(n) && n.getUTCDate() > c.dia) c.inicio = nextYm(c.inicio); }

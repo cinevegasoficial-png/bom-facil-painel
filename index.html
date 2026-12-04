@@ -423,6 +423,7 @@ function cliForm(c) {
   <div class="fl" style="margin-bottom:8px">Plano</div><div id="cfp">${planPick()}</div>
   <div id="cfv"${CF.plano == "custom" ? "" : " hidden"}><label class="fl">Valor personalizado (R$/mês)<input class="in" id="cv" value="${!c.plano && c.valorAtual ? c.valorAtual : ""}" inputmode="decimal"></label></div>
   <div class="f2"><label class="fl">Dia do vencimento<input class="in" id="cd" type="number" min="1" max="28" value="${c.dia || 10}"></label><label class="fl">Cobrar a partir de<input class="in" id="ci" type="month" value="${esc(c.inicio || curYm())}"></label></div>
+  <label class="fl">Pode pedir alteração para a equipe<select id="cpd"><option value="">Pelo plano (Atacado e Rede podem)</option><option value="sim"${c.pedir == "sim" ? " selected" : ""}>Sim, liberado</option><option value="nao"${c.pedir == "nao" ? " selected" : ""}>Não, só altera sozinho</option></select></label>
   <label class="fl">Observações<textarea class="in" id="co" placeholder="Anotações internas">${esc(c.obs)}</textarea></label>
   <label class="ck"><input type="checkbox" id="cb"${c.bloqueioManual ? " checked" : ""}>Bloquear manualmente (impede novos pedidos)</label>
   <div class="row"><button class="b g" data-a="mclose">Cancelar</button><span class="sp"></span><button class="b" data-a="scli">Salvar</button></div>`);
