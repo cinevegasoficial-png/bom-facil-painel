@@ -153,7 +153,7 @@ function notif(abrir) {
   if (!abrir) return fecharPop();
   MK = "notif";
   const L = [];
-  D.pedidos.filter(p => p.status == "novo").forEach(p => L.push({ t: p.criado, html: `<button class="nt" data-a="vcli" data-i="${p.clienteId}" data-s="ped"><span class="nti pe">${ICON.edit}</span><span class="ntx"><b>${esc(p.clienteNome)}</b><small>${p.tipo == "banco" ? "Pedido de produto novo para o banco" : "Novo pedido de alteração"}${p.arquivos && p.arquivos.length ? ` · ${p.arquivos.length} arquivo(s)` : ""}</small></span><span class="ntt">${quando(p.criado)}</span></button>` }));
+  D.pedidos.filter(p => p.status == "novo").forEach(p => L.push({ t: p.criado, html: `<button class="nt" data-a="vcli" data-i="${p.clienteId}" data-s="ped"><span class="nti pe">${ICON.edit}</span><span class="ntx"><b>${esc(p.clienteNome)}</b><small>${p.tipo == "banco" ? "Pedido de produto novo para o banco" : p.tipo == "modelo" ? "Quer um modelo exclusivo de redes sociais" : "Novo pedido de alteração"}${p.arquivos && p.arquivos.length ? ` · ${p.arquivos.length} arquivo(s)` : ""}</small></span><span class="ntt">${quando(p.criado)}</span></button>` }));
   D.clientes.forEach(c => Object.entries(c.pagamentos || {}).forEach(([mes, p]) => { if (p.status == "comprovante") L.push({ t: p.em, html: `<button class="nt" data-a="vcli" data-i="${c.id}" data-s="men"><span class="nti info">${ICON.pix}</span><span class="ntx"><b>${esc(c.nome)}</b><small>Comprovante de Pix · ${mesNome(mes)}</small></span><span class="ntt">${quando(p.em)}</span></button>` }); }));
   L.sort((a, b) => b.t - a.t);
   m.innerHTML = `<div class="bk" data-a="mclose"></div><div class="pm nf" role="dialog" aria-label="Notificações">

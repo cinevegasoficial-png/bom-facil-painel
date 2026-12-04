@@ -1036,7 +1036,8 @@ let IMGCB = null, COMPM = null;
 const act = {
   gal(b) { GL = { eid: b.i, i: null }; galDraw(); },
   /* minha loja: temas (galeria + editor) */
-  temas() { if (!window.BFTemas) return toast("Carregando… tente de novo em instantes"); BFTemas.cliente({ api: (p, b) => call(p, b), subir, furl, toast, banco: () => call("/cliente/banco", {}), nomeLoja: cli().nome || "", aoFechar: () => draw() }); },
+  temas() { if (!window.BFTemas) return toast("Carregando… tente de novo em instantes"); BFTemas.cliente({ api: (p, b) => call(p, b), subir, furl, toast, banco: () => call("/cliente/banco", {}), nomeLoja: cli().nome || "", aoFechar: () => draw(),
+    usarModelo: r => { D.cliente.encartes = r.encartes; D.sit = r.sit; BFTemas.fecha(true); draw(); act.arte({ i: r.encarteId }); } }); },
   arte(b) {
     const e = encs().find(x => x.id == b.i); if (!e || !window.BFArte) return toast("Carregando o editor… tente de novo em instantes");
     if (bloq()) return toast("Edição bloqueada por mensalidade em atraso");

@@ -412,6 +412,7 @@
     d.addEventListener("click", clique); d.addEventListener("input", digita); d.addEventListener("change", digita);
     document.addEventListener("keydown", tecla);
     desenha();
+    if (S.e.modelo && S.e.mhtml && !S.ar.base.length && !cfg.bloq && cfg.quem != "adm") importarHtml(S.e.mhtml);
     if (S.ar.html && S.ar.ok && S.ar.base[0] && (S.ar.base[0].prods.some(mudou) || (S.ar.txt || []).some(txtMudou))) prever();
   }
   function fechar(silencioso) {
@@ -465,6 +466,7 @@
       <p>${sit == "trocou" ? "Este encarte recebeu artes novas. Prepare de novo para alterar os valores nelas." : "Escolha como as artes chegam. Depois é só editar ou subir a planilha e gerar as artes novas."}</p>
       <div class="bfa-opc">${adm ? `<div class="on"><span class="bfa-tag bfa-ok">Recomendado</span><b>HTML editável</b><small>O arquivo da arte em HTML. Nomes e preços são lidos exatos, sem erro de leitura, e as artes novas saem no próprio design.</small>
         <button class="b" data-b="html"${ro ? " disabled" : ""}>${IC.up}Subir o HTML</button>${htmls.map(f => `<button class="b g sm" data-b="htmlarq" data-v="${esc(f.id)}"${ro ? " disabled" : ""}>Usar ${esc(f.nome || "o HTML deste encarte")}</button>`).join("")}</div>`
+        : e.modelo && e.mhtml ? `<div class="on"><b>Seu modelo de redes sociais</b><small>Prepare o modelo e troque título, produtos, preços e fotos. Pela planilha, só os preços mudam.</small><button class="b" data-b="htmlarq" data-v="${esc(e.mhtml)}"${ro ? " disabled" : ""}>${IC.spark}Preparar o modelo</button></div>`
         : `<div class="on"><b>HTML editável</b><small>Quando a equipe enviar a versão editável desta arte, ela aparece aqui pronta: é só alterar os valores ou subir a planilha.</small></div>`}
       ${arts().length ? `<div><b>Imagens</b><small>Lê as ${arts().length} arte${arts().length == 1 ? "" : "s"} em imagem: acha os produtos e lê os textos. Precisa conferir a leitura.</small><button class="b g" data-b="ler"${ro ? " disabled" : ""}>${IC.scan}Ler as imagens</button></div>` : ""}</div>
       <div class="bfa-hint">Tudo roda no seu navegador.</div></div>`;
@@ -987,7 +989,7 @@
       fechar: () => fechar(),
       ler: () => { if (!ro) lerTudo(); },
       html: () => { if (!ro && S.cfg.quem == "adm") escolher(".html,.htm,text/html", f => importarHtml(f)); },
-      htmlarq: () => { if (!ro && S.cfg.quem == "adm") importarHtml(v); },
+      htmlarq: () => { if (!ro && (S.cfg.quem == "adm" || (S.e.modelo && v == S.e.mhtml))) importarHtml(v); },
       reler: () => { if (!ro && confirma("reler", "Toque de novo para ler todas as artes do zero (as correções desta conferência se perdem)")) lerTudo(); },
       arte: () => { S.i = +v; S.sel = null; S.dw = false; desenha(); const b = base(); if (S.ar.html && !S.prev[bk(b)] && (b.prods.some(mudou) || (S.ar.txt || []).some(t => t.m == b.m && txtMudou(t)))) prever(); },
       aba: () => { S.aba = v; desenha(); },

@@ -109,6 +109,24 @@
 .bft-sw{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;font-size:14px}.bft-sw input{width:44px;height:26px;appearance:none;-webkit-appearance:none;border-radius:13px;background:var(--c2);border:1px solid var(--l);position:relative;cursor:pointer;transition:background .2s}.bft-sw input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}.bft-sw input:checked{background:#34d399;border-color:#34d399}.bft-sw input:checked::after{transform:translateX(18px)}
 .bft-md{position:fixed;inset:0;z-index:960;display:grid;place-items:center;padding:16px;background:rgba(8,8,12,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .bft-md>div{width:min(540px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border-radius:22px;background:var(--c);border:1px solid var(--l);color:var(--t)}
+.bft-rph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--m);background:linear-gradient(160deg,rgba(255,198,0,.14),transparent 70%)}.bft-rph svg{width:34px;height:34px;color:var(--y)}.bft-rph small{font-size:12px;font-weight:700}
+.bft-rd .bft-cp img{object-fit:cover;object-position:top}
+.bft-md>div:has(.bft-rv){width:min(560px,100%)}
+.bft-rvc{position:relative;border-radius:16px;overflow:hidden;background:var(--bg);border:1px solid var(--l);aspect-ratio:4/5;max-height:340px;margin:0 auto 14px;width:min(100%,272px)}.bft-rvc img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.bft-rvx{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;background:rgba(0,0,0,.72);color:#ffc600;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.bft-rvx svg{width:13px;height:13px}
+.bft-rv h3{margin:0;font-size:20px;text-align:center}.bft-rv .sub{text-align:center;margin-bottom:14px}
+.bft-rv .bft-lb{display:block;margin:16px 0 8px}
+.bft-rvs{display:flex;flex-direction:column;gap:8px}
+.bft-rvp{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--l)}.bft-rvp>span{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#ffc600,#f58a00);color:#111;font-weight:900;font-size:13px}.bft-rvp b{display:block;font-size:14px}.bft-rvp small{color:var(--m);font-size:12.5px}
+.bft-dm{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start}@media(max-width:440px){.bft-dm{grid-template-columns:1fr}.bft-dma{width:170px;margin:0 auto}}
+.bft-dma{aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:linear-gradient(170deg,#ffc600 0 34%,#fff 34%);color:#111;display:flex;flex-direction:column;align-items:center;padding:10px 8px;text-align:center;font-family:Montserrat,"Arial Black",system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.bft-dma .tt{font-weight:900;font-size:12px;line-height:1.1;letter-spacing:.02em;text-transform:uppercase;min-height:28px;display:grid;place-items:center;overflow-wrap:anywhere}
+.bft-dma .ft{flex:1;width:72%;margin:6px 0;border-radius:10px;background:#f4f4f6;display:grid;place-items:center;color:#c9c9d1;min-height:50px}.bft-dma .ft svg{width:30px;height:30px}
+.bft-dma .nm{font-weight:800;font-size:11px;line-height:1.15;min-height:26px;overflow-wrap:anywhere}
+.bft-dma .pr{display:flex;align-items:flex-start;gap:1px;color:#e11d48;font-weight:900;line-height:1;margin-top:2px}.bft-dma .pr small{font-size:10px;margin-top:4px}.bft-dma .pr b{font-size:30px}.bft-dma .pr sup{font-size:13px;margin-top:3px}
+.bft-dma.pisca{animation:bftPs .35s ease-out}@keyframes bftPs{0%{transform:scale(.97);box-shadow:0 0 0 3px rgba(255,198,0,.6)}100%{transform:none}}
+.bft-dmf .bft-f{margin-bottom:8px}
+.bft-rvb{width:100%;justify-content:center;margin-top:18px}
 .bft-plb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px dashed rgba(255,198,0,.55);background:rgba(255,198,0,.06);color:var(--t)}
 .bft-plb:hover{border-style:solid}.bft-plb svg{width:26px;height:26px;color:var(--y);flex:none}.bft-plb b{display:block;font-size:14px}.bft-plb small{display:block;color:var(--m);font-size:12px;margin-top:2px}
 .bft-md>div:has(.bft-plh){width:min(620px,100%)}
@@ -217,13 +235,14 @@
     md(`<h3>${novo ? "Adicionar tema" : "Editar tema"}</h3><div class="sub">O arquivo do tema segue o padrão (TEMAS-PADRAO.md). Os clientes veem todos os temas; os que não forem liberados aparecem com cadeado.</div>
       <div class="bft-f"><label>Nome</label><input class="in" data-tt="nome" value="${esc(t.nome)}" placeholder="Ex.: Mercado, Açaí Roxo"></div>
       <div class="bft-f"><label>Categoria</label><select class="in" data-tt="cat">${T.cats.map(k => `<option value="${esc(k.id)}"${k.id == t.cat ? " selected" : ""}>${esc(k.nome)}</option>`).join("")}</select></div>
+      <div class="bft-f"><label>Formato (para modelos de Redes sociais)</label><select class="in" data-tt="formato">${[["instagram", "Instagram (feed)"], ["stories", "Stories"], ["whatsapp", "WhatsApp"]].map(([k, n]) => `<option value="${k}"${(t.formato || "instagram") == k ? " selected" : ""}>${n}</option>`).join("")}</select><div class="bft-hint">Redes sociais: envie o HTML editável da arte (padrão em REDES-PADRAO.md) e uma capa. Libere para os clientes de quem é o modelo.</div></div>
       <div class="bft-f"><label>Descrição curta</label><input class="in" data-tt="desc" value="${esc(t.desc)}" placeholder="O que esse tema tem de especial"></div>
       <div class="bft-f"><label>Arquivo do tema</label><div class="bft-row">${t.caminho ? `<span class="bft-hint" style="margin:0">Tema do site: ${esc(t.caminho)}</span>` : `<button class="b g sm" data-k="tarq">${IC.up}${t.arquivo ? "Trocar o HTML" : "Enviar o HTML do tema"}</button>${t.arquivo ? `<span class="bft-hint" style="margin:0">HTML enviado ✓</span>` : ""}`}</div></div>
       <div class="bft-f"><label>Capa (opcional)</label><div class="bft-row"><button class="b g sm" data-k="tcapa">${IC.img}${t.capa ? "Trocar capa" : "Enviar uma imagem"}</button>${t.capa ? `<button class="b g sm" data-k="tcapax">Usar a prévia do tema</button>` : `<span class="bft-hint" style="margin:0">Sem capa: aparece a prévia do próprio tema</span>`}</div></div>
       <div class="bft-f" style="margin-top:16px"><label>Quem pode usar</label><label class="bft-sw" style="margin-top:6px"><input type="checkbox" data-tt="todos"${t.todos ? " checked" : ""}>Liberado para todos os clientes</label></div>
       <div class="bft-f"><label>Liberado a partir dos planos</label><div class="bft-chk">${(ST.cfg.planos || []).map(p => `<label><input type="checkbox" data-ttp="${esc(p.id)}"${t.planos.includes(p.id) ? " checked" : ""}>${esc(p.nome)}</label>`).join("") || `<span class="bft-hint">Cadastre planos em Planos.</span>`}</div></div>
       <div class="bft-f"><label>Liberado também para estes clientes</label><div class="bft-chk">${(ST.cfg.clientes || []).map(c => `<label><input type="checkbox" data-ttc="${esc(c.id)}"${t.clientes.includes(c.id) ? " checked" : ""}>${esc(c.nome)}</label>`).join("")}</div></div>
-      <div class="bft-row" style="margin-top:16px">${!novo ? `<button class="b g sm" data-k="tver">${IC.olho}Ver o tema</button>${!t.caminho ? `<button class="b g sm" data-k="tdel">${IC.del}Apagar</button>` : ""}` : ""}<span class="bft-sp"></span><button class="b g" data-k="mdx">Cancelar</button><button class="b" data-k="tsalva">Salvar</button></div>`);
+      <div class="bft-row" style="margin-top:16px">${!novo && t.cat != "redes" ? `<button class="b g sm" data-k="tver">${IC.olho}Ver o tema</button>${!t.caminho ? `<button class="b g sm" data-k="tdel">${IC.del}Apagar</button>` : ""}` : ""}<span class="bft-sp"></span><button class="b g" data-k="mdx">Cancelar</button><button class="b" data-k="tsalva">Salvar</button></div>`);
   }
 
   /* ================= CLIENTE ================= */
@@ -258,8 +277,29 @@
     el.innerHTML = head + `<div class="bft-w">
       ${lj && ta ? `<div class="bft-sua"><span class="ic">${IC.loja}</span><div style="flex:1;min-width:200px"><b>Sua loja · tema ${esc(ta.nome)}</b><small>${lj.ativo && lj.slug ? `No ar em <a href="${esc(urlLoja(lj.slug))}" target="_blank" rel="noopener">${esc(urlLoja(lj.slug))}</a>` : "Fora do ar · ligue em Publicar quando quiser"}</small></div><button class="b" data-k="ced" data-v="${esc(ta.id)}">${IC.edit}Editar minha loja</button></div>` : ""}
       <div class="bft-cats"><button class="${ST.cat ? "" : "on"}" data-k="tcat" data-v="">Todos</button>${D.cats.map(k => `<button class="${k.id == ST.cat ? "on" : ""}" data-k="tcat" data-v="${esc(k.id)}">${esc(k.nome)}</button>`).join("")}</div>
-      <div class="bft-g">${L.map(t => `<button class="bft-card" data-k="${t.liberado ? "ced" : "clock"}" data-v="${esc(t.id)}"><span class="bft-cp">${capaHtml(t)}${lj && lj.tema == t.id ? `<span class="bft-uso">Em uso</span>` : ""}${t.liberado ? "" : `<span class="bft-lk"><div><span>${IC.lock}</span><em>${t.planos.length ? "Plano " + esc(t.planos.join(" / ")) : "Bloqueado"}</em></div></span>`}</span><span class="bd"><b>${esc(t.nome)}</b><small>${esc(t.desc || "")}</small></span></button>`).join("") || `<div class="bft-vz">Nenhum tema nesta categoria.</div>`}</div></div>`;
-    pintaCapas(L);
+      <div class="bft-g">${L.map(t => `<button class="bft-card${t.cat == "redes" ? " bft-rd" : ""}" data-k="${t.cat == "redes" ? "rver" : t.liberado ? "ced" : "clock"}" data-v="${esc(t.id)}"><span class="bft-cp">${t.cat == "redes" ? capaRedes(t) : capaHtml(t)}${(t.cat == "redes" ? t.usando : lj && lj.tema == t.id) ? `<span class="bft-uso">Em uso</span>` : ""}${t.liberado ? "" : `<span class="bft-lk"><div><span>${IC.lock}</span><em>${t.cat == "redes" ? "Exclusivo" : t.planos.length ? "Plano " + esc(t.planos.join(" / ")) : "Bloqueado"}</em></div></span>`}</span><span class="bd"><b>${esc(t.nome)}</b><small>${esc(t.desc || "")}</small></span></button>`).join("") || `<div class="bft-vz">Nenhum tema nesta categoria.</div>`}</div></div>`;
+    pintaCapas(L.filter(t => t.cat != "redes"));
+  }
+  /* ===== Redes sociais: modelos de arte exclusivos (o cliente vê todos; usa só os liberados para ele) ===== */
+  const FMT = { instagram: "Instagram (feed)", stories: "Stories", whatsapp: "WhatsApp" };
+  const capaRedes = t => t.capa ? `<img src="${ST.cfg.furl(t.capa)}" alt="" loading="lazy">` : `<span class="bft-rph">${IC.img}<small>Modelo de redes sociais</small></span>`;
+  function redesVer(t) {
+    const p = (n, a, b) => `<div class="bft-rvp"><span>${n}</span><div><b>${a}</b><small>${b}</small></div></div>`;
+    md(`<div class="bft-rv"><div class="bft-rvc">${capaRedes(t)}${t.liberado ? "" : `<span class="bft-rvx">${IC.lock}Exclusivo</span>`}</div>
+      <h3>${esc(t.nome)}</h3><div class="sub">Modelo para ${FMT[t.formato] || "redes sociais"}${t.desc ? " · " + esc(t.desc) : ""}</div>
+      <label class="bft-lb">Como funciona</label>
+      <div class="bft-rvs">${p(1, "Troque o que quiser", "Título, nome do produto, preço e foto: toque e altere.")}${p(2, "Ou envie a planilha", "Os preços mudam sozinhos, com a mesma conferência do encarte.")}${p(3, "Gere a imagem e poste", "A arte sai pronta, no tamanho certo, para baixar ou compartilhar.")}</div>
+      <label class="bft-lb">Experimente aqui</label>
+      <div class="bft-dm"><div class="bft-dma" id="bftdm"><div class="tt" data-dm="t">OFERTA DE ATACADO</div><div class="ft">${IC.img}</div><div class="nm" data-dm="n">Arroz Tipo 1 5kg</div><div class="pr"><small>R$</small><b data-dm="p">24</b><sup data-dm="c">,90</sup></div></div>
+        <div class="bft-dmf"><div class="bft-f"><label>Título</label><input class="in" data-dmi="t" value="OFERTA DE ATACADO" maxlength="28"></div><div class="bft-f"><label>Produto</label><input class="in" data-dmi="n" value="Arroz Tipo 1 5kg" maxlength="34"></div><div class="bft-f"><label>Preço</label><input class="in" data-dmi="p" value="24,90" inputmode="decimal" maxlength="9"></div><div class="bft-hint" style="margin:0">É assim no modelo de verdade: você troca e a arte muda na hora.</div></div></div>
+      ${t.liberado ? `<button class="b bft-rvb" data-k="rusar" data-v="${esc(t.id)}">${IC.edit}${t.usando ? "Abrir o meu modelo" : "Usar este modelo"}</button>`
+        : `<button class="b bft-rvb" data-k="rsol" data-v="${esc(t.id)}">Solicitar o meu</button><div class="bft-hint" style="text-align:center;margin-top:8px">Modelo exclusivo: a nossa equipe cria um como este para a sua loja e libera aqui para você.</div>`}
+      <button class="b g bft-rvb" data-k="mdx" style="margin-top:8px">Fechar</button></div>`);
+    const m = $(".bft-md"); if (!m) return;
+    m.querySelectorAll("[data-dmi]").forEach(i => i.oninput = () => { const k = i.dataset.dmi, v = i.value;
+      if (k == "p") { const [r, c] = v.replace(/[^\d,]/g, "").split(","); m.querySelector('[data-dm="p"]').textContent = r || "0"; m.querySelector('[data-dm="c"]').textContent = "," + String(c || "00").padEnd(2, "0").slice(0, 2); }
+      else m.querySelector(`[data-dm="${k}"]`).textContent = v || " ";
+      const a = $("#bftdm"); if (a) { a.classList.remove("pisca"); void a.offsetWidth; a.classList.add("pisca"); } });
   }
   function abreEditor(tid) {
     const D = ST.D, t = D.temas.find(x => x.id == tid); if (!t) return;
@@ -480,7 +520,7 @@
       tcren: () => { const c = T.cats.find(x => x.id == ST.cat); md(`<h3>Renomear categoria</h3><div class="bft-f"><label>Nome</label><input class="in" id="bftcn" maxlength="40" value="${esc(c.nome)}"></div><div class="bft-row" style="margin-top:16px"><span class="bft-sp"></span><button class="b g" data-k="mdx">Cancelar</button><button class="b" data-k="tcrok">Salvar</button></div>`); },
       tcrok: async () => { const n = ($("#bftcn").value || "").trim(); if (!n) return; try { await salvaT({ cats: T.cats.map(c => c.id == ST.cat ? { ...c, nome: n } : c) }, "Categoria renomeada ✓"); md(null); } catch (x) { } },
       tcdel: async () => { const c = T.cats.find(x => x.id == ST.cat); if (!confirma("tcd" + c.id, `Toque de novo para apagar "${c.nome}" (os temas dela vão para outra categoria)`)) return; try { await salvaT({ cats: T.cats.filter(x => x.id != c.id) }, "Categoria apagada"); } catch (x) { } },
-      tarq: () => escolher(".html,.htm,text/html", async f => { try { ocupado("Enviando o tema…"); const h = await f.text(); if (!/window\.TEMA/.test(h)) toast("Atenção: esse HTML não lê window.TEMA (veja TEMAS-PADRAO.md)"); const up = await ST.cfg.subir(new File([h], f.name || "tema.html", { type: "text/html" })); lerTema(); ST.tt.arquivo = up.id; janelaTema(ST.tt, true); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
+      tarq: () => escolher(".html,.htm,text/html", async f => { try { ocupado("Enviando o tema…"); const h = await f.text(); lerTema(); if (ST.tt.cat == "redes") { if (!/contenteditable|data-modelo/i.test(h)) toast("Atenção: esse HTML não tem áreas editáveis (veja REDES-PADRAO.md)"); } else if (!/window\.TEMA/.test(h)) toast("Atenção: esse HTML não lê window.TEMA (veja TEMAS-PADRAO.md)"); const up = await ST.cfg.subir(new File([h], f.name || "tema.html", { type: "text/html" })); lerTema(); ST.tt.arquivo = up.id; janelaTema(ST.tt, true); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
       tcapa: () => escolher("image/*", async f => { try { ocupado("Enviando a capa…"); lerTema(); ST.tt.capa = await subirImg(f, 900); janelaTema(ST.tt, true); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
       tcapax: () => { lerTema(); ST.tt.capa = ""; janelaTema(ST.tt, true); },
       tver: async () => { const t2 = ST.tt; try { const w = window.open("", "_blank"); const h = await fonte(t2); w.document.open(); w.document.write(h); w.document.close(); } catch (x) { toast("Não consegui abrir"); } },
@@ -494,6 +534,9 @@
       cvolta: () => voltaGaleria(),
       cver: () => { E.ver = v == "1"; desenhaEditor(); },
       csec: () => { E.sec = E.sec == v ? "" : v; desenhaEditor(); },
+      rver: () => { const t2 = ST.D.temas.find(x => x.id == v); if (t2) redesVer(t2); },
+      rusar: async () => { try { ocupado("Preparando o modelo…"); const r = await ST.cfg.api("/cliente/modelo/usar", { tema: v }); ocupado(null); md(null); if (ST.cfg.usarModelo) ST.cfg.usarModelo(r); } catch (x) { ocupado(null); toast(x.message || "Não consegui abrir o modelo"); } },
+      rsol: async () => { try { ocupado("Enviando…"); await ST.cfg.api("/cliente/modelo/solicitar", { tema: v }); ocupado(null); md(null); toast("Pedido enviado ✓ A nossa equipe vai falar com você"); } catch (x) { ocupado(null); toast(x.message || "Não consegui enviar"); } },
       cplan: () => { if (!window.BFPlanilha || !window.BFCasar) return toast("Carregando… tente de novo em instantes"); escolher(".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf", f => planLer(f, d)); },
       pflt: () => { ST.pl.f = v; md(planHtml()); },
       ptg: () => { const r = ST.pl.R[+v]; if (r && (r.st == "alt" || r.st == "dup")) { r.sel = !r.sel; md(planHtml()); } },
