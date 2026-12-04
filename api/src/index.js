@@ -231,15 +231,20 @@ const TEMAS0 = () => ({ cats: [{ id: "tmerc", nome: "Mercado" }, { id: "tpizza",
   { id: "joias", nome: "Joias e relógios", cat: "tjoia", caminho: "temas/joias/index.html", arquivo: "", capa: "", desc: "Vitrine elegante em preto e dourado: anéis, colares, brincos, relógios e pulseiras, com desconto no Pix.", todos: true, planos: [], clientes: [] },
   { id: "roupas", nome: "Moda masculina", cat: "troupa", caminho: "temas/roupas/index.html", arquivo: "", capa: "", desc: "Loja de roupas masculinas: camisetas, camisas, calças, calçados, relógios, pulseiras e acessórios, com troca fácil e desconto no Pix.", todos: true, planos: [], clientes: [] }] });
 /* temas do site (caminho) que ainda não estão no catálogo salvo entram sozinhos, com a categoria deles */
+/* "Redes sociais": modelos de arte (HTML editável, como o encarte do Instagram) exclusivos por cliente; categoria sempre presente */
+const CAT_REDES = { id: "redes", nome: "Redes sociais" };
+const comRedes = t => { if (!t.cats.some(k => k.id === CAT_REDES.id)) t.cats.push({ ...CAT_REDES }); return t; };
+const FORMATOS = ["instagram", "stories", "whatsapp"];
 const temasGet = async env => {
-  const t = await env.DB.get("temas", "json"), b = TEMAS0(); if (!t || !Array.isArray(t.itens)) return b;
+  const t = await env.DB.get("temas", "json"), b = TEMAS0(); if (!t || !Array.isArray(t.itens)) return comRedes(b);
   b.itens.forEach(x => { if (!t.itens.some(y => y.id === x.id || (y.caminho && y.caminho === x.caminho))) { t.itens.push(x); const c = b.cats.find(k => k.id === x.cat); if (c && !t.cats.some(k => k.id === c.id)) t.cats.push(c); } });
-  return t;
+  return comRedes(t);
 };
 const okIdT = v => /^[a-z0-9-]{2,30}$/.test(v || "");
 const fidT = v => /^[a-z0-9]{6,40}$/.test(v || "") ? v : "";
 const limpaTema = (x, cats) => ({ id: okIdT(x && x.id) ? x.id : rid(8), nome: str(x && x.nome, 60), cat: cats.some(c => c.id === (x && x.cat)) ? x.cat : (cats[0] || {}).id || "",
   caminho: /^temas\/[a-z0-9-]+\/index\.html$/.test((x && x.caminho) || "") ? x.caminho : "", arquivo: fidT(x && x.arquivo), capa: fidT(x && x.capa), desc: str(x && x.desc, 300),
+  formato: FORMATOS.includes(x && x.formato) ? x.formato : "instagram",
   todos: !!(x && x.todos), planos: (Array.isArray(x && x.planos) ? x.planos : []).map(String).slice(0, 30), clientes: (Array.isArray(x && x.clientes) ? x.clientes : []).map(String).slice(0, 500) });
 const temaLiberado = (t, c) => !!t && (t.todos || (t.planos || []).includes(c.plano) || (t.clientes || []).includes(c.id));
 const hexT = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : "";
@@ -481,7 +486,7 @@ export default {
           if (situacao(c, db.config).bloqueado) return fail("bloqueado", "Edição bloqueada por mensalidade em atraso. Pague para liberar.", 403, h);
           /* o HTML editável é só do adm: o cliente não troca o HTML nem coloca arquivo que não seja imagem */
           const antes = e.ar || {}, novo = limpaAr(body.ar);
-          novo.html = antes.html || "";
+          novo.html = antes.html || (e.modelo && e.mhtml && body.ar && body.ar.html === e.mhtml ? e.mhtml : "");
           novo.orig = antes.html ? cleanFiles(antes.orig) : novo.orig.filter(f => /^image\//.test(f.tipo) || (e.arquivos || []).some(x => x.id === f.id));
           e.ar = novo;
           if (body.arquivos !== undefined) {
@@ -494,7 +499,26 @@ export default {
         /* temas: o cliente vê todos (os não liberados com o plano necessário) e edita a loja dele */
         if (p === "/cliente/loja") {
           const T = await temasGet(env), pl = id => ((db.config.planos || []).find(x => x.id === id) || {}).nome || "";
-          return json({ cats: T.cats, temas: T.itens.map(t => ({ id: t.id, nome: t.nome, cat: t.cat, desc: t.desc, capa: t.capa, caminho: t.caminho, arquivo: t.arquivo, liberado: temaLiberado(t, c), planos: (t.planos || []).map(pl).filter(Boolean) })), loja: c.loja || null, plano: pl(c.plano) }, 200, h);
+          return json({ cats: T.cats, temas: T.itens.map(t => ({ id: t.id, nome: t.nome, cat: t.cat, desc: t.desc, capa: t.capa, caminho: t.caminho, arquivo: t.cat === CAT_REDES.id && !temaLiberado(t, c) ? "" : t.arquivo, formato: t.formato || "instagram", usando: t.cat === CAT_REDES.id ? ((c.encartes || []).find(e => e.modelo === t.id) || {}).id || "" : "", liberado: temaLiberado(t, c), planos: (t.planos || []).map(pl).filter(Boolean) })), loja: c.loja || null, plano: pl(c.plano) }, 200, h);
+        }
+        if (p === "/cliente/modelo/usar") {
+          if (situacao(c, db.config).bloqueado) return fail("bloqueado", "Edição bloqueada por mensalidade em atraso. Pague para liberar.", 403, h);
+          const T = await temasGet(env), t = T.itens.find(x => x.id === body.tema && x.cat === CAT_REDES.id);
+          if (!t || !t.arquivo) return fail("not_found", "Modelo não encontrado", 404, h);
+          if (!temaLiberado(t, c)) return fail("bloqueado", "Este modelo ainda não foi liberado para você. Toque em Solicitar o meu.", 403, h);
+          c.encartes = c.encartes || [];
+          let e = c.encartes.find(x => x.modelo === t.id);
+          if (!e) { e = { id: rid(8), nome: t.nome, tipo: t.formato || "instagram", modelo: t.id, mhtml: t.arquivo, arquivos: [{ id: t.arquivo, nome: t.nome.replace(/[^\wÀ-ú -]+/g, "").trim() + ".html", tipo: "text/html", tam: 0 }], criado: Date.now(), atualizado: Date.now() }; c.encartes.push(e); await putDB(env, db); }
+          return json({ ok: true, encarteId: e.id, encartes: c.encartes, sit: situacao(c, db.config) }, 200, h);
+        }
+        if (p === "/cliente/modelo/solicitar") {
+          const T = await temasGet(env), t = T.itens.find(x => x.id === body.tema && x.cat === CAT_REDES.id);
+          if (!t) return fail("not_found", "Modelo não encontrado", 404, h);
+          if (db.pedidos.some(x => x.clienteId === c.id && x.tipo === "modelo" && x.modelo === t.id && x.status !== "concluido")) return fail("bad_request", "Você já solicitou este modelo. A equipe vai falar com você.", 400, h);
+          const ped = { id: rid(8), tipo: "modelo", modelo: t.id, clienteId: c.id, clienteNome: c.nome, encarteId: "", encarteNome: "Modelo de redes sociais: " + t.nome, obs: str(body.obs, 1000) || "Quero um modelo exclusivo como este para a minha loja.", arquivos: [], status: "novo", criado: Date.now() };
+          db.pedidos.unshift(ped); db.pedidos = db.pedidos.slice(0, 1000);
+          await putDB(env, db);
+          return json({ ok: true, pedido: ped }, 200, h);
         }
         if (p === "/cliente/loja/salvar") {
           if (situacao(c, db.config).bloqueado) return fail("bloqueado", "Edição bloqueada por mensalidade em atraso. Pague para liberar.", 403, h);
@@ -693,6 +717,7 @@ export default {
         if (p === "/admin/temas/salvar") {
           const T = await temasGet(env);
           if (Array.isArray(body.cats)) T.cats = body.cats.slice(0, 40).map(c => ({ id: okIdT(c && c.id) ? c.id : rid(6), nome: str(c && c.nome, 40) })).filter(c => c.nome);
+          comRedes(T);
           const del = new Set((Array.isArray(body.del) ? body.del : []).map(String));
           T.itens = T.itens.filter(x => !del.has(x.id)).map(x => T.cats.some(c => c.id === x.cat) ? x : { ...x, cat: (T.cats[0] || {}).id || "" });
           (Array.isArray(body.add) ? body.add : []).slice(0, 50).map(x => limpaTema(x, T.cats)).filter(x => x.nome && (x.caminho || x.arquivo)).forEach(x => { const i = T.itens.findIndex(o => o.id === x.id); if (i >= 0) T.itens[i] = x; else T.itens.push(x); });
