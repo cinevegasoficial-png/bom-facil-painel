@@ -393,8 +393,8 @@ function iniV() {
   ${alerta ? avisoMens() : ""}
   ${!L.length ? `<div class="empty2"><span class="ci g">${IC.layers}</span><b>Nenhum encarte ainda</b><span>Assim que a nossa equipe cadastrar seus encartes, eles aparecem aqui.</span></div>` : ""}
   <button class="lojac" data-a="temas"><span class="ci g">${IC.layers}</span><span class="sp"><b>Minha loja · Temas</b><small>Escolha o visual, troque as cores e monte suas categorias e produtos</small></span><span class="go">${ICON.back}</span></button>
-  ${virt.length ? secHead(ICON.globe, "Encarte virtual", "Você edita os preços e publica quando quiser") + virt.map(evCard).join("") : ""}
-  ${redesHtml(redes)}`;
+  ${virt.length ? `<div id="s-ev" class="dk-anc"></div>` + secHead(ICON.globe, "Encarte virtual", "Você edita os preços e publica quando quiser") + virt.map(evCard).join("") : ""}
+  ${redes.length ? `<div id="s-red" class="dk-anc"></div>` : ""}${redesHtml(redes)}`;
 }
 
 /* ===== encartes ===== */
