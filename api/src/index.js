@@ -207,9 +207,10 @@ const bancoDoCliente = (b, c) => { const ok = new Set(c.cats || []); return { ca
 /* ---------- temas (catálogo do adm) e loja do cliente ----------
    temas = { cats:[{id,nome}], itens:[{ id, nome, cat, caminho (tema do site) | arquivo (HTML enviado), capa, desc, todos, planos:[ids], clientes:[ids] }] }
    c.loja = { tema, slug, ativo, dados } · pubt:<link> = página pública pronta (tema + dados com as imagens já em endereço) */
-const TEMAS0 = () => ({ cats: [{ id: "tmerc", nome: "Mercado" }, { id: "tpizza", nome: "Pizzaria" }], itens: [
+const TEMAS0 = () => ({ cats: [{ id: "tmerc", nome: "Mercado" }, { id: "tpizza", nome: "Pizzaria" }, { id: "thamb", nome: "Hamburgueria" }], itens: [
   { id: "mercado", nome: "Mercado", cat: "tmerc", caminho: "temas/mercado/index.html", arquivo: "", capa: "", desc: "Topo escuro, banner, promoção em destaque e lista de produtos por categoria.", todos: true, planos: [], clientes: [] },
-  { id: "pizzaria", nome: "Pizzaria", cat: "tpizza", caminho: "temas/pizzaria/index.html", arquivo: "", capa: "", desc: "Cardápio de pizzas com tamanhos, meio a meio, pizzas doces e bebidas.", todos: true, planos: [], clientes: [] }] });
+  { id: "pizzaria", nome: "Pizzaria", cat: "tpizza", caminho: "temas/pizzaria/index.html", arquivo: "", capa: "", desc: "Cardápio de pizzas com tamanhos, meio a meio, pizzas doces e bebidas.", todos: true, planos: [], clientes: [] },
+  { id: "hamburgueria", nome: "Hamburgueria", cat: "thamb", caminho: "temas/hamburgueria/index.html", arquivo: "", capa: "", desc: "Lanches com adicionais (bacon, cheddar, vira combo), acompanhamentos e bebidas.", todos: true, planos: [], clientes: [] }] });
 /* temas do site (caminho) que ainda não estão no catálogo salvo entram sozinhos, com a categoria deles */
 const temasGet = async env => {
   const t = await env.DB.get("temas", "json"), b = TEMAS0(); if (!t || !Array.isArray(t.itens)) return b;
@@ -234,8 +235,10 @@ function limpaLoja(d) {
   return { loja: { nome: str(l.nome, 60), logo: fidT(l.logo), logoTam: Math.min(200, Math.max(60, Math.round(+l.logoTam || 100))), whatsapp: String(l.whatsapp || "").replace(/\D/g, "").slice(0, 15), endereco: str(l.endereco, 160), validade: str(l.validade, 120), instagram: str(l.instagram, 40).replace(/[^a-zA-Z0-9._]/g, "") }, cores,
     banners: (Array.isArray(d.banners) ? d.banners : []).slice(0, 10).map(b => ({ img: fidT(b && b.img), link: /^https?:\/\//.test((b && b.link) || "") ? str(b.link, 300) : "" })).filter(b => b.img),
     destaques: (Array.isArray(d.destaques) ? d.destaques : []).slice(0, 10).map(x => ({ titulo: str(x && x.titulo, 30), ...prod(x) })).filter(x => x.nome || x.preco),
-    categorias: (Array.isArray(d.categorias) ? d.categorias : []).slice(0, 60).map(c => ({ nome: str(c && c.nome, 40), ...(c && c.tipo === "pizza" ? { tipo: "pizza" } : {}), produtos: (Array.isArray(c && c.produtos) ? c.produtos : []).slice(0, 500).map(prod).filter(p => p.nome) })).filter(c => c.nome),
+    categorias: (Array.isArray(d.categorias) ? d.categorias : []).slice(0, 60).map(c => ({ nome: str(c && c.nome, 40), ...(c && (c.tipo === "pizza" || c.tipo === "extras") ? { tipo: c.tipo } : {}), produtos: (Array.isArray(c && c.produtos) ? c.produtos : []).slice(0, 500).map(prod).filter(p => p.nome) })).filter(c => c.nome),
     ...(d.pizza ? { pizza: { tamanhos: tams, meio: pz.meio !== false, regra: pz.regra === "maior" ? "maior" : "media", adicional: num2(pz.adicional) } } : {}),
+    /* nicho hamburgueria: adicionais (lista única) para as categorias com tipo "extras" */
+    ...(d.extras ? { extras: { titulo: str(d.extras.titulo, 40), max: Math.min(20, Math.max(0, parseInt(d.extras.max) || 0)), itens: (Array.isArray(d.extras.itens) ? d.extras.itens : []).slice(0, 40).map(a => ({ id: str(a && a.id, 12).replace(/[^a-z0-9]/gi, "") || rid(4), nome: str(a && a.nome, 60), preco: num2(a && a.preco) })).filter(a => a.nome) } } : {}),
     ...(d.layout ? { layout: { heroTit: str(d.layout.heroTit, 40), heroDest: str(d.layout.heroDest, 40), heroSub: str(d.layout.heroSub, 140), heroBtn: str(d.layout.heroBtn, 24), preco: d.layout.preco === "simples" ? "simples" : "grande", foto: d.layout.foto === "redonda" ? "redonda" : "quadrada" } } : {}) };
 }
 /* dados prontos para a página: imagens viram endereço completo */
@@ -243,7 +246,7 @@ function lojaPublica(c, t, origem) {
   const L = c.loja || {}, d = L.dados || {}, u = id => id ? origem + "/f/" + id : "";
   const p = x => ({ ...x, img: u(x.img) });
   return { ativo: true, nome: c.nome, tema: { caminho: t.caminho || "", arquivo: t.arquivo || "" }, _c: c.id,
-    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, ...(cat.tipo ? { tipo: cat.tipo } : {}), produtos: cat.produtos.map(p) })), ...(d.pizza ? { pizza: d.pizza } : {}), ...(d.layout ? { layout: d.layout } : {}) } };
+    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, ...(cat.tipo ? { tipo: cat.tipo } : {}), produtos: cat.produtos.map(p) })), ...(d.pizza ? { pizza: d.pizza } : {}), ...(d.extras ? { extras: d.extras } : {}), ...(d.layout ? { layout: d.layout } : {}) } };
 }
 
 /* dia no horário de Brasília (AAAA-MM-DD), com deslocamento em dias */
