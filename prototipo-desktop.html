@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo · Painéis no computador</title>
+<link rel="stylesheet" href="app.css">
+<style>
+/* ===== protótipo: layout de computador (≥1024px) ===== */
+body{font-size:14px}
+.pt-sw{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99;display:flex;gap:4px;background:#000;border:1px solid var(--l);border-radius:14px;padding:4px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.pt-sw button{border:0;background:none;border-radius:10px;padding:8px 14px;font-weight:800;color:var(--m)}
+.pt-sw button.on{background:var(--y);color:#111}
+
+.dk{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100dvh}
+/* barra lateral */
+.sd{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:2px;padding:16px 12px;border-right:1px solid var(--l);background:var(--c)}
+.sd .brand{padding:2px 6px 16px}
+.sdl{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--m);padding:14px 10px 6px}
+.sdi{display:flex;align-items:center;gap:10px;border:0;background:none;border-radius:10px;padding:9px 10px;font-weight:700;color:var(--m);text-align:left;width:100%}
+.sdi svg{width:18px;height:18px;flex:none}
+.sdi:hover{background:var(--c2);color:var(--t)}
+.sdi.on{background:rgba(255,198,0,.12);color:var(--y)}
+.sdi .cnt{margin-left:auto}
+.sdf{margin-top:auto;border-top:1px solid var(--l);padding-top:12px;display:flex;align-items:center;gap:10px}
+.sdf b{display:block;font-size:13px}.sdf small{color:var(--m);font-size:11px}
+/* topo do conteúdo */
+.tp{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 28px;border-bottom:1px solid var(--l);background:rgba(18,18,20,.92);backdrop-filter:blur(12px)}
+.tp h1{font-size:19px}
+.tp .sb{margin-left:2px}
+.srch{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--l);border-radius:10px;padding:7px 10px;width:260px;color:var(--m)}
+.srch input{border:0;background:none;outline:0;width:100%;font-size:13px}
+.srch svg{width:16px;height:16px}
+kbd{font-size:10px;border:1px solid var(--l);border-radius:5px;padding:1px 5px;color:var(--m)}
+.ibt{position:relative;width:36px;height:36px;border-radius:10px;border:1px solid var(--l);background:var(--c);display:grid;place-items:center;color:var(--t)}
+.ibt svg{width:18px;height:18px}
+.ibt i{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:9px;background:var(--r);color:#fff;font-size:10px;font-style:normal;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.pg{padding:22px 28px 60px}
+/* lista + detalhe */
+.md2{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+.lst{background:var(--c);border:1px solid var(--l);border-radius:16px;overflow:hidden;position:sticky;top:84px;max-height:calc(100dvh - 104px);display:flex;flex-direction:column}
+.lsh{padding:10px;border-bottom:1px solid var(--l);display:flex;gap:6px;flex-wrap:wrap}
+.fch2{border:1px solid var(--l);background:none;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--m)}
+.fch2.on{border-color:var(--y);color:var(--y)}
+.lsb{overflow:auto}
+.lr{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-bottom:1px solid var(--l);background:none;width:100%;text-align:left}
+.lr:hover{background:var(--c2)}
+.lr.on{background:rgba(255,198,0,.08);box-shadow:inset 3px 0 var(--y)}
+.lr b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr small{color:var(--m);font-size:12px}
+.lr .mn{flex:1;min-width:0}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}.dot.ok{background:var(--g)}.dot.pe{background:var(--y)}.dot.al{background:var(--r)}
+/* cabeçalho do detalhe */
+.dh{display:flex;align-items:center;gap:14px;background:var(--c);border:1px solid var(--l);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.dh .av{width:52px;height:52px;font-size:20px}
+.dh h2{font-size:19px}
+.st4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.st4 .stat{padding:12px 14px}.st4 .stat b{font-size:19px}
+.stb{display:flex;gap:2px;border-bottom:1px solid var(--l);margin:4px 0 14px}
+.stb button{border:0;background:none;padding:9px 14px;font-weight:800;color:var(--m);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;gap:6px;align-items:center}
+.stb button.on{color:var(--t);border-color:var(--y)}
+/* tabela */
+.tbl{width:100%;border-collapse:collapse;background:var(--c);border:1px solid var(--l);border-radius:14px;overflow:hidden}
+.tbl th{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--m);text-align:left;padding:10px 14px;border-bottom:1px solid var(--l);background:var(--c2)}
+.tbl td{padding:10px 14px;border-bottom:1px solid var(--l);font-size:13px}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr:hover td{background:rgba(255,255,255,.02)}
+.mono{font-family:ui-monospace,Menlo,monospace}
+/* cliente: coluna da direita */
+.cl2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.rail{position:sticky;top:84px;display:flex;flex-direction:column;gap:12px}
+.rail .card{margin:0;padding:14px}
+.rail h3{margin:0 0 10px;font-size:13px;display:flex;align-items:center;gap:8px}
+.rail h3 svg{width:16px;height:16px;color:var(--y)}
+.mini{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--l);font-size:13px}
+.mini:first-of-type{border-top:0}
+.msg{background:var(--c2);border-radius:12px 12px 12px 4px;padding:7px 10px;font-size:13px;margin-bottom:6px;max-width:90%}
+.msg.eu{background:rgba(255,198,0,.14);margin-left:auto;border-radius:12px 12px 4px 12px}
+.enc{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.ect{background:var(--c);border:1px solid var(--l);border-radius:14px;overflow:hidden}
+.ect .ph{aspect-ratio:4/5;background:linear-gradient(160deg,#3a2a10,#1b1b1f);display:grid;place-items:center;color:var(--m);font-size:12px}
+.ect .bd{padding:10px 12px}
+.ect b{display:block;font-size:13px}
+.evb{display:grid;grid-template-columns:200px 1fr;gap:18px;background:var(--c);border:1px solid var(--l);border-radius:16px;padding:14px;margin-bottom:12px}
+.evb .ph{aspect-ratio:4/5;border-radius:10px;background:linear-gradient(160deg,#4a1d10,#1b1b1f)}
+.hl{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--l);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--m)}
+.nota{background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.35);color:#bfdbfe;border-radius:14px;padding:12px 14px;margin-bottom:18px;font-size:13px}
+.nota b{color:var(--t)}
+.cg2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+</style>
+</head>
+<body>
+<div id="r"></div>
+<div class="pt-sw"><button data-p="adm" class="on">Painel do adm</button><button data-p="cli">Área do cliente</button></div>
+<script>
+const I = {
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ act:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
+ img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
+ lay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>',
+ crown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8Z"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2ZM10 21h4"/></svg>',
+ srch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg>',
+ globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>',
+ list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+ pix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3 9 9-9 9-9-9 9-9Z"/><path d="m8 12 4-4 4 4-4 4-4-4Z"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>',
+ out:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>'
+};
+const HX = `<span class="hx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 12h10M12 7v10"/></svg></span>`;
+const brand = s => `<div class="brand">${HX}<div><div class="wm">Bom <i>Fácil</i></div><small>${s}</small></div></div>`;
+const CLI = [
+ { n:"CAHU Atacarejo", u:"cahu", pl:"Profissional", v:"R$ 189,90", st:"ok", ped:2, enc:4 },
+ { n:"Mercado Bom Preço", u:"bompreco", pl:"Básico", v:"R$ 99,90", st:"al", ped:0, enc:2 },
+ { n:"Supermercado Real", u:"real", pl:"Profissional", v:"R$ 189,90", st:"pe", ped:1, enc:3 },
+ { n:"Pizzaria Forno a Lenha", u:"forno", pl:"Loja", v:"R$ 79,90", st:"ok", ped:0, enc:1 },
+ { n:"Atacadão do Povo", u:"povo", pl:"Personalizado", v:"R$ 250,00", st:"ok", ped:0, enc:5 },
+ { n:"Hortifruti Verde Vida", u:"verdevida", pl:"Básico", v:"R$ 99,90", st:"ok", ped:0, enc:1 }
+];
+const S = { p:"adm", a:"cli", sel:0, sub:"geral", c:"ini" };
+const chipS = s => s == "ok" ? '<span class="chip ok">Em dia</span>' : s == "pe" ? '<span class="chip pe">Vence em 3 dias</span>' : '<span class="chip al">Atrasado</span>';
+const av = n => `<span class="av">${n[0]}</span>`;
+const sdi = (k, ic, t, cnt, key = "a") => `<button class="sdi${S[key] == k ? " on" : ""}" data-k="${key}" data-v="${k}">${ic}${t}${cnt ? `<span class="cnt">${cnt}</span>` : ""}</button>`;
+
+function adm() {
+ const side = `<aside class="sd">${brand("Painel do administrador")}
+  ${sdi("cli", I.users, "Clientes", 3)}${sdi("fin", I.chart, "Financeiro")}${sdi("atv", I.act, "Atividade")}
+  <div class="sdl">Conteúdo</div>${sdi("ban", I.img, "Banco de imagens")}${sdi("tem", I.lay, "Temas")}
+  <div class="sdl">Configuração</div>${sdi("pla", I.crown, "Planos")}${sdi("aju", I.gear, "Ajustes")}
+  <div class="sdf">${av("A")}<div class="sp"><b>Admin</b><small>Tema escuro</small></div><button class="ibt" title="Sair">${I.out}</button></div></aside>`;
+ const T = { cli:["Clientes", "6 clientes · 3 solicitações novas"], fin:["Financeiro", "Dezembro de 2026"], atv:["Atividade","Últimos 7 dias"], ban:["Banco de imagens",""], tem:["Temas",""], pla:["Planos",""], aju:["Ajustes",""] }[S.a];
+ const top = `<div class="tp"><div><h1>${T[0]}</h1><div class="sb">${T[1]}</div></div><span class="sp"></span>
+  <label class="srch">${I.srch}<input placeholder="Buscar cliente, encarte…"><kbd>/</kbd></label>
+  <button class="ibt" title="Notificações">${I.bell}<i>3</i></button>${S.a == "cli" ? `<button class="b sm">${I.plus}Novo cliente</button>` : ""}</div>`;
+ let body = "";
+ if (S.a == "cli") {
+  const c = CLI[S.sel];
+  const lista = `<div class="lst"><div class="lsh"><button class="fch2 on">Todos 6</button><button class="fch2">Com pedido 2</button><button class="fch2">Atrasados 1</button></div><div class="lsb">${CLI.map((x, i) => `<button class="lr${i == S.sel ? " on" : ""}" data-sel="${i}">${av(x.n)}<span class="mn"><b>${x.n}</b><small>${x.pl} · ${x.enc} encartes</small></span>${x.ped ? `<span class="cnt">${x.ped}</span>` : ""}<span class="dot ${x.st}"></span></button>`).join("")}</div></div>`;
+  const sub = (k, t, n) => `<button class="${S.sub == k ? "on" : ""}" data-sub="${k}">${t}${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
+  let corpo = "";
+  if (S.sub == "geral") corpo = `<div class="cg2"><div class="card"><h2 style="margin-bottom:10px">Dados</h2><table class="tbl" style="border:0"><tr><td class="sb">Usuário</td><td><b>@${c.u}</b></td></tr><tr><td class="sb">WhatsApp</td><td><a href="#">(81) 99999-0000</a></td></tr><tr><td class="sb">Plano</td><td><b>${c.pl} · ${c.v}</b></td></tr><tr><td class="sb">Cliente desde</td><td>12/03/2026</td></tr></table></div>
+   <div class="card"><h2 style="margin-bottom:10px">Últimas solicitações</h2><div class="files"><div class="file"><span class="nm">Trocar preço do arroz 5kg</span><span class="chip pe">Novo</span></div><div class="file"><span class="nm">Encarte de fim de semana</span><span class="chip info">Em produção</span></div><div class="file"><span class="nm">Hortifruti da quarta</span><span class="chip ok">Entregue</span></div></div></div></div>`;
+  else if (S.sub == "enc") corpo = `<table class="tbl"><tr><th>Encarte</th><th>Tipo</th><th>Situação</th><th>Atualizado</th><th></th></tr>${["Ofertas da semana|Virtual|<span class='chip ok'>No ar</span>", "Fim de semana|Redes sociais|<span class='chip nv'>4 artes</span>", "Hortifruti|Redes sociais|<span class='chip nv'>2 artes</span>", "Açougue|Virtual|<span class='chip pe'>Rascunho</span>"].map(r => { const [a, b, s] = r.split("|"); return `<tr><td><b>${a}</b></td><td>${b}</td><td>${s}</td><td class="sb">há 2 dias</td><td style="text-align:right"><button class="b g sm">Abrir</button> <button class="b g sm">Editar</button></td></tr>`; }).join("")}</table>`;
+  else if (S.sub == "ped") corpo = `<table class="tbl"><tr><th>Pedido</th><th>Encarte</th><th>Arquivos</th><th>Etapa</th><th></th></tr><tr><td><b>Trocar preço do arroz 5kg</b></td><td>Fim de semana</td><td>planilha.xlsx</td><td><span class="chip pe">Novo</span></td><td style="text-align:right"><button class="b sm">Iniciar</button></td></tr><tr><td><b>Encarte de fim de semana</b></td><td>Fim de semana</td><td>2 arquivos</td><td><span class="chip info">Em produção</span></td><td style="text-align:right"><button class="b ok sm">Entregar</button></td></tr></table>`;
+  else corpo = `<table class="tbl"><tr><th>Mês</th><th>Valor</th><th>Situação</th><th></th></tr><tr><td>Dezembro/2026</td><td class="mono">${c.v}</td><td>${chipS(c.st)}</td><td style="text-align:right"><button class="b g sm">Cobrar Pix</button></td></tr><tr><td>Novembro/2026</td><td class="mono">${c.v}</td><td><span class="chip ok">Pago</span></td><td></td></tr><tr><td>Outubro/2026</td><td class="mono">${c.v}</td><td><span class="chip ok">Pago</span></td><td></td></tr></table>`;
+  const det = `<div><div class="dh">${av(c.n)}<div class="sp"><h2>${c.n}</h2><div class="row" style="gap:8px;margin-top:4px"><span class="sb">@${c.u} · ${c.pl} · ${c.v}/mês</span>${chipS(c.st)}</div></div><button class="b g sm">WhatsApp</button><button class="b g sm">Cobrar Pix</button><button class="b g sm">Editar</button><button class="b sm">${I.plus}Encarte</button></div>
+   <div class="stb">${sub("geral", "Visão geral")}${sub("ped", "Pedidos", c.ped)}${sub("enc", "Encartes", c.enc)}${sub("men", "Mensalidade")}</div>${corpo}</div>`;
+  body = `<div class="nota"><b>O que muda:</b> menu fixo à esquerda (Planos e Ajustes saem do menu do perfil), lista de clientes sempre visível e o cliente escolhido abre ao lado — sem trocar de página nem usar "Voltar". Busca rápida no topo (tecla /).</div><div class="md2">${lista}${det}</div>`;
+ } else if (S.a == "fin") {
+  body = `<div class="nota"><b>O que muda:</b> números no topo e tabela compacta com ações na própria linha.</div>
+  <div class="st4"><div class="stat ok"><span>Recebido</span><b>R$ 1.189</b></div><div class="stat pe"><span>A receber</span><b>R$ 289</b></div><div class="stat al"><span>Atrasado</span><b>R$ 99</b></div><div class="stat"><span>Clientes ativos</span><b>6</b></div></div>
+  <table class="tbl"><tr><th>Cliente</th><th>Plano</th><th>Valor</th><th>Vencimento</th><th>Situação</th><th></th></tr>${CLI.map(x => `<tr><td><div class="row" style="flex-wrap:nowrap">${av(x.n)}<b>${x.n}</b></div></td><td>${x.pl}</td><td class="mono">${x.v}</td><td>10/12</td><td>${chipS(x.st)}</td><td style="text-align:right">${x.st == "ok" ? "" : '<button class="b g sm">Cobrar Pix</button>'}</td></tr>`).join("")}</table>`;
+ } else body = `<div class="empty">Esta tela continua igual, só que dentro do novo layout (menu à esquerda, mais largura).</div>`;
+ return `<div class="dk">${side}<main>${top}<div class="pg">${body}</div></main></div>`;
+}
+
+function cli() {
+ const side = `<aside class="sd">${brand("Área do cliente")}
+  ${sdi("ini", I.home, "Início", 0, "c")}
+  <div class="sdl">Meus encartes</div>${sdi("ev", I.globe, "Encarte virtual", 0, "c")}${sdi("red", I.img, "Artes para redes", 0, "c")}${sdi("loja", I.lay, "Minha loja · Temas", 0, "c")}
+  <div class="sdl">Minha conta</div>${sdi("sol", I.list, "Solicitações", 2, "c")}${sdi("men", I.pix, "Mensalidade", 0, "c")}${sdi("chat", I.chat, "Conversar", 1, "c")}
+  <div class="sdf">${av("C")}<div class="sp"><b>CAHU Atacarejo</b><small>Plano Profissional</small></div><button class="ibt" title="Sair">${I.out}</button></div></aside>`;
+ const top = `<div class="tp"><div><h1>Olá, CAHU Atacarejo</h1><div class="sb">Seus encartes, pedidos e mensalidade numa tela só</div></div><span class="sp"></span><button class="ibt">${I.bell}<i>2</i></button><button class="b sm">${I.plus}Pedir alteração</button></div>`;
+ let body;
+ if (S.c == "ini") {
+  const main = `<div class="nota"><b>O que muda:</b> menu fixo à esquerda (antes ficava escondido no perfil). Mensalidade, solicitações e o chat ficam na coluna da direita, sem precisar abrir outra página. Encartes em grade mais compacta.</div>
+   <div class="sec" style="margin-top:0">Encarte virtual <span class="sb" style="text-transform:none;letter-spacing:0;font-weight:600">Você edita os preços e publica quando quiser</span></div>
+   <div class="evb"><div class="ph"></div><div><div class="row"><h2 class="sp">Ofertas da semana</h2><span class="chip ok">No ar</span></div><div class="sb" style="margin:4px 0 12px">Atualizado hoje às 09:12 · 48 produtos · 6 páginas</div>
+   <span class="hl">${I.globe.replace("<svg", '<svg width="14" height="14"')}bomfacil.app/e/cahu</span>
+   <div class="row" style="margin-top:14px"><button class="b">Editar preços</button><button class="b g">Enviar planilha</button><button class="b g">Copiar link</button><button class="b g">Abrir</button></div></div></div>
+   <div class="sec">Artes para redes sociais <span class="sb" style="text-transform:none;letter-spacing:0;font-weight:600">Prontas para baixar e postar</span></div>
+   <div class="enc">${["Fim de semana", "Hortifruti", "Açougue", "Bebidas", "Limpeza"].map(n => `<div class="ect"><div class="ph">prévia</div><div class="bd"><b>${n}</b><div class="row" style="margin-top:8px;gap:6px"><button class="b g sm">Baixar</button><button class="b g sm">Editar</button></div></div></div>`).join("")}</div>`;
+  const rail = `<div class="rail">
+   <div class="card"><h3>${I.pix}Mensalidade</h3><div class="row"><div class="sp"><b class="mono" style="font-size:18px">R$ 189,90</b><div class="sb">Dezembro · vence 10/12</div></div><span class="chip ok">Em dia</span></div><button class="b g sm full" style="margin-top:10px">Ver Pix e histórico</button></div>
+   <div class="card"><h3>${I.list}Solicitações</h3><div class="mini"><span class="sp">Trocar preço do arroz 5kg</span><span class="chip pe">Recebida</span></div><div class="mini"><span class="sp">Encarte de fim de semana</span><span class="chip info">Produção</span></div><div class="mini"><span class="sp">Hortifruti da quarta</span><span class="chip ok">Entregue</span></div></div>
+   <div class="card"><h3>${I.chat}Conversar com a equipe</h3><div class="msg">Oi! Seu encarte de fim de semana já está em produção.</div><div class="msg eu">Obrigado! Consegue até sexta?</div><div class="row" style="flex-wrap:nowrap;margin-top:8px"><input class="in" style="margin:0;padding:8px 10px;font-size:13px" placeholder="Escreva uma mensagem…"><button class="b sm">Enviar</button></div></div></div>`;
+  body = `<div class="cl2"><div>${main}</div>${rail}</div>`;
+ } else body = `<div class="empty">Abre direto pelo menu da esquerda, com mais largura. O conteúdo da tela continua o mesmo.</div>`;
+ return `<div class="dk">${side}<main>${top}<div class="pg">${body}</div></main></div>`;
+}
+
+const draw = () => { document.getElementById("r").innerHTML = S.p == "adm" ? adm() : cli(); document.querySelectorAll(".pt-sw button").forEach(b => b.classList.toggle("on", b.dataset.p == S.p)); };
+document.addEventListener("click", e => {
+ const b = e.target.closest("button"); if (!b) return;
+ if (b.dataset.p) S.p = b.dataset.p;
+ else if (b.dataset.k) S[b.dataset.k] = b.dataset.v;
+ else if (b.dataset.sel) S.sel = +b.dataset.sel;
+ else if (b.dataset.sub) S.sub = b.dataset.sub;
+ else return;
+ draw();
+});
+draw();
+</script>
+</body>
+</html>
