@@ -325,6 +325,46 @@ async function chatPut(env, id, ch, ev) {
 }
 
 /* ---------- rotas ---------- */
+/* ===== rastreio ao vivo (landing page e checkout) =====
+   Um contador só, na memória da Cloudflare (Durable Object): cada visitante manda um sinal a cada 30 s
+   enquanto a página está aberta na tela; quem some por mais de 75 s sai da conta. Nada é gravado por visita
+   (só os códigos e o pico do dia). Localização aproximada pela conexão, sem guardar IP. */
+const RJS = `(function(){var s=document.currentScript;if(!s||window.__cvr)return;var t=s.getAttribute("data-t");if(!t)return;window.__cvr=1;
+var U=s.src.split("/r.js")[0]+"/r/p",v;try{v=localStorage.getItem("cvr_v");if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("cvr_v",v)}}catch(e){v=Math.random().toString(36).slice(2)}
+function m(x){var d=JSON.stringify({t:t,v:v,sai:x?1:0});if(x&&navigator.sendBeacon){try{navigator.sendBeacon(U,d);return}catch(e){}}try{fetch(U,{method:"POST",body:d,keepalive:true,mode:"no-cors"})}catch(e){}}
+m(0);setInterval(function(){if(!document.hidden)m(0)},30000);
+document.addEventListener("visibilitychange",function(){m(document.hidden?1:0)});addEventListener("pagehide",function(){m(1)});})();`;
+export class Presenca {
+  constructor(state) { this.st = state; this.v = new Map(); this.tk = null; this.pk = null; }
+  async fetch(req) {
+    const u = new URL(req.url), b = req.method === "POST" ? await req.json().catch(() => ({})) : {}, agora = Date.now();
+    if (!this.tk) { this.tk = (await this.st.storage.get("tk")) || {}; this.pk = (await this.st.storage.get("pk")) || {}; }
+    for (const [k, x] of this.v) if (agora - x.t > 75e3) this.v.delete(k);
+    const conta = k => { let n = 0; for (const x of this.v.values()) if (x.k === k) n++; return n; };
+    if (u.pathname === "/tk") { if (b.set) { this.tk = b.set; await this.st.storage.put("tk", this.tk); } return Response.json(this.tk); }
+    if (u.pathname === "/ping") {
+      const k = b.site || (this.tk.p && b.t === this.tk.p) ? "p" : this.tk.c && b.t === this.tk.c ? "c" : ""; if (!k || !b.v) return new Response(null, { status: 204 });
+      const id = k + ":" + String(b.v).slice(0, 40);
+      if (b.sai) this.v.delete(id);
+      else if (this.v.has(id) || this.v.size < 20000) {
+        this.v.set(id, { k, t: agora, ini: (this.v.get(id) || {}).ini || agora, uf: b.uf, cid: b.cid, pais: b.pais, la: b.la, lo: b.lo });
+        const dia = b.dia || "", n = conta(k);
+        if (this.pk.dia !== dia) this.pk = { dia, p: 0, c: 0 };
+        if (n > (this.pk[k] || 0)) { this.pk[k] = n; this.pk.em = this.pk.em || {}; this.pk.em[k] = agora; await this.st.storage.put("pk", this.pk); }
+      }
+      return new Response(null, { status: 204 });
+    }
+    if (u.pathname === "/estado") {
+      const itens = [...this.v.values()].map(({ k, t, ini, uf, cid, pais, la, lo }) => ({ k, t, ini, uf, cid, pais, la, lo }));
+      const pk = this.pk.dia === b.dia ? this.pk : { p: 0, c: 0 };
+      return Response.json({ agora, p: conta("p"), c: conta("c"), pico: { p: pk.p || 0, c: pk.c || 0 }, itens, ok: !!(this.tk.p && this.tk.c) });
+    }
+    return new Response("not found", { status: 404 });
+  }
+}
+const okUrl = u => { try { const x = new URL(u); return (x.protocol === "https:" || x.protocol === "http:") && x.hostname.includes("."); } catch (e) { return false; } };
+const aoVivo = env => env.AOVIVO.get(env.AOVIVO.idFromName("adm"));
+
 export default {
   /* backup automático todo dia (gatilho do wrangler.toml) */
   async scheduled(ev, env, ctx) { ctx.waitUntil(fazBackup(env)); },
@@ -335,6 +375,17 @@ export default {
 
     try {
       if (req.method === "GET" && p === "/") return json({ ok: true }, 200, h);
+
+      // rastreio ao vivo: o script que vai na landing page / checkout e o sinal que ele manda
+      if (p === "/r.js") return new Response(RJS, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "public, max-age=3600", "Access-Control-Allow-Origin": "*" } });
+      if (p === "/r/p" && req.method === "POST") {
+        const b = await req.json().catch(() => ({})), cf = req.cf || {}, H0 = { "Access-Control-Allow-Origin": "*" };
+        if (!env.AOVIVO || typeof b.t !== "string" || typeof b.v !== "string") return new Response(null, { status: 204, headers: H0 });
+        const num = v => isFinite(parseFloat(v)) ? Math.round(parseFloat(v) * 100) / 100 : null;
+        const meu = b.t === "site" && String(env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean).includes(req.headers.get("Origin") || "");
+        await aoVivo(env).fetch("https://do/ping", { method: "POST", body: JSON.stringify({ site: meu, t: b.t.slice(0, 40), v: b.v.slice(0, 40), sai: !!b.sai, dia: diaBR(), uf: str(cf.regionCode, 4), cid: str(cf.city, 40), pais: str(cf.country, 3), la: num(cf.latitude), lo: num(cf.longitude) }) });
+        return new Response(null, { status: 204, headers: H0 });
+      }
 
       // arquivos por id aleatório
       if (req.method === "GET" && p.startsWith("/f/")) {
@@ -807,6 +858,39 @@ export default {
           return out();
         }
         /* atividade dos clientes: últimos N dias (um registro por cliente por dia) */
+        /* rastreio ao vivo: códigos (cria na primeira vez), trocar um código, e quem está online agora */
+        if (p === "/admin/rastreio" || p === "/admin/rastreio/novo") {
+          if (!env.AOVIVO) return fail("indisponivel", "Rastreio ainda não ativado no servidor", 503, h);
+          const D0 = aoVivo(env); let tk = await (await D0.fetch("https://do/tk")).json();
+          const troca = p.endsWith("/novo") ? (body.k === "c" ? "c" : "p") : "";
+          if (!tk.p || !tk.c || troca) { tk = { p: tk.p, c: tk.c }; if (!tk.p || troca === "p") tk.p = "p" + rid(15); if (!tk.c || troca === "c") tk.c = "c" + rid(15); tk = await (await D0.fetch("https://do/tk", { method: "POST", body: JSON.stringify({ set: tk }) })).json(); }
+          const rc = (await env.DB.get("rast", "json")) || {}, a = rc.api || null;
+          return json({ p: tk.p, c: tk.c, js: new URL(req.url).origin + "/r.js", paginas: rc.paginas || [], api: a ? { plat: a.plat, id: a.id, em: a.em, secret: !!a.secret } : null }, 200, h);
+        }
+        /* minhas páginas: lista de URLs e conferência se o código está instalado */
+        if (p === "/admin/rastreio/paginas") {
+          const rc = (await env.DB.get("rast", "json")) || {};
+          rc.paginas = (Array.isArray(body.paginas) ? body.paginas : []).slice(0, 50).map(x => ({ url: str(x && x.url, 300), st: str(x && x.st, 10), em: +(x && x.em) || 0 })).filter(x => okUrl(x.url));
+          await env.DB.put("rast", JSON.stringify(rc)); return json({ ok: true, paginas: rc.paginas }, 200, h);
+        }
+        if (p === "/admin/rastreio/verificar") {
+          const u = str(body.url, 300); if (!okUrl(u)) return fail("bad_request", "URL inválida", 400, h);
+          const tk = await (await aoVivo(env).fetch("https://do/tk")).json();
+          let st = "erro", http = 0;
+          try { const r = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (verificador Cinevegas)" }, redirect: "follow", signal: AbortSignal.timeout(8000) }); http = r.status; const t = (await r.text()).slice(0, 3e6); st = (tk.p && t.includes(tk.p)) || t.includes('data-t="site"') ? "p" : tk.c && t.includes(tk.c) ? "c" : t.includes("/r.js") ? "velho" : "sem"; } catch (x) { st = "erro"; }
+          return json({ st, http }, 200, h);
+        }
+        /* API do checkout: o secret fica só aqui no servidor (nunca volta para a tela) */
+        if (p === "/admin/rastreio/api") {
+          const rc = (await env.DB.get("rast", "json")) || {};
+          if (body.apagar) delete rc.api;
+          else { const id = str(body.id, 300), sec = str(body.secret, 600), plat = str(body.plat, 40); if (!id || (!sec && !(rc.api && rc.api.secret))) return fail("bad_request", "Preencha o Client ID e o Client Secret", 400, h); rc.api = { plat, id, secret: sec || rc.api.secret, em: Date.now() }; }
+          await env.DB.put("rast", JSON.stringify(rc)); const a = rc.api; return json({ ok: true, api: a ? { plat: a.plat, id: a.id, em: a.em, secret: true } : null }, 200, h);
+        }
+        if (p === "/admin/aovivo") {
+          if (!env.AOVIVO) return fail("indisponivel", "Rastreio ainda não ativado no servidor", 503, h);
+          return json(await (await aoVivo(env).fetch("https://do/estado", { method: "POST", body: JSON.stringify({ dia: diaBR() }) })).json(), 200, h);
+        }
         if (p === "/admin/uso") {
           const n = Math.min(31, Math.max(1, parseInt(body.dias) || 7)), dias = [];
           for (let i = 0; i < n; i++) {

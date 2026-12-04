@@ -114,5 +114,39 @@
       <div class="atv-ms"><div><b class="y">${online.length}</b><small>online agora</small></div><div><b>${Object.keys(cid).length}</b><small>cidades</small></div><div><b>${nU}</b><small>estados</small></div></div></div>
       <div class="atv-mb"><div class="atv-mw">${svg}</div><div class="atv-ml"><h3>Cidades</h3>${cids.length ? cids.slice(0, 10).map(([k, v]) => `<div class="${v.on ? "on" : ""}"><i></i><span><b>${esc(k)}</b><small>${esc(v.n.join(", "))}</small></span><em>${v.n.length}</em></div>`).join("") : `<div class="vz">Os pontos acendem quando os clientes entrarem na área deles.</div>`}</div></div></div>`;
   }
-  window.BFAtv = { view, fh };
+  /* ===== vendas ao vivo: quem está na landing page (pisca) e no checkout agora ===== */
+  function vendas(o) {
+    estilo();
+    const D = o.dados, head = `<div class="atv-h"><div><h1>Atividade</h1><div class="sb">Vendas ao vivo · landing page e checkout · atualiza sozinho a cada 5 s</div></div><button class="b g sm" data-a="rast">Rastreamento</button></div>`;
+    if (!D) return head + `<div class="atv-k">${"<div class='atv-sk'></div>".repeat(4)}</div><div class="atv-sk" style="height:320px"></div>`;
+    if (D.erro) return head + `<div class="atv-vz" style="min-height:200px"><div><b>Não consegui carregar</b>${esc(D.erro)}</div></div>`;
+    const it = D.itens || [], pg = it.filter(x => x.k == "p"), ck = it.filter(x => x.k == "c"), pico = D.pico || {};
+    const ufs = {}; it.forEach(x => { if (x.uf && (!x.pais || x.pais == "BR")) ufs[x.uf] = (ufs[x.uf] || 0) + 1; });
+    const conv = D.p ? Math.round(D.c / D.p * 100) : 0;
+    const aviso = D.ok ? "" : `<div class="banner pe" style="margin-bottom:14px"><div><b>Conecte a landing page e o checkout</b>Copie os códigos em Perfil → Rastreamento e cole nas suas páginas. Os números aparecem aqui na hora.</div><button class="b sm" data-a="rast">Ver códigos</button></div>`;
+    const kpis = `<div class="atv-k">
+      <div class="on"><span class="atv-pul"></span><small>Users na página</small><b>${D.p || 0}</b><em>pico hoje: ${pico.p || 0}</em></div>
+      <div><small>Users no checkout</small><b>${D.c || 0}</b><em>pico hoje: ${pico.c || 0}</em></div>
+      <div><small>Página → checkout</small><b>${D.p ? conv + "%" : "—"}</b><em>dos que estão online agora</em></div>
+      <div><small>Estados</small><b>${Object.keys(ufs).length}</b><em>com gente online agora</em></div></div>`;
+    return head + aviso + kpis + mapaVivo(pg, ck, ufs, D.agora || Date.now()) + `<div class="atv-nt">Conta quem está com a página aberta na tela (sai da conta quando fecha ou troca de aba). A localização vem da conexão e pode mostrar a cidade do provedor de internet. Nenhum IP é guardado.</div>`;
+  }
+  function mapaVivo(pg, ck, ufs, agora) {
+    const B = window.BFBrasil, cid = {};
+    const add = (x, k) => { const nome = [x.cid, x.uf].filter(Boolean).join(" · ") || (x.pais && x.pais != "BR" ? "Fora do Brasil (" + x.pais + ")" : "Local não informado"); const c = cid[nome] = cid[nome] || { nome, p: 0, c: 0, la: x.la, lo: x.lo, uf: x.uf, br: !x.pais || x.pais == "BR" }; c[k]++; };
+    pg.forEach(x => add(x, "p")); ck.forEach(x => add(x, "c"));
+    const L = Object.values(cid).sort((a, b) => b.p + b.c - a.p - a.c), pts = [];
+    if (B) L.forEach(c => { if (!c.br) return; let p = c.la != null && c.lo != null ? B.xy(c.la, c.lo) : c.uf && B.c[c.uf] ? B.c[c.uf].slice() : null; if (p) pts.push({ x: p[0], y: p[1], ...c }); });
+    const r = n => Math.min(22, 8 + Math.sqrt(n) * 3);
+    const svg = B ? `<svg class="atv-svg" viewBox="-60 -80 ${B.w + 120} ${B.h + 110}" role="img" aria-label="Mapa do Brasil com quem está online">
+      <defs><radialGradient id="atvGa"><stop offset="0" stop-color="#ffc600" stop-opacity=".75"/><stop offset=".45" stop-color="#ffc600" stop-opacity=".18"/><stop offset="1" stop-color="#ffc600" stop-opacity="0"/></radialGradient>
+      <radialGradient id="atvGo"><stop offset="0" stop-color="#f58a00" stop-opacity=".55"/><stop offset="1" stop-color="#f58a00" stop-opacity="0"/></radialGradient></defs>
+      <g class="uf">${Object.entries(B.uf).map(([k, d]) => `<path d="${d}" class="${ufs[k] ? "on" : ""}"><title>${k}${ufs[k] ? ` · ${ufs[k]} online` : ""}</title></path>`).join("")}</g>
+      <g>${pts.filter(p => p.c).map(p => `<g transform="translate(${(p.x + (p.p ? 18 : 0)).toFixed(1)} ${(p.y + (p.p ? 12 : 0)).toFixed(1)})"><circle r="30" fill="url(#atvGo)"/><circle r="${r(p.c)}" class="pt-o"/><title>${esc(p.nome)} · ${p.c} no checkout</title></g>`).join("")}
+      ${pts.filter(p => p.p).map(p => `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle r="48" fill="url(#atvGa)"/><circle r="${r(p.p)}" class="pt-r"/><circle r="${r(p.p)}" class="pt-a"/><title>${esc(p.nome)} · ${p.p} na página</title></g>`).join("")}</g></svg>` : `<div class="atv-vz">Carregando o mapa…</div>`;
+    return `<div class="atv-map"><div class="atv-mh"><div><h2>Onde estão agora</h2><div class="lg"><span><i class="a"></i>Na página</span><span><i class="o"></i>No checkout</span></div></div>
+      <div class="atv-ms"><div><b class="y">${pg.length}</b><small>na página</small></div><div><b>${ck.length}</b><small>no checkout</small></div><div><b>${L.length}</b><small>cidades</small></div></div></div>
+      <div class="atv-mb"><div class="atv-mw">${svg}</div><div class="atv-ml"><h3>Cidades</h3>${L.length ? L.slice(0, 12).map(c => `<div class="${c.p ? "on" : ""}"><i></i><span><b>${esc(c.nome)}</b><small>${[c.p ? c.p + " na página" : "", c.c ? c.c + " no checkout" : ""].filter(Boolean).join(" · ")}</small></span><em>${c.p + c.c}</em></div>`).join("") : `<div class="vz">Ninguém online agora. Quando alguém abrir a landing page ou o checkout, aparece aqui na hora.</div>`}</div></div></div>`;
+  }
+  window.BFAtv = { view, vendas, fh };
 })();

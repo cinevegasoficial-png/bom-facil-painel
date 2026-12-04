@@ -457,3 +457,14 @@ textarea.in,.fl textarea{min-height:90px;resize:vertical}
 .fbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:52vh;overflow:auto;margin-top:10px}
 .fbi{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--l);border-radius:12px;background:transparent;color:inherit;cursor:pointer;text-align:left}
 .fbi:hover{border-color:var(--y)}.fbi img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px}.fbi span{font-size:11.5px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* adm: rastreamento (códigos da landing page e do checkout) */
+.rsb{border:1px solid var(--l);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.rsb b{display:block;font-size:14px}.rsb small{display:block;color:var(--m);font-size:12px}
+.rsc{display:block;font:12px/1.45 ui-monospace,Consolas,monospace;background:var(--c2,rgba(127,127,127,.08));border-radius:10px;padding:9px 10px;word-break:break-all;user-select:all}
+.rsp{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--y)}.rsp i{width:8px;height:8px;border-radius:50%;background:var(--y);animation:rsp 1.2s ease-in-out infinite}
+@keyframes rsp{50%{opacity:.25;transform:scale(.7)}}
+.rsl{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.rsi{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--l);border-radius:10px}
+.rsi .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.rsi .nm small{display:block}.rsi .x{flex:none}
+.rsf{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rsf #rsap{grid-column:1/-1}.rsf .b{grid-column:1/-1;justify-self:end}
+#mdl .sh{max-height:92vh;overflow:auto}
