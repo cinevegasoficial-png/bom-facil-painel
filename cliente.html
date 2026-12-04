@@ -7,7 +7,7 @@
 <title>Cinevegas · Área do cliente</title>
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261204e">
+<link rel="stylesheet" href="app.css?v=20261204f">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* ===== só da área do cliente (o visual base vem de app.css, o mesmo do painel do administrador) ===== */
@@ -362,7 +362,7 @@ function draw() {
   $("#sd").innerHTML = DSK.matches ? sideV(nc) : "";
   $("#bn").innerHTML = !DSK.matches && !V.ev ? navV(nc) : "";
   $("#hdr").innerHTML = `<div class="aw">${brandHtml("Área do cliente")}<div class="hdb">
-   ${DSK.matches && !V.ev && encs().some(e => e.tipo != "virtual") ? `<button class="b sm" data-a="pnovo">${ICON.plus}Pedir alteração</button>` : ""}
+   ${DSK.matches && !V.ev && encs().length ? `<button class="b sm" data-a="alterar">${ICON.plus}Alterar encarte</button>` : ""}
    <button class="ib2${V.tab == "chat" ? " on" : ""}" data-a="tab" data-t="chat" aria-label="Conversar com a equipe">${IC.chat}${nc ? `<i>${nc}</i>` : ""}</button>
    <button class="ib2" data-a="bell" aria-label="Notificações">${ICON.bell}${na ? `<i>${na}</i>` : ""}</button>
    <button class="pfb" data-a="menu" aria-haspopup="true">${avatarC()}<span class="pn">${esc(String(c.nome || "").split(" ")[0])}</span></button></div></div>`;
@@ -388,9 +388,9 @@ function sideV(nc) {
 }
 const railMsgs = () => CH.m.length ? CH.m.slice(-3).map(m => `<div class="dk-msg${m.de == "cli" ? " eu" : ""}">${esc(m.txt.length > 160 ? m.txt.slice(0, 160) + "…" : m.txt)}</div>`).join("") : `<div class="sb" style="margin-bottom:6px">Fale com a nossa equipe por aqui.</div>`;
 function navV(nc) {
-  const nSol = peds().filter(p => p.status != "concluido").length, redes = encs().some(e => e.tipo != "virtual");
+  const nSol = peds().filter(p => p.status != "concluido").length, redes = encs().length > 0;
   const it = (k, ic, t, n, id) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}"${V.tab == k ? " aria-current=\"page\"" : ""}>${ic}<span>${t}</span><i${id ? ` id="${id}"` : ""}${n ? "" : " hidden"}>${n || ""}</i></button>`;
-  return `${it("ini", IC.home, "Início")}${it("sol", IC.list, "Pedidos", nSol)}${redes ? `<button class="bnp" data-a="pnovo" aria-label="Pedir alteração"><b>${ICON.plus}</b><span>Pedir</span></button>` : `<button class="bnp" data-a="temas" aria-label="Minha loja"><b>${IC.layers}</b><span>Loja</span></button>`}${it("men", ICON.pix, "Mensalidade")}${it("chat", IC.chat, "Chat", nc, "bnc")}`;
+  return `${it("ini", IC.home, "Início")}${it("sol", IC.list, "Pedidos", nSol)}${redes ? `<button class="bnp" data-a="alterar" aria-label="Alterar um encarte"><b>${ICON.plus}</b><span>Alterar</span></button>` : `<button class="bnp" data-a="temas" aria-label="Minha loja"><b>${IC.layers}</b><span>Loja</span></button>`}${it("men", ICON.pix, "Mensalidade")}${it("chat", IC.chat, "Chat", nc, "bnc")}`;
 }
 function resumoV() {
   const c = cli(), f = sit().fatura || {}, st = FST[f.status] || ["—", "nv"], n = peds().filter(p => p.status != "concluido").length;
@@ -418,7 +418,8 @@ function avisoMens() {
   if (s.atrasados && s.atrasados.length) return `<div class="banner pe"><div><b>Mensalidade atrasada</b>Para não ter o acesso limitado, pague até ${dataBR(s.bloqueioEm)}. <button class="lk" style="padding:4px 0 0" data-a="tab" data-t="men">Pagar agora</button></div></div>`;
   return "";
 }
-const ctaSol = () => `<button class="cta" data-a="pnovo"${bloq() ? " disabled" : ""}><span class="ci">${IC.up}</span><div><b>Solicitar alteração</b><small>Feed, Stories ou WhatsApp: envie a planilha de preços ou um print</small></div><i class="chev"></i></button>`;
+const podeSol = () => !!(D && D.podePedir);
+const ctaSol = () => !podeSol() ? `<button class="cta cta-lk" data-a="semsol"><span class="ci">${SVG.lock}</span><div><b>Solicitar alteração para a equipe</b><small>Disponível nos planos Atacado e Rede. Você pode alterar sozinho quando quiser.</small></div><i class="chev"></i></button>` : `<button class="cta" data-a="pnovo"${bloq() ? " disabled" : ""}><span class="ci">${IC.up}</span><div><b>Solicitar alteração</b><small>Feed, Stories ou WhatsApp: envie a planilha de preços ou um print</small></div><i class="chev"></i></button>`;
 
 /* ===== início: só os encartes ===== */
 function iniV() {
@@ -1066,7 +1067,17 @@ const act = {
   sair() { fecharPop(); sair(); },
   copy(b) { copiar(b.t); },
   qk(b) { const t = $("#ctx"); if (t) { t.value = b.t + ": "; t.focus(); t.dispatchEvent(new Event("input")); } },
-  pnovo(b) { if (bloq()) return toast("Solicitações bloqueadas por mensalidade em atraso"); const o = encs().filter(e => e.tipo != "virtual"); PD = { enc: b.i || (o[0] && o[0].id) || "", arqs: [], obs: "", nt: false, env: false }; pedModal(); },
+  alterar() {
+    const L = encs(); if (!L.length) return toast("Nenhum encarte ainda");
+    modal(`<div class="row" style="align-items:flex-start;margin-bottom:14px"><span class="ci">${ICON.edit}</span><div class="sp" style="min-width:0"><h3>Alterar um encarte</h3><div class="sb">Escolha o encarte e altere você mesmo os produtos e preços.</div></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
+    <div class="alt-l">${L.map(e => `<button class="alt-i" data-a="altx" data-x="${e.tipo == "virtual" ? "vev" : "arte"}" data-i="${e.id}"><span class="ic">${e.tipo == "virtual" ? ICON.globe : ICON.image}</span><span class="sp"><b>${esc(e.nome)}</b><small>${TIPOS[e.tipo] || "Outro"}</small></span><i class="chev"></i></button>`).join("")}</div>
+    <div class="alt-or"><span>ou</span></div>
+    ${podeSol() ? `<button class="b g full" data-a="altx" data-x="pnovo">${IC.up}Pedir solicitação de alteração</button><div class="sb" style="text-align:center;margin-top:6px">A nossa equipe faz a alteração por você</div>`
+      : `<button class="b g full alt-lk" data-a="semsol">${SVG.lock}Pedir solicitação de alteração</button><div class="sb" style="text-align:center;margin-top:6px">Disponível nos planos Atacado e Rede</div>`}`);
+  },
+  altx(b) { fechar(); act[b.x](b); },
+  semsol() { toast("Pedir para a equipe alterar está disponível nos planos Atacado e Rede. Fale com a gente pelo chat para mudar de plano."); },
+  pnovo(b) { if (!podeSol()) return act.semsol(); if (bloq()) return toast("Solicitações bloqueadas por mensalidade em atraso"); const o = encs().filter(e => e.tipo != "virtual"); PD = { enc: b.i || (o[0] && o[0].id) || "", arqs: [], obs: "", nt: false, env: false }; pedModal(); },
   pfile() { const i = $("#fpick"); i.value = ""; i.click(); },
   prm(b) { PD.arqs.splice(+b.i, 1); pedModal(); },
   pnt() { PD.nt = true; pedModal(); const o = $("#pdo"); if (o) o.focus(); },

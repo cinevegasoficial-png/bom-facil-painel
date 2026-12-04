@@ -435,3 +435,15 @@ textarea.in,.fl textarea{min-height:90px;resize:vertical}
  #app .ec4b{padding:14px}
  #app .ec4a{padding-top:10px}
 }
+
+/* área do cliente: escolher o encarte para alterar */
+.alt-l{display:flex;flex-direction:column;gap:8px}
+.alt-i{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--l);border-radius:14px;padding:12px 14px}
+.alt-i:hover{border-color:var(--y)}
+.alt-i .ic{width:38px;height:38px;border-radius:10px;background:rgba(255,198,0,.12);color:var(--y);display:grid;place-items:center;flex:none}
+.alt-i .ic svg{width:20px;height:20px}
+.alt-i .sp{flex:1;min-width:0}.alt-i b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alt-i small{color:var(--m);font-size:12px}
+.alt-or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:var(--m);font-size:12px;font-weight:700}
+.alt-or::before,.alt-or::after{content:"";flex:1;height:1px;background:var(--l)}
+.alt-lk,.cta-lk{opacity:.75}
+.alt-lk svg{width:16px;height:16px}
