@@ -528,7 +528,7 @@ function thr() {
   let dd = ""; return CH.m.map(m => { const d = new Date(m.t).toLocaleDateString("pt-BR", { day: "2-digit", month: "long" }), sep = d != dd ? `<div class="dd">${d}</div>` : ""; dd = d; return sep + `<div class="bb${m.de == "cli" ? " me" : ""}">${m.de == "adm" && m.nome ? `<span class="who">${esc(m.nome)}</span>` : ""}${esc(m.txt)}<small>${new Date(m.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</small></div>`; }).join("");
 }
 function chatV() {
-  return `<div class="pgh"><button class="bk2" data-a="tab" data-t="ini" aria-label="Voltar ao início">${ICON.back}</button><div><h1>Conversar com a equipe</h1><div class="sb">Respondemos por aqui mesmo</div></div></div>
+  return `<div class="pgh"><button class="bk2 dkh" data-a="tab" data-t="ini" aria-label="Voltar ao início">${ICON.back}</button><div><h1>Conversar com a equipe</h1><div class="sb">Respondemos por aqui mesmo</div></div></div>
   <div class="chat"><div class="thr" id="thr" aria-live="polite">${thr()}</div>
   <div class="qk">${["Dúvida sobre meu encarte", "Problema com os preços", "Sobre a mensalidade"].map(t => `<button data-a="qk" data-t="${t}">${t}</button>`).join("")}</div>
   <form class="cmp" id="cmp"><textarea id="ctx" rows="1" maxlength="2000" placeholder="Escreva sua mensagem" aria-label="Mensagem"></textarea><button class="b" aria-label="Enviar">${IC.send}</button></form></div>`;
