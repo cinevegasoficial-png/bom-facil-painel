@@ -312,8 +312,10 @@ export default {
         const { value, metadata } = await env.DB.getWithMetadata("file:" + id, "arrayBuffer");
         if (!value) return fail("not_found", "Arquivo não encontrado", 404, h);
         const nome = (metadata && metadata.n) || "arquivo";
-        const disp = url.searchParams.has("dl") ? "attachment" : "inline";
-        return new Response(value, { headers: { ...h, "Content-Type": (metadata && metadata.t) || "application/octet-stream", "Content-Disposition": `${disp}; filename*=UTF-8''${encodeURIComponent(nome)}`, "Cache-Control": "public, max-age=31536000, immutable" } });
+        const disp = url.searchParams.has("dl") ? "attachment" : "inline", tipo = (metadata && metadata.t) || "application/octet-stream";
+        /* segurança: HTML/SVG/scripts enviados nunca rodam se alguém abrir o link direto (os sites leem o conteúdo, então nada muda para eles) */
+        const ativo = /html|svg|xml|javascript|ecmascript/i.test(tipo);
+        return new Response(value, { headers: { ...h, "Content-Type": tipo, "Content-Disposition": `${disp}; filename*=UTF-8''${encodeURIComponent(nome)}`, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", ...(ativo ? { "Content-Security-Policy": "sandbox; default-src 'none'; img-src * data:; style-src * 'unsafe-inline'; font-src *" } : {}) } });
       }
 
       // loja do tema (pública): tema + dados prontos
