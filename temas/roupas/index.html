@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#14171b">
 <meta name="bf-nicho" content="roupas">
 <title>Loja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,500;1,6..96,600&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* ===== Tema "Moda e acessórios" (BOM FÁCIL) · modelo 2: vitrine com busca e faixas de produtos =====
+/* ===== Tema "Moda masculina e acessórios" (BOM FÁCIL) · modelo 2: vitrine com busca e faixas de produtos =====
    Formato de dados padrão (window.TEMA), sem campos extras.
    Preço com desconto: "preco" = valor no Pix e "de" = valor normal (aparece "X% OFF NO PIX").
    TEMA.layout = { heroTit, heroDest, heroSub, heroBtn (capa sem banner), preco: "grande"|"simples", foto: "quadrada"|"redonda" } (opcional) */
-:root{--logoTam:1;--topoH:140px;--pri:#b5583c;--topo:#141414;--fundo:#f6f4f1;--texto:#161616;--preco:#161616;--menuFundo:#ffffff;--menuIcone:#141414;--carroFundo:#ffffff;--carroIcone:#141414;--logoFundo:#ffffff;
+:root{--logoTam:1;--topoH:140px;--pri:#a8743a;--topo:#14171b;--fundo:#f2f1ee;--texto:#15181c;--preco:#15181c;--menuFundo:#ffffff;--menuIcone:#14171b;--carroFundo:#ffffff;--carroIcone:#14171b;--logoFundo:#ffffff;
   --sobrePri:#ffffff;--sobreTopo:#ffffff;--sobreLogo:#141414;
   --cartao:color-mix(in srgb,var(--fundo) 55%,#fff);--linha:color-mix(in srgb,var(--texto) 10%,var(--fundo));--sutil:color-mix(in srgb,var(--texto) 56%,var(--fundo));--suave:color-mix(in srgb,var(--pri) 9%,var(--fundo));--caixa:color-mix(in srgb,var(--texto) 5%,var(--fundo));--sombra:0 10px 28px rgba(30,22,8,.10)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e4e0db;color:var(--texto)}
+body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#dedcd8;color:var(--texto)}
 button,input{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 img{display:block;max-width:100%}
 .app{max-width:560px;margin:0 auto;min-height:100dvh;background:var(--fundo);box-shadow:0 0 50px rgba(0,0,0,.18);position:relative;overflow-x:clip}
-.ser{font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-weight:700}
+.ser{font-family:Oswald,Impact,sans-serif;font-weight:600}
 
 /* ===== topo + busca ===== */
 .topo{position:sticky;top:0;z-index:30;background:var(--topo);color:var(--sobreTopo);padding:calc(12px + env(safe-area-inset-top)) clamp(12px,4vw,18px) 14px}
@@ -39,7 +39,7 @@ img{display:block;max-width:100%}
 .logo img{height:100%;width:100%;object-fit:contain}
 .logo.img{background:var(--logoImgFundo,transparent);padding:0}
 .logo:not(.img){width:auto;padding:6px 14px}
-.logo b{display:flex;align-items:center;gap:7px;letter-spacing:.02em;font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-weight:700;font-size:calc(18px * var(--logoTam));color:var(--sobreLogo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo b{display:flex;align-items:center;gap:7px;letter-spacing:.02em;font-family:Oswald,Impact,sans-serif;font-style:italic;font-weight:700;font-size:calc(18px * var(--logoTam));color:var(--sobreLogo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo b svg{width:1em;height:1em;color:var(--pri);flex:none}
 .busca{display:flex;align-items:center;gap:10px;margin-top:12px;height:46px;padding:0 8px 0 16px;border-radius:14px;background:color-mix(in srgb,var(--sobreTopo) 11%,var(--topo));border:1px solid color-mix(in srgb,var(--sobreTopo) 8%,transparent);transition:border-color .2s,background .2s}
 .busca:focus-within{border-color:var(--pri);background:color-mix(in srgb,var(--sobreTopo) 15%,var(--topo))}
@@ -58,7 +58,7 @@ img{display:block;max-width:100%}
 .hero .tag{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--sobreTopo) 22%,transparent);font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .hero .tag svg{width:14px;height:14px;color:var(--pri)}
 .hero h1{margin-top:14px;font-size:clamp(28px,8.4vw,40px);line-height:1.02;font-weight:900;letter-spacing:-.02em}
-.hero h1 em{display:block;font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-weight:700;font-size:1.12em;letter-spacing:0;color:color-mix(in srgb,var(--pri) 55%,#fff)}
+.hero h1 em{display:block;font-family:Oswald,Impact,sans-serif;font-style:normal;font-weight:700;font-size:1.12em;letter-spacing:0;color:color-mix(in srgb,var(--pri) 55%,#fff)}
 .hero p{margin-top:10px;font-size:12.5px;line-height:1.5;opacity:.82;font-weight:600;max-width:250px}
 .hero .go{margin-top:16px;display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:13px;background:var(--pri);color:var(--sobrePri);font-weight:800;font-size:13px;box-shadow:0 10px 24px color-mix(in srgb,var(--pri) 40%,transparent)}
 .hero .go svg{width:16px;height:16px}
@@ -83,7 +83,7 @@ img{display:block;max-width:100%}
 .sec{padding:26px 0 6px;scroll-margin-top:calc(var(--topoH) + 64px)}
 .sec+.sec{border-top:1px solid var(--linha)}
 .sh{display:flex;align-items:flex-end;gap:12px;padding:0 18px 14px}
-.sh h2{font-family:"Bodoni Moda",Georgia,serif;font-size:clamp(22px,6.2vw,27px);font-weight:700;letter-spacing:.01em;line-height:1}
+.sh h2{font-family:Oswald,Impact,sans-serif;font-size:clamp(22px,6.2vw,27px);font-weight:700;letter-spacing:.01em;line-height:1}
 .sh h2 small{display:block;margin-top:5px;font-family:Montserrat,sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--sutil)}
 .sh button{margin-left:auto;flex:none;display:flex;align-items:center;gap:4px;padding:8px 12px;border-radius:999px;border:1px solid var(--linha);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--texto);background:var(--cartao)}
 .sh button svg{width:14px;height:14px;transition:transform .2s}
@@ -203,7 +203,7 @@ img{display:block;max-width:100%}
 .hero .tag{padding:0;border:0;border-radius:0;gap:9px;font-size:clamp(8.5px,2.5vw,10px);font-weight:700;letter-spacing:.24em;white-space:nowrap;color:color-mix(in srgb,var(--pri) 70%,#fff)}
 .hero .tag svg{display:none}
 .hero .tag::before{content:"";width:18px;height:1px;background:currentColor}
-.hero h1{margin-top:10px;font-family:"Bodoni Moda",Georgia,serif;font-weight:600;font-size:clamp(25px,7.4vw,38px);line-height:1;letter-spacing:0;color:#fff}
+.hero h1{margin-top:10px;font-family:Oswald,Impact,sans-serif;font-weight:600;font-size:clamp(25px,7.4vw,38px);line-height:1;letter-spacing:0;color:#fff}
 .hero h1 em{display:block;font-weight:500;font-size:1em;color:color-mix(in srgb,var(--pri) 62%,#fff)}
 .hero p{margin-top:8px;font-size:clamp(10.5px,3vw,12px);font-weight:500;line-height:1.5;opacity:.72;max-width:24em}
 .hero .go{margin-top:14px;padding:9px 14px;border-radius:0;background:transparent;border:1px solid color-mix(in srgb,var(--pri) 75%,#fff);color:#fff;font-size:clamp(9.5px,2.7vw,11px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;box-shadow:none;transition:background .25s,color .25s}
@@ -240,14 +240,27 @@ img{display:block;max-width:100%}
 
 .dc{border-radius:16px}
 .dc::before{content:"";position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--pri) 28%,transparent);border-radius:10px;pointer-events:none}
-.dc h3{font-family:"Bodoni Moda",Georgia,serif;font-size:19px;font-weight:700;text-transform:none;line-height:1.1}
+.dc h3{font-family:Oswald,Impact,sans-serif;font-size:19px;font-weight:700;text-transform:none;line-height:1.1}
 .dc .tt{background:transparent;border:1px solid color-mix(in srgb,var(--pri) 55%,transparent);color:color-mix(in srgb,var(--pri) 55%,#fff)}
 
 .barra{border:1px solid color-mix(in srgb,var(--pri) 35%,transparent)}
-.gv h3,.pv-b h4{font-family:"Bodoni Moda",Georgia,serif;font-weight:700;text-transform:none;font-size:21px}
+.gv h3,.pv-b h4{font-family:Oswald,Impact,sans-serif;font-weight:700;text-transform:none;font-size:21px}
 .pv-im{background:radial-gradient(circle at 50% 45%,#fff 0,color-mix(in srgb,var(--fundo) 75%,#fff) 78%)}
 .cta{background:var(--topo);color:var(--sobreTopo)}.cta svg{color:var(--pri)}
 .cta.zap{background:#25d366;color:#fff}.cta.zap svg{color:#fff}
+
+/* pegada masculina: títulos condensados em caixa alta */
+.logo:not(.img) b{font-family:Oswald,Impact,sans-serif;font-style:normal;font-weight:600;letter-spacing:.2em}
+.hero h1{font-weight:700;text-transform:uppercase;font-size:clamp(23px,6.9vw,38px);line-height:.98;letter-spacing:.01em}
+.hero h1 em{font-weight:500;text-transform:uppercase;white-space:nowrap}
+.sh h2{text-transform:uppercase;font-weight:600;font-size:clamp(22px,6.4vw,28px);letter-spacing:.03em}
+.sh h2 small{text-transform:uppercase}
+.dc h3{text-transform:uppercase;font-weight:600;font-size:20px;letter-spacing:.02em}
+.gv h3,.pv-b h4{text-transform:uppercase;font-weight:600;letter-spacing:.02em}
+.preco{font-family:Oswald,Impact,sans-serif;font-weight:600;letter-spacing:0}
+.preco .rs{font-weight:500}
+.cd,.cd .im,.add,.stp,.chips button,.selos div,.sh button,.dc,.dc::before,.px,.barra,.cta,.hero .go{border-radius:6px}
+.dc .tt{border-radius:4px}
 </style>
 </head>
 <body>
@@ -261,24 +274,24 @@ img{display:block;max-width:100%}
 <script type="application/json" id="bf-exemplo">
 {
  "loja": {
-  "nome": "Lume",
+  "nome": "Bravo",
   "logo": "",
   "logoTam": 100,
   "whatsapp": "5581999999999",
   "endereco": "Rua do Bom Jesus, 150 · Recife",
-  "instagram": "lumemoda",
+  "instagram": "bravomasculino",
   "validade": "Segunda a sábado, das 9h às 19h"
  },
  "cores": {
-  "pri": "#b5583c",
-  "preco": "#161616",
-  "topo": "#141414",
-  "fundo": "#f6f4f1",
-  "texto": "#161616",
+  "pri": "#a8743a",
+  "preco": "#15181c",
+  "topo": "#14171b",
+  "fundo": "#f2f1ee",
+  "texto": "#15181c",
   "menuFundo": "#ffffff",
-  "menuIcone": "#141414",
+  "menuIcone": "#14171b",
   "carroFundo": "#ffffff",
-  "carroIcone": "#141414",
+  "carroIcone": "#14171b",
   "logoFundo": "#ffffff",
   "logoFundoComImagem": false
  },
@@ -286,60 +299,19 @@ img{display:block;max-width:100%}
  "destaques": [
   {
    "titulo": "Peça da semana",
-   "nome": "Vestido midi de linho terracota",
-   "preco": 189.9,
-   "de": 239.9,
+   "nome": "Jaqueta jeans lavagem escura",
+   "preco": 219.9,
+   "de": 279.9,
    "un": "",
    "img": ""
   }
  ],
  "categorias": [
   {
-   "nome": "Feminino",
+   "nome": "Camisetas e polos",
    "produtos": [
     {
-     "id": "f1",
-     "nome": "Vestido midi de linho",
-     "desc": "Alças finas e fenda lateral. Tamanhos P ao GG.",
-     "preco": 189.9,
-     "de": 239.9,
-     "un": "UN",
-     "img": ""
-    },
-    {
-     "id": "f2",
-     "nome": "Blusa de viscose",
-     "desc": "Leve e fresquinha. P ao G.",
-     "preco": 69.9,
-     "de": 0,
-     "un": "UN",
-     "img": ""
-    },
-    {
-     "id": "f3",
-     "nome": "Saia plissada",
-     "desc": "Cintura alta com elástico.",
-     "preco": 99.9,
-     "de": 119.9,
-     "un": "UN",
-     "img": ""
-    },
-    {
-     "id": "f4",
-     "nome": "Calça pantalona",
-     "desc": "Tecido com caimento, P ao GG.",
-     "preco": 139.9,
-     "de": 0,
-     "un": "UN",
-     "img": ""
-    }
-   ]
-  },
-  {
-   "nome": "Masculino",
-   "produtos": [
-    {
-     "id": "m1",
+     "id": "c1",
      "nome": "Camiseta básica algodão",
      "desc": "100% algodão, várias cores. P ao XG.",
      "preco": 49.9,
@@ -348,7 +320,30 @@ img{display:block;max-width:100%}
      "img": ""
     },
     {
-     "id": "m2",
+     "id": "c2",
+     "nome": "Camisa polo piquet",
+     "desc": "Gola e punhos canelados. P ao GG.",
+     "preco": 89.9,
+     "de": 0,
+     "un": "UN",
+     "img": ""
+    },
+    {
+     "id": "c3",
+     "nome": "Camiseta oversized",
+     "desc": "Malha pesada, caimento solto.",
+     "preco": 69.9,
+     "de": 79.9,
+     "un": "UN",
+     "img": ""
+    }
+   ]
+  },
+  {
+   "nome": "Camisas e jaquetas",
+   "produtos": [
+    {
+     "id": "s1",
      "nome": "Camisa social de linho",
      "desc": "Manga longa, corte slim.",
      "preco": 159.9,
@@ -357,19 +352,42 @@ img{display:block;max-width:100%}
      "img": ""
     },
     {
-     "id": "m3",
-     "nome": "Bermuda de sarja",
-     "desc": "Bolsos laterais, 38 ao 48.",
-     "preco": 89.9,
-     "de": 109.9,
+     "id": "s2",
+     "nome": "Camisa xadrez flanela",
+     "desc": "Manga longa, botões de pressão.",
+     "preco": 129.9,
+     "de": 149.9,
      "un": "UN",
      "img": ""
     },
     {
-     "id": "m4",
-     "nome": "Jaqueta jeans",
-     "desc": "Lavagem escura, P ao GG.",
-     "preco": 219.9,
+     "id": "s3",
+     "nome": "Jaqueta bomber",
+     "desc": "Forro leve, punhos de ribana.",
+     "preco": 249.9,
+     "de": 0,
+     "un": "UN",
+     "img": ""
+    }
+   ]
+  },
+  {
+   "nome": "Calças e bermudas",
+   "produtos": [
+    {
+     "id": "p1",
+     "nome": "Calça jeans slim",
+     "desc": "Elastano para conforto, 38 ao 48.",
+     "preco": 149.9,
+     "de": 179.9,
+     "un": "UN",
+     "img": ""
+    },
+    {
+     "id": "p2",
+     "nome": "Bermuda de sarja",
+     "desc": "Bolsos laterais, 38 ao 48.",
+     "preco": 89.9,
      "de": 0,
      "un": "UN",
      "img": ""
@@ -381,8 +399,8 @@ img{display:block;max-width:100%}
    "produtos": [
     {
      "id": "t1",
-     "nome": "Tênis branco casual",
-     "desc": "Couro sintético, do 34 ao 44.",
+     "nome": "Tênis casual branco",
+     "desc": "Couro sintético, do 38 ao 44.",
      "preco": 179.9,
      "de": 219.9,
      "un": "UN",
@@ -390,9 +408,9 @@ img{display:block;max-width:100%}
     },
     {
      "id": "t2",
-     "nome": "Sandália rasteira",
-     "desc": "Tiras finas, do 34 ao 39.",
-     "preco": 79.9,
+     "nome": "Sapatênis de couro",
+     "desc": "Solado leve, do 38 ao 44.",
+     "preco": 199.9,
      "de": 0,
      "un": "UN",
      "img": ""
@@ -405,7 +423,7 @@ img{display:block;max-width:100%}
     {
      "id": "r1",
      "nome": "Relógio clássico couro",
-     "desc": "Pulseira de couro marrom, 40 mm.",
+     "desc": "Pulseira de couro marrom, 42 mm.",
      "preco": 249.9,
      "de": 299.9,
      "un": "UN",
@@ -414,7 +432,7 @@ img{display:block;max-width:100%}
     {
      "id": "r2",
      "nome": "Relógio aço prata azul",
-     "desc": "Caixa de 42 mm, à prova d'água.",
+     "desc": "Cronógrafo, caixa de 44 mm.",
      "preco": 329.9,
      "de": 0,
      "un": "UN",
@@ -435,16 +453,7 @@ img{display:block;max-width:100%}
    "nome": "Pulseiras",
    "produtos": [
     {
-     "id": "p1",
-     "nome": "Pulseira de berloques",
-     "desc": "Banho de ouro, ajustável.",
-     "preco": 69.9,
-     "de": 0,
-     "un": "UN",
-     "img": ""
-    },
-    {
-     "id": "p2",
+     "id": "b1",
      "nome": "Pulseira de couro masculina",
      "desc": "Couro trançado com fecho de aço.",
      "preco": 59.9,
@@ -453,10 +462,19 @@ img{display:block;max-width:100%}
      "img": ""
     },
     {
-     "id": "p3",
+     "id": "b2",
+     "nome": "Pulseira de aço",
+     "desc": "Aço inox escovado, 21 cm.",
+     "preco": 79.9,
+     "de": 0,
+     "un": "UN",
+     "img": ""
+    },
+    {
+     "id": "b3",
      "nome": "Bracelete dourado",
      "desc": "Aro rígido com abertura.",
-     "preco": 49.9,
+     "preco": 69.9,
      "de": 0,
      "un": "UN",
      "img": ""
@@ -468,15 +486,24 @@ img{display:block;max-width:100%}
    "produtos": [
     {
      "id": "a1",
-     "nome": "Bolsa transversal",
-     "desc": "Couro sintético com alça regulável.",
-     "preco": 149.9,
-     "de": 179.9,
+     "nome": "Carteira de couro",
+     "desc": "Porta-cartões e notas.",
+     "preco": 89.9,
+     "de": 109.9,
      "un": "UN",
      "img": ""
     },
     {
      "id": "a2",
+     "nome": "Cinto de couro",
+     "desc": "Fivela de metal escovado.",
+     "preco": 79.9,
+     "de": 0,
+     "un": "UN",
+     "img": ""
+    },
+    {
+     "id": "a3",
      "nome": "Boné aba curva",
      "desc": "Ajuste traseiro.",
      "preco": 59.9,
@@ -485,7 +512,7 @@ img{display:block;max-width:100%}
      "img": ""
     },
     {
-     "id": "a3",
+     "id": "a4",
      "nome": "Óculos de sol",
      "desc": "Proteção UV400.",
      "preco": 89.9,
@@ -544,7 +571,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   };
 
   /* ===== ilustrações discretas (quando o produto ainda não tem foto) ===== */
-  const G = "#d4a64a", G2 = "#9c7426", S = "#c9ccd1", S2 = "#8d939b", P = "#1d1a16", Z = "#bfe6f2", T1 = "#b5583c", T2 = "#7d3a26", B = "#e3d2bb", N = "#2b3a55", JE = "#4f6d8f";
+  const G = "#d4a64a", G2 = "#9c7426", S = "#c9ccd1", S2 = "#8d939b", P = "#1d1a16", Z = "#bfe6f2", T1 = "#46556a", T2 = "#262e3a", B = "#c9b892", N = "#1f2d44", JE = "#4f6d8f";
   const lz = d => `<path d="${d}" fill="url(#bfg)" opacity=".5"/>`;
   const CAM = "M22 8l-14 8 5 11 6-3v32h26V24l6 3 5-11-14-8c-2 5-6 7-10 7s-8-2-10-7z";
   const ILU = {
@@ -555,16 +582,18 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     saia: `<path d="M20 10h24l10 42c-14 5-30 5-44 0z" fill="${B}"/>${lz("M20 10h24l10 42c-14 5-30 5-44 0z")}<path d="M20 10h24v6H20z" fill="${T2}"/><path d="M26 16l-6 36M32 16v38M38 16l6 36" stroke="#fff" stroke-width="1" opacity=".5"/>`,
     jaqueta: `<path d="M22 8l-12 6-3 42h15V30l10-4 10 4v26h15l-3-42-12-6-10 6z" fill="${P}"/>${lz("M22 8l-12 6-3 42h15V30l10-4 10 4v26h15l-3-42-12-6-10 6z")}<path d="M22 8l6 16 4-10 4 10 6-16" stroke="#5a554f" stroke-width="1.6" fill="none"/><path d="M32 26v30" stroke="${G}" stroke-width="1.2" stroke-dasharray="1.5 1.5"/>`,
     bermuda: `<path d="M15 12h34l4 32H36l-4-16-4 16H11z" fill="${B}"/>${lz("M15 12h34l4 32H36l-4-16-4 16H11z")}<path d="M15 17h34M32 17v10" stroke="${T2}" stroke-width="1.2" opacity=".6"/><path d="M15 12h34v5H15z" fill="${T2}" opacity=".8"/>`,
-    tenis: `<path d="M6 42c0-7 2-16 6-18l11 5c4 4 12 6 20 6l12 4c3 2 4 5 4 9H6z" fill="#fff" stroke="${P}" stroke-width="2" stroke-linejoin="round"/><path d="M5 44h54v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="${T1}"/><path d="M20 30l3-3M24 33l3-3M28 35l3-3" stroke="${P}" stroke-width="1.6" stroke-linecap="round"/><path d="M40 36c3 2 8 3 12 3" stroke="${T1}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
-    bolsa: `<path d="M22 24a10 10 0 0 1 20 0" stroke="${T2}" stroke-width="3.4" fill="none"/><rect x="11" y="24" width="42" height="32" rx="7" fill="${T1}"/>${lz("M18 24h28a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H18a7 7 0 0 1-7-7V31a7 7 0 0 1 7-7z")}<path d="M11 34c10 6 32 6 42 0" stroke="${T2}" stroke-width="1.6" fill="none"/><rect x="29" y="36" width="6" height="5" rx="1.2" fill="${G}"/>`,
-    bone: `<path d="M10 40a20 19 0 0 1 40 0z" fill="${N}"/>${lz("M10 40a20 19 0 0 1 40 0z")}<path d="M38 40h20c0 4-5 7-12 7h-8z" fill="${N}"/><path d="M30 21v19M20 25c3 5 4 10 4 15M40 25c-3 5-4 10-4 15" stroke="#fff" stroke-width=".9" opacity=".4" fill="none"/><circle cx="30" cy="21" r="2" fill="${T1}"/>`,
+    tenis: `<path d="M6 42c0-7 2-16 6-18l11 5c4 4 12 6 20 6l12 4c3 2 4 5 4 9H6z" fill="#fff" stroke="${P}" stroke-width="2" stroke-linejoin="round"/><path d="M5 44h54v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#a8743a"/><path d="M20 30l3-3M24 33l3-3M28 35l3-3" stroke="${P}" stroke-width="1.6" stroke-linecap="round"/><path d="M40 36c3 2 8 3 12 3" stroke="#a8743a" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    bolsa: `<path d="M22 24a10 10 0 0 1 20 0" stroke="#4a2f1b" stroke-width="3.4" fill="none"/><rect x="11" y="24" width="42" height="32" rx="7" fill="#7a4e2c"/>${lz("M18 24h28a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H18a7 7 0 0 1-7-7V31a7 7 0 0 1 7-7z")}<path d="M11 34c10 6 32 6 42 0" stroke="#4a2f1b" stroke-width="1.6" fill="none"/><rect x="29" y="36" width="6" height="5" rx="1.2" fill="${G}"/>`,
+    bone: `<path d="M10 40a20 19 0 0 1 40 0z" fill="${N}"/>${lz("M10 40a20 19 0 0 1 40 0z")}<path d="M38 40h20c0 4-5 7-12 7h-8z" fill="${N}"/><path d="M30 21v19M20 25c3 5 4 10 4 15M40 25c-3 5-4 10-4 15" stroke="#fff" stroke-width=".9" opacity=".4" fill="none"/><circle cx="30" cy="21" r="2" fill="#a8743a"/>`,
     oculos: `<path d="M8 28h48" stroke="${P}" stroke-width="2.4" stroke-linecap="round"/><path d="M10 28h18v6a9 9 0 0 1-18 0zM36 28h18v6a9 9 0 0 1-18 0z" fill="${P}"/><path d="M13 31h6M39 31h6" stroke="#fff" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>`,
     relogio: `<rect x="24" y="4" width="16" height="16" rx="3" fill="#6b4a32"/><rect x="24" y="44" width="16" height="16" rx="3" fill="#6b4a32"/><circle cx="32" cy="32" r="16" fill="${G}"/><circle cx="32" cy="32" r="16" fill="url(#bfg)" opacity=".55"/><circle cx="32" cy="32" r="12.5" fill="#fbfaf6"/><path d="M32 22v1.8M32 40.2V42M22 32h1.8M40.2 32H42" stroke="${P}" stroke-width="1.4" stroke-linecap="round"/><path d="M32 32V25.5M32 32l4.5 2.5" stroke="${P}" stroke-width="1.6" stroke-linecap="round"/><rect x="47.5" y="30" width="3" height="4" rx="1" fill="${G2}"/>`,
     relogioPrata: `<rect x="24" y="4" width="16" height="16" rx="2" fill="${S2}"/><rect x="24" y="44" width="16" height="16" rx="2" fill="${S2}"/><path d="M24 9h16M24 14h16M24 49h16M24 54h16" stroke="#fff" stroke-width=".9" opacity=".45"/><circle cx="32" cy="32" r="16" fill="${S}"/><circle cx="32" cy="32" r="16" fill="url(#bfg)" opacity=".6"/><circle cx="32" cy="32" r="12.5" fill="#123a5c"/><path d="M32 22v2M32 40v2M22 32h2M40 32h2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><path d="M32 32V25.5M32 32l4.5 2.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect x="47.5" y="30" width="3" height="4" rx="1" fill="${S2}"/>`,
     smart: `<rect x="23" y="2" width="18" height="16" rx="4" fill="${P}"/><rect x="23" y="46" width="18" height="16" rx="4" fill="${P}"/><rect x="17" y="15" width="30" height="34" rx="9" fill="${P}"/><rect x="20" y="18" width="24" height="28" rx="6.5" fill="#24303a"/><path d="M25 36l4-5 3 3 6-8" stroke="${Z}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 25h8" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>`,
-    pulseira: `<ellipse cx="32" cy="34" rx="24" ry="13" fill="none" stroke="${G2}" stroke-width="6.5"/><ellipse cx="32" cy="34" rx="24" ry="13" fill="none" stroke="url(#bfo)" stroke-width="4.6" stroke-dasharray="5 1.4"/><circle cx="32" cy="47" r="3.6" fill="${T1}" stroke="${G}" stroke-width="1.4"/>`,
+    pulseira: `<ellipse cx="32" cy="34" rx="24" ry="13" fill="none" stroke="${G2}" stroke-width="6.5"/><ellipse cx="32" cy="34" rx="24" ry="13" fill="none" stroke="url(#bfo)" stroke-width="4.6" stroke-dasharray="5 1.4"/><circle cx="32" cy="47" r="3.6" fill="#14171b" stroke="${G}" stroke-width="1.4"/>`,
     couro: `<ellipse cx="32" cy="34" rx="24" ry="13" fill="none" stroke="#6b4a32" stroke-width="6"/><ellipse cx="32" cy="34" rx="24" ry="13" fill="none" stroke="#8a6346" stroke-width="2" stroke-dasharray="2 2"/><rect x="27" y="43" width="10" height="8" rx="1.6" fill="${S}" stroke="${S2}" stroke-width="1.2"/>`,
-    cabide: `<path d="M32 18a4 4 0 1 1 4-4c0 2.4-4 3.2-4 6v2l22 14c2 1.3 1 4.6-1.4 4.6H11.4C9 40.6 8 37.3 10 36l22-14" fill="none" stroke="${P}" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 40.6h36v12a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z" fill="${T1}"/>`,
+    carteira: `<rect x="8" y="16" width="48" height="34" rx="5" fill="#4a2f1b"/>${lz("M13 16h38a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5V21a5 5 0 0 1 5-5z")}<path d="M8 24h48" stroke="#2e1d10" stroke-width="1.4"/><path d="M11 19h42v28H11z" fill="none" stroke="#c9a57a" stroke-width=".9" stroke-dasharray="2 2" opacity=".7"/><rect x="40" y="29" width="16" height="10" rx="2.5" fill="#6b4428"/><circle cx="46" cy="34" r="1.8" fill="${G}"/>`,
+    cinto: `<path d="M4 30h56v10H4z" fill="#3a2414"/><path d="M4 32h56M4 38h56" stroke="#c9a57a" stroke-width=".8" stroke-dasharray="2 2" opacity=".6"/><rect x="22" y="25" width="18" height="20" rx="3" fill="none" stroke="${S}" stroke-width="3.2"/><path d="M31 35h12" stroke="${S}" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="35" r="1.5" fill="#14171b"/>`,
+    cabide: `<path d="M32 18a4 4 0 1 1 4-4c0 2.4-4 3.2-4 6v2l22 14c2 1.3 1 4.6-1.4 4.6H11.4C9 40.6 8 37.3 10 36l22-14" fill="none" stroke="${P}" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 40.6h36v12a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z" fill="#a8743a"/>`,
   };
   const icCat = n => { n = sem(n); return /relogio|smart/.test(n) ? I.cRelogio : /pulseira|bracelete|berloque/.test(n) ? I.cPulseira : /calcado|tenis|sapato|sandalia|bota/.test(n) ? I.cTenis
     : /bolsa|acessorio|bone|oculos|carteira|cinto/.test(n) ? I.cBolsa : /feminin|vestido|saia|mulher/.test(n) ? I.cVestido : /calca|jeans|bermuda|short/.test(n) ? I.cCalca
@@ -572,7 +601,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   const qualIlu = n => { n = sem(n);
     return /smart|digital|inteligente|fitness/.test(n) ? "smart" : /relogio|cronografo/.test(n) ? (/prata|aco|inox|azul/.test(n) ? "relogioPrata" : "relogio")
       : /pulseira|bracelete|berloque/.test(n) ? (/couro|masculin/.test(n) ? "couro" : "pulseira") : /tenis|sapato|sapatenis|sandalia|bota|calcado/.test(n) ? "tenis"
-      : /bolsa|mochila|carteira|necessaire/.test(n) ? "bolsa" : /bone|chapeu/.test(n) ? "bone" : /oculos/.test(n) ? "oculos"
+      : /carteira/.test(n) ? "carteira" : /cinto/.test(n) ? "cinto" : /bolsa|mochila|necessaire|pochete/.test(n) ? "bolsa" : /bone|chapeu/.test(n) ? "bone" : /oculos/.test(n) ? "oculos"
       : /vestido|macacao/.test(n) ? "vestido" : /saia/.test(n) ? "saia" : /jaqueta|casaco|blazer|moletom|jaquetao|colete/.test(n) ? "jaqueta"
       : /bermuda|short/.test(n) ? "bermuda" : /calca|jeans|legging|pantalona/.test(n) ? "calca" : /camisa\b|social|polo|linho/.test(n) ? "camisa"
       : /camiseta|blusa|regata|cropped|top|t-shirt|body/.test(n) ? "camiseta" : "cabide"; };
@@ -586,7 +615,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   const raiz = document.documentElement.style, cs = getComputedStyle(document.documentElement), cor = k => (cs.getPropertyValue("--" + k) || "").trim();
   raiz.setProperty("--sobrePri", sobre(cor("pri"))); raiz.setProperty("--sobreTopo", sobre(cor("topo"))); raiz.setProperty("--sobreLogo", sobre(cor("logoFundo")));
   if (/^#[0-9a-f]{6}$/i.test(C.logoFundo || "") && C.logoFundoComImagem) raiz.setProperty("--logoImgFundo", C.logoFundo);
-  document.querySelector('meta[name="theme-color"]').content = C.topo || "#141414";
+  document.querySelector('meta[name="theme-color"]').content = C.topo || "#14171b";
   document.title = (T.loja && T.loja.nome ? T.loja.nome + " · " : "") + "Loja";
   const L = T.layout || {}, SIMPLES = L.preco == "simples";
   if (L.foto == "redonda") document.documentElement.classList.add("redonda");
@@ -626,7 +655,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
       <header class="topo"><div class="tl"><button class="bt-q bt-m" data-a="menu" aria-label="Categorias">${I.menu}</button>${logo()}<button class="bt-q bt-c" data-a="carro" aria-label="Seu pedido">${I.sacola}<span class="qt" id="qt"></span></button></div>
         <label class="busca"><input id="q" type="search" placeholder="Pesquise o seu produto aqui..." autocomplete="off" enterkeyhint="search"><button data-a="busca" aria-label="Buscar">${I.busca}</button></label></header>
       ${nb.length ? `<section class="banners"><div class="bn-trk" id="bn">${nb.map(b => `<a href="${esc(b.link || "#")}" style="background-image:url('${esc(b.img)}')" aria-label="Banner"></a>`).join("")}</div>${nb.length > 1 ? `<div class="bn-dots" id="bnd">${nb.map((b, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</section>`
-        : `<section class="hero"><div><span class="tag">${I.cabide}Nova coleção</span><h1>${esc(L.heroTit || "Seu estilo,")}<em>${esc(L.heroDest || "do seu jeito.")}</em></h1><p>${esc(L.heroSub || "Roupas, relógios e acessórios com troca fácil e pedido pelo WhatsApp.")}</p>${cats[0] ? `<button class="go" data-a="cat" data-v="${slug(cats[0].nome)}">${esc(L.heroBtn || "Ver produtos")}${I.seta2}</button>` : ""}</div><div class="hp"><svg viewBox="0 0 200 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9785a"/><stop offset=".6" stop-color="#b5583c"/><stop offset="1" stop-color="#7d3a26"/></linearGradient></defs><g fill="none" stroke="#e9d9c6" stroke-width=".7" opacity=".28"><circle cx="112" cy="140" r="56"/><circle cx="112" cy="140" r="72"/><circle cx="112" cy="140" r="88" stroke-dasharray="1.5 3"/></g><g class="pend"><path d="M112 -4V34" stroke="#d8c3a5" stroke-width="1.2"/><path d="M112 46a6 6 0 1 1 6-6c0 3.4-6 4.4-6 8v3" stroke="#d8c3a5" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M112 51 66 76h92z" stroke="#c9a57a" stroke-width="3.4" fill="none" stroke-linejoin="round"/><path d="M94 70v12l-4 14-20 96c28 10 56 10 84 0l-20-96-4-14V70" fill="url(#hv)"/><path d="M94 70c4 7 32 7 36 0" stroke="#7d3a26" stroke-width="2" fill="none"/><path d="M90 96c12 4 32 4 44 0" stroke="#e9d9c6" stroke-width="2.6" fill="none" opacity=".85"/><path d="M98 104 86 186M112 104v90M126 104l12 82" stroke="#fff" stroke-width=".8" opacity=".18"/></g></svg></div></section>`}
+        : `<section class="hero"><div><span class="tag">${I.cabide}Nova coleção</span><h1>${esc(L.heroTit || "Estilo que")}<em>${esc(L.heroDest || "fala por você.")}</em></h1><p>${esc(L.heroSub || "Roupas, relógios e acessórios masculinos com troca fácil e pedido pelo WhatsApp.")}</p>${cats[0] ? `<button class="go" data-a="cat" data-v="${slug(cats[0].nome)}">${esc(L.heroBtn || "Ver produtos")}${I.seta2}</button>` : ""}</div><div class="hp"><svg viewBox="0 0 200 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d6f88"/><stop offset=".6" stop-color="#3e4c60"/><stop offset="1" stop-color="#232b37"/></linearGradient></defs><g fill="none" stroke="#c9a57a" stroke-width=".7" opacity=".26"><circle cx="112" cy="140" r="56"/><circle cx="112" cy="140" r="72"/><circle cx="112" cy="140" r="88" stroke-dasharray="1.5 3"/></g><g class="pend"><path d="M112 -4V34" stroke="#c9a57a" stroke-width="1.2"/><path d="M112 46a6 6 0 1 1 6-6c0 3.4-6 4.4-6 8v3" stroke="#c9a57a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M88 68 64 80l-12 58 18 4 8-34v88h68v-88l8 34 18-4-12-58-24-12-24 14z" fill="url(#hv)"/><path d="M112 51 64 78h96z" stroke="#a8743a" stroke-width="3.4" fill="none" stroke-linejoin="round"/><path d="M88 68l24 28 24-28-9-5-15 15-15-15z" fill="#e9e4da"/><path d="M112 96v100" stroke="#232b37" stroke-width="1.4"/><circle cx="116" cy="112" r="1.8" fill="#e9e4da"/><circle cx="116" cy="132" r="1.8" fill="#e9e4da"/><circle cx="116" cy="152" r="1.8" fill="#e9e4da"/><circle cx="116" cy="172" r="1.8" fill="#e9e4da"/><path d="M124 110h16v14h-16z" fill="none" stroke="#e9e4da" stroke-width="1" opacity=".5"/><path d="M70 142l8-34M154 142l-8-34" stroke="#fff" stroke-width=".8" opacity=".15"/></g></svg></div></section>`}
       ${cats.length ? `<div class="nav"><div class="chips" id="chips">${cats.map((c, i) => `<button data-a="cat" data-v="${slug(c.nome)}" class="${i ? "" : "on"}">${icCat(c.nome)}${esc(c.nome)}</button>`).join("")}</div></div>` : ""}
       <div id="lista">
         <div class="selos"><div>${I.troca}<b>Troca fácil</b></div><div>${I.caminhao}<b>Entrega rápida</b></div><div>${I.chat}<b>Pedido no WhatsApp</b></div></div>

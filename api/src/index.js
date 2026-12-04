@@ -207,13 +207,13 @@ const bancoDoCliente = (b, c) => { const ok = new Set(c.cats || []); return { ca
 /* ---------- temas (catálogo do adm) e loja do cliente ----------
    temas = { cats:[{id,nome}], itens:[{ id, nome, cat, caminho (tema do site) | arquivo (HTML enviado), capa, desc, todos, planos:[ids], clientes:[ids] }] }
    c.loja = { tema, slug, ativo, dados } · pubt:<link> = página pública pronta (tema + dados com as imagens já em endereço) */
-const TEMAS0 = () => ({ cats: [{ id: "tmerc", nome: "Mercado" }, { id: "tpizza", nome: "Pizzaria" }, { id: "thamb", nome: "Hamburgueria" }, { id: "tsex", nome: "Sex shop" }, { id: "tjoia", nome: "Joias e relógios" }, { id: "troupa", nome: "Moda e acessórios" }], itens: [
+const TEMAS0 = () => ({ cats: [{ id: "tmerc", nome: "Mercado" }, { id: "tpizza", nome: "Pizzaria" }, { id: "thamb", nome: "Hamburgueria" }, { id: "tsex", nome: "Sex shop" }, { id: "tjoia", nome: "Joias e relógios" }, { id: "troupa", nome: "Moda masculina" }], itens: [
   { id: "mercado", nome: "Mercado", cat: "tmerc", caminho: "temas/mercado/index.html", arquivo: "", capa: "", desc: "Topo escuro, banner, promoção em destaque e lista de produtos por categoria.", todos: true, planos: [], clientes: [] },
   { id: "pizzaria", nome: "Pizzaria", cat: "tpizza", caminho: "temas/pizzaria/index.html", arquivo: "", capa: "", desc: "Cardápio de pizzas com tamanhos, meio a meio, pizzas doces e bebidas.", todos: true, planos: [], clientes: [] },
   { id: "hamburgueria", nome: "Hamburgueria", cat: "thamb", caminho: "temas/hamburgueria/index.html", arquivo: "", capa: "", desc: "Lanches com adicionais (bacon, cheddar, vira combo), acompanhamentos e bebidas.", todos: true, planos: [], clientes: [] },
   { id: "sexshop", nome: "Sex shop", cat: "tsex", caminho: "temas/sexshop/index.html", arquivo: "", capa: "", desc: "Vitrine com busca, produtos em faixas, desconto no Pix e compra discreta.", todos: true, planos: [], clientes: [] },
   { id: "joias", nome: "Joias e relógios", cat: "tjoia", caminho: "temas/joias/index.html", arquivo: "", capa: "", desc: "Vitrine elegante em preto e dourado: anéis, colares, brincos, relógios e pulseiras, com desconto no Pix.", todos: true, planos: [], clientes: [] },
-  { id: "roupas", nome: "Moda e acessórios", cat: "troupa", caminho: "temas/roupas/index.html", arquivo: "", capa: "", desc: "Loja de roupas com feminino, masculino, calçados, relógios, pulseiras e acessórios, com troca fácil e desconto no Pix.", todos: true, planos: [], clientes: [] }] });
+  { id: "roupas", nome: "Moda masculina", cat: "troupa", caminho: "temas/roupas/index.html", arquivo: "", capa: "", desc: "Loja de roupas masculinas: camisetas, camisas, calças, calçados, relógios, pulseiras e acessórios, com troca fácil e desconto no Pix.", todos: true, planos: [], clientes: [] }] });
 /* temas do site (caminho) que ainda não estão no catálogo salvo entram sozinhos, com a categoria deles */
 const temasGet = async env => {
   const t = await env.DB.get("temas", "json"), b = TEMAS0(); if (!t || !Array.isArray(t.itens)) return b;
