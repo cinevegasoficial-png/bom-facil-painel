@@ -12,6 +12,8 @@
   const leP = v => { let s = String(v || "").replace(/[^\d,.]/g, ""); if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); const n = parseFloat(s); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; };
   const fmP = v => v ? (+v).toFixed(2).replace(".", ",") : "";
   const IC = {
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    sheet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>',
     burger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 10.6a7.8 6.4 0 0 1 15.6 0Z"/><path d="M3.6 14c1.4 0 1.4-1 2.8-1s1.4 1 2.8 1 1.4-1 2.8-1 1.4 1 2.8 1 1.4-1 2.8-1 1.4 1 2.8 1"/><path d="M4.6 17h14.8v.4a2.6 2.6 0 0 1-2.6 2.6H7.2a2.6 2.6 0 0 1-2.6-2.6Z"/></svg>',
     pizza: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5 3.4 6.6a14.5 14.5 0 0 1 17.2 0Z"/><path d="M5.2 9.6a11 11 0 0 1 13.6 0"/><circle cx="10.4" cy="12" r="1.1"/><circle cx="13.8" cy="14.9" r="1.1"/></svg>',
     meio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><circle cx="15.2" cy="9.4" r="1.1"/><circle cx="16" cy="14" r="1.1"/><circle cx="13.6" cy="16.6" r=".9"/></svg>',
@@ -310,7 +312,7 @@
     const dest = `${d.destaques.map((x, i) => `<div class="bft-pr" data-k="cdest" data-v="${i}"><span class="th" ${thumb(x.img)}>${x.img ? "" : IC.estrela}</span><span style="min-width:0"><b>${esc(x.titulo || "Promoção")} · ${esc(x.nome || "")}</b><small>${x.de > x.preco ? "de " + brl(x.de) + " por " : ""}${brl(x.preco)}</small></span><span class="vl">${IC.edit}</span></div>`).join("") || `<div class="bft-hint">Nenhum destaque. O destaque aparece em cima, no cartão colorido.</div>`}
       <button class="bft-add" data-k="cdadd">${IC.plus}Adicionar destaque</button>`;
     const pzOn = E.nicho == "pizzaria" || E.nicho == "hamburgueria" || d.categorias.some(ehPizza), exOn = E.nicho == "hamburgueria" || d.categorias.some(ehExtras), icN = E.nicho == "hamburgueria" ? IC.burger : E.nicho == "pizzaria" ? IC.pizza : IC.cat;
-    const cats = `${E.modelo ? `<div class="bft-mod">${icN}<span><b>Este é um ${NICHO_FIXO.includes(E.nicho) ? "cardápio" : "catálogo"} de exemplo.</b> Troque pelos seus ${E.nicho == "hamburgueria" ? "lanches" : E.nicho == "pizzaria" ? "sabores" : "produtos"}, preços e fotos. É só tocar em cada item.</span></div>` : ""}${d.categorias.map((c, ci) => `<div class="bft-cat"><div class="ch"><input data-cn="${ci}" value="${esc(c.nome)}" placeholder="Nome da categoria" maxlength="40"><button class="bft-ib" data-k="ccmv" data-v="${ci}" ${ci == 0 ? "disabled" : ""} aria-label="Subir">${IC.cima}</button><button class="bft-ib" data-k="ccdel" data-v="${ci}" aria-label="Apagar categoria">${IC.del}</button></div>
+    const cats = `<button class="bft-plb" data-k="cplan">${IC.sheet}<span><b>Atualizar preços pela planilha</b><small>Envie a planilha e o sistema acha cada produto. Só os preços mudam.</small></span></button>${E.modelo ? `<div class="bft-mod">${icN}<span><b>Este é um ${NICHO_FIXO.includes(E.nicho) ? "cardápio" : "catálogo"} de exemplo.</b> Troque pelos seus ${E.nicho == "hamburgueria" ? "lanches" : E.nicho == "pizzaria" ? "sabores" : "produtos"}, preços e fotos. É só tocar em cada item.</span></div>` : ""}${d.categorias.map((c, ci) => `<div class="bft-cat"><div class="ch"><input data-cn="${ci}" value="${esc(c.nome)}" placeholder="Nome da categoria" maxlength="40"><button class="bft-ib" data-k="ccmv" data-v="${ci}" ${ci == 0 ? "disabled" : ""} aria-label="Subir">${IC.cima}</button><button class="bft-ib" data-k="ccdel" data-v="${ci}" aria-label="Apagar categoria">${IC.del}</button></div>
         ${pzOn ? `<label class="bft-ctp"><input type="checkbox" data-ct="${ci}"${ehPizza(c) ? " checked" : ""}>${IC.pizza}<span><b>Categoria de pizzas</b><small>${ehPizza(c) ? "Preço por tamanho e meio a meio" : "Ligue para ter tamanhos e meio a meio (deixe desligado em bebidas)"}</small></span></label>` : ""}
         ${exOn ? `<label class="bft-ctp"><input type="checkbox" data-cx="${ci}"${ehExtras(c) ? " checked" : ""}>${IC.burger}<span><b>Lanches com adicionais</b><small>${ehExtras(c) ? "Os produtos desta categoria mostram os adicionais" : "Ligue para mostrar os adicionais (deixe desligado em bebidas)"}</small></span></label>` : ""}
         ${c.produtos.map((p, pi) => `<div class="bft-pr" data-k="cprod" data-v="${ci}:${pi}"><span class="th" ${thumb(p.img)}>${p.img ? "" : ehPizza(c) ? IC.pizza : ehExtras(c) ? IC.burger : IC.img}</span><span style="min-width:0"><b>${esc(p.nome)}</b><small>${esc(p.desc || "")}</small></span><span class="vl">${ehPizza(c) && p.precos && Object.keys(p.precos).length ? `<small style="display:block;font-weight:700;color:var(--m);font-size:10.5px">a partir de</small>${brl(aPartirP(p))}` : brl(p.preco)}${p.esg ? `<div class="es">ESGOTADO</div>` : ""}</span></div>`).join("")}
@@ -384,6 +386,33 @@
   function prever(ja) { clearTimeout(tp); tp = setTimeout(async () => { const f = $("#bftpv"); if (!f || !ST || !ST.ed) return; try { const h = await fonte(ST.ed.t); const dd = dadosComUrl(ST.ed.dados); const y = f.contentWindow && f.contentWindow.scrollY; f.srcdoc = comDados(h, dd); f.onload = () => { try { if (y) f.contentWindow.scrollTo(0, y); } catch (e) { } }; } catch (x) { } }, ja ? 30 : 450); }
   const stTxt = () => !ST.sujo ? "Tudo salvo" : (ST.D.loja && ST.D.loja.tema == ST.ed.t.id ? "Alterações não salvas · toque em Salvar" : "Este tema ainda não foi salvo · toque em Salvar");
   function marcaSujo() { ST.sujo = true; const s = $("#bftst"), b = $("#bftsv"); if (s) { s.textContent = stTxt(); s.classList.add("pend"); } if (b) b.classList.add("pend"); }
+  /* ===== planilha: atualiza só os preços (mesma inteligência do encarte: casar.js); produtos com preço por tamanho ficam de fora ===== */
+  function planProds(d) {
+    const L = [];
+    d.destaques.forEach(p => { if (p.nome) L.push({ nome: p.nome, preco: +p.preco || 0, ref: p, onde: "Destaque" }); });
+    d.categorias.forEach(c => c.produtos.forEach(p => { if (p.nome && !(p.precos && Object.keys(p.precos).length)) L.push({ nome: p.nome, preco: +p.preco || 0, ref: p, onde: c.nome }); }));
+    return L;
+  }
+  async function planLer(f, d) {
+    try {
+      ocupado("Lendo a planilha…");
+      const linhas = await BFPlanilha.ler(f), P = planProds(d);
+      if (!linhas.length) throw { message: "Não achei produtos com preço nessa planilha" };
+      if (!P.length) throw { message: "Cadastre os produtos da loja antes de usar a planilha" };
+      const R = BFCasar.casar(P, linhas);
+      ST.pl = { arq: f.name, P, R, f: R.some(r => r.st == "alt") ? "alt" : "all" };
+      ocupado(null); md(planHtml());
+    } catch (x) { ocupado(null); toast(x.message || "Não consegui ler a planilha"); }
+  }
+  function planHtml() {
+    const P = ST.pl, R = P.R, c = k => R.filter(r => r.st == k).length, L = P.f == "all" ? R : R.filter(r => r.st == P.f), nSel = R.filter(r => r.sel).length;
+    const st = { alt: ["Alterar", "alt"], dup: ["Conferir", "dup"], igual: ["Sem mudança", "igual"], nao: ["Não achado", "nao"] };
+    return `<div class="bft-plh"><span class="ic">${IC.sheet}</span><div style="min-width:0;flex:1"><h3>Preços pela planilha</h3><small>${esc(P.arq)} · ${R.length} produtos da loja</small></div></div>
+    <div class="bft-plf">${[["alt", "Alterar"], ["dup", "Conferir"], ["igual", "Sem mudança"], ["nao", "Não achados"], ["all", "Todos"]].map(([k, t]) => `<button class="${P.f == k ? "on" : ""}" data-k="pflt" data-v="${k}">${t}<em>${k == "all" ? R.length : c(k)}</em></button>`).join("")}</div>
+    <div class="bft-pll">${L.map(r => { const p = P.P[r.i], pode = r.st == "alt" || r.st == "dup"; return `<button class="bft-plr ${r.st}${r.sel ? " on" : ""}" data-k="ptg" data-v="${R.indexOf(r)}"${pode ? "" : " disabled"}><span class="ck">${pode ? (r.sel ? IC.ok : "") : ""}</span><span class="nm"><b>${esc(p.nome)}</b><small>${esc(p.onde)}${r.aviso ? " · " + esc(r.aviso) : ""}</small></span><span class="pr">${r.st == "nao" ? `<em>${st.nao[0]}</em>` : r.st == "igual" ? `<b>R$ ${fmP(p.preco)}</b>` : `<s>R$ ${fmP(p.preco) || "0,00"}</s><b>R$ ${fmP(r.novo)}</b>`}</span></button>`; }).join("") || `<div class="bft-hint" style="padding:16px;text-align:center">Nada aqui.</div>`}</div>
+    <div class="bft-hint" style="margin:10px 0 0">Só os preços mudam. Nome, foto e descrição ficam como estão. Produtos fora da planilha não mudam.</div>
+    <div class="bft-plft">${c("alt") + c("dup") ? `<button class="b g sm" data-k="ptodos">Marcar/desmarcar</button>` : ""}<span style="flex:1"></span><button class="b g" data-k="pcanc">Cancelar</button><button class="b" data-k="papl"${nSel ? "" : " disabled"}>Aplicar ${nSel} preço${nSel == 1 ? "" : "s"}</button></div>`;
+  }
   function mudou(semPrevia) { marcaSujo(); if (!semPrevia) prever(); }
   /* prévia ao vivo sem recarregar: troca as variáveis de cor/tamanho direto na página do tema */
   function aoVivo(vars) { try { const r = $("#bftpv").contentDocument.documentElement; Object.entries(vars).forEach(([k, v]) => r.style.setProperty("--" + k, v)); } catch (e) { } }
@@ -453,6 +482,12 @@
       cvolta: () => voltaGaleria(),
       cver: () => { E.ver = v == "1"; desenhaEditor(); },
       csec: () => { E.sec = E.sec == v ? "" : v; desenhaEditor(); },
+      cplan: () => { if (!window.BFPlanilha || !window.BFCasar) return toast("Carregando… tente de novo em instantes"); escolher(".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf", f => planLer(f, d)); },
+      pflt: () => { ST.pl.f = v; md(planHtml()); },
+      ptg: () => { const r = ST.pl.R[+v]; if (r && (r.st == "alt" || r.st == "dup")) { r.sel = !r.sel; md(planHtml()); } },
+      ptodos: () => { const L = ST.pl.R.filter(r => r.st == "alt" || r.st == "dup"), on = !L.every(r => r.sel); L.forEach(r => r.sel = on); md(planHtml()); },
+      pcanc: () => { ST.pl = null; md(null); },
+      papl: () => { const P = ST.pl; let n = 0; P.R.forEach(r => { if (r.sel && r.novo > 0) { P.P[r.i].ref.preco = r.novo; n++; } }); ST.pl = null; md(null); if (!n) return; mudou(); desenhaEditor(); toast(`${n} preço${n == 1 ? "" : "s"} atualizado${n == 1 ? "" : "s"}. Confira e toque em Salvar`); },
       clogo: () => escolher("image/*", async f => { try { ocupado("Enviando o logo…"); d.loja.logo = await subirImg(f, 800); mudou(); desenhaEditor(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
       clogox: () => { d.loja.logo = ""; mudou(); desenhaEditor(); },
       cest: () => { Object.assign(d.cores, ESTILOS[+v].c(d.cores.pri || "#ff6b00")); mudou(); desenhaEditor(); },

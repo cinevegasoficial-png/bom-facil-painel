@@ -1062,4 +1062,5 @@
     } else if (t.dataset.r && S.prc && S.prc.res && ev.type == "change") { const r = S.prc.res.find(x => x.i == +t.dataset.r); if (r) { r[t.dataset.k] = t.checked; desenha(); } }
   }
   window.BFArte = { abrir, fechar, desenharArte, estilos };
+  window.BFPlanilha = { ler: lerPlanilha };
 })();
