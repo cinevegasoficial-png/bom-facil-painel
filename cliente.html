@@ -7,7 +7,7 @@
 <title>Cinevegas · Área do cliente</title>
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261203a">
+<link rel="stylesheet" href="app.css?v=20261204d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* ===== só da área do cliente (o visual base vem de app.css, o mesmo do painel do administrador) ===== */
@@ -229,6 +229,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <body>
 <header class="ah" id="hdr" hidden></header>
 <main class="w" id="app" hidden></main>
+<aside id="sd"></aside>
 <div id="menu" hidden></div>
 <div id="mdl"></div>
 <div id="toast" role="status"></div>
@@ -1041,6 +1042,7 @@ const act = {
   bxall(b) { const e = encs().find(x => x.id == b.i); if (e) baixarTodos(e); },
   tab(b) { fecharPop(); V.tab = b.t == "enc" ? "ini" : b.t; V.ev = null; draw(); scrollTo({ top: 0 }); if (b.t == "chat") chatSync(true, true); if (b.t == "men") setTimeout(pixDesenhar, 30); },
   mgo(b) { act.tab(b); },
+  ir(b) { if (V.tab != "ini" || V.ev) act.tab({ t: "ini" }); const el = document.getElementById(b.t); if (el) el.scrollIntoView({ behavior: "smooth" }); },
   ngo(b) { act.tab({ t: b.t }); },
   flt(b) { V.f = b.t; draw(); },
   menu() { if (MK == "perfil") return fecharPop(); menu(); },
