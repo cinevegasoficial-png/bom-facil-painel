@@ -359,6 +359,7 @@ export default {
       if (p === "/login") {
         const u = str(body.usuario, 60).toLowerCase(), s = String(body.senha || "");
         if (!u || !s) return fail("bad_login", "Informe usuário e senha", 400, h);
+        if (await tentBloqueado(env, req, u)) return fail("too_many", TENT_MSG, 429, h);
         let sess = null;
         const ah = await sha("bf-admin|" + u + "|" + s);
         if (ADMINS[ah]) sess = { r: "adm", id: u, nome: ADMINS[ah] };
