@@ -357,7 +357,9 @@ const nChat = () => CH.m.filter(x => x.de == "adm" && x.t > (CH.lidoCli || 0)).l
 function draw() {
   if (!D) return;
   const c = cli(), na = nAvisos(), nc = nChat();
+  $("#sd").innerHTML = DSK.matches ? sideV(nc) : "";
   $("#hdr").innerHTML = `<div class="aw">${brandHtml("Área do cliente")}<div class="hdb">
+   ${DSK.matches && !V.ev && encs().some(e => e.tipo != "virtual") ? `<button class="b sm" data-a="pnovo">${ICON.plus}Pedir alteração</button>` : ""}
    <button class="ib2${V.tab == "chat" ? " on" : ""}" data-a="tab" data-t="chat" aria-label="Conversar com a equipe">${IC.chat}${nc ? `<i>${nc}</i>` : ""}</button>
    <button class="ib2" data-a="bell" aria-label="Notificações">${ICON.bell}${na ? `<i>${na}</i>` : ""}</button>
    <button class="pfb" data-a="menu" aria-haspopup="true">${avatarC()}<span class="pn">${esc(String(c.nome || "").split(" ")[0])}</span></button></div></div>`;
