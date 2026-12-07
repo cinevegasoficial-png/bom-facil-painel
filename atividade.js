@@ -223,7 +223,7 @@
         <div class="cmp-cdg"><div><small>Gasto</small><b>${brl(x.gasto)}</b></div><div><small>Cliques</small><b>${n0(x.cliques)}</b></div><div><small>CTR</small><b>${pc(x.ctr)}</b></div><div><small>CPC</small><b>${x.cpc ? brl(x.cpc) : "—"}</b></div><div><small>Compras (Face)</small><b>${l.fb}</b></div><div><small>Vendas (Cakto)</small><b>${l.ck}</b></div></div>${acoes(x)}</div>`; }).join("")}</div>
       ${K && !temUtm ? `<div class="atv-nt" style="margin-top:10px">Para ver as vendas da Cakto por campanha, coloque no anúncio (Parâmetros de URL) <code>utm_source=facebook&amp;utm_campaign={{campaign.name}}</code>. O total do topo já conta todas as vendas.</div>` : ""}</div>`
       : `<div class="atv-vz" style="min-height:160px"><div><b>Nenhuma campanha com gasto nesse período</b>Troque o período ou confira se a conta certa está conectada.</div></div>`;
-    return head + kpis + tab + `<div class="atv-nt">Os números do Facebook podem levar alguns minutos para atualizar. "Compras (Facebook)" é o que o Pixel registrou; "Vendas (Cakto)" são as vendas aprovadas de verdade.</div>`;
+    return head + kpis + tab + regrasHtml(o.regras) + `<div class="atv-nt">Os números do Facebook podem levar alguns minutos para atualizar. "Compras (Facebook)" é o que o Pixel registrou; "Vendas (Cakto)" são as vendas aprovadas de verdade.</div>`;
   }
   function conectarFb() {
     return `<div class="atv-g"><div class="atv-c"><h2>Conectar o Facebook Ads</h2><div class="sb">Cole o ID da conta de anúncios e o token. O token fica guardado só no servidor.</div>
