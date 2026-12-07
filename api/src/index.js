@@ -337,7 +337,7 @@ function m(x){var d=JSON.stringify({t:t,v:v,sai:x?1:0});if(x&&navigator.sendBeac
 m(0);setInterval(function(){if(!document.hidden)m(0)},30000);
 document.addEventListener("visibilitychange",function(){m(document.hidden?1:0)});addEventListener("pagehide",function(){m(1)});})();`;
 export class Presenca {
-  constructor(state) { this.st = state; this.v = new Map(); this.tk = null; this.pk = null; }
+  constructor(state) { this.st = state; this.v = new Map(); this.ini = new Map(); this.fc = new Map(); this.tk = null; this.pk = null; }
   async fetch(req) {
     const u = new URL(req.url), b = req.method === "POST" ? await req.json().catch(() => ({})) : {}, agora = Date.now();
     if (!this.tk) { this.tk = (await this.st.storage.get("tk")) || {}; this.pk = (await this.st.storage.get("pk")) || {}; }
