@@ -281,7 +281,7 @@
         <li>Em <b>business.facebook.com</b>, crie o seu Gerenciador de Negócios (grátis) e adicione a sua conta de anúncios.</li>
         <li>Em <b>developers.facebook.com</b> → Meus apps → Criar app → tipo <b>Empresa</b>, ligado ao seu Gerenciador.</li>
         <li>No Gerenciador: Configurações → Usuários → <b>Usuários do sistema</b> → Adicionar (Administrador) → Atribuir ativos → a sua conta de anúncios.</li>
-        <li>Ainda no usuário do sistema: <b>Gerar novo token</b> → escolha o app → marque <b>ads_read</b> → validade <b>Nunca</b> → copie o token.</li>
+        <li>Ainda no usuário do sistema: <b>Gerar novo token</b> → escolha o app → marque <b>ads_read</b> e <b>ads_management</b> (para as regras e os botões poderem mudar as campanhas) → validade <b>Nunca</b> → copie o token.</li>
         <li>O ID da conta é o número que aparece no Gerenciador de Anúncios, ao lado do nome da conta.</li></ol></div></div>`;
   }
   window.BFAtv = { view, vendas, campanhas, fh, regraForm, regraLer, regraTxt, simHtml, NOVA };

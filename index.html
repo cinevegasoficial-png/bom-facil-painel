@@ -418,7 +418,13 @@ async function carregaAtv() { if (ATV.busy) return; ATV.busy = true; try { ATV.d
 setInterval(() => { if (TK && V.tab == "atv" && !document.hidden) carregaAtv(); }, 5000);
 /* Campanhas do Facebook Ads (atualiza a cada 2 min com a aba aberta) */
 const CMP = { per: "hoje", dados: null, busy: false };
-function cmpV() { if (!CMP.dados && !CMP.busy) carregaCmp(); return window.BFAtv ? BFAtv.campanhas({ dados: CMP.dados, per: CMP.per }) : ""; }
+function cmpV() { if (!CMP.dados && !CMP.busy) carregaCmp(); if (CMP.dados && CMP.dados.ok && !CMP.regras && !CMP.rbusy) carregaRg(); return window.BFAtv ? BFAtv.campanhas({ dados: CMP.dados, per: CMP.per, regras: CMP.regras }) : ""; }
+async function carregaRg() { CMP.rbusy = true; try { CMP.regras = await api("/admin/fb/regras", {}, TK); } catch (x) { CMP.regras = { regras: [], log: [], sug: [] }; } CMP.rbusy = false; if (V.tab == "cmp" && !ocupado() && $("#mdl").innerHTML == "") draw(); }
+async function salvaRg(L, msg) { try { const d = await api("/admin/fb/regras/salvar", { regras: L }, TK); CMP.regras.regras = d.regras; fechar(); draw(); if (msg) toast(msg); } catch (x) { toast(x.message || "Não consegui salvar"); } }
+function editaRg(i, base) { const r = i >= 0 ? CMP.regras.regras[i] : base; CMP.rgi = i;
+  modal(`<h3>${i >= 0 ? "Editar regra" : "Nova regra"}</h3><div class="sb" style="margin-bottom:14px">Aumentar ou diminuir o orçamento acontece no máximo 1 vez por dia em cada campanha. Se a condição se mantiver no dia seguinte, aplica de novo.</div>${BFAtv.regraForm(r, (CMP.dados || {}).camp)}
+  <div class="row" style="gap:8px;margin-top:16px">${i >= 0 ? `<button class="b dg" data-a="rgdel">Excluir</button>` : ""}<span class="sp"></span><button class="b g" data-a="mclose">Cancelar</button><button class="b" data-a="rgsalva">Salvar</button></div>`);
+  const f = $("#rgf"); f.oninput = f.onchange = () => { $("#rgpv").innerHTML = BFAtv.regraTxt(BFAtv.regraLer()); }; }
 async function carregaCmp() { if (CMP.busy) return; CMP.busy = true; try { CMP.dados = await api("/admin/fb/campanhas", { per: CMP.per }, TK); } catch (x) { if (x.status == 401) return sair(true); CMP.dados = { ok: false, erro: x.message || "Sem conexão" }; } CMP.busy = false; if (V.tab == "cmp" && !ocupado() && $("#mdl").innerHTML == "") draw(); }
 setInterval(() => { if (TK && V.tab == "cmp" && !document.hidden) carregaCmp(); }, 120000);
 /* Perfil → Rastreamento: os códigos para colar na landing page e no checkout */
