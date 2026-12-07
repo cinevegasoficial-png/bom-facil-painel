@@ -27,7 +27,7 @@
 <script src="casar.js?v=20261202f" defer></script>
 <script src="temas.js?v=20261204k" defer></script>
 <script src="brasil.js?v=20261202a" defer></script>
-<script src="atividade.js?v=20261204v" defer></script>
+<script src="atividade.js?v=20261204x" defer></script>
 <script src="banco.js?v=20261202c" defer></script>
 <script src="artes.js?v=20261204b" defer></script>
 <script>
@@ -419,8 +419,9 @@ const RST = { r: null };
 const PST2 = { p: ["Instalado", "ok"], c: ["Código do checkout", "pe"], velho: ["Código antigo", "pe"], sem: ["Não encontrado", "al"], erro: ["Não abriu", "al"], "": ["Não conferido", "nv"] };
 function rstPaginas() { const L = (RST.r && RST.r.paginas) || []; return `<div class="rsl">${L.map((x, i) => `<div class="rsi"><span class="nm" title="${esc(x.url)}">${esc(x.url.replace(/^https?:\/\//, ""))}</span><span class="chip ${(PST2[x.st] || PST2[""])[1]}">${(PST2[x.st] || PST2[""])[0]}</span><button class="b g sm" data-a="rstv" data-i="${i}">Conferir</button><button class="x" data-a="rstx" data-i="${i}" aria-label="Remover">${ICON.close}</button></div>`).join("") || `<div class="sb">Nenhuma página ainda.</div>`}</div>
   <div class="row" style="gap:6px"><input class="in" id="rsu" placeholder="Cole a URL da landing page" style="flex:1;min-width:0"><button class="b sm" data-a="rsta">Adicionar</button></div>`; }
-function rstApi() { const a = RST.r && RST.r.api; return a ? `<div class="rsi"><span class="nm"><b>Conectado${a.plat ? " · " + esc(a.plat) : ""}</b><small>Client ID …${esc(a.id.slice(-6))} · secret guardado no servidor</small></span><button class="b g sm" data-a="rstae">Trocar</button><button class="b dg sm" data-a="rstad">Remover</button></div>`
-  : `<div class="rsf"><input class="in" id="rsap" placeholder="Plataforma (ex.: nome do checkout)"><input class="in" id="rsai" placeholder="Client ID" autocomplete="off"><input class="in" id="rsas" type="password" placeholder="Client Secret" autocomplete="new-password"><button class="b sm" data-a="rstas">Salvar</button></div><small class="sb">O secret fica guardado só no servidor e nunca volta para a tela.</small>`; }
+function rstApi() { const a = RST.r && RST.r.api; return a ? `<div class="rsi"><span class="nm"><b>Cakto conectada</b><small>Client ID …${esc(a.id.slice(-6))} · secret guardado no servidor</small></span><button class="b g sm" data-a="rstae">Trocar</button><button class="b dg sm" data-a="rstad">Remover</button></div>
+    ${a.wh ? `<small class="sb" style="color:var(--g)">Avisos em tempo real ligados (venda aprovada, Pix gerado, recusa, abandono).</small>` : `<small class="sb">Os avisos em tempo real não foram ligados sozinhos${RST.aviso ? ": " + esc(RST.aviso) : ""}. Na Cakto, em Integrações → Webhooks, crie um com esta URL: <code class="rsc" style="display:inline">${esc(a.whUrl || "")}</code> e depois toque em Trocar e salve de novo.</small>`}`
+  : `<div class="rsf"><input type="hidden" id="rsap" value="Cakto"><input class="in" id="rsai" placeholder="Client ID" autocomplete="off"><input class="in" id="rsas" type="password" placeholder="Client Secret" autocomplete="new-password"><button class="b sm" data-a="rstas">Salvar</button></div><small class="sb">O secret fica guardado só no servidor e nunca volta para a tela.</small>`; }
 async function rstSalvaPag(L) { const d = await api("/admin/rastreio/paginas", { paginas: L }, TK); RST.r.paginas = d.paginas; const el = $("#rspg"); if (el) el.innerHTML = rstPaginas(); }
 async function rastreio() {
   fecharPop(); modal(`<h3>Rastreamento</h3><div class="sb">Carregando…</div>`);
@@ -432,7 +433,7 @@ async function rastreio() {
     ${bloco("p", "Users na página", "Para a landing page dos anúncios", r.p)}
     <div class="rsb"><b>Minhas páginas</b><small>As páginas feitas aqui no sistema já vêm com o código. Cole a URL para conferir se está instalado.</small><div id="rspg">${rstPaginas()}</div></div>
     ${bloco("c", "Users no checkout", "Para a página do checkout", r.c)}
-    <div class="rsb"><b>API do checkout</b><small>Para o servidor buscar as vendas direto na plataforma do checkout</small><div id="rsapi">${rstApi()}</div></div>
+    <div class="rsb"><b>API do checkout (Cakto)</b><small>Vendas aprovadas e pendentes e avisos em tempo real. Crie a chave na Cakto em Integrações → Cakto API, marcando pedidos, produtos e webhooks.</small><div id="rsapi">${rstApi()}</div></div>
     <div class="sb" style="margin:10px 0 0">Se a plataforma só aceita JavaScript (sem &lt;script&gt;), use a versão JavaScript. Trocar o código desliga o antigo.</div>
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b g" data-a="mclose">Fechar</button></div>`);
 }
@@ -606,7 +607,7 @@ const ACT = {
   async rsta() { const u = ($("#rsu").value || "").trim(); if (!/^https?:\/\/\S+\.\S+/.test(u)) return toast("Cole a URL completa, começando com https://"); const L = (RST.r.paginas || []).concat([{ url: u, st: "" }]); try { await rstSalvaPag(L); ACT.rstv({ i: L.length - 1 }); } catch (x) { toast(x.message || "Não consegui salvar"); } },
   async rstx(b) { const L = (RST.r.paginas || []).filter((x, i) => i != +b.i); try { await rstSalvaPag(L); } catch (x) { toast(x.message || "Não consegui remover"); } },
   async rstv(b) { const L = RST.r.paginas || [], x = L[+b.i]; if (!x) return; toast("Conferindo a página…"); try { const d = await api("/admin/rastreio/verificar", { url: x.url }, TK); x.st = d.st; x.em = Date.now(); await rstSalvaPag(L); toast(d.st == "p" ? "Código instalado ✓" : d.st == "erro" ? "Não consegui abrir a página" : "O código não está nessa página"); } catch (x2) { toast(x2.message || "Não consegui conferir"); } },
-  async rstas() { const plat = $("#rsap").value.trim(), id = $("#rsai").value.trim(), secret = $("#rsas").value.trim(); if (!id || !secret) return toast("Preencha o Client ID e o Client Secret"); try { const d = await api("/admin/rastreio/api", { plat, id, secret }, TK); RST.r.api = d.api; $("#rsapi").innerHTML = rstApi(); toast("Checkout conectado ✓"); } catch (x) { toast(x.message || "Não consegui salvar"); } },
+  async rstas() { const plat = $("#rsap").value.trim(), id = $("#rsai").value.trim(), secret = $("#rsas").value.trim(); if (!id || !secret) return toast("Preencha o Client ID e o Client Secret"); try { toast("Testando na Cakto…"); const d = await api("/admin/rastreio/api", { plat, id, secret }, TK); RST.r.api = d.api; RST.aviso = d.aviso || ""; $("#rsapi").innerHTML = rstApi(); toast(d.aviso ? "Cakto conectada (sem avisos em tempo real)" : "Cakto conectada ✓"); } catch (x) { toast(x.message || "Não consegui salvar"); } },
   rstae() { RST.r.api = null; $("#rsapi").innerHTML = rstApi(); },
   async rstad() { if (!confirma("rad", "Toque de novo para remover a conexão do checkout")) return; try { await api("/admin/rastreio/api", { apagar: 1 }, TK); RST.r.api = null; $("#rsapi").innerHTML = rstApi(); toast("Conexão removida"); } catch (x) { toast(x.message || "Não consegui remover"); } },
   async rastn(b) { if (!confirma("rn" + b.k, "Toque de novo: o código antigo para de funcionar")) return; try { await api("/admin/rastreio/novo", { k: b.k }, TK); toast("Código trocado. Cole o novo na página"); rastreio(); } catch (x) { toast(x.message || "Não consegui trocar"); } },

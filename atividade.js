@@ -13,7 +13,8 @@
   const av = (c, nome, id, furl) => { const f = c && c.foto; return `<span class="atv-av" style="${f ? `background-image:url(${furl(f)})` : `background:${cor(id)}`}">${f ? "" : esc((String(nome || "?").trim()[0] || "?").toUpperCase())}</span>`; };
   /* mapa do Brasil em quadrados (cada estado no lugar aproximado) */
   const UF = { RR: [1, 0], AP: [3, 0], AM: [1, 1], PA: [2, 1], MA: [3, 1], CE: [4, 1], RN: [5, 1], AC: [0, 2], RO: [1, 2], TO: [2, 2], PI: [3, 2], PE: [4, 2], PB: [5, 2], MT: [1, 3], GO: [2, 3], BA: [3, 3], SE: [4, 3], AL: [5, 3], MS: [1, 4], DF: [2, 4], MG: [3, 4], ES: [4, 4], PR: [1, 5], SP: [2, 5], RJ: [3, 5], SC: [1, 6], RS: [1, 7] };
-  const CSS = `.atv-h{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}.atv-h>div:first-child{flex:1;min-width:200px}
+  const CSS = `.atv-k>.ok b{color:var(--g)}.atv-k>.pe b{color:var(--y)}.atv-vh{display:flex;justify-content:space-between;font-size:13px;margin:14px 0 6px;color:var(--m);font-weight:700}.atv-vh b{color:var(--t)}.atv-vt{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--l);font-size:13px}.atv-vt .nm{flex:1}.atv-vt em{font-style:normal;color:var(--m);min-width:90px;text-align:right}.atv-vt .dot{width:8px;height:8px;border-radius:50%}.atv-vt .dot.ok{background:var(--g)}.atv-vt .dot.pe{background:var(--y)}.atv-fd{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:380px;overflow:auto}.atv-ev{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--l);border-radius:12px}.atv-ev .nm{flex:1;min-width:0}.atv-ev .nm b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atv-ev .nm small{display:block;color:var(--m);font-size:11.5px}.atv-ev .tm{font-size:11.5px;color:var(--m);white-space:nowrap}.atv-ev .tp{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.atv-ev .chip{font-size:10px}.atv-ev.nv{border-color:var(--y);animation:atvNv 1.4s ease-in-out 3}@keyframes atvNv{50%{background:rgba(255,198,0,.12)}}
+.atv-h{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}.atv-h>div:first-child{flex:1;min-width:200px}
 .atv-seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--c2);border:1px solid var(--l)}.atv-seg button{border:0;background:none;color:var(--m);font-weight:800;font-size:13px;padding:7px 12px;border-radius:9px;cursor:pointer}.atv-seg button.on{background:var(--c);color:var(--t);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .atv-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}@media(max-width:900px){.atv-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .atv-k>div{position:relative;padding:16px;border-radius:18px;border:1px solid var(--l);background:var(--c);overflow:hidden;min-width:0}
@@ -124,12 +125,29 @@
     const ufs = {}; it.forEach(x => { if (x.uf && (!x.pais || x.pais == "BR")) ufs[x.uf] = (ufs[x.uf] || 0) + 1; });
     const conv = D.p ? Math.round(D.c / D.p * 100) : 0;
     const aviso = D.ok ? "" : `<div class="banner pe" style="margin-bottom:14px"><div><b>Conecte a landing page e o checkout</b>Copie os códigos em Perfil → Rastreamento e cole nas suas páginas. Os números aparecem aqui na hora.</div><button class="b sm" data-a="rast">Ver códigos</button></div>`;
+    const V = D.vendas, vok = V && V.ok;
     const kpis = `<div class="atv-k">
       <div class="on"><span class="atv-pul"></span><small>Users na página</small><b>${D.p || 0}</b><em>pico hoje: ${pico.p || 0}</em></div>
-      <div><small>Users no checkout</small><b>${D.c || 0}</b><em>pico hoje: ${pico.c || 0}</em></div>
-      <div><small>Página → checkout</small><b>${D.p ? conv + "%" : "—"}</b><em>dos que estão online agora</em></div>
-      <div><small>Estados</small><b>${Object.keys(ufs).length}</b><em>com gente online agora</em></div></div>`;
-    return head + aviso + kpis + mapaVivo(pg, ck, ufs, D.agora || Date.now()) + `<div class="atv-nt">Conta quem está com a página aberta na tela (sai da conta quando fecha ou troca de aba). A localização vem da conexão e pode mostrar a cidade do provedor de internet. Nenhum IP é guardado.</div>`;
+      <div><small>Users no checkout</small><b>${D.c || 0}</b><em>${D.p ? conv + "% da página · " : ""}pico hoje: ${pico.c || 0}</em></div>
+      ${vok ? `<div class="ok"><small>Vendas aprovadas hoje</small><b>${V.ap.n}</b><em>${brl(V.ap.v)}</em></div><div class="pe"><small>Pendentes hoje</small><b>${V.pe.n}</b><em>${brl(V.pe.v)} · aguardando pagamento</em></div>`
+        : `<div><small>Página → checkout</small><b>${D.p ? conv + "%" : "—"}</b><em>dos que estão online agora</em></div><div><small>Estados</small><b>${Object.keys(ufs).length}</b><em>com gente online agora</em></div>`}</div>`;
+    return head + aviso + kpis + vendasHtml(V, D.ev || [], D.agora || Date.now()) + mapaVivo(pg, ck, ufs, D.agora || Date.now()) + `<div class="atv-nt">Conta quem está com a página aberta na tela (sai da conta quando fecha ou troca de aba). A localização vem da conexão e pode mostrar a cidade do provedor de internet. Nenhum IP é guardado.</div>`;
+  }
+  const brl = v => "R$ " + (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const PG = { pix: "Pix", pix_auto: "Pix automático", boleto: "Boleto", credit_card: "Cartão", debit_card: "Débito", threeDs: "Cartão", picpay: "PicPay", smart_installment: "Parcelado", googlepay: "Google Pay", applepay: "Apple Pay" };
+  const pgN = k => PG[k] || (k ? k.replace(/_/g, " ") : "Outro");
+  const EV = { purchase_approved: ["Venda aprovada", "ok"], pix_gerado: ["Pix gerado", "pe"], boleto_gerado: ["Boleto gerado", "pe"], picpay_gerado: ["PicPay gerado", "pe"], checkout_abandonment: ["Saiu do checkout", "nv"], purchase_refused: ["Pagamento recusado", "al"], pix_expirado: ["Pix expirou", "nv"], refund: ["Reembolso", "al"], chargeback: ["Chargeback", "al"] };
+  /* vendas da Cakto: aprovadas e pendentes por tipo de pagamento + avisos chegando na hora */
+  function vendasHtml(V, ev, agora) {
+    if (!V) return "";
+    if (!V.ok) return `<div class="banner al" style="margin-bottom:14px"><div><b>Cakto</b>${esc(V.erro || "Não consegui buscar as vendas")}</div><button class="b sm" data-a="rast">Ver conexão</button></div>`;
+    const tipos = (r, cls) => { const L = Object.entries(r.por || {}).sort((a, b) => b[1].v - a[1].v); return L.length ? L.map(([k, x]) => `<div class="atv-vt"><span class="dot ${cls}"></span><span class="nm">${esc(pgN(k))}</span><b>${x.n}</b><em>${brl(x.v)}</em></div>`).join("") : `<div class="sb">Nada ainda hoje.</div>`; };
+    const feed = ev.length ? ev.slice(0, 15).map(e => { const k = EV[e.ev] || [e.ev, "nv"], novo = agora - e.t < 9e4; return `<div class="atv-ev${novo ? " nv" : ""}"><span class="nm"><span class="tp"><span class="chip ${k[1]}">${esc(k[0])}</span><span class="tm">${ha(agora, e.t)}</span></span><b>${esc(e.prod || "Produto")}${e.v ? " · " + brl(e.v) : ""}</b><small>${esc([e.nome, e.pg ? pgN(e.pg) : "", [e.cid, e.uf].filter(Boolean).join(" · ")].filter(Boolean).join(" · "))}</small></span></div>`; }).join("")
+      : `<div class="atv-vz" style="min-height:120px"><div><b>Esperando os avisos da Cakto</b>Cada Pix gerado, venda aprovada ou recusa aparece aqui na hora.</div></div>`;
+    return `<div class="atv-g" style="margin-bottom:16px"><div class="atv-c"><h2>Vendas de hoje</h2><div class="sb">Pela Cakto · por tipo de pagamento</div>
+      <h3 class="atv-vh">Aprovadas <b>${V.ap.n} · ${brl(V.ap.v)}</b></h3>${tipos(V.ap, "ok")}
+      <h3 class="atv-vh">Pendentes <b>${V.pe.n} · ${brl(V.pe.v)}</b></h3>${tipos(V.pe, "pe")}</div>
+      <div class="atv-c"><h2>Ao vivo</h2><div class="sb">Avisos da Cakto no momento em que acontecem</div><div class="atv-fd">${feed}</div></div></div>`;
   }
   function mapaVivo(pg, ck, ufs, agora) {
     const B = window.BFBrasil, cid = {};

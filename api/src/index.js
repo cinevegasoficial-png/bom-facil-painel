@@ -331,6 +331,8 @@ async function chatPut(env, id, ch, ev) {
    (só os códigos e o pico do dia). Localização aproximada pela conexão, sem guardar IP. */
 const RJS = `(function(){var s=document.currentScript;if(!s||window.__cvr)return;var t=s.getAttribute("data-t");if(!t)return;window.__cvr=1;
 var U=s.src.split("/r.js")[0]+"/r/p",v;try{v=localStorage.getItem("cvr_v");if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("cvr_v",v)}}catch(e){v=Math.random().toString(36).slice(2)}
+try{var qv=new URLSearchParams(location.search).get("cvr");if(qv&&qv.length<41){v=qv;try{localStorage.setItem("cvr_v",v)}catch(e){}}}catch(e){}
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;try{var u=new URL(a.href,location.href);if(u.host!==location.host&&u.protocol.indexOf("http")===0){u.searchParams.set("cvr",v);a.href=u.toString()}}catch(x){}},true);
 function m(x){var d=JSON.stringify({t:t,v:v,sai:x?1:0});if(x&&navigator.sendBeacon){try{navigator.sendBeacon(U,d);return}catch(e){}}try{fetch(U,{method:"POST",body:d,keepalive:true,mode:"no-cors"})}catch(e){}}
 m(0);setInterval(function(){if(!document.hidden)m(0)},30000);
 document.addEventListener("visibilitychange",function(){m(document.hidden?1:0)});addEventListener("pagehide",function(){m(1)});})();`;
@@ -354,15 +356,68 @@ export class Presenca {
       }
       return new Response(null, { status: 204 });
     }
+    if (u.pathname === "/evento") {
+      if (!this.ev) this.ev = (await this.st.storage.get("ev")) || [];
+      const e = b.e || {}; if (!e.ev) return new Response(null, { status: 204 });
+      if (e.id && this.ev.some(x => x.id === e.id && x.ev === e.ev)) return new Response(null, { status: 204 });
+      this.ev.unshift({ ...e, t: agora }); this.ev = this.ev.filter(x => agora - x.t < 864e5).slice(0, 300);
+      await this.st.storage.put("ev", this.ev); return new Response(null, { status: 204 });
+    }
     if (u.pathname === "/estado") {
+      if (!this.ev) this.ev = (await this.st.storage.get("ev")) || [];
       const itens = [...this.v.values()].map(({ k, t, ini, uf, cid, pais, la, lo }) => ({ k, t, ini, uf, cid, pais, la, lo }));
       const pk = this.pk.dia === b.dia ? this.pk : { p: 0, c: 0 };
-      return Response.json({ agora, p: conta("p"), c: conta("c"), pico: { p: pk.p || 0, c: pk.c || 0 }, itens, ok: !!(this.tk.p && this.tk.c) });
+      return Response.json({ agora, p: conta("p"), c: conta("c"), pico: { p: pk.p || 0, c: pk.c || 0 }, itens, ok: !!(this.tk.p && this.tk.c), ev: this.ev.slice(0, 40) });
     }
     return new Response("not found", { status: 404 });
   }
 }
 const okUrl = u => { try { const x = new URL(u); return (x.protocol === "https:" || x.protocol === "http:") && x.hostname.includes("."); } catch (e) { return false; } };
+/* ===== Cakto: vendas aprovadas e pendentes de hoje + avisos em tempo real (webhook) ===== */
+const CK = "https://api.cakto.com.br/public_api/";
+const CK_EVENTOS = ["purchase_approved", "purchase_refused", "pix_gerado", "boleto_gerado", "picpay_gerado", "checkout_abandonment", "pix_expirado", "refund", "chargeback"];
+async function caktoToken(env, rc, novo) {
+  const a = rc.api; if (!a || !a.secret) return null;
+  if (!novo && rc.tok && rc.tok.em === a.em && rc.tok.exp > Date.now() + 12e4) return rc.tok.v;
+  const r = await fetch(CK + "token/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: a.id, client_secret: a.secret }).toString() });
+  if (!r.ok) throw { message: r.status === 401 ? "A Cakto recusou o Client ID ou o Client Secret" : r.status === 429 ? "A Cakto pediu para esperar um pouco (muitas tentativas)" : "A Cakto não respondeu (" + r.status + ")" };
+  const d = await r.json(); rc.tok = { v: d.access_token, exp: Date.now() + (+d.expires_in || 36000) * 1000, em: a.em, scope: str(d.scope, 300) };
+  await env.DB.put("rast", JSON.stringify(rc)); return rc.tok.v;
+}
+async function caktoGet(env, rc, path) {
+  let tk = await caktoToken(env, rc), r = await fetch(CK + path, { headers: { Authorization: "Bearer " + tk } });
+  if (r.status === 401) { tk = await caktoToken(env, rc, true); r = await fetch(CK + path, { headers: { Authorization: "Bearer " + tk } }); }
+  if (!r.ok) throw { message: r.status === 403 ? "A chave da Cakto não tem permissão para ler pedidos (marque o escopo de pedidos)" : "A Cakto não respondeu (" + r.status + ")" };
+  return r.json();
+}
+const ckNum = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+async function caktoVendas(env, rc) {
+  if (!rc.api || !rc.api.secret) return null;
+  const C = typeof caches !== "undefined" ? caches.default : null, ck = new Request("https://cache.cinevegas/cakto/" + diaBR() + "/" + rc.api.em + "/" + (rc.cv || 0));
+  if (C) { const hit = await C.match(ck); if (hit) return hit.json(); }
+  let out;
+  try {
+    const d = diaBR(), junta = async q => { const L = []; let pg = 1, tot = 0; do { const r = await caktoGet(env, rc, "orders/?" + q + "&limit=500&page=" + pg); tot = r.count || 0; L.push(...(r.results || [])); if (!r.next) break; pg++; } while (pg <= 4); return { L, tot }; };
+    const [ap, pe] = await Promise.all([junta("status=paid&paidAt__gte=" + d + "&ordering=-paidAt"), junta("status=waiting_payment&createdAt__gte=" + d + "&ordering=-createdAt")]);
+    const resumo = ({ L, tot }) => { const por = {}; let v = 0; L.forEach(o => { const m = o.paymentMethod || "outro", x = ckNum(o.amount || o.baseAmount); v += x; por[m] = por[m] || { n: 0, v: 0 }; por[m].n++; por[m].v += x; }); return { n: tot || L.length, v: Math.round(v * 100) / 100, por }; };
+    const ult = L => L.slice(0, 8).map(o => ({ id: o.id, prod: str(o.product && o.product.name, 80), v: ckNum(o.amount || o.baseAmount), pg: o.paymentMethod || "", uf: str(o.address && o.address.state, 4), cid: str(o.address && o.address.city, 40), em: o.paidAt || o.createdAt }));
+    out = { ok: true, ap: resumo(ap), pe: resumo(pe), ultAp: ult(ap.L), ultPe: ult(pe.L), em: Date.now() };
+  } catch (x) { out = { ok: false, erro: x.message || "Não consegui falar com a Cakto", em: Date.now() }; }
+  if (C) await C.put(ck, new Response(JSON.stringify(out), { headers: { "Cache-Control": "max-age=" + (out.ok ? 30 : 60) } }));
+  return out;
+}
+/* registra (ou reaproveita) o webhook da Cakto apontando para este servidor */
+async function caktoWebhook(env, rc, origem) {
+  const url = origem + "/wh/cakto", tk = await caktoToken(env, rc);
+  const H = { Authorization: "Bearer " + tk, "Content-Type": "application/json" };
+  const lr = await fetch(CK + "webhook/?limit=100&url=" + encodeURIComponent(url), { headers: H });
+  if (lr.ok) { const l = await lr.json(), w = (l.results || []).find(x => x.url === url); if (w && w.fields && w.fields.secret) return { id: w.id, secret: w.fields.secret }; }
+  const pr = await fetch(CK + "products/?limit=500", { headers: H }); if (!pr.ok) throw { message: "Não consegui listar os produtos na Cakto (" + pr.status + ")" };
+  const prods = ((await pr.json()).results || []).map(x => String(x.id)); if (!prods.length) throw { message: "Nenhum produto encontrado na Cakto" };
+  const r = await fetch(CK + "webhook/", { method: "POST", headers: H, body: JSON.stringify({ name: "Cinevegas · painel ao vivo", url, products: prods, events: CK_EVENTOS, status: "active" }) });
+  if (!r.ok) { const t = await r.text(); throw { message: r.status === 403 ? "A chave da Cakto não tem permissão de webhooks (marque o escopo de webhooks)" : "A Cakto não aceitou o webhook (" + r.status + ") " + t.slice(0, 120) }; }
+  const w = await r.json(); return { id: w.id, secret: w.fields && w.fields.secret };
+}
 const aoVivo = env => env.AOVIVO.get(env.AOVIVO.idFromName("adm"));
 
 export default {
@@ -385,6 +440,17 @@ export default {
         const meu = b.t === "site" && String(env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean).includes(req.headers.get("Origin") || "");
         await aoVivo(env).fetch("https://do/ping", { method: "POST", body: JSON.stringify({ site: meu, t: b.t.slice(0, 40), v: b.v.slice(0, 40), sai: !!b.sai, dia: diaBR(), uf: str(cf.regionCode, 4), cid: str(cf.city, 40), pais: str(cf.country, 3), la: num(cf.latitude), lo: num(cf.longitude) }) });
         return new Response(null, { status: 204, headers: H0 });
+      }
+
+      // aviso da Cakto (webhook): venda aprovada, pix gerado, abandono... vai direto para o feed ao vivo
+      if (p === "/wh/cakto" && req.method === "POST") {
+        const raw = await req.text(); let b = {}; try { b = JSON.parse(raw); } catch (e) { }
+        const rc = (await env.DB.get("rast", "json")) || {}, sec = rc.api && rc.api.wh && rc.api.wh.secret;
+        if (!sec || b.secret !== sec) return new Response("forbidden", { status: 403 });
+        const L = Array.isArray(b.data) ? b.data : [b.data || {}];
+        for (const o of L) await aoVivo(env).fetch("https://do/evento", { method: "POST", body: JSON.stringify({ e: { ev: str(b.event, 40), id: str(o.id, 60), prod: str(o.product && o.product.name, 80), v: ckNum(o.amount || o.baseAmount), pg: str(o.paymentMethod, 30), uf: str(o.address && o.address.state, 4), cid: str(o.address && o.address.city, 40), nome: str(((o.customer && o.customer.name) || o.customerName || "").split(" ")[0], 30) } }) });
+        rc.cv = (rc.cv || 0) + 1; await env.DB.put("rast", JSON.stringify(rc)); /* força buscar as vendas de novo */
+        return new Response("ok", { status: 200 });
       }
 
       // arquivos por id aleatório
@@ -865,7 +931,7 @@ export default {
           const troca = p.endsWith("/novo") ? (body.k === "c" ? "c" : "p") : "";
           if (!tk.p || !tk.c || troca) { tk = { p: tk.p, c: tk.c }; if (!tk.p || troca === "p") tk.p = "p" + rid(15); if (!tk.c || troca === "c") tk.c = "c" + rid(15); tk = await (await D0.fetch("https://do/tk", { method: "POST", body: JSON.stringify({ set: tk }) })).json(); }
           const rc = (await env.DB.get("rast", "json")) || {}, a = rc.api || null;
-          return json({ p: tk.p, c: tk.c, js: new URL(req.url).origin + "/r.js", paginas: rc.paginas || [], api: a ? { plat: a.plat, id: a.id, em: a.em, secret: !!a.secret } : null }, 200, h);
+          return json({ p: tk.p, c: tk.c, js: new URL(req.url).origin + "/r.js", paginas: rc.paginas || [], api: a ? { plat: a.plat, id: a.id, em: a.em, secret: !!a.secret, wh: !!(a.wh && a.wh.secret), whUrl: new URL(req.url).origin + "/wh/cakto" } : null }, 200, h);
         }
         /* minhas páginas: lista de URLs e conferência se o código está instalado */
         if (p === "/admin/rastreio/paginas") {
@@ -885,11 +951,20 @@ export default {
           const rc = (await env.DB.get("rast", "json")) || {};
           if (body.apagar) delete rc.api;
           else { const id = str(body.id, 300), sec = str(body.secret, 600), plat = str(body.plat, 40); if (!id || (!sec && !(rc.api && rc.api.secret))) return fail("bad_request", "Preencha o Client ID e o Client Secret", 400, h); rc.api = { plat, id, secret: sec || rc.api.secret, em: Date.now() }; }
-          await env.DB.put("rast", JSON.stringify(rc)); const a = rc.api; return json({ ok: true, api: a ? { plat: a.plat, id: a.id, em: a.em, secret: true } : null }, 200, h);
+          let aviso = "";
+          if (rc.api && !body.apagar) {
+            delete rc.tok;
+            try { await caktoToken(env, rc, true); } catch (x) { return fail("cakto", x.message, 400, h); }
+            try { rc.api.wh = await caktoWebhook(env, rc, new URL(req.url).origin); } catch (x) { aviso = x.message; rc.api.wh = null; }
+          }
+          await env.DB.put("rast", JSON.stringify(rc)); const a = rc.api;
+          return json({ ok: true, aviso, api: a ? { plat: a.plat, id: a.id, em: a.em, secret: true, wh: !!(a.wh && a.wh.secret), whUrl: new URL(req.url).origin + "/wh/cakto" } : null }, 200, h);
         }
         if (p === "/admin/aovivo") {
           if (!env.AOVIVO) return fail("indisponivel", "Rastreio ainda não ativado no servidor", 503, h);
-          return json(await (await aoVivo(env).fetch("https://do/estado", { method: "POST", body: JSON.stringify({ dia: diaBR() }) })).json(), 200, h);
+          const rc = (await env.DB.get("rast", "json")) || {};
+          const [e, vendas] = await Promise.all([aoVivo(env).fetch("https://do/estado", { method: "POST", body: JSON.stringify({ dia: diaBR() }) }).then(r => r.json()), caktoVendas(env, rc)]);
+          return json({ ...e, vendas }, 200, h);
         }
         if (p === "/admin/uso") {
           const n = Math.min(31, Math.max(1, parseInt(body.dias) || 7)), dias = [];
