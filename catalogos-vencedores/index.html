@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#0b0904">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&family=Bebas+Neue&family=Pacifico&family=Playfair+Display:ital,wght@0,800;1,800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&family=Bebas+Neue&family=Pacifico&family=Playfair+Display:ital,wght@0,800;1,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&family=Bebas+Neue&family=Pacifico&family=Playfair+Display:ital,wght@0,800;1,800&display=swap"></noscript>
 
 <script>
 /* =====================================================================
@@ -111,6 +112,12 @@ h2{font-size:clamp(26px,5.4vw,40px);margin:12px 0 8px}
 .vplay svg{width:30px;height:30px;margin-left:4px;color:#1c1300}
 .vcapa:hover .vplay{transform:scale(1.07)}
 .vtxt{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:13px;font-weight:500;color:var(--m)}
+.vbox video{object-fit:cover;background:#000}
+.vsom{position:absolute;inset:0;width:100%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;font-family:var(--f);color:var(--t);-webkit-tap-highlight-color:transparent}
+.vpill{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:rgba(10,8,3,.8);border:1px solid rgba(255,198,0,.5);box-shadow:0 0 40px rgba(255,198,0,.35);font-weight:600;font-size:14.5px;animation:vpulso 1.8s ease-in-out infinite}
+.vpill svg{width:22px;height:22px;color:var(--y);flex:none}
+@keyframes vpulso{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.vbox.som .vsom{display:none}
 .hero .cta-row{margin-top:24px}
 .hero .btn{min-width:min(100%,360px)}
 .selos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:13px;color:var(--m)}
@@ -357,17 +364,17 @@ src="https://www.facebook.com/tr?id=1157507880595099&ev=PageView&noscript=1"
     <img class="logo" data-logo src="" alt="Cinevegas" width="152" height="34">
 
     <!-- 3 opções de headline: escolha em CONFIG.headline -->
-    <h1 class="hl" data-hl="1">Chega de copiar pedido de cliente no WhatsApp.<span class="l2">Com o catálogo virtual, o pedido já chega com itens, quantidades e total.</span></h1>
+    <h1 class="hl on" data-hl="1">Chega de copiar pedido de cliente no WhatsApp.<span class="l2">Com o catálogo virtual, o pedido já chega com itens, quantidades e total.</span></h1>
     <h1 class="hl" data-hl="2">Pare de mandar foto por foto para cada cliente.<span class="l2">Um link com seus produtos e o pedido pronto.</span></h1>
     <h1 class="hl" data-hl="3">Pare de perder venda na demora do atendimento.<span class="l2">O cliente pede sozinho, 24 horas por dia.</span></h1>
 
     <p class="hsub">Seu cliente abre o link, escolhe os produtos e toca em enviar. Você só confere, separa e entrega.</p>
 
-    <!-- VSL: o vídeo só carrega ao tocar. Link em CONFIG.video -->
+    <!-- VSL: começa sozinha (sem som), sem controles e sem pausa. Link em CONFIG.video -->
     <div class="vbox" id="vbox">
-      <button class="vcapa" id="vcapa" aria-label="Assistir ao vídeo">
-        <span class="vplay"><svg><use href="#i-play"/></svg></span>
-        <span class="vtxt">Toque para assistir</span>
+      <video id="vsl" muted autoplay loop playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback noplaybackrate"></video>
+      <button class="vsom" id="vsom" type="button" aria-label="Ativar o som do vídeo">
+        <span class="vpill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span class="vtxt">Toque para ativar o som</span></span>
       </button>
     </div>
 
@@ -560,19 +567,32 @@ const DEPOIMENTOS = [
     else a.href = "#faq";
   });
 
-  // VSL: só carrega ao tocar
-  const vbox = $("#vbox"), capa = $("#vcapa");
-  if (!CONFIG.video.trim()) vbox.style.display = "none"; // sem vídeo ainda: esconde o player
-  if (CONFIG.videoFormato === "9:16") vbox.classList.add("v916");
-  if (CONFIG.capaVideo) capa.insertAdjacentHTML("afterbegin", `<img src="${esc(CONFIG.capaVideo)}" alt="">`);
-  capa.onclick = () => {
-    const u = CONFIG.video.trim();
-    if (!u) { $(".vtxt", capa).innerHTML = '<span class="ed">[EDITAR: coloque o link do vídeo em CONFIG.video]</span>'; return; }
-    const yt = u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/), vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-    vbox.innerHTML = yt ? `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
-      : vm ? `<iframe src="https://player.vimeo.com/video/${vm[1]}?autoplay=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`
-      : `<video src="${esc(u)}" controls autoplay playsinline></video>`;
-  };
+  // VSL: começa sozinha sem som (regra dos navegadores), sem controles e sem pausa.
+  // Um toque liga o som e recomeça do início.
+  const vbox = $("#vbox"), vsl = $("#vsl"), vsom = $("#vsom");
+  const urlVideo = CONFIG.video.trim();
+  if (!urlVideo) vbox.style.display = "none"; // sem vídeo ainda: esconde o player
+  else {
+    if (CONFIG.videoFormato === "9:16") vbox.classList.add("v916");
+    const yt = urlVideo.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/), vm = urlVideo.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (yt || vm) {
+      vbox.innerHTML = yt ? `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1&controls=0&disablekb=1&loop=1&playlist=${yt[1]}&rel=0&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
+        : `<iframe src="https://player.vimeo.com/video/${vm[1]}?autoplay=1&muted=1&controls=0&loop=1" allow="autoplay" allowfullscreen></iframe>`;
+    } else {
+      if (CONFIG.capaVideo) vsl.poster = CONFIG.capaVideo;
+      vsl.muted = true;
+      vsl.src = urlVideo;
+      let naTela = true;
+      const toca = () => { const p = vsl.play(); if (p) p.catch(() => { if (vsl.muted) $(".vtxt", vsom).textContent = "Toque para assistir"; }); };
+      toca();
+      // se algo pausar o vídeo (tecla, sistema), volta a tocar
+      vsl.addEventListener("pause", () => { if (!vsl.ended && naTela && !document.hidden) setTimeout(toca, 150); });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) toca(); });
+      if ("IntersectionObserver" in window) new IntersectionObserver(es => { naTela = es[0].isIntersecting; if (naTela) toca(); }).observe(vbox);
+      vsl.addEventListener("contextmenu", e => e.preventDefault());
+      vsom.onclick = () => { vsl.muted = false; vsl.currentTime = 0; vbox.classList.add("som"); toca(); };
+    }
+  }
 
   // depoimentos em blocos de texto, com "Ler mais" quando o texto é longo
   const ini = n => n.includes("[EDITAR") ? "" : n.trim().split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
@@ -636,7 +656,7 @@ const DEPOIMENTOS = [
     return `<div class="modelo"><div class="cel"><div class="ecra"><div class="tela" style="${vars}">
       <div class="t-st">9:41<i><svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><b></b></i></div>
       <div class="t-top"><span class="t-lg">${LOGOS[m.nicho]}</span><div class="t-nm"><b style="${FONTES[m.nicho]}">${m.loja}</b><span>Aberto agora</span></div><span class="t-cr">${ic.cr}<em>${m.cart[0]}</em></span></div>
-      <div class="t-hero" style="background-image:url('${foto(m.hero, 760)}')"><small>${m.tag}</small><h4>${m.tit}</h4><p>${m.sub}</p><a>Fazer meu pedido ${ic.seta}</a></div>
+      <div class="t-hero" style="background-image:url('${foto(m.hero, 520)}')"><small>${m.tag}</small><h4>${m.tit}</h4><p>${m.sub}</p><a>Fazer meu pedido ${ic.seta}</a></div>
       <div class="t-info"><span>${ic.rel}${m.info[0]}</span><span>${ic.moto}${m.info[1]}</span></div>
       <div class="t-cats">${m.cats.map((c, i) => `<span class="${i ? "" : "on"}">${c}</span>`).join("")}</div>
       <div class="t-lst">${m.prods.map(p => `<div class="t-it"><img src="${foto(p.img, 200)}" alt="" loading="lazy"><div><b>${p.n}</b><p>${p.d}</p><strong>R$ ${p.p}${p.un ? `<small style="font:500 11px var(--f);opacity:.6">/${p.un}</small>` : ""}${p.de ? `<s>R$ ${p.de}</s>` : ""}</strong></div><i>+</i></div>`).join("")}</div>
