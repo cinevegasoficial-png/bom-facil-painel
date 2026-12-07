@@ -8,18 +8,29 @@
 <link rel="icon" type="image/png" sizes="512x512" href="../favicon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Montserrat:wght@900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b2219;--bg2:#06150f;--c:rgba(255,255,255,.06);--l:rgba(255,255,255,.12);--t:#fbf7ee;--m:#b9c7bd;--red:#d4223b;--red2:#a3112a;--gold:#e9c46a;--gold2:#c9973b;color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100dvh;background:var(--bg2);color:var(--t);font-size:15px;line-height:1.45}
-body{background:radial-gradient(900px 520px at 85% -10%,rgba(212,34,59,.28),transparent 65%),radial-gradient(800px 520px at -15% 110%,rgba(233,196,106,.14),transparent 65%),linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed}
+body{background:radial-gradient(900px 520px at 50% -12%,rgba(46,140,96,.32),transparent 65%),radial-gradient(800px 520px at -15% 110%,rgba(233,196,106,.10),transparent 65%),linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 svg{width:20px;height:20px;flex:none}
 #neve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .w{position:relative;z-index:1;width:min(560px,100%);margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
-.top img{height:30px;width:auto;display:block}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.hx{width:32px;height:36px;display:grid;place-items:center;background:linear-gradient(135deg,#ffc600,#f58a00);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);flex:none}
+.hx svg{width:19px;height:19px;color:#111}
+.wm{font-family:Montserrat,system-ui,sans-serif;font-weight:900;font-size:14px;letter-spacing:.14em;text-transform:uppercase;line-height:1}.wm i{font-style:normal;color:#ffc600}
+.brand small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--m);margin-top:4px}
+/* passos */
+.stp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 16px}
+.stp div{font-size:11.5px;font-weight:700;color:var(--m);text-align:center}
+.stp div::before{content:"";display:block;height:4px;border-radius:9px;background:rgba(255,255,255,.14);margin-bottom:7px}
+.stp .f{color:var(--t)}.stp .f::before{background:var(--gold)}
+.stp .at{color:var(--gold)}.stp .at::before{background:linear-gradient(90deg,var(--gold),var(--gold2));box-shadow:0 0 12px rgba(233,196,106,.6)}
+.tit{margin-bottom:14px}.tit .sub{margin-top:4px;font-size:14px}
 .top .sp{flex:1}
 .ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--l);background:var(--c);display:grid;place-items:center;color:var(--m)}
 .ib:hover{color:var(--t)}
@@ -55,15 +66,25 @@ h2{font-size:24px;font-weight:800}
 .hd small{display:block;color:var(--gold);font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
 .mods{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:480px){.mods{grid-template-columns:repeat(3,1fr)}}
-.mod{position:relative;padding:0;border:1px solid var(--l);border-radius:18px;background:var(--c);overflow:hidden;text-align:left;transition:transform .15s,border-color .15s}
-.mod:hover{transform:translateY(-2px);border-color:rgba(233,196,106,.6)}
+.mod{position:relative;padding:0;border:1px solid var(--l);border-radius:18px;background:var(--c);overflow:hidden;text-align:left;}
+
 .mod.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
-.mod span{display:block;aspect-ratio:3/4;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.1),transparent 70%)}
+.mod span{display:block;aspect-ratio:4/5;padding:10px;background:#0a1d15}
 .mod img{width:100%;height:100%;object-fit:contain;display:block}
-.mod b{display:block;padding:8px 10px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod b{display:block;padding:9px 10px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.mod .ck{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2a1a02;opacity:0;transform:scale(.6);transition:.2s}
+.mod .ck svg{width:18px;height:18px}.mod.on .ck{opacity:1;transform:none}
+
 .vazio{text-align:center;color:var(--m);padding:30px 10px}
 .esc{display:grid;gap:10px;margin-top:14px}
 .prev{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.esco{display:flex;gap:14px;align-items:center;padding:12px;border-radius:20px;background:var(--c);border:1px solid var(--l);margin-bottom:14px}
+.esco span{width:92px;height:112px;flex:none;border-radius:14px;padding:6px;background:#0a1d15}
+.esco img{width:100%;height:100%;object-fit:contain;display:block}
+.esco b{display:block;font-size:15px}.esco .b{margin-top:8px}
+.dic{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.dic div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:16px;background:var(--c);border:1px solid var(--l);font-size:12px;color:var(--m);text-align:center;line-height:1.25}
+.dic svg{width:24px;height:24px;color:var(--gold)}
 .prev img{width:76px;height:100px;object-fit:contain;border-radius:14px;background:var(--c);border:1px solid var(--l)}
 /* editor */
 .ed{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--l);background:#fff;display:grid;place-items:center}
@@ -117,10 +138,16 @@ const IC = {
   flip: ic('<path d="M12 3v18"/><path d="M8 7L3 12l5 5zM16 7l5 5-5 5z"/>'),
   reset: ic('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
   cut: ic('<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.8 1.7 1.7.8-1.7.8L19 20l-.8-1.7-1.7-.8 1.7-.8z"/>'),
+  user: ic('<circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-3.8 4-6 8-6s7.2 2.2 8 6"/>'),
+  sun: ic('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+  glass: ic('<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 13l1.5-5h2M20.5 13L19 8h-2M3 3l18 18"/>'),
   star: ic('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),
   check: ic('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/>'),
 };
-const LOGO = `<img src="../logos-cinevegas/cinevegas-lateral-fundo-escuro.png" alt="Cinevegas">`;
+const LOGO = `<div class="brand" aria-label="Cinevegas"><div class="hx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 21.5c.7-4.2.4-8-1-11.2"/><path d="M11.5 10.3C9.2 7.6 6.2 7.4 3.6 9.3"/><path d="M11.5 10.3C10.4 6.8 7.6 5.2 4.6 5.6"/><path d="M11.5 10.3c.8-3.6 3.4-5.6 7-5.3"/><path d="M11.5 10.3c2.6-2 5.8-1.8 8.4.6"/><path d="M8 21.5h9"/></svg></div><div><div class="wm">Cine<i>vegas</i></div><small>Natal</small></div></div>`;
+/* barra de passos e nome do modelo (nomes de arquivo sem sentido, tipo códigos, não aparecem) */
+const passos = n => `<div class="stp">${["Personagem", "Sua foto", "Ajuste"].map((t, i) => `<div class="${i + 1 < n ? "f" : i + 1 == n ? "at" : ""}">${t}</div>`).join("")}</div>`;
+const nomeMod = m => { const n = String(m && m.nome || "").trim(); return !n || /^[0-9a-f]{12,}$/i.test(n.replace(/\s/g, "")) || (!/\s/.test(n) && n.length > 18) ? "" : n; };
 let TK = localStorage.getItem("bf_natal_tk") || "", S = { tela: "inicio", modelos: [], nome: "", mod: null, foto: null, fotoSem: null, fotoCut: null, semFundo: false, pescoco: 1, cabeca: null, res: "" };
 
 function toast(t) { let e = $(".toast"); if (!e) { e = document.createElement("div"); e.className = "toast"; document.body.appendChild(e); } e.textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => e.remove(), 2800); }
@@ -160,13 +187,14 @@ function desenha() {
   if (S.tela == "inicio") a.innerHTML = topo() + `<div class="hero"><div class="ilu">${IC.hat}</div><h1>${nm ? `${esc(nm)}, gere o seu<br>` : "Gere o seu<br>"}personagem de <em>Natal</em></h1><p class="sub">Escolha um modelo, coloque a sua foto e baixe para postar.</p>
     <button class="b big" data-a="comecar">${IC.star}Gerar meu personagem</button>
     <div class="pass"><div><b>1</b>Escolha o modelo</div><div><b>2</b>Envie sua foto</div><div><b>3</b>Ajuste e baixe</div></div></div><div class="rod">Cinevegas · Feliz Natal</div>`;
-  else if (S.tela == "modelo") a.innerHTML = topo("inicio") + `<div class="hd"><div><small>Passo 1 de 3</small><h2>Escolha o modelo</h2></div></div>
-    ${S.modelos.length ? `<div class="mods">${S.modelos.map(m => `<button class="mod${S.mod && S.mod.id == m.id ? " on" : ""}" data-a="mod" data-i="${esc(m.id)}"><span><img loading="lazy" src="${furl(m.id)}" alt=""></span><b>${esc(m.nome || "Modelo")}</b></button>`).join("")}</div>`
+  else if (S.tela == "modelo") a.innerHTML = topo("inicio") + passos(1) + `<div class="tit"><h2>Escolha seu personagem</h2><p class="sub">Toque no personagem que você quer ser. Seu rosto vai no lugar do rosto dele.</p></div>
+    ${S.modelos.length ? `<div class="mods">${S.modelos.map((m, i) => { const nm = nomeMod(m); return `<button class="mod${S.mod && S.mod.id == m.id ? " on" : ""}" data-a="mod" data-i="${esc(m.id)}" aria-label="${esc(nm || "Personagem " + (i + 1))}"><span><img loading="lazy" src="${furl(m.id)}" alt=""></span><i class="ck">${IC.check}</i>${nm ? `<b>${esc(nm)}</b>` : ""}</button>`; }).join("")}</div>`
       : `<div class="card vazio">Os modelos de Natal estão chegando. Volte daqui a pouco.</div>`}`;
-  else if (S.tela == "foto") a.innerHTML = topo("modelo") + `<div class="hd"><div><small>Passo 2 de 3</small><h2>Envie sua foto</h2></div></div>
-    <div class="card"><div class="prev"><img src="${furl(S.mod.id)}" alt=""><div><b>${esc(S.mod.nome || "Modelo escolhido")}</b><p class="sub" style="margin-top:4px">Use uma foto de frente, com o rosto bem iluminado.</p></div></div>
-    <div class="esc"><button class="b" data-a="cam">${IC.cam}Tirar uma foto agora</button><button class="b g" data-a="gal">${IC.img}Escolher da galeria</button></div></div>`;
-  else if (S.tela == "ajuste") { const sf = S.semFundo; a.innerHTML = topo("foto") + `<div class="hd"><div><small>Passo 3 de 3</small><h2>Ajuste o rosto</h2></div></div>
+  else if (S.tela == "foto") a.innerHTML = topo("modelo") + passos(2) + `<div class="tit"><h2>Agora, a sua foto</h2><p class="sub">Uma selfie de frente fica perfeita.</p></div>
+    <div class="esco"><span><img src="${furl(S.mod.id)}" alt=""></span><div><small style="color:var(--m);font-size:12px">Personagem escolhido</small><b>${esc(nomeMod(S.mod) || "Seu personagem")}</b><button class="b g sm" data-a="modelo">Trocar</button></div></div>
+    <div class="dic"><div>${IC.user}De frente</div><div>${IC.sun}Rosto iluminado</div><div>${IC.glass}Sem óculos escuros</div></div>
+    <div class="esc"><button class="b big" style="margin:0" data-a="cam">${IC.cam}Tirar uma selfie agora</button><button class="b g" data-a="gal">${IC.img}Escolher da galeria</button></div>`;
+  else if (S.tela == "ajuste") { const sf = S.semFundo; a.innerHTML = topo("foto") + `${passos(3)}<div class="tit"><h2>Encaixe o seu rosto</h2><p class="sub">Arraste e use dois dedos para aumentar ou girar.</p></div>
     <button class="fsw${sf ? " on" : ""}" data-a="fundo"><span class="ck">${sf ? IC.check : IC.cut}</span><span class="tx"><b>${sf ? "Fundo da foto tirado" : "Tirar o fundo da foto"}</b><small>${sf ? "Toque para voltar à foto original" : "Opcional · deixa só você, sem o fundo da foto"}</small></span><span class="tg"><i></i></span></button>
     <div class="ed"><canvas id="cv"></canvas><div class="dica" id="dica">Arraste para mover · dois dedos para zoom e girar</div></div>
     <div class="ctl"><div class="sl"><label for="zz">Tamanho</label><input type="range" id="zz" min="-200" max="200" step="1"></div><div class="sl"><label for="rr">Girar</label><input type="range" id="rr" min="-60" max="60" step="0.5"></div>${sf ? `<div class="sl"><label for="nk">Pescoço</label><input type="range" id="nk" min="25" max="100" step="1"></div>` : ""}</div>
