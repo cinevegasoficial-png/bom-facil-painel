@@ -349,7 +349,10 @@ export class Presenca {
       const id = k + ":" + String(b.v).slice(0, 40);
       if (b.sai) this.v.delete(id);
       else if (this.v.has(id) || this.v.size < 20000) {
-        this.v.set(id, { k, t: agora, ini: (this.v.get(id) || {}).ini || agora, uf: b.uf, cid: b.cid, pais: b.pais, la: b.la, lo: b.lo });
+        /* início da visita guardado à parte: trocar de aba e voltar não zera o tempo na página */
+        const vid = String(b.v).slice(0, 40), ik = k + ":" + vid, i0 = this.ini.get(ik); this.ini.set(ik, { ini: i0 && agora - i0.t < 30 * 6e4 ? i0.ini : agora, t: agora });
+        if (k === "c") this.fc.set(vid, agora);
+        this.v.set(id, { k, v: vid, t: agora, ini: this.ini.get(ik).ini, uf: b.uf, cid: b.cid, pais: b.pais, la: b.la, lo: b.lo });
         const dia = b.dia || "", n = conta(k);
         if (this.pk.dia !== dia) this.pk = { dia, p: 0, c: 0 };
         if (n > (this.pk[k] || 0)) { this.pk[k] = n; this.pk.em = this.pk.em || {}; this.pk.em[k] = agora; await this.st.storage.put("pk", this.pk); }
