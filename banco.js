@@ -54,7 +54,7 @@
     return t < (d.length / 4) * .02;
   }
   const nomeDoArquivo = n => String(n || "").replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim().toUpperCase();
-  window.BFFoto = { prep, tirarFundo, nomeDoArquivo };
+  window.BFFoto = { prep, tirarFundo, temFundo, nomeDoArquivo };
 
   /* ===== tela do adm ===== */
   let B = null;

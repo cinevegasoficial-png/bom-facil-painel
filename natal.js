@@ -54,9 +54,9 @@
     const head = `<div class="bfa-hd"><button class="bfa-x" data-k="fechar" aria-label="Voltar">${IC.back}</button><div style="min-width:0;flex:1"><h2>Personagem de Natal</h2><small>${D.emails.length} e-mail${D.emails.length == 1 ? "" : "s"} liberado${D.emails.length == 1 ? "" : "s"} · ${D.modelos.length} modelo${D.modelos.length == 1 ? "" : "s"}</small></div><a class="b g sm" href="${linkNatal()}" target="_blank" rel="noopener">${IC.link}Abrir página</a></div>`;
     let corpo;
     if (N.carregando) corpo = `<div class="bfa-hero"><div class="bfa-spin"></div><p style="margin:14px 0 0">Abrindo…</p></div>`;
-    else corpo = `<div class="bfn-sec"><div class="bfn-top"><div><h3>Modelos de personagem</h3><div class="sub" style="margin:2px 0 0">PNG com o rosto vazado (transparente). A foto do cliente fica atrás do modelo.</div></div>${D.modelos.length ? `<button class="b sm" data-k="add">${IC.up}Adicionar modelos</button>` : ""}</div>
+    else corpo = `<div class="bfn-sec"><div class="bfn-top"><div><h3>Modelos de personagem</h3><div class="sub" style="margin:2px 0 0">O fundo sai sozinho ao adicionar. Boneco sem cabeça: a cabeça do cliente vai por cima. Rosto vazado: a foto vai por trás.</div></div>${D.modelos.length ? `<button class="b sm" data-k="add">${IC.up}Adicionar modelos</button>` : ""}</div>
       ${D.modelos.length ? `<div class="bfn-g">${D.modelos.map(m => `<div class="bfn-i"><span class="bfn-ph"><img loading="lazy" src="${N.cfg.furl(m.id)}" alt=""></span><b title="${esc(m.nome)}">${esc(m.nome || "Modelo")}</b><button class="bfn-d" data-k="delm" data-v="${esc(m.id)}" aria-label="Apagar modelo">${IC.del}</button></div>`).join("")}</div>`
-        : `<button class="bfn-drop" data-k="add">${IC.star} Adicione o primeiro modelo<small>PNG em alta resolução, com o espaço do rosto transparente. Pode escolher vários de uma vez.</small></button>`}</div>
+        : `<button class="bfn-drop" data-k="add">${IC.star} Adicione o primeiro modelo<small>PNG ou JPG em alta resolução. O fundo sai sozinho (os que já vêm transparentes ficam como estão). Pode escolher vários de uma vez.</small></button>`}</div>
      <div class="bfn-sec"><h3>E-mails liberados</h3><div class="sub">Só quem estiver aqui consegue entrar. Cole um ou vários (um por linha, ou separados por vírgula).</div>
       <div class="bfn-add"><textarea class="in" data-k="novos" placeholder="cliente@email.com"></textarea><button class="b" data-k="addm">${IC.mail}Liberar</button></div>
       ${E.length ? `<label class="bfn-q">${IC.search}<input class="in" data-k="q" value="${esc(N.q)}" placeholder="Buscar e-mail"></label>` : ""}
@@ -70,20 +70,37 @@
     catch (x) { N && N.cfg.toast(x.message || "Não consegui salvar"); }
   }
   function escolher() {
-    const i = document.createElement("input"); i.type = "file"; i.accept = "image/png,image/webp"; i.multiple = true;
+    const i = document.createElement("input"); i.type = "file"; i.accept = "image/png,image/webp,image/jpeg"; i.multiple = true;
     i.onchange = () => adicionar([...i.files]); i.click();
   }
+  function ocupado(t, sub, fr) {
+    let o = $(".bfa-busy"); if (t === null) { if (o) o.remove(); return; }
+    if (!o) { o = document.createElement("div"); o.className = "bfa-busy"; o.innerHTML = '<div><div class="bfa-spin"></div><b></b><small></small><div class="bfa-bar"><i></i></div></div>'; document.body.appendChild(o); }
+    o.querySelector("b").textContent = t || ""; o.querySelector("small").textContent = sub || ""; o.querySelector(".bfa-bar").style.display = fr == null ? "none" : ""; o.querySelector(".bfa-bar i").style.width = Math.round((fr || 0) * 100) + "%";
+  }
+  /* ao adicionar: tira o fundo sozinho (mesma ferramenta do Banco de imagens); PNG que já vem transparente fica como está */
   async function adicionar(fs) {
     if (!fs.length || !N) return;
-    const novos = [];
-    for (let k = 0; k < fs.length; k++) {
-      N.cfg.toast(`Enviando ${k + 1} de ${fs.length}…`);
-      try { const r = await N.cfg.subir(fs[k]); novos.push({ id: r.id, nome: fs[k].name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim(), em: Date.now() }); }
-      catch (x) { N.cfg.toast(x.message || "Falhou: " + fs[k].name); }
-    }
+    const novos = [], F = window.BFFoto;
+    try {
+      for (let k = 0; k < fs.length; k++) {
+        const f = fs[k], nome = f.name.replace(/.[^.]+$/, ""), sub = fs.length > 1 ? `${k + 1} de ${fs.length} · ${nome}` : nome;
+        let arq = f;
+        try {
+          if (F && F.temFundo && await F.temFundo(f)) {
+            ocupado("Tirando o fundo…", sub, 0);
+            const b = await F.tirarFundo(f, (t, fr) => ocupado(t, sub, fr));
+            arq = new File([b], nome + ".png", { type: "image/png" });
+          }
+        } catch (x) { N.cfg.toast(`Não consegui tirar o fundo de "${nome}". Enviei como está`); }
+        ocupado("Enviando…", sub);
+        try { const r = await N.cfg.subir(arq); novos.push({ id: r.id, nome: nome.replace(/[_-]+/g, " ").trim(), em: Date.now() }); }
+        catch (x) { N.cfg.toast(x.message || "Falhou: " + f.name); }
+      }
+    } finally { ocupado(null); }
     if (novos.length && N) await salvar({ modelos: N.d.modelos.concat(novos) }, novos.length == 1 ? "Modelo adicionado" : novos.length + " modelos adicionados");
   }
-  async function clique(ev) {
+    async function clique(ev) {
     const t = ev.target.closest("[data-k]"); if (!t || !N) return;
     const k = t.dataset.k, v = t.dataset.v, D = N.d;
     if (k == "fechar") return fechar();
