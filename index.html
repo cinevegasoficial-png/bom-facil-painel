@@ -30,6 +30,7 @@
 <script src="brasil.js?v=20261202a" defer></script>
 <script src="atividade.js?v=20261207j" defer></script>
 <script src="banco.js?v=20261202c" defer></script>
+<script src="natal.js?v=20261207a" defer></script>
 <script src="artes.js?v=20261204b" defer></script>
 <script>
 const SES = Sessao("bf_adm");
@@ -111,7 +112,7 @@ const cliCor = c => { const s = c.sit || {}; return s.bloqueado || (s.atrasados 
 function sideV(nSol) {
   const it = (k, ic, t, n, a = "tab") => `<button class="sdi${a == "tab" && V.tab == k ? " on" : ""}" data-a="${a}" data-t="${k}">${ic}<span>${t}</span>${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
   return `${brandHtml("Painel do administrador")}${it("cli", ICON.users, "Clientes", nSol)}${it("fin", ICON.chart, "Financeiro")}${it("atv", ICON.activity, "Atividade")}${it("cmp", ICON.mega, "Campanhas")}
-  <div class="sdl">Conteúdo</div>${it("", ICON.image, "Banco de imagens", 0, "banco")}${it("", ICON.edit, "Temas", 0, "temas")}
+  <div class="sdl">Conteúdo</div>${it("", ICON.image, "Banco de imagens", 0, "banco")}${it("", ICON.edit, "Temas", 0, "temas")}${it("", _i('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'), "Natal", 0, "natal")}
   <div class="sdl">Configuração</div>${it("pla", ICON.crown, "Planos")}${it("aju", ICON.gear, "Ajustes")}
   <div class="sdf"><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
 }
@@ -146,6 +147,7 @@ function menu(abrir) {
   <button class="mi" data-a="tab" data-t="cmp">${ICON.mega}Campanhas</button>
   <button class="mi" data-a="mir" data-t="banco">${ICON.image}Banco de imagens</button>
   <button class="mi" data-a="mir" data-t="temas">${ICON.edit}Temas</button>
+  <button class="mi" data-a="mir" data-t="natal">${_i('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>')}Natal</button>
   <button class="mi" data-a="tab" data-t="pla">${ICON.crown}Planos</button>
   <button class="mi" data-a="tab" data-t="aju">${ICON.gear}Ajustes</button>
   <div class="ms"></div>
@@ -571,6 +573,8 @@ const ACT = {
   /* temas: catálogo, categorias e quem pode usar cada um */
   temas: () => { if (!window.BFTemas) return toast("Carregando… tente de novo em instantes"); BFTemas.adm({ api: (p, b) => api(p, b, TK), subir: f => enviarArquivo(f, TK), furl: id => fileUrl(id), toast, planos: D.config.planos || [], clientes: D.clientes, aoFechar: () => draw() }); },
   banco: () => { if (!window.BFBanco) return toast("Carregando… tente de novo em instantes"); BFBanco.abrir({ api: (p, b) => api(p, b, TK), subir: f => enviarArquivo(f, TK), furl: id => fileUrl(id), toast, clientes: D.clientes, aoMudarClientes: d => { D = d; }, aoFechar: () => draw() }); },
+  /* Natal: e-mails liberados e modelos do personagem de Natal (página /natal/) */
+  natal: () => { if (!window.BFNatal) return toast("Carregando… tente de novo em instantes"); BFNatal.adm({ api: (p, b) => api(p, b, TK), subir: f => enviarArquivo(f, TK), furl: id => fileUrl(id), toast, aoFechar: () => draw() }); },
   epick: () => { const i = $("#fpick"); i.value = ""; i.click(); },
   erm: b => { ED.arquivos = ED.arquivos.filter(f => f.id != b.f); ED._lst(); },
   async senc() { try { await chamar("/admin/encarte", { clienteId: V.cli, encarte: { id: ED.id, nome: $("#en").value, tipo: $("#et").value, link: $("#el").value, arquivos: ED.arquivos } }); fechar(); toast("Encarte salvo ✓"); } catch (x) { } },

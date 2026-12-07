@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cinevegas · Personagem de Natal</title>
+<meta name="theme-color" content="#0b2219">
+<link rel="icon" type="image/png" sizes="512x512" href="../favicon.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b2219;--bg2:#06150f;--c:rgba(255,255,255,.06);--l:rgba(255,255,255,.12);--t:#fbf7ee;--m:#b9c7bd;--red:#d4223b;--red2:#a3112a;--gold:#e9c46a;--gold2:#c9973b;color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100dvh;background:var(--bg2);color:var(--t);font-size:15px;line-height:1.45}
+body{background:radial-gradient(900px 520px at 85% -10%,rgba(212,34,59,.28),transparent 65%),radial-gradient(800px 520px at -15% 110%,rgba(233,196,106,.14),transparent 65%),linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+svg{width:20px;height:20px;flex:none}
+#neve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.w{position:relative;z-index:1;width:min(560px,100%);margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.top img{height:30px;width:auto;display:block}
+.top .sp{flex:1}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--l);background:var(--c);display:grid;place-items:center;color:var(--m)}
+.ib:hover{color:var(--t)}
+h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,8.5vw,42px);line-height:1.05;font-weight:800}
+h1 em{font-style:normal;color:var(--gold)}
+h2{font-size:24px;font-weight:800}
+.sub{color:var(--m);margin:8px 0 0}
+.card{background:var(--c);border:1px solid var(--l);border-radius:22px;padding:18px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.b{border:0;border-radius:14px;padding:14px 18px;font-weight:800;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 8px 24px rgba(212,34,59,.35);transition:transform .12s,filter .2s;text-decoration:none}
+.b:active{transform:scale(.97)}.b:hover{filter:brightness(1.08)}.b:disabled{opacity:.5;cursor:not-allowed}
+.b.gd{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1a02;box-shadow:0 8px 24px rgba(233,196,106,.25)}
+.b.g{background:var(--c);border:1px solid var(--l);color:var(--t);box-shadow:none}
+.b.full{width:100%}.b.sm{padding:9px 13px;font-size:14px;border-radius:12px}
+.in{display:block;width:100%;height:54px;border-radius:14px;border:1px solid var(--l);background:rgba(0,0,0,.25);padding:0 16px;font-size:16px;outline:0;transition:border-color .2s}
+.in:focus{border-color:var(--gold)}
+.err{color:#ff9aa8;font-size:13.5px;min-height:20px;margin:8px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>.b{flex:1}
+/* login */
+.lg{min-height:calc(100dvh - 120px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+.lg .orn{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 10px 30px rgba(212,34,59,.4)}
+.lg .orn svg{width:32px;height:32px;color:#fff}
+/* início */
+.hero{text-align:center;padding:18px 4px 6px}
+.hero .ilu{width:150px;height:150px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(233,196,106,.25),transparent 70%);border:1px solid rgba(233,196,106,.3)}
+.hero .ilu svg{width:84px;height:84px;color:var(--gold)}
+.big{margin-top:24px;width:100%;padding:18px;font-size:17px;border-radius:18px}
+.pass{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px}
+.pass div{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:12px 8px;text-align:center;font-size:12.5px;color:var(--m)}
+.pass b{display:grid;place-items:center;width:28px;height:28px;margin:0 auto 6px;border-radius:50%;background:rgba(233,196,106,.15);color:var(--gold);font-size:13px}
+/* passos */
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}.hd>div{flex:1;min-width:0}
+.hd small{display:block;color:var(--gold);font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.mods{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:480px){.mods{grid-template-columns:repeat(3,1fr)}}
+.mod{position:relative;padding:0;border:1px solid var(--l);border-radius:18px;background:var(--c);overflow:hidden;text-align:left;transition:transform .15s,border-color .15s}
+.mod:hover{transform:translateY(-2px);border-color:rgba(233,196,106,.6)}
+.mod.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.mod span{display:block;aspect-ratio:3/4;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.1),transparent 70%)}
+.mod img{width:100%;height:100%;object-fit:contain;display:block}
+.mod b{display:block;padding:8px 10px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vazio{text-align:center;color:var(--m);padding:30px 10px}
+.esc{display:grid;gap:10px;margin-top:14px}
+.prev{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.prev img{width:76px;height:100px;object-fit:contain;border-radius:14px;background:var(--c);border:1px solid var(--l)}
+/* editor */
+.ed{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--l);background:conic-gradient(rgba(255,255,255,.06) 25%,transparent 0 50%,rgba(255,255,255,.06) 0 75%,transparent 0) 0 0/20px 20px,rgba(0,0,0,.25);display:grid;place-items:center}
+.ed canvas{display:block;max-width:100%;max-height:58dvh;touch-action:none;cursor:grab}
+.ed canvas:active{cursor:grabbing}
+.dica{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;font-size:12.5px;padding:7px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.ctl{display:grid;gap:12px;margin:14px 0}
+.sl{display:flex;align-items:center;gap:12px;color:var(--m);font-size:13px}
+.sl label{width:56px;flex:none}
+.sl input{flex:1;accent-color:var(--gold);height:28px}
+.mini{display:flex;gap:8px;flex-wrap:wrap}.mini .b{flex:1;min-width:0;white-space:nowrap}
+.res{border-radius:20px;overflow:hidden;border:1px solid var(--l);background:rgba(0,0,0,.25)}
+.res img{display:block;width:100%;height:auto}
+.ok{display:flex;gap:10px;align-items:center;color:var(--gold);font-weight:800;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:#fff;color:#111;font-weight:700;font-size:14px;padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100% - 32px)}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--gold);animation:gi .8s linear infinite;margin:30px auto}
+@keyframes gi{to{transform:rotate(360deg)}}
+.rod{text-align:center;color:var(--m);font-size:12px;margin-top:26px;opacity:.8}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="neve" aria-hidden="true"></canvas>
+<div class="w" id="app"></div>
+<script>
+/* Cinevegas · Personagem de Natal: o cliente entra com o e-mail liberado, escolhe um modelo (PNG com o rosto vazado), põe a foto dele por trás, ajusta e baixa. */
+const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+const API = (LOCAL && localStorage.getItem("bf_api_natal")) || (LOCAL ? "http://127.0.0.1:8787" : "https://bom-facil-ia.bom-facil-ia.workers.dev");
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const furl = id => API + "/f/" + id;
+const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  gift: ic('<rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19v-3h-19zM12 6v14.5"/><path d="M12 6c-1.5-3-5.5-3.2-5.5-.8C6.5 6 8.5 6 12 6zM12 6c1.5-3 5.5-3.2 5.5-.8 0 .8-2 .8-5.5.8z"/>'),
+  hat: ic('<path d="M3 18.5h15.5a1.5 1.5 0 0 1 0 3H3a1.5 1.5 0 0 1 0-3z"/><path d="M4.5 18.5C6 11 9 5 14 4.5c3-.3 4.5 2.2 4.8 5.5"/><circle cx="19.5" cy="12" r="1.8"/><path d="M14 4.5c1 4.5 2 9.5 2.5 14"/>'),
+  mail: ic('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>'),
+  out: ic('<path d="M9 21H5.5A1.5 1.5 0 0 1 4 19.5v-15A1.5 1.5 0 0 1 5.5 3H9"/><path d="M16 17l5-5-5-5M21 12H9"/>'),
+  back: ic('<path d="M15 18l-6-6 6-6"/>'),
+  cam: ic('<path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.3"/>'),
+  img: ic('<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/>'),
+  dl: ic('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'),
+  flip: ic('<path d="M12 3v18"/><path d="M8 7L3 12l5 5zM16 7l5 5-5 5z"/>'),
+  reset: ic('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+  star: ic('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),
+  check: ic('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/>'),
+};
+const LOGO = `<img src="../logos-cinevegas/cinevegas-lateral-fundo-escuro.png" alt="Cinevegas">`;
+let TK = localStorage.getItem("bf_natal_tk") || "", S = { tela: "inicio", modelos: [], nome: "", mod: null, foto: null, res: "" };
+
+function toast(t) { let e = $(".toast"); if (!e) { e = document.createElement("div"); e.className = "toast"; document.body.appendChild(e); } e.textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => e.remove(), 2800); }
+async function api(path, body) {
+  let r;
+  try { r = await fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json", ...(TK ? { Authorization: "Bearer " + TK } : {}) }, body: JSON.stringify(body || {}) }); }
+  catch (e) { throw { message: "Sem conexão. Verifique a internet" }; }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { if (r.status == 401 && TK) sair(true); throw { message: d.message || "Algo deu errado. Tente de novo", status: r.status }; }
+  return d;
+}
+function sair(silencioso) { if (!silencioso && TK) api("/logout").catch(() => { }); TK = ""; localStorage.removeItem("bf_natal_tk"); S = { tela: "inicio", modelos: [], nome: "", mod: null, foto: null, res: "" }; login(); }
+const topo = (voltar) => `<div class="top">${voltar ? `<button class="ib" data-a="${voltar}" aria-label="Voltar">${IC.back}</button>` : ""}${LOGO}<span class="sp"></span><button class="ib" data-a="sair" aria-label="Sair" title="Sair">${IC.out}</button></div>`;
+
+/* ===== login ===== */
+function login() {
+  $("#app").innerHTML = `<div class="top">${LOGO}</div><div class="lg"><div class="orn">${IC.hat}</div><div><h1>Seu personagem<br>de <em>Natal</em></h1><p class="sub">Entre com o e-mail que você cadastrou na Cinevegas.</p></div>
+  <form class="card" id="flg" novalidate><input class="in" id="em" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" aria-label="E-mail" required><div class="err" id="er"></div><button class="b full" id="bl">${IC.mail}Entrar</button></form></div>`;
+  $("#flg").onsubmit = async ev => {
+    ev.preventDefault();
+    const e = $("#em").value.trim().toLowerCase(), b = $("#bl");
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e)) { $("#er").textContent = "Digite um e-mail válido"; return; }
+    b.disabled = true; $("#er").textContent = "";
+    try { const d = await api("/natal/login", { email: e }); TK = d.token; localStorage.setItem("bf_natal_tk", TK); S.nome = d.nome || ""; await carregar(); }
+    catch (x) { $("#er").textContent = x.message; b.disabled = false; }
+  };
+}
+async function carregar() {
+  $("#app").innerHTML = topo() + `<div class="spin"></div>`;
+  try { const d = await api("/natal/modelos"); S.modelos = d.modelos || []; S.nome = d.nome || S.nome; S.tela = S.tela || "inicio"; desenha(); }
+  catch (x) { if (TK) { $("#app").innerHTML = topo() + `<div class="card vazio">${esc(x.message)}<div style="margin-top:14px"><button class="b g sm" data-a="recarregar">Tentar de novo</button></div></div>`; } }
+}
+
+/* ===== telas ===== */
+function desenha() {
+  const a = $("#app"), nm = String(S.nome || "").split(" ")[0];
+  if (S.tela == "inicio") a.innerHTML = topo() + `<div class="hero"><div class="ilu">${IC.hat}</div><h1>${nm ? `${esc(nm)}, gere o seu<br>` : "Gere o seu<br>"}personagem de <em>Natal</em></h1><p class="sub">Escolha um modelo, coloque a sua foto e baixe para postar.</p>
+    <button class="b big" data-a="comecar">${IC.star}Gerar meu personagem</button>
+    <div class="pass"><div><b>1</b>Escolha o modelo</div><div><b>2</b>Envie sua foto</div><div><b>3</b>Ajuste e baixe</div></div></div><div class="rod">Cinevegas · Feliz Natal</div>`;
+  else if (S.tela == "modelo") a.innerHTML = topo("inicio") + `<div class="hd"><div><small>Passo 1 de 3</small><h2>Escolha o modelo</h2></div></div>
+    ${S.modelos.length ? `<div class="mods">${S.modelos.map(m => `<button class="mod${S.mod && S.mod.id == m.id ? " on" : ""}" data-a="mod" data-i="${esc(m.id)}"><span><img loading="lazy" src="${furl(m.id)}" alt=""></span><b>${esc(m.nome || "Modelo")}</b></button>`).join("")}</div>`
+      : `<div class="card vazio">Os modelos de Natal estão chegando. Volte daqui a pouco.</div>`}`;
+  else if (S.tela == "foto") a.innerHTML = topo("modelo") + `<div class="hd"><div><small>Passo 2 de 3</small><h2>Envie sua foto</h2></div></div>
+    <div class="card"><div class="prev"><img src="${furl(S.mod.id)}" alt=""><div><b>${esc(S.mod.nome || "Modelo escolhido")}</b><p class="sub" style="margin-top:4px">Use uma foto de frente, com o rosto bem iluminado.</p></div></div>
+    <div class="esc"><button class="b" data-a="cam">${IC.cam}Tirar uma foto agora</button><button class="b g" data-a="gal">${IC.img}Escolher da galeria</button></div></div>`;
+  else if (S.tela == "ajuste") { a.innerHTML = topo("foto") + `<div class="hd"><div><small>Passo 3 de 3</small><h2>Ajuste o rosto</h2></div></div>
+    <div class="ed"><canvas id="cv"></canvas><div class="dica" id="dica">Arraste para mover · dois dedos para zoom e girar</div></div>
+    <div class="ctl"><div class="sl"><label for="zz">Tamanho</label><input type="range" id="zz" min="-200" max="200" step="1"></div><div class="sl"><label for="rr">Girar</label><input type="range" id="rr" min="-60" max="60" step="0.5"></div></div>
+    <div class="mini"><button class="b g sm" data-a="flip">${IC.flip}Espelhar</button><button class="b g sm" data-a="reset">${IC.reset}Recomeçar</button><button class="b g sm" data-a="gal">${IC.img}Trocar foto</button></div>
+    <button class="b gd big" data-a="gerar">${IC.check}Pronto, gerar imagem</button>`; ED.montar(); }
+  else if (S.tela == "pronto") a.innerHTML = topo("ajuste") + `<div class="ok">${IC.check}Seu personagem está pronto</div><div class="res"><img src="${S.res}" alt="Seu personagem de Natal"></div>
+    <button class="b gd big" data-a="baixar">${IC.dl}Baixar imagem</button><p class="sub" style="text-align:center;font-size:13px">No iPhone, se não baixar, toque e segure a imagem e escolha "Salvar".</p>
+    <div class="row" style="margin-top:14px"><button class="b g" data-a="ajuste">Ajustar de novo</button><button class="b g" data-a="modelo">Fazer outro</button></div>`;
+  window.scrollTo(0, 0);
+}
+
+/* ===== carregar imagens ===== */
+const carregaImg = (src, cors) => new Promise((ok, no) => { const i = new Image(); if (cors) i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => no({ message: "Não consegui abrir a imagem" }); i.src = src; });
+function escolherFoto(cam) {
+  const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; if (cam) i.capture = "user";
+  i.onchange = async () => {
+    const f = i.files[0]; if (!f) return;
+    try {
+      const u = URL.createObjectURL(f), im = await carregaImg(u); URL.revokeObjectURL(u);
+      /* reduz fotos enormes do celular para não pesar */
+      const k = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      S.foto = c; ED.pos = null; S.tela = "ajuste"; desenha();
+    } catch (x) { toast(x.message || "Não consegui abrir essa foto"); }
+  };
+  i.click();
+}
+
+/* ===== editor: a foto fica por trás do modelo; arrastar, pinça para zoom e girar ===== */
+const ED = {
+  tpl: null, buraco: null, pos: null, ptr: new Map(), mexendo: false,
+  async montar() {
+    const cv = $("#cv"), m = S.mod;
+    if (!this.tpl || this.tpl._id != m.id) {
+      try { this.tpl = await carregaImg(furl(m.id), true); this.tpl._id = m.id; this.buraco = this.acharRosto(this.tpl); }
+      catch (x) { toast("Não consegui abrir o modelo"); S.tela = "modelo"; return desenha(); }
+    }
+    if (!$("#cv")) return;
+    const t = this.tpl, k = Math.min(1, 2000 / Math.max(t.naturalWidth, t.naturalHeight));
+    cv.width = Math.round(t.naturalWidth * k); cv.height = Math.round(t.naturalHeight * k);
+    if (!this.pos) this.inicial();
+    this.ligar(cv); this.sync(); this.draw();
+    setTimeout(() => { const d = $("#dica"); if (d) d.style.opacity = 0; }, 3500);
+  },
+  /* acha o espaço do rosto: área transparente que não encosta na borda (se não houver, usa toda a área transparente) */
+  acharRosto(img) {
+    const M = 220, k = Math.min(1, M / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.drawImage(img, 0, 0, w, h);
+    let px; try { px = x.getImageData(0, 0, w, h).data; } catch (e) { return null; }
+    const tr = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) tr[i] = px[i * 4 + 3] < 60 ? 1 : 0;
+    const fora = new Uint8Array(w * h), fila = [];
+    const em = i => { if (tr[i] && !fora[i]) { fora[i] = 1; fila.push(i); } };
+    for (let i = 0; i < w; i++) { em(i); em((h - 1) * w + i); } for (let j = 0; j < h; j++) { em(j * w); em(j * w + w - 1); }
+    while (fila.length) { const i = fila.pop(), cx = i % w, cy = (i / w) | 0; if (cx > 0) em(i - 1); if (cx < w - 1) em(i + 1); if (cy > 0) em(i - w); if (cy < h - 1) em(i + w); }
+    const caixa = sel => { let a = w, b = h, c2 = -1, d = -1, n = 0; for (let i = 0; i < w * h; i++) if (sel(i)) { const cx = i % w, cy = (i / w) | 0; n++; if (cx < a) a = cx; if (cx > c2) c2 = cx; if (cy < b) b = cy; if (cy > d) d = cy; } return n ? { x: a / w, y: b / h, w: (c2 - a + 1) / w, h: (d - b + 1) / h, n: n / (w * h) } : null; };
+    let r = caixa(i => tr[i] && !fora[i]);
+    if (r && r.n > .003) return r;
+    r = caixa(i => tr[i]);
+    return r && r.n < .6 ? r : null;
+  },
+  inicial() {
+    const cv = $("#cv"), W = cv.width, H = cv.height, f = S.foto, b = this.buraco || { x: .25, y: .15, w: .5, h: .45 };
+    const bw = b.w * W, bh = b.h * H, s = Math.max(bw * 1.25 / f.width, bh * 1.25 / f.height);
+    this.pos = { x: (b.x + b.w / 2) * W, y: (b.y + b.h / 2) * H, s, s0: s, r: 0, fl: false };
+  },
+  draw() {
+    const cv = $("#cv"); if (!cv || !this.pos) return; const x = cv.getContext("2d"), p = this.pos, f = S.foto;
+    x.clearRect(0, 0, cv.width, cv.height);
+    x.save(); x.translate(p.x, p.y); x.rotate(p.r * Math.PI / 180); x.scale(p.s * (p.fl ? -1 : 1), p.s); x.drawImage(f, -f.width / 2, -f.height / 2); x.restore();
+    x.globalAlpha = this.mexendo ? .72 : 1; x.drawImage(this.tpl, 0, 0, cv.width, cv.height); x.globalAlpha = 1;
+  },
+  sync() { const z = $("#zz"), r = $("#rr"); if (z) z.value = Math.round(Math.log2(this.pos.s / this.pos.s0) * 100); if (r) r.value = this.pos.r; },
+  esc(cv) { const b = cv.getBoundingClientRect(); return cv.width / b.width; },
+  ligar(cv) {
+    const P = this.ptr; P.clear();
+    let ant = null;
+    const estado = () => { const L = [...P.values()]; if (L.length == 1) return { x: L[0].x, y: L[0].y }; const [a, b] = L; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(b.x - a.x, b.y - a.y), ang: Math.atan2(b.y - a.y, b.x - a.x) }; };
+    cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); ant = estado(); this.mexendo = true; this.draw(); };
+    cv.onpointermove = e => {
+      if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const n = estado(), k = this.esc(cv), p = this.pos;
+      if (ant) { p.x += (n.x - ant.x) * k; p.y += (n.y - ant.y) * k; if (n.d && ant.d) { p.s = Math.max(p.s0 / 8, Math.min(p.s0 * 8, p.s * n.d / ant.d)); p.r = Math.max(-180, Math.min(180, p.r + (n.ang - ant.ang) * 180 / Math.PI)); } }
+      ant = n; this.sync(); this.draw();
+    };
+    const fim = e => { P.delete(e.pointerId); ant = P.size ? estado() : null; if (!P.size) { this.mexendo = false; this.draw(); } };
+    cv.onpointerup = fim; cv.onpointercancel = fim;
+    cv.onwheel = e => { e.preventDefault(); const p = this.pos; p.s = Math.max(p.s0 / 8, Math.min(p.s0 * 8, p.s * Math.exp(-e.deltaY * .0015))); this.sync(); this.draw(); };
+    $("#zz").oninput = e => { this.pos.s = this.pos.s0 * Math.pow(2, e.target.value / 100); this.draw(); };
+    $("#rr").oninput = e => { this.pos.r = +e.target.value; this.draw(); };
+  },
+};
+
+/* ===== ações ===== */
+const ACT = {
+  sair: () => sair(),
+  recarregar: () => carregar(),
+  inicio: () => { S.tela = "inicio"; desenha(); },
+  comecar: () => { S.tela = "modelo"; desenha(); },
+  modelo: () => { S.tela = "modelo"; desenha(); },
+  foto: () => { S.tela = "foto"; desenha(); },
+  ajuste: () => { S.tela = S.foto ? "ajuste" : "foto"; desenha(); },
+  mod: b => { const m = S.modelos.find(x => x.id == b.dataset.i); if (!m) return; if (!S.mod || S.mod.id != m.id) ED.pos = null; S.mod = m; S.tela = S.foto ? "ajuste" : "foto"; desenha(); },
+  cam: () => escolherFoto(true),
+  gal: () => escolherFoto(false),
+  flip: () => { ED.pos.fl = !ED.pos.fl; ED.draw(); },
+  reset: () => { ED.inicial(); ED.sync(); ED.draw(); },
+  gerar: () => {
+    const cv = $("#cv"); if (!cv) return;
+    try { S.res = cv.toDataURL("image/png"); } catch (e) { return toast("Não consegui gerar. Tente de novo"); }
+    api("/natal/gerou").catch(() => { }); S.tela = "pronto"; desenha();
+  },
+  baixar: () => { const a = document.createElement("a"); a.href = S.res; a.download = "meu-personagem-de-natal.png"; document.body.appendChild(a); a.click(); a.remove(); },
+};
+document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && ACT[b.dataset.a]) { e.preventDefault(); ACT[b.dataset.a](b); } });
+
+/* ===== neve leve ao fundo ===== */
+(function () {
+  const c = $("#neve"), x = c.getContext("2d"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let F = [], W = 0, H = 0;
+  const rs = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); F = Array.from({ length: Math.round(Math.min(90, W * H / 9000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .6 + Math.random() * 2, v: .25 + Math.random() * .7, o: Math.random() * 6 })); };
+  rs(); addEventListener("resize", rs);
+  (function loop(t) { x.clearRect(0, 0, W, H); x.fillStyle = "rgba(255,255,255,.75)"; for (const f of F) { f.y += f.v; f.x += Math.sin(t / 1600 + f.o) * .3; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill(); } requestAnimationFrame(loop); })(0);
+})();
+
+if (TK) carregar(); else login();
+</script>
+</body>
+</html>
