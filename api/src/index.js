@@ -148,6 +148,24 @@ async function migrar(env) {
 }
 const pub = c => { const { senhaHash, ...r } = c; return r; };
 
+/* ---------- Natal: personagem de Natal (login só por e-mail liberado pelo adm) ---------- */
+const natalGet = async env => { const n = (await env.DB.get("natal", "json")) || {}; return { emails: Array.isArray(n.emails) ? n.emails : [], modelos: Array.isArray(n.modelos) ? n.modelos : [], titulo: n.titulo || "" }; };
+const emailOk = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
+async function natalSalvar(env, body) {
+  const n = await natalGet(env), antes = Object.fromEntries(n.emails.map(x => [x.e, x]));
+  if (Array.isArray(body.emails)) {
+    const vistos = new Set();
+    n.emails = body.emails.slice(0, 5000).map(x => ({ e: str(x && x.e, 254).toLowerCase(), nome: str(x && x.nome, 80) })).filter(x => emailOk(x.e) && !vistos.has(x.e) && vistos.add(x.e))
+      .map(x => ({ ...(antes[x.e] || { em: Date.now() }), ...x }));
+  }
+  if (Array.isArray(body.modelos)) n.modelos = body.modelos.slice(0, 200).filter(x => x && /^[a-z0-9]{6,40}$/.test(x.id)).map(x => ({ id: x.id, nome: str(x.nome, 60), em: +x.em || Date.now() }));
+  if (typeof body.titulo == "string") n.titulo = str(body.titulo, 80);
+  const usados = n.modelos.map(x => x.id);
+  for (const id of (Array.isArray(body.apagar) ? body.apagar : []).slice(0, 200).map(String)) if (/^[a-z0-9]{6,40}$/.test(id) && !usados.includes(id)) await env.DB.delete("file:" + id);
+  await env.DB.put("natal", JSON.stringify(n));
+  return n;
+}
+
 async function session(env, req) {
   const m = /^Bearer\s+(\S+)$/.exec(req.headers.get("Authorization") || "");
   return m ? await env.DB.get("sess:" + m[1], "json") : null;
@@ -668,6 +686,20 @@ export default {
         return json({ token, role: "cli", nome: c.nome }, 200, h);
       }
 
+      /* login do Natal: só e-mails liberados pelo adm, sem senha */
+      if (p === "/natal/login") {
+        const e = str(body.email, 254).toLowerCase();
+        if (!emailOk(e)) return fail("bad_login", "Digite um e-mail válido", 400, h);
+        if (await tentBloqueado(env, req, "natal|" + e)) return fail("too_many", TENT_MSG, 429, h);
+        const n = await natalGet(env), x = n.emails.find(y => y.e === e);
+        if (!x) { await tentErro(env, req, "natal|" + e); await new Promise(r => setTimeout(r, 700)); return fail("bad_login", "Este e-mail não está liberado. Fale com a Cinevegas", 401, h); }
+        await tentLimpa(env, req, "natal|" + e);
+        x.ult = Date.now(); x.n = (+x.n || 0) + 1; await env.DB.put("natal", JSON.stringify(n));
+        const token = rid(32);
+        await env.DB.put("sess:" + token, JSON.stringify({ r: "natal", id: e, nome: x.nome || "" }), { expirationTtl: SESSION_TTL });
+        return json({ token, role: "natal", nome: x.nome || "", email: e }, 200, h);
+      }
+
       const sess = await session(env, req);
       if (!sess) return fail("no_session", "Faça login novamente", 401, h);
 
@@ -676,6 +708,21 @@ export default {
         if (t) await env.DB.delete("sess:" + t);
         return json({ ok: true }, 200, h);
       }
+
+      /* ===== Natal (cliente do Natal ou adm) ===== */
+      if (p === "/natal/modelos") {
+        if (sess.r !== "natal" && sess.r !== "adm") return fail("forbidden", "Acesso negado", 403, h);
+        const n = await natalGet(env);
+        if (sess.r === "natal" && !n.emails.some(y => y.e === sess.id)) return fail("no_session", "Seu acesso foi encerrado", 401, h);
+        return json({ modelos: n.modelos, titulo: n.titulo, nome: sess.nome || "" }, 200, h);
+      }
+      if (p === "/natal/gerou") {
+        if (sess.r !== "natal") return json({ ok: true }, 200, h);
+        const n = await natalGet(env), x = n.emails.find(y => y.e === sess.id);
+        if (x) { x.g = (+x.g || 0) + 1; await env.DB.put("natal", JSON.stringify(n)); }
+        return json({ ok: true }, 200, h);
+      }
+      if (sess.r === "natal") return fail("forbidden", "Acesso negado", 403, h);
 
       /* envio de arquivo (administrador ou cliente) */
       if (p === "/upload") {
@@ -1009,6 +1056,8 @@ export default {
           await env.DB.put("temas", JSON.stringify(T)); return json(T, 200, h);
         }
         /* banco de imagens de produtos */
+        if (p === "/admin/natal") return json(await natalGet(env), 200, h);
+        if (p === "/admin/natal/salvar") return json(await natalSalvar(env, body), 200, h);
         if (p === '/admin/banco') return json(await bancoGet(env), 200, h);
         if (p === '/admin/banco/salvar') return json(await bancoSalvar(env, body, db), 200, h);
         /* categorias do banco liberadas para um cliente */
