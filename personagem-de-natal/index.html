@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seu Personagem de Natal · Cinevegas</title>
+<meta name="description" content="Coloque o seu rosto num personagem de Natal e baixe a imagem pronta para postar ou imprimir como adesivo. R$ 9,99.">
+<meta name="theme-color" content="#06150f">
+<link rel="icon" type="image/png" sizes="512x512" href="../favicon.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Montserrat:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO
+   ===================================================================== */
+const CONFIG = {
+  checkout: "https://pay.cakto.com.br/acihfs2_1427199",
+  preco: "9,99",
+  precoDe: "",            // preço "de" riscado (opcional). Ex.: "19,90"
+  garantiaDias: 7,
+  produto: "../natal/"    // onde o cliente gera o personagem depois da compra
+};
+</script>
+<script src="https://bom-facil-ia.bom-facil-ia.workers.dev/r.js" data-t="site" async></script>
+
+<style>
+:root{
+  --bg:#06150f; --bg2:#0b2219; --card:rgba(255,255,255,.045); --line:rgba(233,196,106,.16); --line2:rgba(255,255,255,.08);
+  --red:#d4223b; --red2:#a3112a; --gold:#e9c46a; --gold2:#c9973b; --y:#ffc600; --o:#f59a00;
+  --t:#fbf7ee; --m:#b9c7bd; --m2:#87998c;
+  --serif:Fraunces,Georgia,serif; --h:Montserrat,Arial,sans-serif; --f:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --max:1080px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden}
+html,body{max-width:100%}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+body{font-family:var(--f);color:var(--t);font-size:16.5px;line-height:1.6;padding-bottom:78px;
+  background:radial-gradient(900px 560px at 50% -10%,rgba(46,140,96,.34),transparent 65%),radial-gradient(700px 500px at 110% 40%,rgba(212,34,59,.10),transparent 65%),linear-gradient(180deg,var(--bg2),var(--bg) 40%)}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+b,strong{font-weight:700;color:var(--t)}
+#neve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+section{position:relative;z-index:1;padding:46px 0}
+.sep{position:relative;z-index:1;height:1px;max-width:var(--max);margin:0 auto;background:linear-gradient(90deg,transparent,rgba(233,196,106,.22),transparent)}
+.gd{color:var(--gold)}
+h1,h2,h3{font-family:var(--serif);font-weight:800;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(28px,6vw,42px);margin:12px 0 8px}
+p,.lead{text-wrap:pretty}
+.lead{color:var(--m);font-size:clamp(15.5px,2vw,17.5px);max-width:580px}
+.head{text-align:center;display:flex;flex-direction:column;align-items:center;margin-bottom:24px}
+.head .lead{margin:0 auto}
+.pill{display:inline-flex;align-items:center;gap:8px;font:700 11.5px/1 var(--h);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);background:rgba(233,196,106,.07);border:1px solid rgba(233,196,106,.24);padding:8px 14px;border-radius:99px}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;border:0;cursor:pointer;
+  font:800 15px/1.2 var(--h);letter-spacing:.06em;text-transform:uppercase;color:#1c1300;
+  background:linear-gradient(135deg,#ffe07a 0%,var(--y) 45%,var(--o) 100%);padding:19px 34px;border-radius:99px;
+  box-shadow:0 12px 34px -12px rgba(255,180,0,.65),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden;text-align:center}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:brilho 5s infinite}
+@keyframes brilho{0%,72%{left:-60%}100%{left:130%}}
+.btn:hover{transform:translateY(-2px);box-shadow:0 18px 44px -12px rgba(255,180,0,.8),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.full{width:100%}
+.cta-row{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:24px;text-align:center}
+.selos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:13px;color:var(--m)}
+.selos>span{display:inline-flex;align-items:center;gap:6px}
+.selos svg{width:15px;height:15px;color:var(--gold)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s ease}
+.rv.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}*{animation:none!important}}
+
+/* ================= PERSONAGEM (adesivo) ================= */
+.pers{position:relative;width:200px;aspect-ratio:4/5}
+.pers .rosto{position:absolute;left:28.5%;top:27%;width:43%;height:43%;border-radius:50%;overflow:hidden;background:#d9b49a}
+.pers .rosto img{width:100%;height:100%;object-fit:cover}
+.pers svg.roupa{position:absolute;inset:0;width:100%;height:100%}
+.adesivo{filter:drop-shadow(3.5px 0 0 #fff) drop-shadow(-3.5px 0 0 #fff) drop-shadow(0 3.5px 0 #fff) drop-shadow(0 -3.5px 0 #fff) drop-shadow(0 14px 22px rgba(0,0,0,.45))}
+
+/* ================= HERO ================= */
+.hero{position:relative;z-index:1;padding:26px 0 40px;text-align:center;overflow:hidden}
+.logo{display:block;height:32px;width:auto;margin:0 auto}
+.hero .pill{margin-top:26px}
+.hero h1{font-size:clamp(33px,7.6vw,58px);margin:16px auto 12px;max-width:880px}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hsub{color:var(--m);font-size:clamp(15.5px,2vw,18px);max-width:600px;margin:0 auto;line-height:1.65}
+.palco{position:relative;height:330px;max-width:640px;margin:22px auto 0}
+.palco .pers{position:absolute;bottom:20px;left:50%}
+.palco .p1{width:190px;margin-left:-95px;z-index:3;animation:flut 6s ease-in-out infinite}
+.palco .p2{width:150px;margin-left:-205px;bottom:34px;transform:rotate(-9deg);z-index:2;animation:flut2 6s ease-in-out infinite -2s}
+.palco .p3{width:150px;margin-left:55px;bottom:34px;transform:rotate(9deg);z-index:2;animation:flut3 6s ease-in-out infinite -4s}
+@keyframes flut{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes flut2{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes flut3{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.palco::before{content:"";position:absolute;left:50%;bottom:0;width:440px;height:200px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(233,196,106,.28),transparent);z-index:0}
+.selfie{position:absolute;z-index:4;left:calc(50% - 168px);top:6px;background:#fff;padding:5px 5px 18px;border-radius:6px;transform:rotate(-8deg);box-shadow:0 14px 28px -10px rgba(0,0,0,.6);width:78px}
+.selfie img{width:68px;height:68px;object-fit:cover;border-radius:3px}
+.selfie span{position:absolute;bottom:3px;left:0;right:0;text-align:center;font:700 9px var(--h);color:#333;letter-spacing:.06em}
+.seta{position:absolute;z-index:4;left:calc(50% - 98px);top:44px;width:56px;color:var(--gold);opacity:.9}
+.offer{max-width:470px;margin:6px auto 0;padding:22px 22px 20px;border-radius:26px;background:linear-gradient(180deg,rgba(233,196,106,.10),rgba(233,196,106,.02));border:1px solid rgba(233,196,106,.3);backdrop-filter:blur(4px)}
+.offer-l{font:700 12px var(--h);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.preco{display:flex;align-items:flex-start;justify-content:center;gap:4px;font-family:var(--h);font-weight:800;line-height:1;margin:10px 0 6px;letter-spacing:-.04em}
+.preco .de{font-size:16px;color:var(--m2);text-decoration:line-through;font-weight:600;align-self:center;margin-right:8px;letter-spacing:0}
+.preco .rs{font-size:22px;margin-top:9px;color:var(--m)}
+.preco .vv{font-size:64px;background:linear-gradient(180deg,#fff6d8,var(--gold) 55%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.offer-i{font-size:14px;color:var(--m);margin-bottom:16px}
+
+/* ================= PASSOS ================= */
+.passos{display:grid;gap:12px;max-width:900px;margin:0 auto}
+.passo{display:flex;gap:16px;align-items:center;padding:18px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line2);text-align:left}
+.passo .n{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:800 18px var(--serif);color:#1c1300;background:linear-gradient(135deg,#ffe07a,var(--gold) 50%,var(--gold2))}
+.passo h3{font-size:19px;margin-bottom:2px}
+.passo p{color:var(--m);font-size:14.5px;line-height:1.5}
+
+/* ================= CARROSSEL DE PERSONAGENS ================= */
+.car-w{position:relative}
+.car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:10px 20px 8px;margin:0 -20px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%)}
+.car::-webkit-scrollbar{display:none}
+.car>*{scroll-snap-align:center;flex:none}
+.pcard{width:210px;border-radius:24px;padding:18px 14px 16px;text-align:center;position:relative;overflow:hidden;border:1px solid var(--line2)}
+.pcard .pers{width:170px;margin:0 auto}
+.pcard b{display:block;font:800 19px var(--serif);margin-top:12px}
+.pcard span{font-size:12.5px;color:var(--m)}
+.pcard::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.5px) 0 0/22px 22px,radial-gradient(rgba(255,255,255,.35) 1px,transparent 1.5px) 11px 11px/22px 22px;opacity:.25;pointer-events:none}
+.pcard>*{position:relative}
+.c-red{background:linear-gradient(170deg,#7a0f1f,#3a0710)}
+.c-grn{background:linear-gradient(170deg,#145a3a,#08291b)}
+.c-brn{background:linear-gradient(170deg,#6b4226,#2c1a0e)}
+.c-gold{background:linear-gradient(170deg,#7a5a18,#2e2008)}
+.car-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
+.car-nav button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(233,196,106,.28);background:rgba(233,196,106,.05);color:var(--gold);cursor:pointer;display:grid;place-items:center}
+.car-nav svg{width:17px;height:17px}
+.dots{display:flex;gap:6px}
+.dots i{width:6px;height:6px;border-radius:9px;background:rgba(255,255,255,.2);transition:all .3s}
+.dots i.on{width:20px;background:var(--gold)}
+.nota{margin:14px auto 0;max-width:560px;font-size:12.5px;color:var(--m2);text-align:center}
+
+/* ================= USOS ================= */
+.usos{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:900px;margin:0 auto}
+.uso{padding:20px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line2);text-align:left}
+.uso .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(212,34,59,.14);color:#ff6b7f;margin-bottom:12px}
+.uso .ic svg{width:21px;height:21px}
+.uso h3{font-size:17px;line-height:1.2;margin-bottom:4px}
+.uso p{font-size:13.5px;color:var(--m);line-height:1.45}
+
+/* ================= OFERTA ================= */
+.ocard{max-width:470px;margin:0 auto;padding:38px 24px 26px;border-radius:28px;position:relative;text-align:center;
+  background:linear-gradient(180deg,#123a2a,#081d14);border:1px solid rgba(233,196,106,.34);box-shadow:0 0 0 6px rgba(233,196,106,.035),0 40px 90px -34px rgba(233,196,106,.35)}
+.ocard .tg{position:absolute;top:-13px;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 11px var(--h);letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(135deg,#ff4d63,var(--red) 50%,var(--red2));color:#fff;padding:7px 14px;border-radius:99px}
+.ocard h3{font-size:25px}
+.ocard .sub{color:var(--m2);font:700 12px var(--h);margin-top:10px;letter-spacing:.14em;text-transform:uppercase}
+.lst{list-style:none;display:grid;gap:12px;text-align:left;margin:22px 0}
+.lst li{display:flex;gap:12px;color:#e2e8e2;font-size:15.5px;line-height:1.5}
+.lst li i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;margin-top:1px;background:rgba(233,196,106,.15);color:var(--gold)}
+.lst li i svg{width:12px;height:12px}
+
+/* ================= GARANTIA ================= */
+.gar{max-width:600px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center}
+.selo{width:170px;height:170px;position:relative;display:grid;place-items:center;margin-bottom:14px}
+.selo svg.ring{position:absolute;inset:0;width:100%;height:100%;animation:gira 32s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.selo-in{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,var(--gold) 45%,var(--gold2));display:grid;place-items:center;color:#2a1c00;box-shadow:0 0 56px rgba(233,196,106,.45);text-align:center;line-height:1}
+.selo-in b{display:block;font:800 48px/1 var(--serif);color:#2a1c00}
+.selo-in span{font:800 11px var(--h);letter-spacing:.16em}
+.gar .forte{font:700 16px var(--h);margin:10px 0 22px}
+
+/* ================= FAQ ================= */
+.faq{max-width:760px;margin:0 auto;display:grid;gap:10px}
+.faq details{background:var(--card);border:1px solid var(--line2);border-radius:16px}
+.faq details[open]{border-color:rgba(233,196,106,.3)}
+.faq summary{list-style:none;cursor:pointer;padding:18px 52px 18px 20px;font:700 15.5px/1.4 var(--h);position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:22px;top:50%;width:9px;height:9px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:translateY(-75%) rotate(45deg);transition:transform .25s}
+.faq details[open] summary::after{transform:translateY(-25%) rotate(225deg)}
+.faq .r{padding:0 20px 20px;color:var(--m);font-size:15px}
+
+footer{position:relative;z-index:1;border-top:1px solid var(--line2);padding:30px 0 26px;text-align:center;color:var(--m2);font-size:13px}
+footer .logo{height:26px;margin:0 auto 10px}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(6,21,15,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(233,196,106,.2);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .35s ease}
+.bar.on{transform:none}
+.bar-in{max-width:var(--max);margin:0 auto;display:flex;align-items:center;gap:14px;justify-content:space-between}
+.bar-p .bl{display:block;font:700 10.5px var(--h);letter-spacing:.12em;text-transform:uppercase;color:var(--m2);margin-bottom:3px}
+.bar-v{display:flex;align-items:baseline;gap:3px;font-family:var(--h);font-weight:800;letter-spacing:-.03em}
+.bar-v .rs{font-size:13px;color:var(--m);font-weight:700}
+.bar-v .v{font-size:25px;background:linear-gradient(180deg,#fff6d8,var(--gold) 60%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar .btn{padding:14px 22px;font-size:13.5px;flex:none}
+
+@media (min-width:760px){
+  .passos{grid-template-columns:repeat(3,1fr)}
+  .passo{flex-direction:column;align-items:flex-start}
+  .usos{grid-template-columns:repeat(4,1fr)}
+  .palco{height:400px}
+  .palco .p1{width:230px;margin-left:-115px}
+  .palco .p2{width:180px;margin-left:-260px}
+  .palco .p3{width:180px;margin-left:80px}
+  .selfie{left:calc(50% - 250px);width:92px}.selfie img{width:82px;height:82px}
+  .seta{left:calc(50% - 160px);top:56px}
+}
+@media (min-width:980px){section{padding:64px 0}.logo{height:36px}}
+@media (max-width:370px){.palco .p2{margin-left:-180px}.palco .p3{margin-left:30px}.bar .btn{padding:13px 16px;font-size:12.5px}}
+</style>
+</head>
+<body>
+<canvas id="neve" aria-hidden="true"></canvas>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-esq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-dir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z"/><path d="M8.8 12l2.2 2.2 4.3-4.4"/></symbol>
+    <symbol id="i-cel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></symbol>
+    <symbol id="i-raio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></symbol>
+    <symbol id="i-insta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.6c.2 2.7 2.7 5.3 5.4 5.6l1.2-1.2 2 1-.4 1.6c-3.6.6-8.9-4.7-8.3-8.3L10.5 7l1 2z"/></symbol>
+    <symbol id="i-cartao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6l8.5 7 8.5-7"/></symbol>
+    <symbol id="i-imp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="8.5" rx="2"/><path d="M7 14h10v6.5H7z"/></symbol>
+  </defs>
+</svg>
+
+<!-- =========================== HERO =========================== -->
+<header class="hero">
+  <div class="wrap">
+    <img class="logo" data-logo src="" alt="Cinevegas" width="143" height="32">
+    <span class="pill">Edição de Natal</span>
+    <h1>Vire um <em>personagem de Natal</em> em menos de 1 minuto.</h1>
+    <p class="hsub">Escolha o personagem, coloque a sua selfie e baixe a imagem pronta para postar, mandar no WhatsApp ou imprimir como adesivo.</p>
+
+    <div class="palco" aria-hidden="true">
+      <div class="selfie"><img data-face="mulher" alt=""><span>SUA SELFIE</span></div>
+      <svg class="seta" viewBox="0 0 70 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8c18 0 38 6 54 22"/><path d="M58 18l1 13-12-2"/></svg>
+      <div class="pers adesivo p2" data-p="elfo" data-face="crianca"></div>
+      <div class="pers adesivo p3" data-p="rena" data-face="homem"></div>
+      <div class="pers adesivo p1" data-p="noel" data-face="mulher"></div>
+    </div>
+
+    <div class="offer" id="hero-cta">
+      <div class="offer-l">Oferta de Natal</div>
+      <div class="preco"><span class="de" data-de hidden></span><span class="rs">R$</span><span class="vv" data-preco>9,99</span></div>
+      <div class="offer-i">Pagamento único · acesso na hora</div>
+      <a class="btn full" data-buy href="#">Quero meu personagem</a>
+      <div class="selos" style="margin-top:14px">
+        <span><svg><use href="#i-escudo"/></svg><span data-gdias>7</span>&nbsp;dias de garantia</span>
+        <span><svg><use href="#i-cel"/></svg>Direto no celular</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="sep"></div>
+
+<main>
+
+<!-- =========================== COMO FUNCIONA =========================== -->
+<section id="como">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="pill">Como funciona</span>
+      <h2>Três toques e o seu <span class="gd">Natal está pronto.</span></h2>
+    </div>
+    <div class="passos">
+      <div class="passo rv"><span class="n">1</span><div><h3>Escolha o personagem</h3><p>Toque no personagem que você quer ser. Seu rosto vai no lugar do rosto dele.</p></div></div>
+      <div class="passo rv"><span class="n">2</span><div><h3>Envie sua selfie</h3><p>Uma foto de frente, tirada na hora ou da galeria do celular.</p></div></div>
+      <div class="passo rv"><span class="n">3</span><div><h3>Ajuste e baixe</h3><p>Arraste para encaixar o rosto, use dois dedos para aumentar e baixe a imagem.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- =========================== PERSONAGENS =========================== -->
+<section id="personagens">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="pill">Personagens</span>
+      <h2>Quem você vai ser <span class="gd">neste Natal?</span></h2>
+      <p class="lead">Um para cada pessoa da família: dá para fazer de todo mundo.</p>
+    </div>
+    <div class="car-w rv">
+      <div class="car">
+        <div class="pcard c-red"><div class="pers adesivo" data-p="noel" data-face="homem"></div><b>Papai Noel</b><span>O clássico que nunca falha</span></div>
+        <div class="pcard c-grn"><div class="pers adesivo" data-p="elfo" data-face="crianca"></div><b>Elfo</b><span>O ajudante mais animado</span></div>
+        <div class="pcard c-brn"><div class="pers adesivo" data-p="rena" data-face="mulher"></div><b>Rena</b><span>Pronta para puxar o trenó</span></div>
+        <div class="pcard c-gold"><div class="pers adesivo" data-p="mamae" data-face="avo"></div><b>Mamãe Noel</b><span>Doce como biscoito de Natal</span></div>
+      </div>
+    </div>
+    <p class="nota">Imagens ilustrativas. Os personagens disponíveis no app podem variar.</p>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- =========================== USOS =========================== -->
+<section id="usos">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="pill">Onde usar</span>
+      <h2>Uma imagem, <span class="gd">mil jeitos de encantar.</span></h2>
+    </div>
+    <div class="usos">
+      <div class="uso rv"><span class="ic"><svg><use href="#i-insta"/></svg></span><h3>Instagram e status</h3><p>Poste no feed, nos stories e no status do WhatsApp.</p></div>
+      <div class="uso rv"><span class="ic"><svg><use href="#i-wa"/></svg></span><h3>Foto de perfil</h3><p>Entre no clima de Natal em todos os grupos da família.</p></div>
+      <div class="uso rv"><span class="ic"><svg><use href="#i-cartao"/></svg></span><h3>Cartão de Natal</h3><p>Mande a sua mensagem de boas festas com o seu personagem.</p></div>
+      <div class="uso rv"><span class="ic"><svg><use href="#i-imp"/></svg></span><h3>Adesivo impresso</h3><p>Sai com borda branca e linha de corte, em alta resolução.</p></div>
+    </div>
+    <div class="cta-row rv">
+      <a class="btn" data-buy href="#">Quero meu personagem</a>
+    </div>
+  </div>
+</section>
+
+<!-- =========================== OFERTA =========================== -->
+<section id="oferta" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head rv" style="margin-bottom:30px">
+      <h2>Seu Natal mais divertido <span class="gd">por menos de R$ 10.</span></h2>
+    </div>
+    <div class="ocard rv">
+      <span class="tg">Oferta de Natal</span>
+      <h3>Personagem de Natal</h3>
+      <p class="sub">Pagamento único</p>
+      <div class="preco"><span class="de" data-de hidden></span><span class="rs">R$</span><span class="vv" data-preco>9,99</span></div>
+      <ul class="lst">
+        <li><i><svg><use href="#i-chk"/></svg></i><span>Todos os personagens de Natal liberados.</span></li>
+        <li><i><svg><use href="#i-chk"/></svg></i><span>Faça direto no celular, sem baixar aplicativo.</span></li>
+        <li><i><svg><use href="#i-chk"/></svg></i><span>Imagem em alta resolução, pronta para postar.</span></li>
+        <li><i><svg><use href="#i-chk"/></svg></i><span>Versão adesivo com borda branca e linha de corte para imprimir.</span></li>
+        <li><i><svg><use href="#i-chk"/></svg></i><span><span data-gdias>7</span> dias de garantia.</span></li>
+      </ul>
+      <a class="btn full" data-buy href="#">Garantir por R$ <span data-preco>9,99</span></a>
+      <p style="margin-top:12px;font-size:13px;color:var(--m2)">Pagamento seguro pela Cakto · Pix ou cartão</p>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- =========================== GARANTIA =========================== -->
+<section id="garantia">
+  <div class="wrap">
+    <div class="gar rv">
+      <div class="selo">
+        <svg class="ring" viewBox="0 0 170 170"><defs><path id="circ" d="M85,85 m-73,0 a73,73 0 1,1 146,0 a73,73 0 1,1 -146,0"/></defs><text font-size="10.5" font-weight="800" letter-spacing="3.4" fill="#e9c46a" font-family="Montserrat,sans-serif"><textPath href="#circ">GARANTIA DE SATISFAÇÃO · FELIZ NATAL · GARANTIA DE SATISFAÇÃO · FELIZ NATAL ·</textPath></text></svg>
+        <div class="selo-in"><div><b data-gdias>7</b><span>DIAS</span></div></div>
+      </div>
+      <h2>Não gostou? <span class="gd">A gente devolve.</span></h2>
+      <p class="lead">Você tem <span data-gdias>7</span> dias a partir da compra. Se não fizer sentido para você, peça o reembolso dentro desse prazo.</p>
+      <p class="forte">Devolvemos 100% do valor pago.</p>
+      <a class="btn" data-buy href="#">Quero meu personagem</a>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- =========================== FAQ =========================== -->
+<section id="faq">
+  <div class="wrap">
+    <div class="head rv"><h2>Perguntas frequentes</h2></div>
+    <div class="faq rv">
+      <details><summary>Como eu recebo o acesso?</summary><div class="r">Depois da compra, você entra na página do personagem com o mesmo e-mail que usou no pagamento e já pode começar.</div></details>
+      <details><summary>Preciso baixar algum aplicativo?</summary><div class="r">Não. Tudo funciona direto no navegador do celular ou do computador.</div></details>
+      <details><summary>Que foto eu devo usar?</summary><div class="r">Uma selfie de frente, com o rosto bem iluminado, fica perfeita. Depois você arrasta e aumenta para encaixar certinho.</div></details>
+      <details><summary>Posso fazer da família toda?</summary><div class="r">Sim. Faça um personagem para cada pessoa da família e monte o seu Natal completo.</div></details>
+      <details><summary>Dá para imprimir?</summary><div class="r">Sim. A imagem sai em alta resolução, com borda branca e uma linha de corte, pronta para imprimir e recortar como adesivo.</div></details>
+      <details><summary>E se eu não gostar?</summary><div class="r">Você tem <span data-gdias>7</span> dias de garantia. Peça o reembolso dentro do prazo e devolvemos 100% do valor.</div></details>
+    </div>
+    <div class="cta-row rv">
+      <a class="btn" data-buy href="#">Quero meu personagem</a>
+      <div class="selos"><span><svg><use href="#i-raio"/></svg>Acesso na hora</span><span><svg><use href="#i-escudo"/></svg><span data-gdias>7</span>&nbsp;dias de garantia</span></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <img class="logo" data-logo src="" alt="Cinevegas" width="116" height="26">
+    <p>© 2026 Cinevegas. Feliz Natal!</p>
+  </div>
+</footer>
+
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <div class="bar-p"><span class="bl">Personagem de Natal</span><div class="bar-v"><span class="rs">R$</span><span class="v" data-preco>9,99</span></div></div>
+    <a class="btn" data-buy href="#">Garantir agora</a>
+  </div>
+</div>
+
+<script>const LOGO = "%%LOGO%%";</script>
+<script>
+(function () {
+  const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+  $$("[data-logo]").forEach(i => i.src = LOGO);
+  $$("[data-preco]").forEach(e => e.textContent = CONFIG.preco);
+  $$("[data-gdias]").forEach(e => e.textContent = CONFIG.garantiaDias);
+  if (CONFIG.precoDe) $$("[data-de]").forEach(e => { e.textContent = "R$ " + CONFIG.precoDe; e.hidden = false; });
+  $$("[data-buy]").forEach(a => { a.href = CONFIG.checkout; a.target = "_blank"; a.rel = "noopener"; });
+
+  /* rostos de exemplo (fotos gratuitas do Unsplash, enquadradas no rosto) */
+  const F = id => `https://images.unsplash.com/photo-${id}?w=320&h=320&fit=facearea&facepad=2.1&q=75&auto=format`;
+  const ROSTOS = { mulher: F("1494790108377-be9c29b29330"), homem: F("1507003211169-0a1dd7228f2d"), crianca: F("1758598737700-739b306988e0"), avo: F("1695556746353-b45f7a329777") };
+
+  /* roupas dos personagens: o rosto fica no buraco oval (centro 120,150 · 52x62 de raio na caixa 240x300) */
+  const MASK = id => `<mask id="${id}"><rect width="240" height="300" fill="#fff"/><ellipse cx="120" cy="150" rx="51" ry="64" fill="#000"/></mask>`;
+  let n = 0;
+  const ROUPAS = {
+    noel: k => `<svg class="roupa" viewBox="0 0 240 300"><defs>${MASK(k)}<linearGradient id="${k}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3263f"/><stop offset="1" stop-color="#a3112a"/></linearGradient></defs>
+      <g mask="url(#${k})">
+        <path d="M14 300c6-46 46-74 106-74s100 28 106 74z" fill="url(#${k}r)"/>
+        <path d="M104 228h32v72h-32z" fill="#f4efe6"/><circle cx="120" cy="250" r="4" fill="#1b1b1b"/><circle cx="120" cy="274" r="4" fill="#1b1b1b"/>
+        <path d="M62 140c-10 30-6 64 10 90 12 20 30 32 48 34 18-2 36-14 48-34 16-26 20-60 10-90-4 40-26 74-58 74s-54-34-58-74z" fill="#fbfaf7"/>
+        <path d="M62 140c-6 12-12 26-8 44 4-8 8-10 12-10-4 10-2 22 4 32 2-8 6-12 10-12" fill="#fbfaf7"/>
+        <path d="M178 140c6 12 12 26 8 44-4-8-8-10-12-10 4 10 2 22-4 32-2-8-6-12-10-12" fill="#fbfaf7"/>
+      </g>
+      <path d="M58 104C56 58 92 26 136 26c30 0 52 14 62 36 6 14 8 30 4 44l-14-6c0-14-8-28-22-34-20 6-44 22-60 40z" fill="url(#${k}r)"/>
+      <path d="M150 34c24 2 44 20 48 48 2 14 2 24-2 32" stroke="#7f0c1f" stroke-width="3" fill="none" opacity=".35"/>
+      <circle cx="196" cy="116" r="16" fill="#fbfaf7"/>
+      <rect x="48" y="92" width="144" height="30" rx="15" fill="#fbfaf7"/>
+      <path d="M58 100c20 4 40 5 62 5s42-1 62-5" stroke="#e7e1d6" stroke-width="3" fill="none"/></svg>`,
+    elfo: k => `<svg class="roupa" viewBox="0 0 240 300"><defs>${MASK(k)}</defs>
+      <path d="M62 150c-18-8-34-26-40-44 18 2 34 10 44 22z" fill="#f2c4a2"/><path d="M178 150c18-8 34-26 40-44-18 2-34 10-44 22z" fill="#f2c4a2"/>
+      <g mask="url(#${k})">
+        <path d="M14 300c6-46 46-74 106-74s100 28 106 74z" fill="#1f8a4c"/>
+        <path d="M58 232l14 24 14-22 14 24 20-24 20 24 14-24 14 22 14-24 10 12c-26-18-64-26-100-24-26 2-46 6-58 12z" fill="#d4223b"/>
+        <rect x="104" y="262" width="32" height="38" fill="#e9c46a"/><rect x="110" y="268" width="20" height="26" rx="3" fill="none" stroke="#8a6a1f" stroke-width="3"/>
+      </g>
+      <path d="M56 106C64 62 100 16 160 12c10 0 20 2 26 8-24 6-38 22-44 40-6 20-4 40-6 48z" fill="#1f8a4c"/>
+      <path d="M186 20c-6 18-10 30-24 40" stroke="#0f5a30" stroke-width="3" fill="none" opacity=".5"/>
+      <circle cx="188" cy="18" r="11" fill="#e9c46a"/><path d="M183 18h10" stroke="#8a6a1f" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M48 100h144v26H48z" fill="#d4223b"/>
+      <path d="M48 100h18l-9 12zm24 0h18l-9 12zm24 0h18l-9 12zm24 0h18l-9 12zm24 0h18l-9 12zm24 0h18l-9 12z" fill="#fbfaf7"/>
+      <rect x="48" y="100" width="144" height="26" rx="6" fill="none" stroke="#a3112a" stroke-width="2"/></svg>`,
+    rena: k => `<svg class="roupa" viewBox="0 0 240 300"><defs>${MASK(k)}</defs>
+      <path d="M78 74C66 52 58 34 64 14M64 38c-12-6-20-14-24-24M70 56c-14 0-24-4-32-12" stroke="#8a5a32" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="M162 74c12-22 20-40 14-60M176 38c12-6 20-14 24-24M170 56c14 0 24-4 32-12" stroke="#8a5a32" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="M50 108c-22-4-36-16-40-30 16-4 34 0 46 12z" fill="#7a4a28"/><path d="M190 108c22-4 36-16 40-30-16-4-34 0-46 12z" fill="#7a4a28"/>
+      <path d="M44 100c-12-4-20-12-22-20 10 0 20 4 26 10z" fill="#e9b996"/><path d="M196 100c12-4 20-12 22-20-10 0-20 4-26 10z" fill="#e9b996"/>
+      <g mask="url(#${k})">
+        <path d="M14 300c6-46 46-74 106-74s100 28 106 74z" fill="#7a4a28"/>
+        <path d="M80 300c4-30 20-50 40-50s36 20 40 50z" fill="#e8cfae"/>
+        <ellipse cx="120" cy="150" rx="78" ry="96" fill="#8a5a32"/>
+        <ellipse cx="120" cy="150" rx="64" ry="80" fill="#9c6a3e"/>
+        <path d="M44 214c40 22 112 22 152 0l6 18c-46 22-118 22-164 0z" fill="#d4223b"/>
+        <path d="M150 226l16 40-14 4-12-38z" fill="#b01a30"/>
+      </g></svg>`,
+    mamae: k => `<svg class="roupa" viewBox="0 0 240 300"><defs>${MASK(k)}<linearGradient id="${k}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3263f"/><stop offset="1" stop-color="#a3112a"/></linearGradient></defs>
+      <g mask="url(#${k})">
+        <path d="M14 300c6-46 46-74 106-74s100 28 106 74z" fill="url(#${k}r)"/>
+        <path d="M68 230c16 14 34 20 52 20s36-6 52-20l10 14c-18 16-40 24-62 24s-44-8-62-24z" fill="#fbfaf7"/>
+        <ellipse cx="120" cy="146" rx="82" ry="98" fill="url(#${k}r)"/>
+        <ellipse cx="120" cy="150" rx="66" ry="80" fill="#fbfaf7"/>
+      </g>
+      <path d="M104 262c-14-10-28-8-30 0s14 12 30 4zm32 0c14-10 28-8 30 0s-14 12-30 4z" fill="#1f8a4c"/><circle cx="120" cy="264" r="7" fill="#e9c46a"/>
+      <circle cx="120" cy="44" r="13" fill="#fbfaf7"/></svg>`
+  };
+  $$(".pers[data-p]").forEach(el => {
+    const k = "pm" + (n++);
+    el.innerHTML = `<div class="rosto"><img src="${ROSTOS[el.dataset.face]}" alt="" loading="lazy"></div>` + ROUPAS[el.dataset.p](k);
+  });
+  $$("img[data-face]").forEach(i => i.src = ROSTOS[i.dataset.face]);
+
+  /* carrossel */
+  $$(".car-w").forEach(w => {
+    const car = $(".car", w), itens = [...car.children];
+    w.insertAdjacentHTML("beforeend", `<div class="car-nav"><button aria-label="Voltar"><svg><use href="#i-esq"/></svg></button><div class="dots">${itens.map(() => "<i></i>").join("")}</div><button aria-label="Avançar"><svg><use href="#i-dir"/></svg></button></div>`);
+    const [ant, prox] = $$(".car-nav button", w), dots = $$(".dots i", w);
+    const atual = () => { const c = car.scrollLeft + car.clientWidth / 2; let m = 0, d = 1e9; itens.forEach((it, i) => { const x = Math.abs(it.offsetLeft + it.offsetWidth / 2 - c); if (x < d) { d = x; m = i; } }); return m; };
+    const vai = i => { const it = itens[(i + itens.length) % itens.length]; car.scrollTo({ left: it.offsetLeft - (car.clientWidth - it.offsetWidth) / 2 }); };
+    const marca = () => { const a = atual(); dots.forEach((d, i) => d.classList.toggle("on", i === a)); };
+    let parado = false, t; const para = () => { parado = true; clearTimeout(t); t = setTimeout(() => parado = false, 8000); };
+    ant.onclick = () => { para(); vai(atual() - 1); }; prox.onclick = () => { para(); vai(atual() + 1); };
+    car.addEventListener("scroll", () => requestAnimationFrame(marca), { passive: true });
+    car.addEventListener("pointerdown", para); car.addEventListener("touchstart", para, { passive: true });
+    marca();
+    setInterval(() => { const r = w.getBoundingClientRect(); if (!parado && r.top < innerHeight && r.bottom > 0) vai(atual() + 1); }, 3200);
+  });
+
+  /* neve leve */
+  const cv = $("#neve"), cx = cv.getContext("2d"); let W, H, fl = [];
+  const tam = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; fl = Array.from({ length: Math.round(W / 14) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .6, v: Math.random() * .5 + .25, o: Math.random() * .5 + .25 })); };
+  tam(); addEventListener("resize", tam);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) (function cai() {
+    cx.clearRect(0, 0, W, H);
+    for (const f of fl) { f.y += f.v; f.x += Math.sin(f.y / 40) * .3; if (f.y > H) { f.y = -4; f.x = Math.random() * W; } cx.globalAlpha = f.o; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fillStyle = "#fff"; cx.fill(); }
+    requestAnimationFrame(cai);
+  })();
+
+  /* entrada ao rolar e barra fixa */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), { threshold: .12, rootMargin: "0px 0px -40px 0px" });
+  $$(".rv").forEach(el => io.observe(el));
+  const bar = $("#bar");
+  new IntersectionObserver(([e]) => bar.classList.toggle("on", !e.isIntersecting && e.boundingClientRect.top < 0)).observe($("#hero-cta"));
+})();
+</script>
+</body>
+</html>
