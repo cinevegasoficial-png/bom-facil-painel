@@ -592,6 +592,7 @@ const DEPOIMENTOS = [
       vsl.addEventListener("pause", () => { if (!vsl.ended && naTela && !document.hidden) setTimeout(toca, 150); });
       document.addEventListener("visibilitychange", () => { if (!document.hidden) toca(); });
       if ("IntersectionObserver" in window) new IntersectionObserver(es => { naTela = es[0].isIntersecting; if (naTela) toca(); }).observe(vbox);
+      vsl.addEventListener("playing", () => { if (vsl.muted) $(".vtxt", vsom).textContent = "Toque para ativar o som"; });
       vsl.addEventListener("contextmenu", e => e.preventDefault());
       vsom.onclick = () => { vsl.muted = false; vsl.currentTime = 0; vbox.classList.add("som"); toca(); };
     }
