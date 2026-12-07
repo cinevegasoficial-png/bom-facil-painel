@@ -167,7 +167,7 @@ function desenha() {
     <div class="card"><div class="prev"><img src="${furl(S.mod.id)}" alt=""><div><b>${esc(S.mod.nome || "Modelo escolhido")}</b><p class="sub" style="margin-top:4px">Use uma foto de frente, com o rosto bem iluminado.</p></div></div>
     <div class="esc"><button class="b" data-a="cam">${IC.cam}Tirar uma foto agora</button><button class="b g" data-a="gal">${IC.img}Escolher da galeria</button></div></div>`;
   else if (S.tela == "ajuste") { const sf = S.semFundo; a.innerHTML = topo("foto") + `<div class="hd"><div><small>Passo 3 de 3</small><h2>Ajuste o rosto</h2></div></div>
-    <button class="fsw${sf ? " on" : ""}" data-a="fundo"><span class="ck">${sf ? IC.check : IC.cut}</span><span class="tx"><b>${sf ? "Fundo da foto tirado" : "Tirar o fundo da foto"}</b><small>${sf ? "Toque para voltar à foto original" : "Opcional · a cabeça fica por cima do boneco"}</small></span><span class="tg"><i></i></span></button>
+    <button class="fsw${sf ? " on" : ""}" data-a="fundo"><span class="ck">${sf ? IC.check : IC.cut}</span><span class="tx"><b>${sf ? "Fundo da foto tirado" : "Tirar o fundo da foto"}</b><small>${sf ? "Toque para voltar à foto original" : "Opcional · deixa só você, sem o fundo da foto"}</small></span><span class="tg"><i></i></span></button>
     <div class="ed"><canvas id="cv"></canvas><div class="dica" id="dica">Arraste para mover · dois dedos para zoom e girar</div></div>
     <div class="ctl"><div class="sl"><label for="zz">Tamanho</label><input type="range" id="zz" min="-200" max="200" step="1"></div><div class="sl"><label for="rr">Girar</label><input type="range" id="rr" min="-60" max="60" step="0.5"></div>${sf ? `<div class="sl"><label for="nk">Pescoço</label><input type="range" id="nk" min="25" max="100" step="1"></div>` : ""}</div>
     <div class="mini"><button class="b g sm" data-a="flip">${IC.flip}Espelhar</button><button class="b g sm" data-a="reset">${IC.reset}Recomeçar</button><button class="b g sm" data-a="gal">${IC.img}Trocar foto</button></div>
@@ -248,11 +248,11 @@ function caixaAlfa(c, lim = 128) {
 }
 
 /* ===== editor =====
-   Com fundo tirado: a cabeça vai POR CIMA do boneco. Sem tirar: a foto vai por trás do rosto vazado (ou num oval por cima, se o modelo não tiver rosto vazado).
+   Modelo com rosto vazado (mesmo aberto embaixo): a foto vai sempre POR TRÁS. Modelo sem cabeça: com fundo tirado a cabeça vai por cima; sem tirar, num oval por cima.
    No fim: contorno branco grosso + linha de corte cinza, fundo branco, alta resolução para imprimir e recortar. */
 const ED = {
   tpl: null, buraco: null, cheio: null, topo: null, pos: null, ptr: new Map(), mexendo: false,
-  geo() { const t = this.tpl, W = t.naturalWidth, H = t.naturalHeight, M = Math.max(W, H); return { W, H, M, pl: .14 * M, pr: .14 * M, pt: .32 * M, pb: .08 * M }; },
+  geo() { const t = this.tpl, W = t.naturalWidth, H = t.naturalHeight, M = Math.max(W, H), v = this.buraco ? .06 : 0; return { W, H, M, pl: (v || .14) * M, pr: (v || .14) * M, pt: (v || .32) * M, pb: (v || .08) * M }; }, /* rosto vazado: a foto fica dentro do boneco, então pouca margem */
   async montar() {
     const m = S.mod;
     if (!this.tpl || this.tpl._id != m.id) {
@@ -272,12 +272,26 @@ const ED = {
     const c = tela(w, h), x = c.getContext("2d"); x.drawImage(img, 0, 0, w, h);
     let px; try { px = x.getImageData(0, 0, w, h).data; } catch (e) { this.buraco = null; this.topo = null; return; }
     const tr = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) tr[i] = px[i * 4 + 3] < 60 ? 1 : 0;
-    const fora = new Uint8Array(w * h), fila = [], em = i => { if (tr[i] && !fora[i]) { fora[i] = 1; fila.push(i); } };
+    /* "fecha" aberturas estreitas (rosto aberto embaixo, entre orelha e gola) e pega o maior espaço transparente que fica dentro do boneco */
+    const N = w * h, r = Math.max(3, Math.round(.045 * Math.max(w, h)));
+    const dist = (src) => { const d = new Int16Array(N).fill(32767), q = new Int32Array(N); let qa = 0, qb = 0; for (let i = 0; i < N; i++) if (src(i)) { d[i] = 0; q[qb++] = i; }
+      while (qa < qb) { const i = q[qa++], v = d[i] + 1; if (v > r) continue; const X = i % w; for (const j of [X > 0 ? i - 1 : -1, X < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < N && d[j] > v) { d[j] = v; q[qb++] = j; } } return d; };
+    const dOp = dist(i => !tr[i]), fora = new Uint8Array(N), fila = [], em = i => { if (dOp[i] > r && !fora[i]) { fora[i] = 1; fila.push(i); } };
     for (let i = 0; i < w; i++) { em(i); em((h - 1) * w + i); } for (let j = 0; j < h; j++) { em(j * w); em(j * w + w - 1); }
     while (fila.length) { const i = fila.pop(), cx = i % w, cy = (i / w) | 0; if (cx > 0) em(i - 1); if (cx < w - 1) em(i + 1); if (cy > 0) em(i - w); if (cy < h - 1) em(i + w); }
-    let a = w, b = h, cc = -1, dd = -1, n = 0; const mk = tela(w, h), mg = mk.getContext("2d"), md = mg.createImageData(w, h);
-    for (let i = 0; i < w * h; i++) if (tr[i] && !fora[i]) { const X = i % w, Y = (i / w) | 0; n++; if (X < a) a = X; if (X > cc) cc = X; if (Y < b) b = Y; if (Y > dd) dd = Y; md.data[i * 4 + 3] = 255; }
-    this.buraco = n / (w * h) > .003 ? { x: a / w, y: b / h, w: (cc - a + 1) / w, h: (dd - b + 1) / h } : null;
+    const dFora = dist(i => fora[i]), cand = new Uint8Array(N); for (let i = 0; i < N; i++) cand[i] = tr[i] && dFora[i] > r ? 1 : 0;
+    const comp = new Int32Array(N).fill(-1); let melhor = null;
+    for (let i0 = 0; i0 < N; i0++) if (cand[i0] && comp[i0] < 0) {
+      const L = [i0]; comp[i0] = i0; let a = w, b = h, cc = -1, dd = -1;
+      for (let t = 0; t < L.length; t++) { const i = L[t], X = i % w, Y = (i / w) | 0; if (X < a) a = X; if (X > cc) cc = X; if (Y < b) b = Y; if (Y > dd) dd = Y;
+        for (const j of [X > 0 ? i - 1 : -1, X < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < N && cand[j] && comp[j] < 0) { comp[j] = i0; L.push(j); } }
+      const bw = (cc - a + 1) / w, bh = (dd - b + 1) / h, asp = bw * w / (bh * h);
+      if (L.length / N > .003 && bw > .12 && asp > .45 && asp < 2.2 && b / h < .7 && (!melhor || L.length > melhor.L.length)) melhor = { L, a, b, cc, dd };
+    }
+    const mk = tela(w, h), mg = mk.getContext("2d"), md = mg.createImageData(w, h);
+    if (melhor) for (const i of melhor.L) md.data[i * 4 + 3] = 255;
+    let mx = 0, my = 0; if (melhor) for (const i of melhor.L) { mx += i % w; my += (i / w) | 0; }
+    this.buraco = melhor ? { x: melhor.a / w, y: melhor.b / h, w: (melhor.cc - melhor.a + 1) / w, h: (melhor.dd - melhor.b + 1) / h, cx: mx / melhor.L.length / w, cy: my / melhor.L.length / h } : null;
     this.cheio = null;
     if (this.buraco) { /* modelo + rosto preenchido: a foto de trás só aparece dentro do boneco */
       mg.putImageData(md, 0, 0); const W = img.naturalWidth, H = img.naturalHeight, f = tela(W, H), fg = f.getContext("2d");
@@ -293,7 +307,7 @@ const ED = {
   inicial() {
     const G = this.geo(), f = this.foto(), b = this.buraco, t = this.topo || { y: .1, x: .5 };
     const cab = S.semFundo && S.cabeca ? S.cabeca : { x: .25, y: .12, w: .5, h: .55 };
-    const alvo = b ? { cx: (b.x + b.w / 2) * G.W, cy: (b.y + b.h / 2) * G.H, w: b.w * G.W * (S.semFundo ? 1.12 : 1.3) }
+    const alvo = b ? { cx: b.cx * G.W, cy: b.cy * G.H, w: Math.min(b.w * G.W, b.h * G.H * 1.1) * (S.semFundo ? 1.15 : 1.3) }
       : { cx: t.x * G.W, w: .36 * G.W, cy: 0 };
     const hw = cab.w * f.width, s = alvo.w / hw;
     if (!b) alvo.cy = t.y * G.H + .1 * G.H - cab.h * f.height * s / 2;
@@ -305,11 +319,11 @@ const ED = {
     const em = ctx => ctx.setTransform(k, 0, 0, k, G.pl * k, G.pt * k);
     const pf = (ctx, oval) => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r * Math.PI / 180); ctx.scale(p.s * (p.fl ? -1 : 1), p.s); if (oval) { ctx.beginPath(); ctx.ellipse(0, -f.height * .04, f.width * .36, f.height * .4, 0, 0, 7); ctx.clip(); } ctx.drawImage(f, -f.width / 2, -f.height / 2); ctx.restore(); };
     em(g);
-    if (S.semFundo) { g.drawImage(this.tpl, 0, 0, G.W, G.H); pf(g); }
-    else if (this.buraco) {
+    if (this.buraco) { /* rosto vazado: a foto (com ou sem fundo) vai sempre POR TRÁS */
       const l = tela(c.width, c.height), lg = l.getContext("2d"); em(lg); pf(lg); lg.globalCompositeOperation = "destination-in"; lg.drawImage(this.cheio, 0, 0, G.W, G.H);
       g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(l, 0, 0); em(g); g.globalAlpha = transp ? .72 : 1; g.drawImage(this.tpl, 0, 0, G.W, G.H); g.globalAlpha = 1;
-    } else { g.drawImage(this.tpl, 0, 0, G.W, G.H); pf(g, true); }
+    } else if (S.semFundo) { g.drawImage(this.tpl, 0, 0, G.W, G.H); pf(g); }
+    else { g.drawImage(this.tpl, 0, 0, G.W, G.H); pf(g, true); }
     return c;
   },
   /* contorno de adesivo: branco grosso e linha de corte cinza por fora */
