@@ -368,7 +368,8 @@ export class Presenca {
     }
     if (u.pathname === "/estado") {
       if (!this.ev) this.ev = (await this.st.storage.get("ev")) || [];
-      const itens = [...this.v.values()].map(({ k, t, ini, uf, cid, pais, la, lo }) => ({ k, t, ini, uf, cid, pais, la, lo }));
+      const noCk = new Set([...this.v.values()].filter(x => x.k === "c").map(x => x.v));
+      const itens = [...this.v.values()].map(({ k, v, t, ini, uf, cid, pais, la, lo }) => ({ k, t, ini, uf, cid, pais, la, lo, ...(k === "p" ? { ck: noCk.has(v) ? "agora" : this.fc.has(v) ? "foi" : "" } : {}) }));
       const pk = this.pk.dia === b.dia ? this.pk : { p: 0, c: 0 };
       return Response.json({ agora, p: conta("p"), c: conta("c"), pico: { p: pk.p || 0, c: pk.c || 0 }, itens, ok: !!(this.tk.p && this.tk.c), ev: this.ev.slice(0, 40) });
     }
