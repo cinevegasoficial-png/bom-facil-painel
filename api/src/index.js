@@ -426,6 +426,49 @@ async function caktoWebhook(env, rc, origem) {
   if (!r.ok) { const t = await r.text(); throw { message: r.status === 403 ? "A chave da Cakto não tem permissão de webhooks (marque o escopo de webhooks)" : "A Cakto não aceitou o webhook (" + r.status + ") " + t.slice(0, 120) }; }
   const w = await r.json(); return { id: w.id, secret: w.fields && w.fields.secret };
 }
+/* ===== Facebook Ads: métricas das campanhas (API de Marketing) + retorno real com as vendas da Cakto ===== */
+const FB = "https://graph.facebook.com/";
+const PERIODOS = { hoje: [0, 0], ontem: [-1, -1], d7: [-6, 0], d30: [-29, 0] };
+async function fbGet(token, path, q) {
+  const u = new URL(FB + path); Object.entries(q || {}).forEach(([k, v]) => u.searchParams.set(k, v)); u.searchParams.set("access_token", token);
+  const r = await fetch(u.toString()), d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) { const e = d.error || {}; throw { message: e.code === 190 ? "O token do Facebook é inválido ou expirou. Gere um novo e conecte de novo." : e.code === 10 || e.code === 200 || e.code === 100 && /permission/i.test(e.message || "") ? "O token não tem permissão para ler os anúncios (marque ads_read e dê acesso à conta de anúncios)." : e.code === 17 || e.code === 80004 ? "O Facebook pediu para esperar um pouco (muitas consultas)." : "Facebook: " + str(e.message || ("erro " + r.status), 200) }; }
+  return d;
+}
+const fbAcao = (L, tipos) => { for (const t of tipos) { const a = (L || []).find(x => x.action_type === t); if (a) return ckNum(a.value); } return 0; };
+const COMPRA = ["purchase", "offsite_conversion.fb_pixel_purchase", "omni_purchase"];
+async function caktoPeriodo(env, rc, de, ate) {
+  if (!rc.api || !rc.api.secret) return null;
+  const L = []; let pg = 1;
+  const ate1 = new Date(Date.parse(ate + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
+  do { const r = await caktoGet(env, rc, "orders/?status=paid&paidAt__gte=" + de + "&paidAt__lt=" + ate1 + "&limit=500&page=" + pg); L.push(...(r.results || [])); if (!r.next) break; pg++; } while (pg <= 10);
+  return L.map(o => ({ v: ckNum(o.amount || o.baseAmount), utm: str(o.utm_campaign, 200).toLowerCase(), src: str(o.utm_source, 60).toLowerCase() }));
+}
+async function fbCampanhas(env, rc, per) {
+  const f = rc.fb, P = PERIODOS[per] || PERIODOS.hoje, de = diaBR(P[0]), ate = diaBR(P[1]);
+  const C = typeof caches !== "undefined" ? caches.default : null, ck = new Request("https://cache.cinevegas/fb/" + f.conta + "/" + f.em + "/" + per + "/" + de + "/" + (rc.cv || 0));
+  if (C) { const hit = await C.match(ck); if (hit) return hit.json(); }
+  const [ins, camps] = await Promise.all([
+    fbGet(f.token, f.conta + "/insights", { level: "campaign", time_range: JSON.stringify({ since: de, until: ate }), fields: "campaign_id,campaign_name,spend,impressions,reach,clicks,inline_link_clicks,ctr,cpc,cpm,actions,action_values", limit: "300" }),
+    fbGet(f.token, f.conta + "/campaigns", { fields: "id,name,effective_status,daily_budget,lifetime_budget", limit: "300" })
+  ]);
+  const st = {}; (camps.data || []).forEach(c => st[c.id] = { status: c.effective_status, orc: ckNum(c.daily_budget) / 100 || 0 });
+  let vendas = null, erroCk = "";
+  try { vendas = await caktoPeriodo(env, rc, de, ate); } catch (x) { erroCk = x.message || "Cakto não respondeu"; }
+  const L = (ins.data || []).map(x => {
+    const id = x.campaign_id, nome = x.campaign_name || "", n = nome.toLowerCase();
+    const mv = vendas ? vendas.filter(o => o.utm && (o.utm === id || o.utm === n || o.utm === n.replace(/ /g, "+") || o.utm === n.replace(/ /g, "_"))) : null;
+    return { id, nome, status: (st[id] || {}).status || "", orc: (st[id] || {}).orc || 0, gasto: ckNum(x.spend), imp: +x.impressions || 0, alc: +x.reach || 0, cliques: +x.inline_link_clicks || +x.clicks || 0, ctr: ckNum(x.ctr), cpc: ckNum(x.cpc), cpm: ckNum(x.cpm),
+      fbCompras: fbAcao(x.actions, COMPRA), fbValor: fbAcao(x.action_values, COMPRA), ck: mv ? { n: mv.length, v: Math.round(mv.reduce((a, o) => a + o.v, 0) * 100) / 100 } : null };
+  }).sort((a, b) => b.gasto - a.gasto);
+  const soma = k => Math.round(L.reduce((a, x) => a + (x[k] || 0), 0) * 100) / 100;
+  const tot = { gasto: soma("gasto"), imp: soma("imp"), cliques: soma("cliques"), fbCompras: soma("fbCompras"), fbValor: soma("fbValor") };
+  tot.ctr = tot.imp ? Math.round(tot.cliques / tot.imp * 10000) / 100 : 0; tot.cpc = tot.cliques ? Math.round(tot.gasto / tot.cliques * 100) / 100 : 0;
+  const ckTot = vendas ? { n: vendas.length, v: Math.round(vendas.reduce((a, o) => a + o.v, 0) * 100) / 100, fb: vendas.filter(o => /facebook|fb|instagram|ig|meta/.test(o.src)).length, comUtm: vendas.filter(o => o.utm).length } : null;
+  const out = { ok: true, per, de, ate, conta: f.nome || f.conta, moeda: f.moeda || "BRL", camp: L, tot, ck: ckTot, erroCk, em: Date.now() };
+  if (C) await C.put(ck, new Response(JSON.stringify(out), { headers: { "Cache-Control": "max-age=" + (per === "hoje" ? 120 : 600) } }));
+  return out;
+}
 const aoVivo = env => env.AOVIVO.get(env.AOVIVO.idFromName("adm"));
 
 export default {
@@ -967,6 +1010,26 @@ export default {
           }
           await env.DB.put("rast", JSON.stringify(rc)); const a = rc.api;
           return json({ ok: true, aviso, api: a ? { plat: a.plat, id: a.id, em: a.em, secret: true, wh: !!(a.wh && a.wh.secret), whUrl: new URL(req.url).origin + "/wh/cakto" } : null }, 200, h);
+        }
+        /* Facebook Ads: conectar (conta + token, guardados só aqui), desconectar e ler as campanhas */
+        if (p === "/admin/fb") {
+          const rc = (await env.DB.get("rast", "json")) || {}, f = rc.fb;
+          return json({ fb: f ? { conta: f.conta, nome: f.nome, moeda: f.moeda, em: f.em } : null, cakto: !!(rc.api && rc.api.secret) }, 200, h);
+        }
+        if (p === "/admin/fb/salvar") {
+          const rc = (await env.DB.get("rast", "json")) || {};
+          if (body.apagar) { delete rc.fb; await env.DB.put("rast", JSON.stringify(rc)); return json({ ok: true, fb: null }, 200, h); }
+          let conta = str(body.conta, 40).replace(/[^0-9]/g, ""), token = str(body.token, 600);
+          if (!conta || !token) return fail("bad_request", "Preencha o ID da conta de anúncios e o token", 400, h);
+          conta = "act_" + conta;
+          let d; try { d = await fbGet(token, conta, { fields: "name,currency,account_status" }); } catch (x) { return fail("facebook", x.message, 400, h); }
+          rc.fb = { conta, token, nome: str(d.name, 80), moeda: str(d.currency, 5), em: Date.now() };
+          await env.DB.put("rast", JSON.stringify(rc));
+          return json({ ok: true, fb: { conta, nome: rc.fb.nome, moeda: rc.fb.moeda, em: rc.fb.em } }, 200, h);
+        }
+        if (p === "/admin/fb/campanhas") {
+          const rc = (await env.DB.get("rast", "json")) || {}; if (!rc.fb) return json({ ok: false, conectar: true }, 200, h);
+          try { return json(await fbCampanhas(env, rc, str(body.per, 6) || "hoje"), 200, h); } catch (x) { return json({ ok: false, erro: x.message || "Não consegui falar com o Facebook" }, 200, h); }
         }
         if (p === "/admin/aovivo") {
           if (!env.AOVIVO) return fail("indisponivel", "Rastreio ainda não ativado no servidor", 503, h);
