@@ -225,6 +225,55 @@
       : `<div class="atv-vz" style="min-height:160px"><div><b>Nenhuma campanha com gasto nesse período</b>Troque o período ou confira se a conta certa está conectada.</div></div>`;
     return head + kpis + tab + regrasHtml(o.regras) + `<div class="atv-nt">Os números do Facebook podem levar alguns minutos para atualizar. "Compras (Facebook)" é o que o Pixel registrou; "Vendas (Cakto)" são as vendas aprovadas de verdade.</div>`;
   }
+  /* ----- controles manuais e regras automáticas ----- */
+  const acoes = x => /^[0-9]+$/.test(x.id || "") ? `<div class="cmp-ac">${x.status == "ACTIVE" ? `<button data-a="cmpst" data-i="${x.id}" data-s="PAUSED">Pausar</button>` : /PAUSED/.test(x.status || "") ? `<button data-a="cmpst" data-i="${x.id}" data-s="ACTIVE">Ativar</button>` : ""}<button data-a="cmporc" data-i="${x.id}" data-v="${x.orc || ""}" data-n="${esc(x.nome)}">Orçamento</button></div>` : "";
+  const MET = { roas_real: "ROAS real (Cakto)", roas_fb: "ROAS do Facebook", cpa_real: "Custo por venda real (Cakto)", cpa_fb: "Custo por compra (Facebook)", gasto: "Gasto", ctr: "CTR", cpc: "CPC" };
+  const PERR = { hoje: "hoje", d3: "nos últimos 3 dias", d7: "nos últimos 7 dias" };
+  const fmtM = (m, v) => /^roas/.test(m) ? (+v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "x" : m == "ctr" ? pc(v) : brl(v);
+  const acaoTxt = (a, p) => ({ aumentar: `aumentar o orçamento em ${p}%`, diminuir: `diminuir o orçamento em ${p}%`, pausar: "pausar a campanha", ativar: "ativar a campanha" })[a] || a;
+  function regraTxt(r) {
+    const ex = [/aumentar|diminuir/.test(r.acao) ? "1 vez por dia" : "", r.minGasto ? "só com gasto acima de " + brl(r.minGasto) : "", r.acao == "aumentar" && r.teto ? "até " + brl(r.teto) + "/dia" : "", r.alvo && r.alvo.length ? r.alvo.length + " campanha" + (r.alvo.length > 1 ? "s" : "") : "todas as campanhas ativas"].filter(Boolean);
+    return `Se <b>${MET[r.metrica] || r.metrica}</b> ${PERR[r.periodo] || ""} for <b>${r.op == "<=" ? "até" : "a partir de"} ${fmtM(r.metrica, r.valor)}</b> → <b>${acaoTxt(r.acao, r.pct)}</b><br><span style="color:var(--m);font-size:12px">${ex.join(" · ")}${r.modo == "sugerir" ? " · só sugere, você aprova" : ""}</span>`;
+  }
+  const quando = t => { const d = new Date(t), h = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); return new Date().toDateString() == d.toDateString() ? h : ddmm(d.toISOString().slice(0, 10)) + " " + h; };
+  const feitoTxt = a => acaoTxt(a.acao, a.pct).replace("aumentar", "aumentou").replace("diminuir", "diminuiu").replace("pausar", "pausou").replace("ativar", "ativou") + (a.de != null && a.para != null ? ` (${brl(a.de)} → ${brl(a.para)}/dia)` : "");
+  function regrasHtml(R) {
+    if (!R) return `<div class="atv-c rg-s"><div class="atv-sk" style="height:90px"></div></div>`;
+    const L = R.regras || [], S = R.sug || [], H = R.log || [];
+    return `<div class="atv-c" style="margin-top:14px"><div class="rg-h"><div><h2>Regras automáticas</h2><div class="sb">Confere a cada 30 minutos${R.ult ? " · última ação " + quando(R.ult) : ""}</div></div>
+      ${L.length ? `<button class="b g sm" data-a="rgsim">Testar regras</button>` : ""}<button class="b sm" data-a="rgnova">Nova regra</button></div>
+      ${L.length ? `<div class="rg-l">${L.map((r, i) => `<div class="rg-i ${r.ativa ? "" : "off"}"><button class="rg-sw ${r.ativa ? "on" : ""}" data-a="rgliga" data-i="${i}" title="${r.ativa ? "Desligar" : "Ligar"}"></button><div><b>${esc(r.nome || "Regra " + (i + 1))}<span class="chip ${r.modo == "sugerir" ? "pe" : "ok"}">${r.modo == "sugerir" ? "Sugere" : "Automática"}</span></b><small>${regraTxt(r)}</small></div><button class="rg-ib" data-a="rged" data-i="${i}">Editar</button></div>`).join("")}</div>`
+        : `<div class="atv-vz" style="min-height:120px"><div><b>Nenhuma regra ainda</b>Comece por um modelo pronto e ajuste do seu jeito.<div class="row" style="gap:8px;justify-content:center;margin-top:12px"><button class="b g sm" data-a="rgnova" data-m="esc">Escalar ROAS a partir de 2x</button><button class="b g sm" data-a="rgnova" data-m="cpa">Pausar se o custo por venda estourar</button></div></div></div>`}
+      ${S.length ? `<div class="rg-s"><h3>Esperando sua aprovação</h3>${S.map(a => `<div class="rg-e"><div><b>${esc(a.nome)}</b>: ${acaoTxt(a.acao, a.pct)}<small>${esc(a.motivo)} · ${esc(a.regra)}</small></div><button class="b sm" data-a="rgsug" data-i="${a.id}" data-x="1">Aplicar</button><button class="rg-ib" data-a="rgsug" data-i="${a.id}" data-x="0">Ignorar</button></div>`).join("")}</div>` : ""}
+      ${H.length ? `<div class="rg-s"><h3>O que as regras fizeram</h3>${H.slice(0, 8).map(a => `<div class="rg-e"><div><b>${esc(a.nome)}</b>: ${a.ok ? feitoTxt(a) : `<span class="er">não consegui ${acaoTxt(a.acao, a.pct)}</span>`}<small>${a.ok ? esc(a.motivo) : esc(a.erro || "")} · ${esc(a.regra)}${a.modo == "aprovada" ? " · aprovada por você" : ""}</small></div><em>${quando(a.t)}</em></div>`).join("")}</div>` : ""}</div>`;
+  }
+  const NOVA = { esc: { nome: "Escalar ROAS 2x", metrica: "roas_real", op: ">=", valor: 2, acao: "aumentar", pct: 30, minGasto: 20 }, cpa: { nome: "Pausar custo por venda alto", metrica: "cpa_real", op: ">=", valor: 50, acao: "pausar", minGasto: 50 } };
+  function regraForm(r, camps) {
+    r = Object.assign({ nome: "", ativa: true, metrica: "roas_real", periodo: "hoje", op: ">=", valor: 2, acao: "aumentar", pct: 30, minGasto: 0, teto: 0, modo: "auto", alvo: [] }, r || {});
+    const op = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}"${k == v ? " selected" : ""}>${t}</option>`).join("");
+    const cs = (camps || []).filter(c => /^[0-9]+$/.test(c.id || "")), alvo = r.alvo || [];
+    return `<div class="rg-f" id="rgf">
+      <label class="full">Nome da regra<input class="in" id="rgnome" value="${esc(r.nome)}" placeholder="Ex.: Escalar ROAS 2x" maxlength="60"></label>
+      <label>Olhar para<select class="in" id="rgmet">${op(MET, r.metrica)}</select></label>
+      <label>Período<select class="in" id="rgper">${op({ hoje: "Hoje (dia atual)", d3: "Últimos 3 dias", d7: "Últimos 7 dias" }, r.periodo)}</select></label>
+      <label>Quando for<select class="in" id="rgop">${op({ ">=": "A partir de (≥)", "<=": "Até (≤)" }, r.op)}</select></label>
+      <label>Valor<input class="in" id="rgval" value="${String(r.valor).replace(".", ",")}" inputmode="decimal"></label>
+      <label>Então<select class="in" id="rgacao">${op({ aumentar: "Aumentar orçamento", diminuir: "Diminuir orçamento", pausar: "Pausar campanha", ativar: "Ativar campanha" }, r.acao)}</select></label>
+      <label>Quanto (%)<input class="in" id="rgpct" value="${r.pct}" inputmode="numeric"></label>
+      <label>Só se gastou pelo menos (R$)<input class="in" id="rgmin" value="${r.minGasto || ""}" placeholder="0" inputmode="decimal"></label>
+      <label>Orçamento máximo por dia (R$)<input class="in" id="rgteto" value="${r.teto || ""}" placeholder="sem limite" inputmode="decimal"></label>
+      <label class="full">Como agir<select class="in" id="rgmodo">${op({ auto: "Fazer sozinha e me mostrar no histórico", sugerir: "Só sugerir (eu aprovo)" }, r.modo)}</select></label>
+      <label class="full">Campanhas (nenhuma marcada = todas)<div class="rg-al">${cs.length ? cs.map(c => `<label><input type="checkbox" name="rgalvo" value="${c.id}"${alvo.includes(c.id) ? " checked" : ""}>${esc(c.nome)}</label>`).join("") : `<span style="color:var(--m);font-size:12px">Vale para todas as campanhas ativas.</span>`}</div></label>
+      <div class="rg-pv" id="rgpv">${regraTxt(r)}</div></div>`;
+  }
+  function regraLer() {
+    const v = id => (document.getElementById(id) || {}).value || "", n = id => parseFloat(v(id).replace(",", ".")) || 0;
+    return { nome: v("rgnome").trim(), metrica: v("rgmet"), periodo: v("rgper"), op: v("rgop"), valor: n("rgval"), acao: v("rgacao"), pct: Math.round(n("rgpct")) || 30, minGasto: n("rgmin"), teto: n("rgteto"), modo: v("rgmodo"), alvo: [...document.querySelectorAll("input[name=rgalvo]:checked")].map(x => x.value) };
+  }
+  function simHtml(L) {
+    if (!L.length) return `<div class="atv-vz" style="min-height:110px"><div><b>Nenhuma regra seria acionada agora</b>Os números de hoje não batem com nenhuma condição.</div></div>`;
+    return L.map(a => a.erro ? `<div class="rg-e"><div><span class="er">${esc(a.regra)}: ${esc(a.erro)}</span></div></div>` : `<div class="rg-e"><div><b>${esc(a.nome)}</b>: ${acaoTxt(a.acao, a.pct)}${a.modo == "sugerir" ? " (vai sugerir)" : ""}<small>${esc(a.motivo)} · ${esc(a.regra)}${a.feito ? " · já feito hoje" : ""}</small></div></div>`).join("");
+  }
   function conectarFb() {
     return `<div class="atv-g"><div class="atv-c"><h2>Conectar o Facebook Ads</h2><div class="sb">Cole o ID da conta de anúncios e o token. O token fica guardado só no servidor.</div>
       <div class="cmp-f"><label>ID da conta de anúncios<input class="in" id="fbconta" placeholder="Ex.: 1234567890" inputmode="numeric"></label><label>Token de acesso<input class="in" id="fbtk" type="password" placeholder="Cole o token" autocomplete="new-password"></label><button class="b" data-a="fbsalva">Conectar</button></div></div>
