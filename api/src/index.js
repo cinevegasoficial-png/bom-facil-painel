@@ -360,6 +360,20 @@ export class Presenca {
         const dia = b.dia || "", n = conta(k);
         if (this.pk.dia !== dia) this.pk = { dia, p: 0, c: 0 };
         if (n > (this.pk[k] || 0)) { this.pk[k] = n; this.pk.em = this.pk.em || {}; this.pk.em[k] = agora; await this.st.storage.put("pk", this.pk); }
+        /* visitas únicas do dia por estado (e cidade), guardadas por 8 dias */
+        if (dia) {
+          if (!this.vd) this.vd = (await this.st.storage.get("vd")) || { dias: {}, vis: {}, visDia: "" };
+          if (this.vd.visDia !== dia) { this.vd.vis = {}; this.vd.visDia = dia; }
+          const vk = k + vid;
+          if (!this.vd.vis[vk] && Object.keys(this.vd.vis).length < 40000) {
+            this.vd.vis[vk] = 1;
+            const Dd = this.vd.dias[dia] = this.vd.dias[dia] || { p: {}, c: {}, cid: {} }, br = !b.pais || b.pais === "BR", uf = br ? (b.uf || "?") : "EX";
+            Dd[k][uf] = (Dd[k][uf] || 0) + 1;
+            if (k === "p" && br && b.cid) { const ck = uf + "|" + String(b.cid).slice(0, 40); if (Dd.cid[ck] || Object.keys(Dd.cid).length < 400) Dd.cid[ck] = (Dd.cid[ck] || 0) + 1; }
+            const ds = Object.keys(this.vd.dias).sort(); while (ds.length > 8) delete this.vd.dias[ds.shift()];
+            await this.st.storage.put("vd", this.vd);
+          }
+        }
       }
       return new Response(b.sai ? "saiu:" + k : "contou:" + k, { status: 200 });
     }
@@ -374,8 +388,9 @@ export class Presenca {
       if (!this.ev) this.ev = (await this.st.storage.get("ev")) || [];
       const noCk = new Set([...this.v.values()].filter(x => x.k === "c").map(x => x.v));
       const itens = [...this.v.values()].map(({ k, v, t, oc, ini, uf, cid, pais, la, lo }) => ({ k, t, ini, uf, cid, pais, la, lo, ...(oc ? { oc } : {}), ...(k === "p" ? { ck: noCk.has(v) ? "agora" : this.fc.has(v) ? "foi" : "" } : {}) }));
+      if (!this.vd) this.vd = (await this.st.storage.get("vd")) || { dias: {} };
       const pk = this.pk.dia === b.dia ? this.pk : { p: 0, c: 0 };
-      return Response.json({ agora, p: conta("p"), c: conta("c"), pico: { p: pk.p || 0, c: pk.c || 0 }, itens, ok: !!(this.tk.p && this.tk.c), ev: this.ev.slice(0, 40) });
+      return Response.json({ agora, p: conta("p"), c: conta("c"), pico: { p: pk.p || 0, c: pk.c || 0 }, itens, ok: !!(this.tk.p && this.tk.c), ev: this.ev.slice(0, 40), dias: this.vd.dias || {} });
     }
     return new Response("not found", { status: 404 });
   }
