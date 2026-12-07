@@ -429,10 +429,17 @@ async function caktoWebhook(env, rc, origem) {
 /* ===== Facebook Ads: métricas das campanhas (API de Marketing) + retorno real com as vendas da Cakto ===== */
 const FB = "https://graph.facebook.com/v27.0/"; /* versão fixa: sem ela o Facebook usa a versão antiga do app e recusa */
 const PERIODOS = { hoje: [0, 0], ontem: [-1, -1], d7: [-6, 0], d30: [-29, 0] };
+/* quando o token falha: mostra o que ele enxerga (permissões e contas) para achar o problema rápido */
+async function fbDiag(token, conta) {
+  const out = [];
+  try { const p = await fbGet(token, "me/permissions", {}); const ok = (p.data || []).filter(x => x.status === "granted").map(x => x.permission); out.push("Permissões do token: " + (ok.length ? ok.join(", ") : "nenhuma")); if (!ok.includes("ads_read") && !ok.includes("ads_management")) out.push("falta marcar ads_read/ads_management ao gerar o token"); } catch (x) { out.push(x.message); return " | " + out.join(" | "); }
+  try { const a = await fbGet(token, "me/adaccounts", { fields: "name,account_id", limit: "50" }); const L = (a.data || []).map(x => x.name + " (" + x.account_id + ")"); out.push(L.length ? "Contas que o token enxerga: " + L.join(", ") + (L.some(t => t.includes(conta.replace("act_", "") + ")")) ? "" : " — o ID digitado (" + conta.replace("act_", "") + ") não está entre elas") : "O token não enxerga nenhuma conta de anúncios: atribua a conta ao usuário do sistema"); } catch (x) { out.push(x.message); }
+  return " | " + out.join(" | ");
+}
 async function fbGet(token, path, q) {
   const u = new URL(FB + path); Object.entries(q || {}).forEach(([k, v]) => u.searchParams.set(k, v)); u.searchParams.set("access_token", token);
   const r = await fetch(u.toString()), d = await r.json().catch(() => ({}));
-  if (!r.ok || d.error) { const e = d.error || {}; throw { message: e.code === 190 ? "O token do Facebook é inválido ou expirou. Gere um novo e conecte de novo." : e.code === 10 || e.code === 200 || e.code === 100 && /permission/i.test(e.message || "") ? "O token não tem permissão para ler os anúncios (marque ads_read e dê acesso à conta de anúncios)." : e.code === 17 || e.code === 80004 ? "O Facebook pediu para esperar um pouco (muitas consultas)." : "Facebook: " + str(e.message || ("erro " + r.status), 200) }; }
+  if (!r.ok || d.error) { const e = d.error || {}; throw { message: e.code === 190 ? "O token do Facebook é inválido ou expirou. Gere um novo e conecte de novo." : e.code === 10 || e.code === 200 || e.code === 100 && /permission/i.test(e.message || "") ? "O token não tem acesso a essa conta (" + str(e.message, 160) + ")" : e.code === 17 || e.code === 80004 ? "O Facebook pediu para esperar um pouco (muitas consultas)." : "Facebook: " + str(e.message || ("erro " + r.status), 200) }; }
   return d;
 }
 const fbAcao = (L, tipos) => { for (const t of tipos) { const a = (L || []).find(x => x.action_type === t); if (a) return ckNum(a.value); } return 0; };
@@ -1095,7 +1102,7 @@ export default {
           let conta = str(body.conta, 40).replace(/[^0-9]/g, ""), token = str(body.token, 600);
           if (!conta || !token) return fail("bad_request", "Preencha o ID da conta de anúncios e o token", 400, h);
           conta = "act_" + conta;
-          let d; try { d = await fbGet(token, conta, { fields: "name,currency,account_status" }); } catch (x) { return fail("facebook", x.message, 400, h); }
+          let d; try { d = await fbGet(token, conta, { fields: "name,currency,account_status" }); } catch (x) { return fail("facebook", x.message + await fbDiag(token, conta), 400, h); }
           rc.fb = { conta, token, nome: str(d.name, 80), moeda: str(d.currency, 5), em: Date.now() };
           await env.DB.put("rast", JSON.stringify(rc));
           return json({ ok: true, fb: { conta, nome: rc.fb.nome, moeda: rc.fb.moeda, em: rc.fb.em } }, 200, h);
@@ -1134,7 +1141,7 @@ export default {
         }
         if (p === "/admin/fb/campanhas") {
           const rc = (await env.DB.get("rast", "json")) || {}; if (!rc.fb) return json({ ok: false, conectar: true }, 200, h);
-          try { return json(await fbCampanhas(env, rc, str(body.per, 6) || "hoje"), 200, h); } catch (x) { return json({ ok: false, erro: x.message || "Não consegui falar com o Facebook" }, 200, h); }
+          try { return json(await fbCampanhas(env, rc, str(body.per, 6) || "hoje"), 200, h); } catch (x) { return json({ ok: false, erro: (x.message || "Não consegui falar com o Facebook") + (/acesso|permiss|Facebook:/.test(x.message || "") ? await fbDiag(rc.fb.token, rc.fb.conta) : "") }, 200, h); }
         }
         if (p === "/admin/aovivo") {
           if (!env.AOVIVO) return fail("indisponivel", "Rastreio ainda não ativado no servidor", 503, h);
