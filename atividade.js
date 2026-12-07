@@ -210,14 +210,14 @@
     const kpis = `<div class="atv-k">
       <div><small>Gasto</small><b>${brl(T.gasto)}</b><em>${n0(T.imp)} impressões · ${n0(T.cliques)} cliques</em></div>
       <div class="ok"><small>Vendas aprovadas (Cakto)</small><b>${K ? K.n : "—"}</b><em>${K ? brl(K.v) : D.erroCk ? esc(D.erroCk) : "conecte a Cakto"}</em></div>
-      <div class="${roas >= 1 ? "ok" : roas ? "pe" : ""}"><small>Retorno real (ROAS)</small><b>${roas ? roas.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "x" : "—"}</b><em>${roas ? "cada R$ 1 gasto voltou " + brl(roas) : "vendas ÷ gasto"}</em></div>
+      <div class="${roas >= 1 ? "ok" : roas ? "pe" : ""}"><small>Retorno real (ROI)</small><b>${roas ? roas.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "x" : "—"}</b><em>${roas ? "cada R$ 1 gasto voltou " + brl(roas) : "vendas ÷ gasto"}</em></div>
       <div><small>Custo por venda (real)</small><b>${cpv ? brl(cpv) : "—"}</b><em>CTR ${pc(T.ctr)} · CPC ${brl(T.cpc)}</em></div></div>`;
     const L = D.camp || [], temUtm = L.some(x => x.ck && x.ck.n);
     const linha = x => { const st = STC[x.status] || [x.status ? x.status.toLowerCase().replace(/_/g, " ") : "—", "nv"], r = x.ck && x.gasto ? x.ck.v / x.gasto : 0;
       return { st, r, rs: r ? `<span class="cmp-roas ${r >= 1 ? "pos" : "neg"}">${r.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}x</span>` : `<span class="cmp-roas">—</span>`,
         fb: x.fbCompras ? `${n0(x.fbCompras)}<small>${brl(x.gasto / x.fbCompras)} cada</small>` : "—", ck: x.ck && x.ck.n ? `${x.ck.n}<small>${brl(x.ck.v)}</small>` : "—" }; };
     const tab = L.length ? `<div class="atv-c cmp-c"><div class="cmp-ch"><h2>Por campanha</h2><span class="sb">${L.length} campanha${L.length == 1 ? "" : "s"} · maior gasto primeiro</span></div>
-      <table class="cmp-t"><thead><tr><th>Campanha</th><th>Gasto</th><th>Cliques</th><th>CPC</th><th>Compras<small>Facebook</small></th><th>Vendas<small>Cakto</small></th><th>ROAS</th></tr></thead><tbody>
+      <table class="cmp-t"><thead><tr><th>Campanha</th><th>Gasto</th><th>Cliques</th><th>CPC</th><th>Compras<small>Facebook</small></th><th>Vendas<small>Cakto</small></th><th>ROI</th></tr></thead><tbody>
       ${L.map(x => { const l = linha(x); return `<tr><td><b>${esc(x.nome)}</b><small><span class="chip ${l.st[1]}">${esc(l.st[0])}</span>${x.orc ? brl(x.orc) + "/dia" : ""}</small>${acoes(x)}</td><td>${brl(x.gasto)}<small>${n0(x.imp)} impr.</small></td><td>${n0(x.cliques)}<small>CTR ${pc(x.ctr)}</small></td><td>${x.cpc ? brl(x.cpc) : "—"}</td><td>${l.fb}</td><td>${l.ck}</td><td>${l.rs}</td></tr>`; }).join("")}</tbody></table>
       <div class="cmp-cards">${L.map(x => { const l = linha(x); return `<div class="cmp-cd"><div class="cmp-cdh"><div><b>${esc(x.nome)}</b><small><span class="chip ${l.st[1]}">${esc(l.st[0])}</span>${x.orc ? brl(x.orc) + "/dia" : ""}</small></div>${l.rs}</div>
         <div class="cmp-cdg"><div><small>Gasto</small><b>${brl(x.gasto)}</b></div><div><small>Cliques</small><b>${n0(x.cliques)}</b></div><div><small>CTR</small><b>${pc(x.ctr)}</b></div><div><small>CPC</small><b>${x.cpc ? brl(x.cpc) : "—"}</b></div><div><small>Compras (Face)</small><b>${l.fb}</b></div><div><small>Vendas (Cakto)</small><b>${l.ck}</b></div></div>${acoes(x)}</div>`; }).join("")}</div>
@@ -227,7 +227,7 @@
   }
   /* ----- controles manuais e regras automáticas ----- */
   const acoes = x => /^[0-9]+$/.test(x.id || "") ? `<div class="cmp-ac">${x.status == "ACTIVE" ? `<button data-a="cmpst" data-i="${x.id}" data-s="PAUSED">Pausar</button>` : /PAUSED/.test(x.status || "") ? `<button data-a="cmpst" data-i="${x.id}" data-s="ACTIVE">Ativar</button>` : ""}<button data-a="cmporc" data-i="${x.id}" data-v="${x.orc || ""}" data-n="${esc(x.nome)}">Orçamento</button></div>` : "";
-  const MET = { roas_real: "ROAS real (Cakto)", roas_fb: "ROAS do Facebook", cpa_real: "Custo por venda real (Cakto)", cpa_fb: "Custo por compra (Facebook)", gasto: "Gasto", ctr: "CTR", cpc: "CPC" };
+  const MET = { roas_real: "ROI real (Cakto)", roas_fb: "ROI do Facebook", cpa_real: "Custo por venda real (Cakto)", cpa_fb: "Custo por compra (Facebook)", gasto: "Gasto", ctr: "CTR", cpc: "CPC" };
   const PERR = { hoje: "hoje", d3: "nos últimos 3 dias", d7: "nos últimos 7 dias" };
   const fmtM = (m, v) => /^roas/.test(m) ? (+v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "x" : m == "ctr" ? pc(v) : brl(v);
   const acaoTxt = (a, p) => ({ aumentar: `aumentar o orçamento em ${p}%`, diminuir: `diminuir o orçamento em ${p}%`, pausar: "pausar a campanha", ativar: "ativar a campanha" })[a] || a;
@@ -243,17 +243,17 @@
     return `<div class="atv-c" style="margin-top:14px"><div class="rg-h"><div><h2>Regras automáticas</h2><div class="sb">Confere a cada 30 minutos${R.ult ? " · última ação " + quando(R.ult) : ""}</div></div>
       ${L.length ? `<button class="b g sm" data-a="rgsim">Testar regras</button>` : ""}<button class="b sm" data-a="rgnova">Nova regra</button></div>
       ${L.length ? `<div class="rg-l">${L.map((r, i) => `<div class="rg-i ${r.ativa ? "" : "off"}"><button class="rg-sw ${r.ativa ? "on" : ""}" data-a="rgliga" data-i="${i}" title="${r.ativa ? "Desligar" : "Ligar"}"></button><div><b>${esc(r.nome || "Regra " + (i + 1))}<span class="chip ${r.modo == "sugerir" ? "pe" : "ok"}">${r.modo == "sugerir" ? "Sugere" : "Automática"}</span></b><small>${regraTxt(r)}</small></div><button class="rg-ib" data-a="rged" data-i="${i}">Editar</button></div>`).join("")}</div>`
-        : `<div class="atv-vz" style="min-height:120px"><div><b>Nenhuma regra ainda</b>Comece por um modelo pronto e ajuste do seu jeito.<div class="row" style="gap:8px;justify-content:center;margin-top:12px"><button class="b g sm" data-a="rgnova" data-m="esc">Escalar ROAS a partir de 2x</button><button class="b g sm" data-a="rgnova" data-m="cpa">Pausar se o custo por venda estourar</button></div></div></div>`}
+        : `<div class="atv-vz" style="min-height:120px"><div><b>Nenhuma regra ainda</b>Comece por um modelo pronto e ajuste do seu jeito.<div class="row" style="gap:8px;justify-content:center;margin-top:12px"><button class="b g sm" data-a="rgnova" data-m="esc">Escalar ROI a partir de 2x</button><button class="b g sm" data-a="rgnova" data-m="cpa">Pausar se o custo por venda estourar</button></div></div></div>`}
       ${S.length ? `<div class="rg-s"><h3>Esperando sua aprovação</h3>${S.map(a => `<div class="rg-e"><div><b>${esc(a.nome)}</b>: ${acaoTxt(a.acao, a.pct)}<small>${esc(a.motivo)} · ${esc(a.regra)}</small></div><button class="b sm" data-a="rgsug" data-i="${a.id}" data-x="1">Aplicar</button><button class="rg-ib" data-a="rgsug" data-i="${a.id}" data-x="0">Ignorar</button></div>`).join("")}</div>` : ""}
       ${H.length ? `<div class="rg-s"><h3>O que as regras fizeram</h3>${H.slice(0, 8).map(a => `<div class="rg-e"><div><b>${esc(a.nome)}</b>: ${a.ok ? feitoTxt(a) : `<span class="er">não consegui ${acaoTxt(a.acao, a.pct)}</span>`}<small>${a.ok ? esc(a.motivo) : esc(a.erro || "")} · ${esc(a.regra)}${a.modo == "aprovada" ? " · aprovada por você" : ""}</small></div><em>${quando(a.t)}</em></div>`).join("")}</div>` : ""}</div>`;
   }
-  const NOVA = { esc: { nome: "Escalar ROAS 2x", metrica: "roas_real", op: ">=", valor: 2, acao: "aumentar", pct: 30, minGasto: 20 }, cpa: { nome: "Pausar custo por venda alto", metrica: "cpa_real", op: ">=", valor: 50, acao: "pausar", minGasto: 50 } };
+  const NOVA = { esc: { nome: "Escalar ROI 2x", metrica: "roas_real", op: ">=", valor: 2, acao: "aumentar", pct: 30, minGasto: 20 }, cpa: { nome: "Pausar custo por venda alto", metrica: "cpa_real", op: ">=", valor: 50, acao: "pausar", minGasto: 50 } };
   function regraForm(r, camps) {
     r = Object.assign({ nome: "", ativa: true, metrica: "roas_real", periodo: "hoje", op: ">=", valor: 2, acao: "aumentar", pct: 30, minGasto: 0, teto: 0, modo: "auto", alvo: [] }, r || {});
     const op = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}"${k == v ? " selected" : ""}>${t}</option>`).join("");
     const cs = (camps || []).filter(c => /^[0-9]+$/.test(c.id || "")), alvo = r.alvo || [];
     return `<div class="rg-f" id="rgf">
-      <label class="full">Nome da regra<input class="in" id="rgnome" value="${esc(r.nome)}" placeholder="Ex.: Escalar ROAS 2x" maxlength="60"></label>
+      <label class="full">Nome da regra<input class="in" id="rgnome" value="${esc(r.nome)}" placeholder="Ex.: Escalar ROI 2x" maxlength="60"></label>
       <label>Olhar para<select class="in" id="rgmet">${op(MET, r.metrica)}</select></label>
       <label>Período<select class="in" id="rgper">${op({ hoje: "Hoje (dia atual)", d3: "Últimos 3 dias", d7: "Últimos 7 dias" }, r.periodo)}</select></label>
       <label>Quando for<select class="in" id="rgop">${op({ ">=": "A partir de (≥)", "<=": "Até (≤)" }, r.op)}</select></label>

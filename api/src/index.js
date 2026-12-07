@@ -490,7 +490,7 @@ async function fbMudaOrcamento(token, campId, fator, teto) {
   return { de: de / 100, para: para / 100, conjuntos: L.length };
 }
 const PER_REGRA = { hoje: [0, 0], d3: [-2, 0], d7: [-6, 0] };
-const MET_NOME = { roas_real: "ROAS real", roas_fb: "ROAS do Facebook", cpa_real: "custo por venda real", cpa_fb: "custo por compra do Facebook", gasto: "gasto", ctr: "CTR", cpc: "CPC" };
+const MET_NOME = { roas_real: "ROI real", roas_fb: "ROI do Facebook", cpa_real: "custo por venda real", cpa_fb: "custo por compra do Facebook", gasto: "gasto", ctr: "CTR", cpc: "CPC" };
 async function fbMetricas(env, rc, per) {
   const P = PER_REGRA[per] || PER_REGRA.hoje, de = diaBR(P[0]), ate = diaBR(P[1]), f = rc.fb;
   const [ins, camps] = await Promise.all([
