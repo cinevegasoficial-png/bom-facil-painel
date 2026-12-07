@@ -469,11 +469,84 @@ async function fbCampanhas(env, rc, per) {
   if (C) await C.put(ck, new Response(JSON.stringify(out), { headers: { "Cache-Control": "max-age=" + (per === "hoje" ? 120 : 600) } }));
   return out;
 }
+/* ===== Facebook Ads: mudar campanha (status / orçamento) e regras automáticas ===== */
+async function fbPost(token, path, campos) {
+  const r = await fetch(FB + path, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ ...campos, access_token: token }).toString() });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) { const e = d.error || {}; throw { message: e.code === 190 ? "O token do Facebook é inválido ou expirou." : e.code === 10 || e.code === 200 || e.code === 3 ? "O token não tem permissão para alterar campanhas (marque ads_management e dê Gerenciar campanhas na conta)." : "Facebook: " + str(e.error_user_msg || e.message || ("erro " + r.status), 200) }; }
+  return d;
+}
+/* orçamento: na campanha (CBO) ou, se não tiver, em cada conjunto de anúncios com orçamento diário */
+async function fbMudaOrcamento(token, campId, fator, teto) {
+  const c = await fbGet(token, campId, { fields: "daily_budget,name" });
+  const lim = v => teto > 0 ? Math.min(v, Math.round(teto * 100)) : v;
+  if (+c.daily_budget > 0) { const de = +c.daily_budget, para = lim(Math.max(100, Math.round(de * fator))); if (para === de) return { de: de / 100, para: para / 100, igual: true }; await fbPost(token, campId, { daily_budget: String(para) }); return { de: de / 100, para: para / 100 }; }
+  const as = await fbGet(token, campId + "/adsets", { fields: "id,daily_budget,effective_status", limit: "100" });
+  const L = (as.data || []).filter(x => +x.daily_budget > 0 && x.effective_status !== "DELETED" && x.effective_status !== "ARCHIVED");
+  if (!L.length) throw { message: "Essa campanha não tem orçamento diário (só total). Ajuste pelo Gerenciador." };
+  const de = L.reduce((a, x) => a + +x.daily_budget, 0); let para = Math.round(de * fator); para = lim(para); const f2 = para / de;
+  if (Math.abs(f2 - 1) < 0.001) return { de: de / 100, para: de / 100, igual: true };
+  for (const x of L) await fbPost(token, x.id, { daily_budget: String(Math.max(100, Math.round(+x.daily_budget * f2))) });
+  return { de: de / 100, para: para / 100, conjuntos: L.length };
+}
+const PER_REGRA = { hoje: [0, 0], d3: [-2, 0], d7: [-6, 0] };
+const MET_NOME = { roas_real: "ROAS real", roas_fb: "ROAS do Facebook", cpa_real: "custo por venda real", cpa_fb: "custo por compra do Facebook", gasto: "gasto", ctr: "CTR", cpc: "CPC" };
+async function fbMetricas(env, rc, per) {
+  const P = PER_REGRA[per] || PER_REGRA.hoje, de = diaBR(P[0]), ate = diaBR(P[1]), f = rc.fb;
+  const [ins, camps] = await Promise.all([
+    fbGet(f.token, f.conta + "/insights", { level: "campaign", time_range: JSON.stringify({ since: de, until: ate }), fields: "campaign_id,campaign_name,spend,inline_link_clicks,clicks,impressions,ctr,cpc,actions,action_values", limit: "300" }),
+    fbGet(f.token, f.conta + "/campaigns", { fields: "id,name,effective_status,daily_budget", limit: "300" })]);
+  let vendas = null; try { vendas = await caktoPeriodo(env, rc, de, ate); } catch (x) { vendas = null; }
+  const ins2 = {}; (ins.data || []).forEach(x => ins2[x.campaign_id] = x);
+  return (camps.data || []).map(c => { const x = ins2[c.id] || {}, n = (c.name || "").toLowerCase(), gasto = ckNum(x.spend);
+    const mv = vendas ? vendas.filter(o => o.utm && (o.utm === c.id || o.utm === n || o.utm === n.replace(/ /g, "+") || o.utm === n.replace(/ /g, "_"))) : null;
+    const ckV = mv ? mv.reduce((a, o) => a + o.v, 0) : null, ckN = mv ? mv.length : null, fbN = fbAcao(x.actions, COMPRA), fbV = fbAcao(x.action_values, COMPRA);
+    return { id: c.id, nome: c.name, status: c.effective_status, gasto,
+      m: { gasto, ctr: ckNum(x.ctr), cpc: ckNum(x.cpc), roas_fb: gasto ? fbV / gasto : 0, cpa_fb: fbN ? gasto / fbN : (gasto ? Infinity : 0), roas_real: ckV != null && gasto ? ckV / gasto : (ckV == null ? null : 0), cpa_real: ckN ? gasto / ckN : (ckN == null ? null : gasto ? Infinity : 0) } };
+  });
+}
+const fmtMet = (k, v) => v == null ? "sem dados" : v === Infinity ? "sem vendas" : /roas/.test(k) ? (Math.round(v * 100) / 100).toLocaleString("pt-BR") + "x" : k === "ctr" ? (Math.round(v * 100) / 100).toLocaleString("pt-BR") + "%" : "R$ " + (Math.round(v * 100) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+function limpaRegra(x) {
+  const num = (v, a, b) => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? Math.min(b, Math.max(a, n)) : 0; };
+  return { id: str(x.id, 20) || rid(8), nome: str(x.nome, 60), ativa: !!x.ativa, metrica: MET_NOME[x.metrica] ? x.metrica : "roas_real", periodo: PER_REGRA[x.periodo] ? x.periodo : "hoje", op: x.op === "<=" ? "<=" : ">=", valor: num(x.valor, 0, 1e6),
+    acao: ["aumentar", "diminuir", "pausar", "ativar"].includes(x.acao) ? x.acao : "aumentar", pct: num(x.pct, 1, 100) || 30, alvo: Array.isArray(x.alvo) ? x.alvo.slice(0, 200).map(v => str(v, 40)) : [], minGasto: num(x.minGasto, 0, 1e6), teto: num(x.teto, 0, 1e6), modo: x.modo === "sugerir" ? "sugerir" : "auto" };
+}
+/* confere as regras: age (ou sugere) e guarda no histórico; simular = só mostra o que faria */
+async function rodarRegras(env, simular) {
+  const rc = (await env.DB.get("rast", "json")) || {}; if (!rc.fb) return { ok: false, erro: "Facebook Ads não conectado", acoes: [] };
+  const regras = (rc.regras || []).filter(r => r.ativa || simular); if (!regras.length) return { ok: true, acoes: [] };
+  const log = (await env.DB.get("regras:log", "json")) || { itens: [], feito: {}, sug: [] }, dia = diaBR(), acoes = [], cache = {};
+  for (const r of regras) {
+    let L; try { L = cache[r.periodo] = cache[r.periodo] || await fbMetricas(env, rc, r.periodo); } catch (x) { acoes.push({ regra: r.nome, erro: x.message }); continue; }
+    for (const c of L) {
+      if (r.alvo.length && !r.alvo.includes(c.id)) continue;
+      if (r.acao === "ativar" ? c.status !== "PAUSED" && c.status !== "CAMPAIGN_PAUSED" : c.status !== "ACTIVE") continue;
+      if (r.acao !== "ativar" && c.gasto < r.minGasto) continue;
+      const v = c.m[r.metrica]; if (v == null) continue;
+      const bate = r.op === ">=" ? v >= r.valor : v <= r.valor; if (!bate) continue;
+      const chave = r.id + ":" + c.id + ":" + dia; if (log.feito[chave] && !simular) continue;
+      const motivo = MET_NOME[r.metrica] + " " + (r.periodo === "hoje" ? "hoje" : r.periodo === "d3" ? "em 3 dias" : "em 7 dias") + ": " + fmtMet(r.metrica, v) + " (regra: " + r.op + " " + fmtMet(r.metrica, r.valor) + ")";
+      const a = { t: Date.now(), regra: r.nome || "Regra", regraId: r.id, camp: c.id, nome: c.nome, acao: r.acao, pct: r.pct, motivo, modo: r.modo, feito: !!log.feito[chave] };
+      if (simular) { acoes.push(a); continue; }
+      log.feito[chave] = 1;
+      if (r.modo === "sugerir") { a.id = rid(8); log.sug.unshift(a); log.sug = log.sug.slice(0, 50); acoes.push(a); continue; }
+      try { Object.assign(a, await aplicaAcao(rc.fb.token, c.id, r.acao, r.pct, r.teto)); a.ok = true; } catch (x) { a.ok = false; a.erro = x.message; }
+      log.itens.unshift(a); acoes.push(a);
+    }
+  }
+  if (!simular && acoes.length) { log.itens = log.itens.slice(0, 200); Object.keys(log.feito).forEach(k => { if (!k.endsWith(dia) && !k.endsWith(diaBR(-1))) delete log.feito[k]; }); log.ult = Date.now(); await env.DB.put("regras:log", JSON.stringify(log)); }
+  return { ok: true, acoes };
+}
+async function aplicaAcao(token, campId, acao, pct, teto) {
+  if (acao === "pausar" || acao === "ativar") { await fbPost(token, campId, { status: acao === "pausar" ? "PAUSED" : "ACTIVE" }); return {}; }
+  const o = await fbMudaOrcamento(token, campId, acao === "aumentar" ? 1 + pct / 100 : 1 - pct / 100, acao === "aumentar" ? teto : 0);
+  return { de: o.de, para: o.para, ...(o.igual ? { igual: true } : {}) };
+}
 const aoVivo = env => env.AOVIVO.get(env.AOVIVO.idFromName("adm"));
 
 export default {
   /* backup automático todo dia (gatilho do wrangler.toml) */
-  async scheduled(ev, env, ctx) { ctx.waitUntil(fazBackup(env)); },
+  async scheduled(ev, env, ctx) { if (ev.cron === "0 6 * * *") ctx.waitUntil(fazBackup(env)); else ctx.waitUntil(rodarRegras(env, false).catch(() => { })); },
   async fetch(req, env) {
     const h = cors(env, req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
@@ -1026,6 +1099,38 @@ export default {
           rc.fb = { conta, token, nome: str(d.name, 80), moeda: str(d.currency, 5), em: Date.now() };
           await env.DB.put("rast", JSON.stringify(rc));
           return json({ ok: true, fb: { conta, nome: rc.fb.nome, moeda: rc.fb.moeda, em: rc.fb.em } }, 200, h);
+        }
+        /* mudar uma campanha na mão: pausar/ativar ou orçamento diário */
+        if (p === "/admin/fb/campanha") {
+          const rc = (await env.DB.get("rast", "json")) || {}; if (!rc.fb) return fail("bad_request", "Facebook Ads não conectado", 400, h);
+          const id = str(body.id, 40); if (!/^[0-9]+$/.test(id)) return fail("bad_request", "Campanha inválida", 400, h);
+          try {
+            let r = {};
+            if (body.status) { await fbPost(rc.fb.token, id, { status: body.status === "ACTIVE" ? "ACTIVE" : "PAUSED" }); }
+            if (body.orc != null) { const novo = parseFloat(String(body.orc).replace(",", ".")); if (!(novo >= 1)) return fail("bad_request", "Orçamento inválido", 400, h); const c = await fbGet(rc.fb.token, id, { fields: "daily_budget" }); let atual = (+c.daily_budget || 0) / 100;
+              if (!atual) { /* orçamento nos conjuntos: o valor atual é a soma deles */ const as = await fbGet(rc.fb.token, id + "/adsets", { fields: "daily_budget", limit: "100" }); atual = (as.data || []).reduce((a, x) => a + (+x.daily_budget || 0), 0) / 100; }
+              if (!atual) return fail("bad_request", "Essa campanha não tem orçamento diário (só total). Ajuste pelo Gerenciador.", 400, h);
+              r = await fbMudaOrcamento(rc.fb.token, id, novo / atual, 0); }
+            rc.cv = (rc.cv || 0) + 1; await env.DB.put("rast", JSON.stringify(rc));
+            return json({ ok: true, ...r }, 200, h);
+          } catch (x) { return fail("facebook", x.message || "Não consegui alterar", 400, h); }
+        }
+        /* regras automáticas: ler, salvar, testar (simular), conferir agora e aplicar sugestão */
+        if (p === "/admin/fb/regras") {
+          const rc = (await env.DB.get("rast", "json")) || {}, log = (await env.DB.get("regras:log", "json")) || { itens: [], sug: [] };
+          return json({ regras: rc.regras || [], log: log.itens || [], sug: log.sug || [], ult: log.ult || 0 }, 200, h);
+        }
+        if (p === "/admin/fb/regras/salvar") {
+          const rc = (await env.DB.get("rast", "json")) || {}; rc.regras = (Array.isArray(body.regras) ? body.regras : []).slice(0, 30).map(limpaRegra);
+          await env.DB.put("rast", JSON.stringify(rc)); return json({ ok: true, regras: rc.regras }, 200, h);
+        }
+        if (p === "/admin/fb/regras/rodar") { try { return json(await rodarRegras(env, !!body.simular), 200, h); } catch (x) { return fail("erro", x.message || "Falhou", 400, h); } }
+        if (p === "/admin/fb/regras/sugestao") {
+          const rc = (await env.DB.get("rast", "json")) || {}, log = (await env.DB.get("regras:log", "json")) || { itens: [], sug: [] };
+          const i = (log.sug || []).findIndex(x => x.id === body.id); if (i < 0) return fail("not_found", "Sugestão não encontrada", 404, h);
+          const a = log.sug.splice(i, 1)[0];
+          if (body.aplicar) { const r = (rc.regras || []).find(x => x.id === a.regraId) || {}; try { Object.assign(a, await aplicaAcao(rc.fb.token, a.camp, a.acao, a.pct, r.teto || 0)); a.ok = true; } catch (x) { a.ok = false; a.erro = x.message; } a.t = Date.now(); a.modo = "aprovada"; log.itens.unshift(a); }
+          await env.DB.put("regras:log", JSON.stringify(log)); return json({ ok: true, acao: a }, 200, h);
         }
         if (p === "/admin/fb/campanhas") {
           const rc = (await env.DB.get("rast", "json")) || {}; if (!rc.fb) return json({ ok: false, conectar: true }, 200, h);

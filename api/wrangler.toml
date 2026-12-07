@@ -13,7 +13,7 @@ ALLOWED_ORIGINS = "https://cinevegasoficial-png.github.io"
 
 # Backup automático todo dia às 03:00 (horário de Brasília = 06:00 UTC)
 [triggers]
-crons = ["0 6 * * *"]
+crons = ["0 6 * * *", "*/30 * * * *"]
 
 # Rastreio ao vivo (landing page e checkout): contador na memória, nada gravado por visita
 [[durable_objects.bindings]]
