@@ -342,6 +342,7 @@ export class Presenca {
     const u = new URL(req.url), b = req.method === "POST" ? await req.json().catch(() => ({})) : {}, agora = Date.now();
     if (!this.tk) { this.tk = (await this.st.storage.get("tk")) || {}; this.pk = (await this.st.storage.get("pk")) || {}; }
     for (const [k, x] of this.v) if (agora - x.t > 75e3) this.v.delete(k);
+    if (this.ini.size > 5000 || Math.random() < 0.02) { for (const [k, x] of this.ini) if (agora - x.t > 30 * 6e4) this.ini.delete(k); for (const [k, t] of this.fc) if (agora - t > 2 * 36e5) this.fc.delete(k); }
     const conta = k => { let n = 0; for (const x of this.v.values()) if (x.k === k) n++; return n; };
     if (u.pathname === "/tk") { if (b.set) { this.tk = b.set; await this.st.storage.put("tk", this.tk); } return Response.json(this.tk); }
     if (u.pathname === "/ping") {
