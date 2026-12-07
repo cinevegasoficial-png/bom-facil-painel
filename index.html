@@ -28,7 +28,7 @@
 <script src="casar.js?v=20261202f" defer></script>
 <script src="temas.js?v=20261204k" defer></script>
 <script src="brasil.js?v=20261202a" defer></script>
-<script src="atividade.js?v=20261207g" defer></script>
+<script src="atividade.js?v=20261207h" defer></script>
 <script src="banco.js?v=20261202c" defer></script>
 <script src="artes.js?v=20261204b" defer></script>
 <script>
@@ -418,14 +418,14 @@ async function carregaAtv() { if (ATV.busy) return; ATV.busy = true; try { ATV.d
 setInterval(() => { if (TK && V.tab == "atv" && !document.hidden) carregaAtv(); }, 5000);
 /* Campanhas do Facebook Ads (atualiza a cada 2 min com a aba aberta) */
 const CMP = { per: "hoje", dados: null, busy: false };
-function cmpV() { if (!CMP.dados && !CMP.busy) carregaCmp(); if (CMP.dados && CMP.dados.ok && !CMP.regras && !CMP.rbusy) carregaRg(); return window.BFAtv ? BFAtv.campanhas({ dados: CMP.dados, per: CMP.per, regras: CMP.regras }) : ""; }
+function cmpV() { if (!CMP.dados && !CMP.busy) carregaCmp(); if (CMP.dados && CMP.dados.ok && !CMP.regras && !CMP.rbusy) carregaRg(); return window.BFAtv ? BFAtv.campanhas({ dados: CMP.dados, per: CMP.per, regras: CMP.regras, f: CMP.f, s: CMP.s }) : ""; }
 async function carregaRg() { CMP.rbusy = true; try { CMP.regras = await api("/admin/fb/regras", {}, TK); } catch (x) { CMP.regras = { regras: [], log: [], sug: [] }; } CMP.rbusy = false; if (V.tab == "cmp" && !ocupado() && $("#mdl").innerHTML == "") draw(); }
 async function salvaRg(L, msg) { try { const d = await api("/admin/fb/regras/salvar", { regras: L }, TK); CMP.regras.regras = d.regras; fechar(); draw(); if (msg) toast(msg); } catch (x) { toast(x.message || "Não consegui salvar"); } }
 function editaRg(i, base) { const r = i >= 0 ? CMP.regras.regras[i] : base; CMP.rgi = i;
   modal(`<h3>${i >= 0 ? "Editar regra" : "Nova regra"}</h3><div class="sb" style="margin-bottom:14px">Aumentar ou diminuir o orçamento acontece no máximo 1 vez por dia em cada campanha. Se a condição se mantiver no dia seguinte, aplica de novo.</div>${BFAtv.regraForm(r, (CMP.dados || {}).camp)}
   <div class="row" style="gap:8px;margin-top:16px">${i >= 0 ? `<button class="b dg" data-a="rgdel">Excluir</button>` : ""}<span class="sp"></span><button class="b g" data-a="mclose">Cancelar</button><button class="b" data-a="rgsalva">Salvar</button></div>`);
   const f = $("#rgf"); f.oninput = f.onchange = () => { $("#rgpv").innerHTML = BFAtv.regraTxt(BFAtv.regraLer()); }; }
-async function carregaCmp() { if (CMP.busy) return; CMP.busy = true; try { CMP.dados = await api("/admin/fb/campanhas", { per: CMP.per }, TK); } catch (x) { if (x.status == 401) return sair(true); CMP.dados = { ok: false, erro: x.message || "Sem conexão" }; } CMP.busy = false; if (V.tab == "cmp" && !ocupado() && $("#mdl").innerHTML == "") draw(); }
+async function carregaCmp(novo) { if (CMP.busy) return; CMP.busy = true; try { CMP.dados = await api("/admin/fb/campanhas", { per: CMP.per, novo: novo ? 1 : 0 }, TK); } catch (x) { if (x.status == 401) return sair(true); CMP.dados = { ok: false, erro: x.message || "Sem conexão" }; } CMP.busy = false; if (V.tab == "cmp" && !ocupado() && $("#mdl").innerHTML == "") draw(); }
 setInterval(() => { if (TK && V.tab == "cmp" && !document.hidden) carregaCmp(); }, 120000);
 /* Perfil → Rastreamento: os códigos para colar na landing page e no checkout */
 const RST = { r: null };
@@ -618,6 +618,8 @@ const ACT = {
   copy: b => copiar(b.t),
   rast: () => rastreio(),
   cmpper: b => { CMP.per = b.p; CMP.dados = null; draw(); },
+  cmpf: b => { CMP.f = b.f; draw(); },
+  async cmpatt(b) { const el = document.querySelector(".cx-ib"); if (el) el.classList.add("gira"); await carregaCmp(1); CMP.regras = null; draw(); toast("Atualizado"); },
   async cmpst(b, el) { const p = b.s == "PAUSED", c = (CMP.dados && CMP.dados.camp || []).find(x => x.id == b.i); document.querySelectorAll(".cmp-sw[data-i=\"" + b.i + "\"]").forEach(e => { e.classList.toggle("on", !p); e.classList.add("wait"); });
     try { await api("/admin/fb/campanha", { id: b.i, status: b.s }, TK); if (c) c.status = p ? "PAUSED" : "ACTIVE"; toast(p ? "Campanha desligada" : "Campanha ligada"); } catch (x) { toast(x.message || "Não consegui alterar"); } draw(); },
   cmporc(b) { modal(`<h3>Orçamento diário</h3><div class="sb" style="margin-bottom:14px">${esc(b.n)}${b.v ? " · hoje: " + BFbrl(+b.v) + "/dia" : ""}<br>Se o orçamento estiver nos conjuntos, todos sobem ou descem na mesma proporção.</div>
@@ -657,6 +659,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-a]")
 document.addEventListener("keydown", e => { if (e.key == "Escape") { if (!$("#menu").hidden) menu(false); else if ($("#mdl").innerHTML) fechar(); } });
 app.addEventListener("input", e => { const t = e.target, i = t.dataset.pe; if (i === undefined || !PE) return; const k = t.dataset.k, p = PE[+i]; p[k] = k == "dest" ? t.checked : (k == "nome" || k == "para") ? t.value : parseFloat(String(t.value).replace(",", ".")) || 0; const s = app.querySelector("[data-a=spla]"); if (s) s.disabled = false; });
 app.addEventListener("change", e => { if (e.target.dataset.pe !== undefined && e.target.type == "checkbox") draw(); });
+app.addEventListener("change", e => { if (e.target.dataset.cmpord) { CMP.s = e.target.value; draw(); } });
 /* artes do encarte: imagens viram WebP antes de subir (o cliente baixa em JPG); se o navegador não converter, sobe o original */
 async function paraWebp(f) {
   if (!/^image\/(png|jpe?g|bmp)$/i.test(f.type || "")) return f;

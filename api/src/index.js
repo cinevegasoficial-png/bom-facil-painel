@@ -451,10 +451,10 @@ async function caktoPeriodo(env, rc, de, ate) {
   do { const r = await caktoGet(env, rc, "orders/?status=paid&paidAt__gte=" + de + "&paidAt__lt=" + ate1 + "&limit=500&page=" + pg); L.push(...(r.results || [])); if (!r.next) break; pg++; } while (pg <= 10);
   return L.map(o => ({ v: ckNum(o.amount || o.baseAmount), utm: str(o.utm_campaign, 200).toLowerCase(), src: str(o.utm_source, 60).toLowerCase() }));
 }
-async function fbCampanhas(env, rc, per) {
+async function fbCampanhas(env, rc, per, novo) {
   const f = rc.fb, P = PERIODOS[per] || PERIODOS.hoje, de = diaBR(P[0]), ate = diaBR(P[1]);
   const C = typeof caches !== "undefined" ? caches.default : null, ck = new Request("https://cache.cinevegas/fb/" + f.conta + "/" + f.em + "/" + per + "/" + de + "/" + (rc.cv || 0));
-  if (C) { const hit = await C.match(ck); if (hit) return hit.json(); }
+  if (C && !novo) { const hit = await C.match(ck); if (hit) return hit.json(); }
   const [ins, camps] = await Promise.all([
     fbGet(f.token, f.conta + "/insights", { level: "campaign", time_range: JSON.stringify({ since: de, until: ate }), fields: "campaign_id,campaign_name,spend,impressions,reach,clicks,inline_link_clicks,ctr,cpc,cpm,actions,action_values", limit: "300" }),
     fbGet(f.token, f.conta + "/campaigns", { fields: "id,name,effective_status,daily_budget,lifetime_budget", limit: "300" })
@@ -1141,7 +1141,7 @@ export default {
         }
         if (p === "/admin/fb/campanhas") {
           const rc = (await env.DB.get("rast", "json")) || {}; if (!rc.fb) return json({ ok: false, conectar: true }, 200, h);
-          try { return json(await fbCampanhas(env, rc, str(body.per, 6) || "hoje"), 200, h); } catch (x) { return json({ ok: false, erro: (x.message || "Não consegui falar com o Facebook") + (/acesso|permiss|Facebook:/.test(x.message || "") ? await fbDiag(rc.fb.token, rc.fb.conta) : "") }, 200, h); }
+          try { return json(await fbCampanhas(env, rc, str(body.per, 6) || "hoje", !!body.novo), 200, h); } catch (x) { return json({ ok: false, erro: (x.message || "Não consegui falar com o Facebook") + (/acesso|permiss|Facebook:/.test(x.message || "") ? await fbDiag(rc.fb.token, rc.fb.conta) : "") }, 200, h); }
         }
         if (p === "/admin/aovivo") {
           if (!env.AOVIVO) return fail("indisponivel", "Rastreio ainda não ativado no servidor", 503, h);
