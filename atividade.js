@@ -284,5 +284,5 @@
         <li>Ainda no usuário do sistema: <b>Gerar novo token</b> → escolha o app → marque <b>ads_read</b> → validade <b>Nunca</b> → copie o token.</li>
         <li>O ID da conta é o número que aparece no Gerenciador de Anúncios, ao lado do nome da conta.</li></ol></div></div>`;
   }
-  window.BFAtv = { view, vendas, campanhas, fh };
+  window.BFAtv = { view, vendas, campanhas, fh, regraForm, regraLer, regraTxt, simHtml, NOVA };
 })();
