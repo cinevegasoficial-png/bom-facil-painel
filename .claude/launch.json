@@ -4,8 +4,46 @@
     {
       "name": "site-local",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["-y", "http-server", "-p", "5547", "-c-1", "--silent"],
+      "runtimeArgs": [
+        "-y",
+        "http-server",
+        "-p",
+        "5547",
+        "-c-1",
+        "--silent"
+      ],
       "port": 5547
+    },
+    {
+      "name": "natal-site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "http-server",
+        "-p",
+        "5548",
+        "-c-1",
+        "--silent"
+      ],
+      "port": 5548
+    },
+    {
+      "name": "natal-api",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler",
+        "dev",
+        "--cwd",
+        "api",
+        "--local",
+        "--port",
+        "8791",
+        "--var",
+        "ALLOWED_ORIGINS:",
+        "--persist-to",
+        "../.wrangler-natal"
+      ],
+      "port": 8791
     }
   ]
 }

@@ -63,6 +63,7 @@ Branch de trabalho: **`cliente-v2`**. O site é o GitHub Pages da branch **`main
 - `e/index.html`: encarte virtual público. Nome/preço trocados são medidos na própria imagem do cartão (função AJUSTE) para ficarem iguais ao original (Montserrat Black).
 - `t/index.html`: carrega o tema e injeta `window.TEMA` antes dos scripts do tema.
 - `temas/mercado/index.html`: tema oficial e modelo do padrão. `temas/pizzaria/index.html`: tema de nicho (tamanhos, meio a meio com regra e adicional, ilustrações SVG, modelo de exemplo no bloco `bf-exemplo`, nicho em `<meta name="bf-nicho">`). Temas do site entram sozinhos no catálogo (`TEMAS0` + `temasGet`).
+- `natal/index.html`: Personagem de Natal (página separada, tema natalino). Login só com e-mail liberado pelo adm (sem senha, sessão `r:"natal"`); cliente escolhe um modelo (PNG com o rosto vazado), põe a foto por trás (arrastar, pinça, girar, espelhar), gera e baixa. `natal.js` = tela "Natal" no painel do adm (e-mails e modelos). Servidor: chave `natal` = { emails:[{e,nome,em,ult,n,g}], modelos:[{id,nome}] }, rotas `/natal/login`, `/natal/modelos`, `/natal/gerou`, `/admin/natal(/salvar)`. Teste local: servidores `natal-api` (porta 8791) e `natal-site` (5548) no launch.json.
 - `TEMAS-PADRAO.md`: prompt para criar temas novos (formato fixo de `window.TEMA`).
 
 ## 7. Regras de negócio que já foram decididas
