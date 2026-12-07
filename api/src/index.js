@@ -427,7 +427,7 @@ async function caktoWebhook(env, rc, origem) {
   const w = await r.json(); return { id: w.id, secret: w.fields && w.fields.secret };
 }
 /* ===== Facebook Ads: métricas das campanhas (API de Marketing) + retorno real com as vendas da Cakto ===== */
-const FB = "https://graph.facebook.com/";
+const FB = "https://graph.facebook.com/v27.0/"; /* versão fixa: sem ela o Facebook usa a versão antiga do app e recusa */
 const PERIODOS = { hoje: [0, 0], ontem: [-1, -1], d7: [-6, 0], d30: [-29, 0] };
 async function fbGet(token, path, q) {
   const u = new URL(FB + path); Object.entries(q || {}).forEach(([k, v]) => u.searchParams.set(k, v)); u.searchParams.set("access_token", token);
