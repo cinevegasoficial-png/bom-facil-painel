@@ -333,32 +333,35 @@ const RJS = `(function(){var s=document.currentScript;if(!s||window.__cvr)return
 var U=s.src.split("/r.js")[0]+"/r/p",v;try{v=localStorage.getItem("cvr_v");if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("cvr_v",v)}}catch(e){v=Math.random().toString(36).slice(2)}
 try{var qv=new URLSearchParams(location.search).get("cvr");if(qv&&qv.length<41){v=qv;try{localStorage.setItem("cvr_v",v)}catch(e){}}}catch(e){}
 document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;try{var u=new URL(a.href,location.href);if(u.host!==location.host&&u.protocol.indexOf("http")===0){u.searchParams.set("cvr",v);a.href=u.toString()}}catch(x){}},true);
-function m(x){var d=JSON.stringify({t:t,v:v,sai:x?1:0});if(x&&navigator.sendBeacon){try{navigator.sendBeacon(U,d);return}catch(e){}}try{fetch(U,{method:"POST",body:d,keepalive:true,mode:"no-cors"})}catch(e){}}
-m(0);setInterval(function(){if(!document.hidden)m(0)},30000);
-document.addEventListener("visibilitychange",function(){m(document.hidden?1:0)});addEventListener("pagehide",function(){m(1)});})();`;
+function m(x){var d=JSON.stringify({t:t,v:v,sai:x?1:0,h:document.hidden?1:0});if(x&&navigator.sendBeacon){try{navigator.sendBeacon(U,d);return}catch(e){}}try{fetch(U,{method:"POST",body:d,keepalive:true,mode:"no-cors"})}catch(e){}}
+m(0);setInterval(function(){m(0)},30000);
+document.addEventListener("visibilitychange",function(){m(0)});addEventListener("pagehide",function(){m(1)});addEventListener("pageshow",function(e){if(e.persisted)m(0)});})();`;
+const OUTRA_ABA = 10 * 6e4; /* em outra aba por mais de 10 min sem voltar: sai da conta */
 export class Presenca {
   constructor(state) { this.st = state; this.v = new Map(); this.ini = new Map(); this.fc = new Map(); this.tk = null; this.pk = null; }
   async fetch(req) {
     const u = new URL(req.url), b = req.method === "POST" ? await req.json().catch(() => ({})) : {}, agora = Date.now();
     if (!this.tk) { this.tk = (await this.st.storage.get("tk")) || {}; this.pk = (await this.st.storage.get("pk")) || {}; }
-    for (const [k, x] of this.v) if (agora - x.t > 75e3) this.v.delete(k);
+    for (const [k, x] of this.v) if (agora - x.t > 140e3 || (x.oc && agora - x.oc > OUTRA_ABA)) this.v.delete(k);
     if (this.ini.size > 5000 || Math.random() < 0.02) { for (const [k, x] of this.ini) if (agora - x.t > 30 * 6e4) this.ini.delete(k); for (const [k, t] of this.fc) if (agora - t > 2 * 36e5) this.fc.delete(k); }
     const conta = k => { let n = 0; for (const x of this.v.values()) if (x.k === k) n++; return n; };
     if (u.pathname === "/tk") { if (b.set) { this.tk = b.set; await this.st.storage.put("tk", this.tk); } return Response.json(this.tk); }
     if (u.pathname === "/ping") {
-      const k = b.site || (this.tk.p && b.t === this.tk.p) ? "p" : this.tk.c && b.t === this.tk.c ? "c" : ""; if (!k || !b.v) return new Response(null, { status: 204 });
+      const k = b.site || (this.tk.p && b.t === this.tk.p) ? "p" : this.tk.c && b.t === this.tk.c ? "c" : ""; if (!k || !b.v) return new Response("recusado", { status: 200 });
       const id = k + ":" + String(b.v).slice(0, 40);
       if (b.sai) this.v.delete(id);
       else if (this.v.has(id) || this.v.size < 20000) {
         /* início da visita guardado à parte: trocar de aba e voltar não zera o tempo na página */
-        const vid = String(b.v).slice(0, 40), ik = k + ":" + vid, i0 = this.ini.get(ik); this.ini.set(ik, { ini: i0 && agora - i0.t < 30 * 6e4 ? i0.ini : agora, t: agora });
+        const vid = String(b.v).slice(0, 40), ik = k + ":" + vid, i0 = this.ini.get(ik), oc = b.h ? (i0 && i0.oc) || agora : 0;
+        this.ini.set(ik, { ini: i0 && agora - i0.t < 30 * 6e4 ? i0.ini : agora, t: agora, oc });
+        if (oc && agora - oc > OUTRA_ABA) { this.v.delete(id); return new Response("outra-aba:" + k, { status: 200 }); }
         if (k === "c") this.fc.set(vid, agora);
-        this.v.set(id, { k, v: vid, t: agora, ini: this.ini.get(ik).ini, uf: b.uf, cid: b.cid, pais: b.pais, la: b.la, lo: b.lo });
+        this.v.set(id, { k, v: vid, t: agora, oc, ini: this.ini.get(ik).ini, uf: b.uf, cid: b.cid, pais: b.pais, la: b.la, lo: b.lo });
         const dia = b.dia || "", n = conta(k);
         if (this.pk.dia !== dia) this.pk = { dia, p: 0, c: 0 };
         if (n > (this.pk[k] || 0)) { this.pk[k] = n; this.pk.em = this.pk.em || {}; this.pk.em[k] = agora; await this.st.storage.put("pk", this.pk); }
       }
-      return new Response(null, { status: 204 });
+      return new Response(b.sai ? "saiu:" + k : "contou:" + k, { status: 200 });
     }
     if (u.pathname === "/evento") {
       if (!this.ev) this.ev = (await this.st.storage.get("ev")) || [];
@@ -370,7 +373,7 @@ export class Presenca {
     if (u.pathname === "/estado") {
       if (!this.ev) this.ev = (await this.st.storage.get("ev")) || [];
       const noCk = new Set([...this.v.values()].filter(x => x.k === "c").map(x => x.v));
-      const itens = [...this.v.values()].map(({ k, v, t, ini, uf, cid, pais, la, lo }) => ({ k, t, ini, uf, cid, pais, la, lo, ...(k === "p" ? { ck: noCk.has(v) ? "agora" : this.fc.has(v) ? "foi" : "" } : {}) }));
+      const itens = [...this.v.values()].map(({ k, v, t, oc, ini, uf, cid, pais, la, lo }) => ({ k, t, ini, uf, cid, pais, la, lo, ...(oc ? { oc } : {}), ...(k === "p" ? { ck: noCk.has(v) ? "agora" : this.fc.has(v) ? "foi" : "" } : {}) }));
       const pk = this.pk.dia === b.dia ? this.pk : { p: 0, c: 0 };
       return Response.json({ agora, p: conta("p"), c: conta("c"), pico: { p: pk.p || 0, c: pk.c || 0 }, itens, ok: !!(this.tk.p && this.tk.c), ev: this.ev.slice(0, 40) });
     }
@@ -443,8 +446,8 @@ export default {
         if (!env.AOVIVO || typeof b.t !== "string" || typeof b.v !== "string") return new Response(null, { status: 204, headers: H0 });
         const num = v => isFinite(parseFloat(v)) ? Math.round(parseFloat(v) * 100) / 100 : null;
         const meu = b.t === "site" && String(env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean).includes(req.headers.get("Origin") || "");
-        await aoVivo(env).fetch("https://do/ping", { method: "POST", body: JSON.stringify({ site: meu, t: b.t.slice(0, 40), v: b.v.slice(0, 40), sai: !!b.sai, dia: diaBR(), uf: str(cf.regionCode, 4), cid: str(cf.city, 40), pais: str(cf.country, 3), la: num(cf.latitude), lo: num(cf.longitude) }) });
-        return new Response(null, { status: 204, headers: H0 });
+        const rr = await aoVivo(env).fetch("https://do/ping", { method: "POST", body: JSON.stringify({ site: meu, t: b.t.slice(0, 40), v: b.v.slice(0, 40), sai: !!b.sai, h: !!b.h, dia: diaBR(), uf: str(cf.regionCode, 4), cid: str(cf.city, 40), pais: str(cf.country, 3), la: num(cf.latitude), lo: num(cf.longitude) }) });
+        return new Response(null, { status: 204, headers: { ...H0, "X-Cvr": (await rr.text()).slice(0, 20), "Access-Control-Expose-Headers": "X-Cvr" } });
       }
 
       // aviso da Cakto (webhook): venda aprovada, pix gerado, abandono... vai direto para o feed ao vivo
