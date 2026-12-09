@@ -421,7 +421,7 @@ async function catalogo(url, env) {
   /* /nome-da-loja ou /nome-da-loja/categoria (a categoria a própria loja abre, sem recarregar) */
   const partes = decodeURIComponent(url.pathname).split("/").filter(Boolean).map(s => s.toLowerCase()), seg = partes[0] || "";
   const html = (b, st, cc) => new Response(b, { status: st, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": cc || "public, max-age=300" } });
-  if (!/^[a-z0-9-]{3,60}$/.test(seg) || partes.length > 2 || (partes[1] && !/^[a-z0-9-]{1,80}$/.test(partes[1]))) return html(CAT_VAZIO, 404, "public, max-age=60");
+  if (!/^[a-z0-9-]{3,60}$/.test(seg) || partes.length > 3 || (partes[1] && !/^[a-z0-9-]{1,80}$/.test(partes[1])) || (partes[2] && !/^[1-9][0-9]{0,3}$/.test(partes[2])))return html(CAT_VAZIO, 404, "public, max-age=60");
   /* entrega a loja pronta numa ida só: dados + tema juntos (sem a página buscar um e depois o outro) */
   try {
     const pv = await env.DB.get("pubt:" + seg, "json");
