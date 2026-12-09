@@ -36,8 +36,8 @@ img{display:block;max-width:100%}
 .bt-q .qt.on{transform:scale(1)}
 /* logo responsivo × tamanho escolhido no painel (loja.logoTam) */
 .logo{justify-self:center;height:calc(clamp(40px,11vw,50px) * var(--logoTam));max-width:100%;width:calc(clamp(130px,40vw,180px) * var(--logoTam));background:var(--logoFundo);border-radius:8px;display:grid;place-items:center;padding:6px 10px;overflow:hidden}
-.logo img{height:100%;width:100%;object-fit:contain}
-.logo.img{background:var(--logoImgFundo,transparent);padding:0}
+.logo img{display:block;height:100%;width:auto;max-width:100%;min-width:0;object-fit:contain}
+.logo.img{background:var(--logoImgFundo,transparent);padding:0;display:flex;align-items:center;justify-content:center}
 .logo:not(.img){width:auto;padding:6px 14px}
 .logo b{display:flex;align-items:center;gap:7px;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:700;font-size:calc(18px * var(--logoTam));color:var(--sobreLogo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo b svg{width:1em;height:1em;color:var(--pri);flex:none}
