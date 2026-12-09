@@ -508,7 +508,7 @@ function pixModal(c) {
   const msg = `Olá! Segue o Pix da mensalidade de ${mesNome(mes)} (${R$(c.valorAtual)}).\n\nPix copia e cola:\n${cc}\n\nDepois de pagar, envie o comprovante pela sua área de cliente.`;
   const tel = c.tel ? (c.tel.length <= 11 ? "55" + c.tel : c.tel) : "";
   modal(`<h3>Pix de ${esc(c.nome)}</h3><div class="sb">${mesNome(mes)} · ${R$(c.valorAtual)}</div><div class="qr" id="pq"></div><div class="cc">${esc(cc)}</div>
-  <div class="row" style="margin-top:12px"><button class="b g" data-a="copy" data-t="${esc(cc)}">Copiar código</button>${tel ? `<a class="b ok" href="https://wa.me/${esc(tel)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar no WhatsApp</a>` : ""}<span class="sp"></span><button class="b g" data-a="mclose">Fechar</button></div>`);
+  <div class="row" style="margin-top:12px"><button class="b g" data-a="copy" data-t="${esc(cc)}">Copiar código</button>${tel ? `<a class="b ok" href="https://api.whatsapp.com/send?phone=${esc(tel)}&text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar no WhatsApp</a>` : ""}<span class="sp"></span><button class="b g" data-a="mclose">Fechar</button></div>`);
   desenharQR($("#pq"), cc);
   chamar("/admin/pix", { clienteId: c.id, mes }).then(() => { if (!$("#mdl").innerHTML) return; }).catch(() => { });
 }

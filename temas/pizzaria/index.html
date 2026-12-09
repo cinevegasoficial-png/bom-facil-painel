@@ -467,7 +467,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     }
     else if (a == "edita") { const l = ped[+v], p = l && achar(l.id); if (p) janProd(p, l); }
     else if (a == "cq") { const l = ped[+v]; if (!l) return; l.n += +b.dataset.d; if (l.n <= 0) ped.splice(+v, 1); guarda(); atualiza(); if (ped.length) janCarro(); else fecha(); }
-    else if (a == "envia") { const tel = String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""); window.open(`https://wa.me/${tel}?text=${encodeURIComponent(textoPedido())}`, "_blank"); }
+    else if (a == "envia") { const tel = String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""); window.open(`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(textoPedido())}`, "_blank"); }
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
   document.addEventListener("keydown", ev => { if (ev.key == "Escape") fecha(); });

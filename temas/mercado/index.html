@@ -302,7 +302,7 @@ window.TEMA = window.TEMA || {
     else if (a == "q") { jq = Math.max(1, Math.min(999, jq + (+v))); $("#jq").textContent = jq; $("#jt").textContent = `${carro[jp.id] ? "Atualizar pedido" : "Adicionar"} · ${brl(jp.preco * jq)}`; }
     else if (a == "poe") { if (!achar(jp.id)) { T.categorias[0].produtos.push({ ...jp }); } carro[jp.id] = jq; guarda(); fecha(); atualizaCarro(); toast("Adicionado ao pedido ✓"); }
     else if (a == "cq") { const n = (carro[v] || 0) + (+b.dataset.d); if (n > 0) carro[v] = n; else delete carro[v]; guarda(); atualizaCarro(); if (nItens()) janCarro(); else fecha(); }
-    else if (a == "envia") { const tel = String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""); window.open(`https://wa.me/${tel}?text=${encodeURIComponent(textoPedido())}`, "_blank"); }
+    else if (a == "envia") { const tel = String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""); window.open(`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(textoPedido())}`, "_blank"); }
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
     document.addEventListener("keydown", ev => { if (ev.key == "Escape") fecha(); });

@@ -631,7 +631,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     else if (a == "jq") { J.n = Math.max(1, Math.min(99, J.n + (+v))); pintaJan(); }
     else if (a == "jpoe") { const p = J.p, v2 = temVar(p); if (lista(p.tams).length && !J.tam) return toast("Escolha o tamanho"); if (lista(p.cores).length && !J.cor) return toast("Escolha a cor"); const k = v2 ? chave(p.id, J.tam, J.cor) : String(p.id), ja = qtdK(k); poe(k, v2 ? ja + J.n : J.n, { id: p.id, tam: J.tam, cor: J.cor }); atualizaCartoes(J.p.id); atualiza(); fecha(); toast(ja ? "Pedido atualizado ✓" : "Adicionado ao pedido ✓"); }
     else if (a == "cq") { const l = ped.find(x => x.k == v); if (!l) return; const id = l.id; poe(v, Math.max(0, l.n + (+b.dataset.d))); atualizaCartoes(id); atualiza(); if (ped.length) janCarro(); else fecha(); }
-    else if (a == "envia") { const tel = String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""); window.open(`https://wa.me/${tel}?text=${encodeURIComponent(textoPedido())}`, "_blank"); }
+    else if (a == "envia") { const tel = String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""); window.open(`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(textoPedido())}`, "_blank"); }
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
   desenha();
