@@ -773,6 +773,13 @@ export default {
         return json({ id, nome, tipo, tam: bytes.length }, 200, h);
       }
 
+      /* baixa uma imagem pelo link (planilha com coluna de foto): o navegador reduz e depois envia por /upload */
+      if (p === "/img-link") {
+        const r = await imgDoLink(String(body.url || ""));
+        if (r.erro) return fail("bad_request", r.erro, 400, h);
+        return json({ tipo: r.tipo, data: bytesToB64(r.bytes) }, 200, h);
+      }
+
       /* ===== área do cliente ===== */
       if (p.startsWith("/cliente/")) {
         if (sess.r !== "cli") return fail("forbidden", "Acesso negado", 403, h);
