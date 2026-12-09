@@ -197,7 +197,7 @@ const IMG_MAX = 10 * 1048576;
 function linkDireto(u) {
   let m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/);
   if (m) return "https://drive.google.com/uc?export=download&id=" + m[1];
-  if (/^https:\/\/(www\.)?dropbox\.com\//.test(u)) return u.replace(/([?&])dl=0/, "$1dl=1") + (/[?&]dl=1/.test(u) ? "" : /[?&]dl=/.test(u) ? "" : (u.includes("?") ? "&" : "?") + "dl=1");
+  if (/^https:\/\/(www\.)?dropbox\.com\//.test(u)) { try { const x = new URL(u); x.searchParams.set("dl", "1"); return x.toString(); } catch { } }
   return u;
 }
 function tipoImg(b) {
