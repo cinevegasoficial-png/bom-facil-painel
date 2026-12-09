@@ -188,6 +188,45 @@ function b64ToBytes(b64) {
   for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
   return a;
 }
+function bytesToB64(a) {
+  let s = ""; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+/* imagem por link: só http(s) público, até 10 MB, só imagem; links do Google Drive e Dropbox viram download direto */
+const IMG_MAX = 10 * 1048576;
+function linkDireto(u) {
+  let m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/);
+  if (m) return "https://drive.google.com/uc?export=download&id=" + m[1];
+  if (/^https:\/\/(www\.)?dropbox\.com\//.test(u)) return u.replace(/([?&])dl=0/, "$1dl=1") + (/[?&]dl=1/.test(u) ? "" : /[?&]dl=/.test(u) ? "" : (u.includes("?") ? "&" : "?") + "dl=1");
+  return u;
+}
+function tipoImg(b) {
+  if (b[0] === 0xFF && b[1] === 0xD8) return "image/jpeg";
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return "image/png";
+  if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return "image/gif";
+  if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
+  if (b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70 && /avif|avis/.test(String.fromCharCode(b[8], b[9], b[10], b[11]))) return "image/avif";
+  return "";
+}
+async function imgDoLink(u0) {
+  let u; try { u = new URL(linkDireto(u0.trim())); } catch { return { erro: "Link inválido" }; }
+  if (!/^https?:$/.test(u.protocol)) return { erro: "O link precisa começar com http ou https" };
+  const host = u.hostname.toLowerCase();
+  if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal") || /^(\d+\.){3}\d+$/.test(host) || host.includes(":")) return { erro: "Link não permitido" };
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
+  try {
+    const r = await fetch(u.toString(), { signal: ac.signal, redirect: "follow", headers: { "User-Agent": "Mozilla/5.0 (compatible; CatalogoBot/1.0)", Accept: "image/*,*/*;q=0.5" } });
+    if (!r.ok) return { erro: "O site da imagem respondeu " + r.status };
+    if (+r.headers.get("content-length") > IMG_MAX) return { erro: "Imagem grande demais (máx. 10 MB)" };
+    const rd = r.body.getReader(), partes = []; let tot = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; tot += value.length; if (tot > IMG_MAX) { ac.abort(); return { erro: "Imagem grande demais (máx. 10 MB)" }; } partes.push(value); }
+    const bytes = new Uint8Array(tot); let o = 0; partes.forEach(x => { bytes.set(x, o); o += x.length; });
+    const tipo = tipoImg(bytes);
+    if (!tipo) return { erro: "O link não é de uma imagem" + (/drive\.google/.test(host) ? " (o arquivo do Drive precisa estar compartilhado com qualquer pessoa com o link)" : "") };
+    return { tipo, bytes };
+  } catch (x) { return { erro: x && x.name === "AbortError" ? "A imagem demorou demais para baixar" : "Não consegui baixar a imagem" }; }
+  finally { clearTimeout(t); }
+}
 const cleanFiles = a => (Array.isArray(a) ? a : []).slice(0, 30)
   .map(f => ({ id: str(f && f.id, 40), nome: str(f && f.nome, 160), tipo: str(f && f.tipo, 100), tam: +(f && f.tam) || 0 }))
   .filter(f => /^[a-z0-9]{6,40}$/.test(f.id));
