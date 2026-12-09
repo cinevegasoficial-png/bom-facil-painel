@@ -505,6 +505,7 @@
         .map(l => ({ nome: titulo(BFCasar.mostra ? BFCasar.mostra(l.nome) : l.nome), preco: Math.round(l.preco * (BFCasar.fator ? BFCasar.fator(l.nome) || 1 : 1) * 100) / 100, sel: false, cat: "", foto: "", link: l.img || "" }));
       N.forEach(n => n.sel = N.length <= 150);
       if (N.length && ST.cfg.banco) { try { ocupado("Procurando as fotos no banco de imagens…"); const B = await ST.cfg.banco(), it = (B.itens || []).filter(x => x.foto); if (it.length) BFCasar.casar(N.map(n => ({ nome: n.nome, preco: 0 })), it.map(x => ({ nome: [x.nome, x.emb].filter(Boolean).join(" "), preco: 0 }))).forEach((r, i) => { if (r.st != "nao" && r.ri >= 0 && it[r.ri]) N[i].foto = it[r.ri].foto; }); } catch (x) { console.warn(x); } }
+      N.forEach(n => { if (n.link) n.foto = ""; }); /* com link na planilha, vale a foto do link */
       const cat0 = (d.categorias.find(c => !c.tipo) || {}).nome || "Novos produtos"; N.forEach(n => n.cat = cat0);
       ST.pl = { arq: f.name, P, R, N, q: "", f: R.some(r => r.st == "alt") ? "alt" : N.length ? "novos" : "all" };
       ocupado(null); md(planHtml()); novosBind();
@@ -528,7 +529,7 @@
   function novosLista(op, q) {
     const P = ST.pl; op = op || (v => { const d = ST.ed.dados, cats = [...new Set(d.categorias.filter(c => !c.tipo).map(c => c.nome).concat(P.N.map(n => n.cat)))]; return cats.map(c => `<option${c == v ? " selected" : ""}>${esc(c)}</option>`).join("") + `<option value="__nova">+ Nova categoria…</option>`; });
     const L = P.N.map((n, i) => [n, i]).filter(([n]) => !q || nrm(n.nome).includes(q));
-    return L.map(([n, i]) => `<div class="bft-plr bft-nv${n.sel ? " on" : ""}"><button class="ck" data-k="ptn" data-v="${i}" aria-label="Marcar">${n.sel ? IC.ok : ""}</button><span class="nm"><b>${esc(n.nome)}</b><small>${n.foto ? "Foto achada no banco de imagens" : "A equipe coloca a foto"}</small></span><span class="pr"><b>R$ ${fmP(n.preco)}</b><select data-nc="${i}">${op(n.cat)}</select></span></div>`).join("") || `<div class="bft-hint" style="padding:16px;text-align:center">Nada aqui.</div>`;
+    return L.map(([n, i]) => `<div class="bft-plr bft-nv${n.sel ? " on" : ""}"><button class="ck" data-k="ptn" data-v="${i}" aria-label="Marcar">${n.sel ? IC.ok : ""}</button><span class="nm"><b>${esc(n.nome)}</b><small>${n.foto ? "Foto achada no banco de imagens" : n.link ? "Foto vem do link da planilha" : "A equipe coloca a foto"}</small></span><span class="pr"><b>R$ ${fmP(n.preco)}</b><select data-nc="${i}">${op(n.cat)}</select></span></div>`).join("") || `<div class="bft-hint" style="padding:16px;text-align:center">Nada aqui.</div>`;
   }
   function novaCat() { const n = (prompt("Nome da nova categoria") || "").trim().slice(0, 40); return n; }
   function novosBind() {
