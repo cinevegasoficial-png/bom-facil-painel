@@ -54,7 +54,61 @@
     return t < (d.length / 4) * .02;
   }
   const nomeDoArquivo = n => String(n || "").replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim().toUpperCase();
-  window.BFFoto = { prep, tirarFundo, temFundo, nomeDoArquivo };
+
+  /* ajustar: deixa a foto quadrada (1080 × 1080). Já quadrada: só redimensiona. Senão abre a tela para arrastar e aproximar.
+     Devolve o arquivo pronto (WebP) ou null se a pessoa cancelar. Foto recortada (sem fundo) continua transparente; com fundo, o que sobrar fica branco. */
+  async function ajustar(blob, o) {
+    o = Object.assign({ tam: 1080 }, o || {}); const S = o.tam;
+    const bm = await createImageBitmap(blob), W = bm.width, H = bm.height, transp = !(await temFundo(blob));
+    const k0 = S / Math.max(W, H), zCob = Math.max(W, H) / Math.min(W, H), zMax = zCob * 3;
+    let z = transp ? 1 : zCob, px = 0, py = 0;
+    const desenha = (g, T) => { const f = T / S, dw = W * k0 * z, dh = H * k0 * z; g.clearRect(0, 0, T, T); if (!transp) { g.fillStyle = "#fff"; g.fillRect(0, 0, T, T); } g.imageSmoothingQuality = "high"; g.drawImage(bm, (S / 2 + px - dw / 2) * f, (S / 2 + py - dh / 2) * f, dw * f, dh * f); };
+    const prende = () => { const dw = W * k0 * z, dh = H * k0 * z, lx = Math.abs(dw - S) / 2, ly = Math.abs(dh - S) / 2; px = Math.max(-lx, Math.min(lx, px)); py = Math.max(-ly, Math.min(ly, py)); };
+    const gera = async () => { const c = document.createElement("canvas"); c.width = c.height = S; desenha(c.getContext("2d"), S); let b = await new Promise(ok => c.toBlob(ok, "image/webp", .9)); if (!b || b.type != "image/webp") b = await new Promise(ok => c.toBlob(ok, transp ? "image/png" : "image/jpeg", .92)); return b; };
+    if (Math.abs(W - H) <= Math.max(2, Math.max(W, H) * .01)) { z = 1; const b = await gera(); if (bm.close) bm.close(); return b; }
+    if (!document.getElementById("bfaj-css")) { const st = document.createElement("style"); st.id = "bfaj-css"; st.textContent = `
+.bfaj{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(8,8,10,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);font-family:inherit}
+.bfaj-c{width:min(420px,100%);max-height:100%;overflow:auto;background:#fff;color:#18181b;border-radius:20px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.bfaj-c h3{font-size:18px;font-weight:800;margin:0}.bfaj-c p{margin:6px 0 14px;font-size:13px;line-height:1.45;color:#5b5b63}
+.bfaj-q{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;touch-action:none;cursor:grab;background:repeating-conic-gradient(#ececef 0 25%,#fff 0 50%) 0 0/20px 20px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.bfaj-q:active{cursor:grabbing}.bfaj-q canvas{display:block;width:100%;height:100%}
+.bfaj-q i{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.55) 0 calc(33.33% + .5px),transparent 0 calc(66.66% - .5px),rgba(255,255,255,.55) 0 calc(66.66% + .5px),transparent 0),linear-gradient(transparent calc(33.33% - .5px),rgba(255,255,255,.55) 0 calc(33.33% + .5px),transparent 0 calc(66.66% - .5px),rgba(255,255,255,.55) 0 calc(66.66% + .5px),transparent 0);opacity:0;transition:opacity .2s}
+.bfaj-q.mov i{opacity:1}
+.bfaj-z{display:flex;align-items:center;gap:10px;margin-top:14px}.bfaj-z svg{width:18px;height:18px;flex:none;color:#71717a}.bfaj-z input{flex:1;accent-color:#18181b}
+.bfaj-m{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.bfaj-m button,.bfaj-r button{height:42px;border-radius:12px;border:1px solid #e4e4e7;background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:#18181b;cursor:pointer}
+.bfaj-m button.on{border-color:#18181b;background:#f4f4f5}
+.bfaj-r{display:flex;gap:8px;margin-top:16px}.bfaj-r button{flex:1}.bfaj-r .ok{background:#18181b;border-color:#18181b;color:#fff}`; document.head.appendChild(st); }
+    const lupa = (m) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2${m ? "M8 11h6M11 8v6" : "M8 11h6"}"/></svg>`;
+    const el = document.createElement("div"); el.className = "bfaj";
+    el.innerHTML = `<div class="bfaj-c" role="dialog" aria-modal="true" aria-label="Ajustar a foto"><h3>Ajustar a foto</h3><p>Arraste para posicionar e use a barra para aproximar. A foto fica quadrada (1080 × 1080), igual em todos os produtos.</p>
+      <div class="bfaj-q"><canvas width="720" height="720"></canvas><i></i></div>
+      <div class="bfaj-z">${lupa(0)}<input type="range" min="1" max="${zMax}" step="0.01" value="${z}" aria-label="Aproximar">${lupa(1)}</div>
+      <div class="bfaj-m"><button data-m="inteira">Foto inteira</button><button data-m="preencher">Preencher</button></div>
+      <div class="bfaj-r"><button data-x>Cancelar</button><button class="ok" data-ok>Usar foto</button></div></div>`;
+    document.body.appendChild(el);
+    const cv = el.querySelector("canvas"), g = cv.getContext("2d"), q = el.querySelector(".bfaj-q"), rg = el.querySelector("input");
+    const pinta = () => { prende(); desenha(g, cv.width); rg.value = z; el.querySelectorAll("[data-m]").forEach(b => b.classList.toggle("on", b.dataset.m == "inteira" ? Math.abs(z - 1) < .01 : Math.abs(z - zCob) < .01)); };
+    const zoom = (nz) => { const a = z; z = Math.max(1, Math.min(zMax, nz)); px *= z / a; py *= z / a; pinta(); };
+    pinta();
+    const pts = new Map(); let d0 = 0, z0 = z;
+    const escala = () => S / q.getBoundingClientRect().width;
+    q.addEventListener("pointerdown", e => { q.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); q.classList.add("mov"); if (pts.size == 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a.x - b.x, a.y - b.y); z0 = z; } });
+    q.addEventListener("pointermove", e => { const p = pts.get(e.pointerId); if (!p) return;
+      if (pts.size == 1) { const k = escala(); px += (e.clientX - p.x) * k; py += (e.clientY - p.y) * k; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinta(); }
+      else { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const [a, b] = [...pts.values()]; if (d0) zoom(z0 * Math.hypot(a.x - b.x, a.y - b.y) / d0); } });
+    const solta = e => { pts.delete(e.pointerId); if (!pts.size) q.classList.remove("mov"); d0 = 0; };
+    q.addEventListener("pointerup", solta); q.addEventListener("pointercancel", solta);
+    q.addEventListener("wheel", e => { e.preventDefault(); zoom(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+    rg.addEventListener("input", () => zoom(+rg.value));
+    return await new Promise(ok => {
+      const fim = async v => { el.remove(); document.removeEventListener("keydown", tecla); const b = v ? await gera() : null; if (bm.close) bm.close(); ok(b); };
+      const tecla = e => { if (e.key == "Escape") fim(false); };
+      document.addEventListener("keydown", tecla);
+      el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.m) { px = py = 0; z = b.dataset.m == "inteira" ? 1 : zCob; pinta(); } else if ("x" in b.dataset) fim(false); else if ("ok" in b.dataset) fim(true); });
+    });
+  }
+  window.BFFoto = { prep, tirarFundo, temFundo, nomeDoArquivo, ajustar };
 
   /* ===== tela do adm ===== */
   let B = null;
