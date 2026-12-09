@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;background:transparent}
+  body.preview{background:#0f0a10}
+  body.preview.claro{background:#fff}
+  #logo{position:relative;width:1000px;height:820px;margin:0 auto}
+  .script{position:absolute;font-family:'Great Vibes',cursive;line-height:1;white-space:nowrap;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:var(--glow)}
+  #donna{left:28px;top:150px;font-size:300px}
+  #seducao{left:70px;top:370px;font-size:300px}
+  #sil{position:absolute;left:705px;top:20px;width:290px;filter:var(--glow)}
+  #cauda{position:absolute;left:40px;top:590px;filter:var(--glow)}
+  #sexshop{position:absolute;left:608px;top:618px;font:800 44px Montserrat;letter-spacing:9px;color:var(--c2)}
+  #faixa{position:absolute;left:60px;top:700px;width:880px;height:104px;border-radius:52px;
+    background:var(--faixa);display:flex;align-items:center;justify-content:center;box-shadow:var(--sombra)}
+  #faixa span{font:900 66px Montserrat;letter-spacing:12px;color:#fff;padding-left:12px}
+  #reg{position:absolute;left:965px;top:205px;font:700 22px Montserrat;color:var(--c2);border:2.5px solid var(--c2);
+    border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+  /* versão para fundo escuro */
+  body{--grad:linear-gradient(180deg,#ffd0e1 0%,#ff6fa3 45%,#e0246c 100%);--c1:#ff6fa3;--c2:#ff8fb8;
+    --glow:drop-shadow(0 0 14px rgba(255,60,130,.45));--faixa:linear-gradient(90deg,#b0124d,#e8287a 50%,#b0124d);
+    --sombra:0 0 30px rgba(232,40,122,.5),inset 0 2px 0 rgba(255,255,255,.25)}
+  /* versão para fundo claro */
+  body.claro{--grad:linear-gradient(180deg,#f0508f 0%,#d81b60 55%,#9c0f45 100%);--c1:#d81b60;--c2:#d81b60;
+    --glow:drop-shadow(0 3px 6px rgba(156,15,69,.18));--faixa:linear-gradient(90deg,#1b0a14,#3a0f25 50%,#1b0a14);
+    --sombra:0 6px 18px rgba(15,10,16,.25),inset 0 0 0 3px #d81b60}
+</style></head>
+<body>
+<div id="logo">
+  <canvas id="sil"></canvas>
+  <div class="script" id="donna">Donna</div>
+  <div class="script" id="seducao">Sedução</div>
+  <div id="reg">R</div>
+  <svg id="cauda" width="560" height="80" viewBox="0 0 560 80">
+    <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--c1)" stop-opacity=".2"/><stop offset="1" stop-color="var(--c1)"/></linearGradient></defs>
+    <path d="M6 18 C 120 70, 300 62, 505 44" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M478 18 L 548 40 L 482 70 L 498 44 Z" fill="var(--c1)"/>
+  </svg>
+  <div id="sexshop">SEX SHOP</div>
+  <div id="faixa"><span>DISTRIBUIDORA</span></div>
+</div>
+<script src="orig.js"></script>
+<script>
+  const q=new URLSearchParams(location.search);
+  if(q.get('modo')==='claro')document.body.classList.add('claro');
+  if(q.has('preview'))document.body.classList.add('preview');
+  // recorta a silhueta da logo original e pinta com o gradiente
+  const img=new Image();img.onload=()=>{
+    const x0=715,y0=70,w=280,h=400,c=document.getElementById('sil');c.width=w;c.height=h;
+    const t=c.getContext('2d');t.drawImage(img,-x0,-y0);
+    const d=t.getImageData(0,0,w,h),p=d.data;
+    for(let i=0;i<p.length;i+=4){
+      const px=(i/4)%w+x0,py=Math.floor(i/4/w)+y0;
+      // fora do corpo (letra "a" de Donna embaixo à esquerda)
+      const fora=(py>338&&px<905)||(py>300&&px<738);
+      const g=p[i+1],r=p[i];
+      let a=fora?0:Math.min(1,Math.max(0,(235-g)/55))*(r>180?1:0);
+      p[i+3]=a*255;
+    }
+    t.putImageData(d,0,0);
+    const cs=getComputedStyle(document.body);
+    const gr=t.createLinearGradient(0,0,0,h);
+    if(document.body.classList.contains('claro')){gr.addColorStop(0,'#f0508f');gr.addColorStop(.6,'#d81b60');gr.addColorStop(1,'#9c0f45');}
+    else{gr.addColorStop(0,'#ffd0e1');gr.addColorStop(.5,'#ff6fa3');gr.addColorStop(1,'#e0246c');}
+    t.globalCompositeOperation='source-in';t.fillStyle=gr;t.fillRect(0,0,w,h);
+    document.body.dataset.pronto=1;
+  };img.src=window.ORIG;
+</script>
+</body></html>
