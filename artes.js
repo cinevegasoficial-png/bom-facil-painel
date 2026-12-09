@@ -790,6 +790,7 @@
           <button data-b="shbanco"${ro ? " disabled" : ""}>${ICS.troca}<b>Trocar produto</b><small>Escolher no banco de imagens</small></button>
           <button data-b="shfoto"${ro ? " disabled" : ""}>${ICS.foto}<b>Foto do celular</b><small>${cli ? "Vale só para este encarte" : "Só neste encarte (o banco não muda)"}</small></button>
           <button data-b="shajuste"${ro || !p.foto ? " disabled" : ""}>${ICS.ajuste}<b>Ajustar foto</b><small>Tamanho e posição</small></button>
+          <button data-b="shfundo"${ro || !p.foto ? " disabled" : ""}>${ICS.fundo}<b>Tirar fundo</b><small>Grátis, no seu aparelho</small></button>
         </div>
         <div class="bfa-row" style="margin-top:12px"><label class="ck bfa-esg"><input type="checkbox" data-p="${esc(p.id)}" data-k="esg"${p.esg ? " checked" : ""}${ro ? " disabled" : ""}>Esgotado</label><span class="bfa-sp"></span>${S.sh.antes ? `<button class="b g sm" data-b="shfundox">${IC.undo}Foto com fundo</button>` : ""}${mudou(p) && !p.esg || mudouFoto(p) ? `<button class="b g sm" data-b="shorig">${IC.undo}Original</button>` : ""}</div>
         ${cli && S.cfg.pedir ? `<button class="bfa-pede" data-b="shpede">${ICS.pede}<span><b>Não achou o produto?</b><small>Peça para a equipe colocar no seu banco</small></span></button>` : ""}`;
@@ -857,9 +858,20 @@
       ocupado("Preparando a foto…", "Aparando as sobras e ajustando o tamanho");
       const r = await BFFoto.prep(file, { max: 1200 }), up = await S.cfg.subir(new File([r.blob], "foto.webp", { type: r.blob.type }));
       p.foto = { id: up.id, z: 1, dx: 0, dy: 0 }; S.sh.antes = null;
-      S.sh.aviso = r.pequena ? "Essa foto é pequena e pode ficar borrada na arte." : "";
+      S.sh.aviso = r.fundo ? "Essa foto tem fundo. Toque em <b>Tirar fundo</b> para deixar só o produto." : r.pequena ? "Essa foto é pequena e pode ficar borrada na arte." : "";
       salvarDepois(); prever();
     } catch (x) { toast(x.message || "Não consegui usar essa foto"); }
+    ocupado(null); desenhaSheet();
+  }
+  async function tirarFundoDe(p) {
+    try {
+      ocupado("Tirando o fundo…", "Preparando", 0);
+      const bl = await (await fetch(S.cfg.furl(p.foto.id))).blob(), sem = await BFFoto.tirarFundo(bl, (m, f) => ocupado("Tirando o fundo…", m, f));
+      ocupado("Tirando o fundo…", "Quase lá", 1);
+      const r = await BFFoto.prep(sem, { max: 1200 }), up = await S.cfg.subir(new File([r.blob], "foto.webp", { type: r.blob.type }));
+      S.sh.antes = clone(p.foto); p.foto = { id: up.id, z: p.foto.z || 1, dx: p.foto.dx || 0, dy: p.foto.dy || 0 }; S.sh.aviso = "";
+      salvarDepois(); prever(); toast("Fundo removido ✓ Confira na arte");
+    } catch (x) { toast(x.message || "Não consegui tirar o fundo"); }
     ocupado(null); desenhaSheet();
   }
   function usarDoBanco(p, it) {
@@ -1008,6 +1020,7 @@
       shfoto: () => { const p = achar(S.sh.id); if (p && !ro) escolher("image/*", f => fotoDoAparelho(p, f)); },
       shajuste: () => { const p = achar(S.sh.id); if (p && p.foto && !ro) { S.sh.modo = "ajuste"; desenhaSheet(); } },
       shcentro: () => { const p = achar(S.sh.id); if (p && p.foto) { p.foto.z = 1; p.foto.dx = 0; p.foto.dy = 0; S.sh.mexeu = Date.now(); salvarDepois(); desenhaSheet(); $("#bfaj") && $("#bfaj").classList.add("mx"); prever(); } },
+      shfundo: () => { const p = achar(S.sh.id); if (p && p.foto && !ro) tirarFundoDe(p); },
       shfundox: () => { const p = achar(S.sh.id); if (p && S.sh.antes) { p.foto = S.sh.antes; S.sh.antes = null; salvarDepois(); desenhaSheet(); prever(); } },
       shorig: () => { const p = achar(S.sh.id); if (!p || ro) return; p.nome = p.o.nome; p.preco = p.o.preco; p.un = p.o.un; p.emb = p.o.emb; p.foto = p.o.foto ? clone(p.o.foto) : null; p.esg = false; S.sh.antes = null; S.sh.aviso = ""; salvarDepois(); desenha(); desenhaSheet(); prever(); },
       shpede: () => { S.sh.modo = "pede"; desenhaSheet(); },
