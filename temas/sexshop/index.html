@@ -188,6 +188,24 @@ img{display:block;max-width:100%}
 .sig{display:flex;gap:8px;align-items:flex-start;margin:4px 0 14px;padding:12px;border-radius:14px;background:var(--suave);font-size:12px;line-height:1.45;font-weight:600;color:var(--texto)}.sig svg{width:17px;height:17px;flex:none;color:var(--pri)}
 .toast{position:fixed;left:50%;top:calc(120px + env(safe-area-inset-top));transform:translate(-50%,-20px);z-index:80;padding:11px 16px;border-radius:14px;background:#111;color:#fff;font-weight:800;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 10px 30px rgba(0,0,0,.3)}.toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* ícones nas categorias e seções */
+.chips button svg{width:17px;height:17px;flex:none;margin:-2px 0;opacity:.9}
+.sh{align-items:center}
+.sh .shi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--suave);color:var(--pri)}.sh .shi svg{width:21px;height:21px}
+.sh button{align-self:center}
+/* tamanho e cor */
+.pv-b .pxt{margin:0 0 8px}
+.op{margin-top:16px}
+.op>b{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sutil)}.op>b span{color:var(--texto)}
+.tms{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.tms button{min-width:46px;height:42px;padding:0 12px;border-radius:12px;border:1.5px solid var(--linha);background:var(--cartao);font-weight:800;font-size:13px;transition:border-color .15s,background .15s,color .15s}
+.tms button.on{border-color:var(--pri);background:var(--pri);color:var(--sobrePri)}
+.crs{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px}
+.crs button{width:38px;height:38px;border-radius:50%;padding:3px;border:1.5px solid transparent;transition:border-color .15s}
+.crs button i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.crs button.on{border-color:var(--pri)}
+.ci small.vv{display:flex;align-items:center;gap:5px;color:var(--texto);font-weight:700}.ci small.vv i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
@@ -200,33 +218,195 @@ img{display:block;max-width:100%}
 <!-- MODELO DE EXEMPLO: aparece quando o tema é aberto sozinho e serve de ponto de partida no painel ("Começar com o cardápio de exemplo") -->
 <script type="application/json" id="bf-exemplo">
 {
-  "loja": { "nome": "Velvet", "logo": "", "logoTam": 100, "whatsapp": "5581999999999", "endereco": "Rua da Aurora, 300 · Recife", "instagram": "velvetboutique", "validade": "Segunda a sábado, das 10h às 20h" },
-  "cores": { "pri": "#d81b60", "preco": "#d81b60", "topo": "#0f0a10", "fundo": "#f5f1f3", "texto": "#1b1418", "menuFundo": "#ffffff", "menuIcone": "#0f0a10", "carroFundo": "#ffffff", "carroIcone": "#0f0a10", "logoFundo": "#ffffff", "logoFundoComImagem": false },
+  "loja": {
+    "nome": "Velvet",
+    "logo": "",
+    "logoTam": 100,
+    "whatsapp": "5581999999999",
+    "endereco": "Rua da Aurora, 300 · Recife",
+    "instagram": "velvetboutique",
+    "validade": "Segunda a sábado, das 10h às 20h"
+  },
+  "cores": {
+    "pri": "#d81b60",
+    "preco": "#d81b60",
+    "topo": "#0f0a10",
+    "fundo": "#f5f1f3",
+    "texto": "#1b1418",
+    "menuFundo": "#ffffff",
+    "menuIcone": "#0f0a10",
+    "carroFundo": "#ffffff",
+    "carroIcone": "#0f0a10",
+    "logoFundo": "#ffffff",
+    "logoFundoComImagem": false
+  },
   "banners": [],
-  "destaques": [{ "titulo": "Oferta da semana", "nome": "Kit Noite Especial: óleo de massagem + vela aromática", "preco": 89.9, "de": 119.9, "un": "", "img": "" }],
+  "destaques": [
+    {
+      "titulo": "Oferta da semana",
+      "nome": "Kit Noite Especial: óleo de massagem + vela aromática",
+      "preco": 89.9,
+      "de": 119.9,
+      "un": "",
+      "img": ""
+    }
+  ],
   "categorias": [
-    { "nome": "Lingerie", "produtos": [
-      { "id": "l1", "nome": "Conjunto de renda preto", "desc": "Sutiã com bojo e calcinha de renda. Tamanhos P ao GG.", "preco": 89.9, "de": 99.9, "un": "UN", "img": "" },
-      { "id": "l2", "nome": "Body rendado vinho", "desc": "Renda francesa com alças reguláveis.", "preco": 119.9, "de": 0, "un": "UN", "img": "" },
-      { "id": "l3", "nome": "Camisola de cetim", "desc": "Cetim com detalhe em renda. Tamanhos P ao G.", "preco": 79.9, "de": 89.9, "un": "UN", "img": "" },
-      { "id": "l4", "nome": "Baby doll de tule", "desc": "Tule macio com calcinha combinando.", "preco": 69.9, "de": 0, "un": "UN", "img": "" }
-    ] },
-    { "nome": "Cosméticos sensuais", "produtos": [
-      { "id": "c1", "nome": "Gel beijável morango 35g", "desc": "Aquece suavemente e tem sabor.", "preco": 24.9, "de": 27.9, "un": "UN", "img": "" },
-      { "id": "c2", "nome": "Óleo de massagem 120ml", "desc": "Toque sedoso, aroma de amêndoas.", "preco": 39.9, "de": 0, "un": "UN", "img": "" },
-      { "id": "c3", "nome": "Perfume afrodisíaco 15ml", "desc": "Fragrância marcante para levar na bolsa.", "preco": 49.9, "de": 54.9, "un": "UN", "img": "" },
-      { "id": "c4", "nome": "Vela de massagem baunilha", "desc": "Derrete em óleo morno para massagem.", "preco": 44.9, "de": 0, "un": "UN", "img": "" }
-    ] },
-    { "nome": "Bem-estar", "produtos": [
-      { "id": "b1", "nome": "Massageador pessoal recarregável", "desc": "10 modos de vibração, silicone macio, à prova d'água.", "preco": 149.9, "de": 179.9, "un": "UN", "img": "" },
-      { "id": "b2", "nome": "Cápsula vibratória", "desc": "Compacta e discreta, carregamento USB.", "preco": 99.9, "de": 0, "un": "UN", "img": "" },
-      { "id": "b3", "nome": "Massageador para casal", "desc": "Controle remoto sem fio, 12 modos.", "preco": 189.9, "de": 219.9, "un": "UN", "img": "" }
-    ] },
-    { "nome": "Acessórios e presentes", "produtos": [
-      { "id": "a1", "nome": "Venda de cetim", "desc": "Cetim preto com elástico confortável.", "preco": 19.9, "de": 0, "un": "UN", "img": "" },
-      { "id": "a2", "nome": "Máscara de renda", "desc": "Renda delicada com fita para amarrar.", "preco": 29.9, "de": 34.9, "un": "UN", "img": "" },
-      { "id": "a3", "nome": "Caixa presente romance", "desc": "Óleo, vela, venda e pétalas numa caixa para presente.", "preco": 129.9, "de": 149.9, "un": "UN", "img": "" }
-    ] }
+    {
+      "nome": "Lingerie",
+      "produtos": [
+        {
+          "id": "l1",
+          "nome": "Conjunto de renda preto",
+          "desc": "Sutiã com bojo e calcinha de renda. Tamanhos P ao GG.",
+          "preco": 89.9,
+          "de": 99.9,
+          "un": "UN",
+          "img": "",
+          "tams": "P, M, G, GG",
+          "cores": "Preto, Vinho, Vermelho"
+        },
+        {
+          "id": "l2",
+          "nome": "Body rendado vinho",
+          "desc": "Renda francesa com alças reguláveis.",
+          "preco": 119.9,
+          "de": 0,
+          "un": "UN",
+          "img": "",
+          "tams": "P, M, G",
+          "cores": "Vinho, Preto"
+        },
+        {
+          "id": "l3",
+          "nome": "Camisola de cetim",
+          "desc": "Cetim com detalhe em renda. Tamanhos P ao G.",
+          "preco": 79.9,
+          "de": 89.9,
+          "un": "UN",
+          "img": "",
+          "tams": "P, M, G",
+          "cores": "Rosa-claro, Preto, Nude"
+        },
+        {
+          "id": "l4",
+          "nome": "Baby doll de tule",
+          "desc": "Tule macio com calcinha combinando.",
+          "preco": 69.9,
+          "de": 0,
+          "un": "UN",
+          "img": "",
+          "tams": "P, M, G",
+          "cores": "Preto, Vermelho"
+        }
+      ]
+    },
+    {
+      "nome": "Cosméticos sensuais",
+      "produtos": [
+        {
+          "id": "c1",
+          "nome": "Gel beijável morango 35g",
+          "desc": "Aquece suavemente e tem sabor.",
+          "preco": 24.9,
+          "de": 27.9,
+          "un": "UN",
+          "img": ""
+        },
+        {
+          "id": "c2",
+          "nome": "Óleo de massagem 120ml",
+          "desc": "Toque sedoso, aroma de amêndoas.",
+          "preco": 39.9,
+          "de": 0,
+          "un": "UN",
+          "img": ""
+        },
+        {
+          "id": "c3",
+          "nome": "Perfume afrodisíaco 15ml",
+          "desc": "Fragrância marcante para levar na bolsa.",
+          "preco": 49.9,
+          "de": 54.9,
+          "un": "UN",
+          "img": ""
+        },
+        {
+          "id": "c4",
+          "nome": "Vela de massagem baunilha",
+          "desc": "Derrete em óleo morno para massagem.",
+          "preco": 44.9,
+          "de": 0,
+          "un": "UN",
+          "img": ""
+        }
+      ]
+    },
+    {
+      "nome": "Bem-estar",
+      "produtos": [
+        {
+          "id": "b1",
+          "nome": "Massageador pessoal recarregável",
+          "desc": "10 modos de vibração, silicone macio, à prova d'água.",
+          "preco": 149.9,
+          "de": 179.9,
+          "un": "UN",
+          "img": ""
+        },
+        {
+          "id": "b2",
+          "nome": "Cápsula vibratória",
+          "desc": "Compacta e discreta, carregamento USB.",
+          "preco": 99.9,
+          "de": 0,
+          "un": "UN",
+          "img": ""
+        },
+        {
+          "id": "b3",
+          "nome": "Massageador para casal",
+          "desc": "Controle remoto sem fio, 12 modos.",
+          "preco": 189.9,
+          "de": 219.9,
+          "un": "UN",
+          "img": ""
+        }
+      ]
+    },
+    {
+      "nome": "Acessórios e presentes",
+      "produtos": [
+        {
+          "id": "a1",
+          "nome": "Venda de cetim",
+          "desc": "Cetim preto com elástico confortável.",
+          "preco": 19.9,
+          "de": 0,
+          "un": "UN",
+          "img": ""
+        },
+        {
+          "id": "a2",
+          "nome": "Máscara de renda",
+          "desc": "Renda delicada com fita para amarrar.",
+          "preco": 29.9,
+          "de": 34.9,
+          "un": "UN",
+          "img": "",
+          "cores": "Preto, Vermelho"
+        },
+        {
+          "id": "a3",
+          "nome": "Caixa presente romance",
+          "desc": "Óleo, vela, venda e pétalas numa caixa para presente.",
+          "preco": 129.9,
+          "de": 149.9,
+          "un": "UN",
+          "img": ""
+        }
+      ]
+    }
   ]
 }
 </script>
@@ -254,6 +434,12 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     seta2: sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 2.2),
     tag: sv('<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.2 1.2 0 0 1 0 1.7l-6.8 6.8a1.2 1.2 0 0 1-1.7 0z"/><circle cx="8" cy="8" r="1.4"/>', 2),
     pct: sv('<circle cx="12" cy="12" r="9"/><path d="M9 15l6-6"/><circle cx="9.3" cy="9.3" r=".8"/><circle cx="14.7" cy="14.7" r=".8"/>'),
+    cLingerie: sv('<path d="M7 4.5 8 11M17 4.5 16 11"/><path d="M3.5 12c1.5-3.5 6-4 8.5.8 2.5-4.8 7-4.3 8.5-.8-1 3.6-5.5 4.6-8.5 1.6-3 3-7.5 2-8.5-1.6z"/>', 1.7),
+    cFrasco: sv('<rect x="7" y="9" width="10" height="11.5" rx="3"/><path d="M9.5 9V6.5h5V9M10.5 6.5V4h3v2.5M9.5 14h5"/>', 1.7),
+    cCapsula: sv('<rect x="8.5" y="3.5" width="7" height="17" rx="3.5" transform="rotate(-25 12 12)"/><path d="M17.5 5.5c1.2.8 1.8 2 1.8 3.2M19.6 3.4c1.9 1.3 2.9 3.2 2.9 5.3"/>', 1.7),
+    cPresente: sv('<rect x="4" y="9" width="16" height="11" rx="1.6"/><path d="M3 9h18M12 9v11M12 9c-1.6-3.6-5.4-3.4-5-1 .3 1.4 3 1.2 5 1zM12 9c1.6-3.6 5.4-3.4 5-1-.3 1.4-3 1.2-5 1z"/>', 1.7),
+    cMascara: sv('<path d="M3 9.5c2.5-2.5 6.5-2.5 8 0 .4.6.6.8 1 .8s.6-.2 1-.8c1.5-2.5 5.5-2.5 8 0-.4 4-3.6 5.6-6.4 4.8-1.4-.4-2-1.4-2.6-1.4s-1.2 1-2.6 1.4C6.6 15.1 3.4 13.5 3 9.5z"/><circle cx="8" cy="10.8" r="1.4"/><circle cx="16" cy="10.8" r="1.4"/>', 1.7),
+    cVela: sv('<path d="M12 3c1.3 1.6 2 2.6 2 3.6a2 2 0 0 1-4 0c0-1 .7-2 2-3.6z"/><rect x="7" y="10" width="10" height="10.5" rx="2.5"/><path d="M12 8.6V10M7 14h10"/>', 1.7),
     coracao: sv('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>'),
     caixa: sv('<path d="M4 8l8-4 8 4v8.5l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8.5"/>'),
     cadeado: sv('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
@@ -278,6 +464,8 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     presente: `<rect x="10" y="26" width="44" height="30" rx="5" fill="${P}"/><rect x="8" y="20" width="48" height="10" rx="3" fill="${V}"/><rect x="28" y="20" width="8" height="36" fill="${R}"/><path d="M32 20c-6-10-16-8-14-2 1 3 8 3 14 2zM32 20c6-10 16-8 14-2-1 3-8 3-14 2z" fill="${R}"/><path d="M14 42l3-2 3 2M44 36l3-2 3 2" stroke="${G}" stroke-width="1.2" fill="none"/>`,
     coracao: `<path d="M32 54S10 41 10 25a11 11 0 0 1 22-3 11 11 0 0 1 22 3c0 16-22 29-22 29z" fill="${R}"/><path d="M32 54S10 41 10 25a11 11 0 0 1 22-3 11 11 0 0 1 22 3c0 16-22 29-22 29z" fill="url(#bfg)" opacity=".45"/><path d="M19 22a6 6 0 0 1 7-4" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>`,
   };
+  const icCat = n => { n = sem(n); return /lingerie|calcinha|sutia|body|moda intima/.test(n) ? I.cLingerie : /cosmet|gel|oleo|lubrific|perfume|creme/.test(n) ? I.cFrasco : /vela|massagem|aromat/.test(n) ? I.cVela
+    : /bem-estar|bem estar|vibr|massageador|brinquedo|estimul/.test(n) ? I.cCapsula : /fantasia|mascara|fetiche|acessorio/.test(n) && !/presente/.test(n) ? I.cMascara : /presente|kit|caixa/.test(n) ? I.cPresente : I.coracao; };
   const qualIlu = n => { n = sem(n);
     return /\bkit\b|presente|caixa|cesta/.test(n) ? "presente" : /sutia|conjunto|lingerie|body|corpete|espartilho/.test(n) ? "lingerie" : /calcinha|tanga|fio|cueca|boxer/.test(n) ? "calcinha" : /camisola|baby ?doll|robe|pijama|vestido|fantasia/.test(n) ? "camisola"
       : /vela/.test(n) ? "vela" : /perfume|colonia|feromon|body splash/.test(n) ? "perfume" : /gel|oleo|lubrific|creme|spray|cosmet|essencia|hidrat|sabonete|bolinha/.test(n) ? "frasco"
@@ -312,16 +500,23 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
 
   /* ===== pedido (fica salvo neste aparelho) ===== */
   const CH = "bf-pedido-" + slug((T.loja && T.loja.nome) || "loja");
-  let ped = []; try { ped = JSON.parse(localStorage.getItem(CH) || "[]").filter(l => l && l.n > 0 && achar(l.id)); } catch (e) { }
+  let ped = []; try { ped = JSON.parse(localStorage.getItem(CH) || "[]").filter(l => l && l.n > 0 && achar(l.id)).map(l => ({ ...l, k: l.k || String(l.id) })); } catch (e) { }
   const guarda = () => { try { localStorage.setItem(CH, JSON.stringify(ped)); } catch (e) { } };
-  const qtd = id => (ped.find(l => l.id == id) || {}).n || 0;
-  const poe = (id, n) => { const l = ped.find(x => x.id == id); if (l) l.n = n; else if (n > 0) ped.push({ id, n }); ped = ped.filter(x => x.n > 0); guarda(); };
+  /* tamanhos e cores (texto separado por vírgula no produto) */
+  const lista = v => String(v || "").split(/[,;]/).map(t => t.trim()).filter(Boolean).slice(0, 14);
+  const COR = { preto: "#1b1b1b", preta: "#1b1b1b", branco: "#ffffff", branca: "#ffffff", "off-white": "#f3efe6", cinza: "#9a9da3", grafite: "#4a4e55", azul: "#2f5fa8", "azul-marinho": "#1f2d4a", marinho: "#1f2d4a", "azul-claro": "#8fb8de", vermelho: "#c0392b", vermelha: "#c0392b", vinho: "#6d1f2c", bordo: "#6d1f2c", marsala: "#7b2f3a", verde: "#3f7d4e", "verde-musgo": "#5b6b3a", amarelo: "#e8c547", laranja: "#e07b2e", rosa: "#e79bb4", "rosa-claro": "#f4c6d4", pink: "#e0428a", fucsia: "#d81b60", lilas: "#b39bd6", roxo: "#6d4a9b", marrom: "#6b4a32", caramelo: "#a8743a", bege: "#d8c7a8", nude: "#e3c6a8", creme: "#f1e7d0", dourado: "#d4a64a", prata: "#c9ccd1", coral: "#ef7d6a", turquesa: "#3bb3b0", "oncinha": "#c8964f" };
+  const corHex = n => { const t = sem(n).trim(); if (/^#[0-9a-f]{6}$/.test(t)) return t; return COR[t] || COR[t.replace(/\s+/g, "-")] || COR[t.split(/[\s-]/)[0]] || "#c9c4bb"; };
+  const temVar = p => !!(p && (lista(p.tams).length || lista(p.cores).length));
+  const chave = (id, tam, cor) => [id, tam || "", cor || ""].join("|");
+  const qtdK = k => (ped.find(l => l.k == k) || {}).n || 0;
+  const qtd = id => ped.filter(l => l.id == id).reduce((a, l) => a + l.n, 0);
+  const poe = (k, n, o) => { const l = ped.find(x => x.k == k); if (l) l.n = n; else if (n > 0) ped.push({ k, id: (o && o.id) || k, tam: (o && o.tam) || "", cor: (o && o.cor) || "", n }); ped = ped.filter(x => x.n > 0); guarda(); };
   const nItens = () => ped.reduce((a, l) => a + l.n, 0);
   const total = () => ped.reduce((a, l) => a + (+(achar(l.id) || {}).preco || 0) * l.n, 0);
   const economia = () => ped.reduce((a, l) => { const p = achar(l.id) || {}; return a + (desc(p) ? (p.de - p.preco) * l.n : 0); }, 0);
 
   /* botão do cartão: Adicionar ou − n + */
-  const acao = p => { if (p.esg) return `<button class="add" disabled>Esgotado</button>`; const n = qtd(p.id);
+  const acao = p => { if (p.esg) return `<button class="add" disabled>Esgotado</button>`; if (temVar(p)) { const q = qtd(p.id); return `<button class="add" data-a="prod" data-v="${esc(p.id)}">${q ? `Adicionar (${q})` : `Adicionar ${I.sacola}`}</button>`; } const n = qtdK(String(p.id));
     return n ? `<div class="stp"><button data-a="menos" data-v="${esc(p.id)}" aria-label="Menos">${I.menos}</button><b>${n}</b><button data-a="mais" data-v="${esc(p.id)}" aria-label="Mais">${I.mais}</button></div>` : `<button class="add" data-a="mais" data-v="${esc(p.id)}">Adicionar ${I.sacola}</button>`; };
   const cartao = p => { const d = desc(p);
     return `<article class="cd${p.esg ? " esg" : ""}"><button class="im${p.img ? " foto" : ""}" data-a="prod" data-v="${esc(p.id)}" aria-label="${esc(p.nome)}">${ilu(p)}${d > 0 ? `<span class="off">-${d}%</span>` : ""}${p.esg ? `<span class="eg">ESGOTADO</span>` : ""}</button>
@@ -334,11 +529,11 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
         <label class="busca"><input id="q" type="search" placeholder="Pesquise o seu produto aqui..." autocomplete="off" enterkeyhint="search"><button data-a="busca" aria-label="Buscar">${I.busca}</button></label></header>
       ${nb.length ? `<section class="banners"><div class="bn-trk" id="bn">${nb.map(b => `<a href="${esc(b.link || "#")}" style="background-image:url('${esc(b.img)}')" aria-label="Banner"></a>`).join("")}</div>${nb.length > 1 ? `<div class="bn-dots" id="bnd">${nb.map((b, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</section>`
         : `<section class="hero"><div><span class="tag">${I.cadeado}Compra discreta</span><h1>${esc(L.heroTit || "Prazer sem")}<em>${esc(L.heroDest || "pressa.")}</em></h1><p>${esc(L.heroSub || "Embalagem sem identificação e pedido direto pelo WhatsApp.")}</p>${cats[0] ? `<button class="go" data-a="cat" data-v="${slug(cats[0].nome)}">${esc(L.heroBtn || "Ver produtos")}${I.seta2}</button>` : ""}</div><div class="hp">${iluSvg("caixa presente")}</div></section>`}
-      ${cats.length ? `<div class="nav"><div class="chips" id="chips">${cats.map((c, i) => `<button data-a="cat" data-v="${slug(c.nome)}" class="${i ? "" : "on"}">${esc(c.nome)}</button>`).join("")}</div></div>` : ""}
+      ${cats.length ? `<div class="nav"><div class="chips" id="chips">${cats.map((c, i) => `<button data-a="cat" data-v="${slug(c.nome)}" class="${i ? "" : "on"}">${icCat(c.nome)}${esc(c.nome)}</button>`).join("")}</div></div>` : ""}
       <div id="lista">
         <div class="selos"><div>${I.caixa}<b>Embalagem discreta</b></div><div>${I.cadeado}<b>Compra sigilosa</b></div><div>${I.chat}<b>Pedido no WhatsApp</b></div></div>
         ${EXTRA.length ? `<div class="dest${EXTRA.length > 1 ? " varios" : ""}">${EXTRA.map(p => `<button class="dc" data-a="prod" data-v="${p.id}"><div><span class="tt">${esc(p.tit || "Promoção")}</span><h3>${esc(p.nome)}</h3>${desc(p) ? `<s>${brl(p.de)}</s>` : ""}${preco(p.preco, desc(p) ? "NO PIX" : p.un)}</div><span class="ft">${ilu(p)}</span></button>`).join("")}</div>` : ""}
-        ${cats.length ? cats.map(c => `<section class="sec" id="c-${slug(c.nome)}"><div class="sh"><h2>${esc(c.nome)}<small>${c.produtos.length} ${c.produtos.length == 1 ? "produto" : "produtos"}</small></h2>${c.produtos.length > 2 ? `<button data-a="todos" data-v="${slug(c.nome)}">Ver todos${I.seta}</button>` : ""}</div><div class="trk">${c.produtos.map(p => cartao({ ...p, cat: c.nome })).join("")}</div></section>`).join("") : `<div class="vazio">Nenhum produto cadastrado ainda.</div>`}
+        ${cats.length ? cats.map(c => `<section class="sec" id="c-${slug(c.nome)}"><div class="sh"><span class="shi">${icCat(c.nome)}</span><h2>${esc(c.nome)}<small>${c.produtos.length} ${c.produtos.length == 1 ? "produto" : "produtos"}</small></h2>${c.produtos.length > 2 ? `<button data-a="todos" data-v="${slug(c.nome)}">Ver todos${I.seta}</button>` : ""}</div><div class="trk">${c.produtos.map(p => cartao({ ...p, cat: c.nome })).join("")}</div></section>`).join("") : `<div class="vazio">Nenhum produto cadastrado ainda.</div>`}
       </div>
       <div id="res" hidden></div>
       <footer class="rod">${logo()}<p>${esc((T.loja && T.loja.endereco) || "")}</p>${T.loja && T.loja.validade ? `<p>${esc(T.loja.validade)}</p>` : ""}<div class="lk">${T.loja && T.loja.whatsapp ? `<a href="https://wa.me/${esc(T.loja.whatsapp)}" target="_blank" rel="noopener">${I.zap}WhatsApp</a>` : ""}${T.loja && T.loja.instagram ? `<a href="https://instagram.com/${esc(T.loja.instagram)}" target="_blank" rel="noopener">${I.insta}Instagram</a>` : ""}</div><p class="dis">Venda proibida para menores de 18 anos.</p></footer>
@@ -386,21 +581,23 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     abre($("#menu"));
   }
   let J = null;
-  function janProd(p) { J = { p, n: Math.max(1, qtd(p.id)) }; pintaJan(); abre($("#jan")); }
+  function janProd(p) { const v = temVar(p), ts = lista(p.tams), cs = lista(p.cores); J = { p, n: v ? 1 : Math.max(1, qtdK(String(p.id))), tam: ts.length == 1 ? ts[0] : "", cor: cs[0] || "" }; pintaJan(); abre($("#jan")); }
   function pintaJan() {
-    const { p } = J, d = desc(p), ja = qtd(p.id);
+    const { p } = J, d = desc(p), v = temVar(p), ts = lista(p.tams), cs = lista(p.cores), ja = v ? qtdK(chave(p.id, J.tam, J.cor)) : qtdK(String(p.id));
     $("#jan").innerHTML = `<div class="pega"></div>
       <div class="pv-im${p.img ? " foto" : ""}">${ilu(p)}</div>
-      <div class="pv-b"><h4>${esc(p.nome)}</h4>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
-        <div class="pv-p"><div>${d > 0 ? `<s>${brl(p.de)}</s>` : ""}${preco(p.preco, d > 0 ? "NO PIX" : p.un)}</div>${d > 0 ? `<span class="px">${I.pct}${d}% OFF NO PIX</span>` : ""}</div></div>
+      <div class="pv-b">${d > 0 ? `<span class="px pxt">${I.pct}${d}% OFF NO PIX</span>` : ""}<h4>${esc(p.nome)}</h4>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
+        <div class="pv-p"><div>${d > 0 ? `<s>${brl(p.de)}</s>` : ""}${preco(p.preco, d > 0 ? "NO PIX" : p.un)}</div></div></div>
       ${p.esg ? `<div class="vazio" style="padding:22px 0 6px">Este produto está esgotado no momento.</div>` : `
+      ${ts.length ? `<div class="op"><b>Tamanho${J.tam ? `: <span>${esc(J.tam)}</span>` : ""}</b><div class="tms">${ts.map(t => `<button class="${J.tam == t ? "on" : ""}" data-a="jt" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>` : ""}
+      ${cs.length ? `<div class="op"><b>Cor${J.cor ? `: <span>${esc(J.cor)}</span>` : ""}</b><div class="crs">${cs.map(c => `<button class="${J.cor == c ? "on" : ""}" data-a="jc" data-v="${esc(c)}" aria-label="${esc(c)}" title="${esc(c)}"><i style="background:${corHex(c)}"></i></button>`).join("")}</div></div>` : ""}
       <div class="qtd"><button data-a="jq" data-v="-1" aria-label="Menos">${I.menos}</button><b>${J.n}</b><button data-a="jq" data-v="1" aria-label="Mais">${I.mais}</button></div>
-      <button class="cta" data-a="jpoe">${I.sacola}<span>${ja ? "Atualizar" : "Adicionar"} · ${brl(p.preco * J.n)}</span></button>`}`;
+      <button class="cta" data-a="jpoe">${I.sacola}<span>${ja && !v ? "Atualizar" : "Adicionar"} · ${brl(p.preco * J.n)}</span></button>`}`;
   }
   function janCarro() {
     const ec = economia();
     $("#jan").innerHTML = `<div class="pega"></div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><h3>Seu pedido</h3><button class="fx" data-a="fecha" aria-label="Fechar">${I.x}</button></div>
-      ${ped.length ? ped.map(l => { const p = achar(l.id); return `<div class="ci"><span class="ft${p.img ? " foto" : ""}" data-a="prod" data-v="${esc(p.id)}">${ilu(p)}</span><div style="min-width:0" data-a="prod" data-v="${esc(p.id)}"><b>${esc(p.nome)}</b><small>${l.n} × ${brl(p.preco)}${desc(p) ? " no Pix" : ""}</small></div><div class="mq"><button data-a="cq" data-v="${esc(p.id)}" data-d="-1" aria-label="Menos">${I.menos}</button><span>${l.n}</span><button data-a="cq" data-v="${esc(p.id)}" data-d="1" aria-label="Mais">${I.mais}</button></div></div>`; }).join("")
+      ${ped.length ? ped.map(l => { const p = achar(l.id); return `<div class="ci"><span class="ft${p.img ? " foto" : ""}" data-a="prod" data-v="${esc(p.id)}">${ilu(p)}</span><div style="min-width:0" data-a="prod" data-v="${esc(p.id)}"><b>${esc(p.nome)}</b>${l.tam || l.cor ? `<small class="vv">${[l.tam ? "Tam. " + esc(l.tam) : "", l.cor ? `<i style="background:${corHex(l.cor)}"></i>${esc(l.cor)}` : ""].filter(Boolean).join(" · ")}</small>` : ""}<small>${l.n} × ${brl(p.preco)}${desc(p) ? " no Pix" : ""}</small></div><div class="mq"><button data-a="cq" data-v="${esc(l.k)}" data-d="-1" aria-label="Menos">${I.menos}</button><span>${l.n}</span><button data-a="cq" data-v="${esc(l.k)}" data-d="1" aria-label="Mais">${I.mais}</button></div></div>`; }).join("")
         + `<div class="tot"><span>Total</span><span>${brl(total())}</span></div>${ec > 0 ? `<div class="eco"><span>Economia no Pix</span><span>${brl(ec)}</span></div>` : `<div style="height:10px"></div>`}
         <div class="sig">${I.cadeado}<span>Seu pedido é sigiloso. Enviamos em embalagem sem identificação da loja ou do conteúdo.</span></div>
         <input class="cp" id="cn" placeholder="Seu nome (opcional)" autocomplete="name"><input class="cp" id="ce" placeholder="Endereço de entrega (opcional)" autocomplete="street-address"><button class="cta zap" data-a="envia">${I.zap}Enviar pedido no WhatsApp</button>`
@@ -410,7 +607,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   function textoPedido() {
     const nome = (($("#cn") || {}).value || "").trim(), end = (($("#ce") || {}).value || "").trim(), ec = economia();
     return [`🛍️ *Novo pedido*${T.loja && T.loja.nome ? " · " + T.loja.nome : ""}`, nome ? `👤 ${nome}` : "", end ? `📍 ${end}` : "", "",
-      ...ped.map(l => { const p = achar(l.id); return `▫️ ${l.n}x ${p.nome}${p.un ? " (" + p.un + ")" : ""} — ${brl(p.preco * l.n)}`; }), "", `💰 *Total: ${brl(total())}*${ec > 0 ? " (no Pix)" : ""}`, ec > 0 ? `Economia no Pix: ${brl(ec)}` : ""].filter((l, i, a) => l || a[i - 1]).join("\n");
+      ...ped.map(l => { const p = achar(l.id); const vv = [l.tam ? "Tam. " + l.tam : "", l.cor || ""].filter(Boolean).join(", "); return `▫️ ${l.n}x ${p.nome}${vv ? " (" + vv + ")" : p.un ? " (" + p.un + ")" : ""} — ${brl(p.preco * l.n)}`; }), "", `💰 *Total: ${brl(total())}*${ec > 0 ? " (no Pix)" : ""}`, ec > 0 ? `Economia no Pix: ${brl(ec)}` : ""].filter((l, i, a) => l || a[i - 1]).join("\n");
   }
   let tt = null; const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1700); };
 
@@ -428,10 +625,12 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     else if (a == "cat") { const q = $("#q"); if (q && q.value) { q.value = ""; busca(""); } const s = document.getElementById("c-" + v); if (s) s.scrollIntoView({ behavior: "smooth" }); }
     else if (a == "todos") { const s = document.getElementById("c-" + v); if (s) { const on = s.classList.toggle("todos"); b.firstChild.textContent = on ? "Ver menos" : "Ver todos"; if (!on) s.scrollIntoView({ behavior: "smooth" }); } }
     else if (a == "prod") { const p = achar(v); if (p) janProd(p); }
-    else if (a == "mais" || a == "menos") { const p = achar(v); if (!p || p.esg) return; const n = qtd(v) + (a == "mais" ? 1 : -1); poe(v, Math.max(0, n)); atualizaCartoes(v); atualiza(); if (a == "mais" && n == 1) toast("Adicionado ao pedido ✓"); }
+    else if (a == "mais" || a == "menos") { const p = achar(v); if (!p || p.esg) return; if (temVar(p)) { janProd(p); return; } const n = qtdK(String(v)) + (a == "mais" ? 1 : -1); poe(String(v), Math.max(0, n)); atualizaCartoes(v); atualiza(); if (a == "mais" && n == 1) toast("Adicionado ao pedido ✓"); }
+    else if (a == "jt") { J.tam = v; pintaJan(); }
+    else if (a == "jc") { J.cor = v; pintaJan(); }
     else if (a == "jq") { J.n = Math.max(1, Math.min(99, J.n + (+v))); pintaJan(); }
-    else if (a == "jpoe") { const ja = qtd(J.p.id); poe(J.p.id, J.n); atualizaCartoes(J.p.id); atualiza(); fecha(); toast(ja ? "Pedido atualizado ✓" : "Adicionado ao pedido ✓"); }
-    else if (a == "cq") { const n = qtd(v) + (+b.dataset.d); poe(v, Math.max(0, n)); atualizaCartoes(v); atualiza(); if (ped.length) janCarro(); else fecha(); }
+    else if (a == "jpoe") { const p = J.p, v2 = temVar(p); if (lista(p.tams).length && !J.tam) return toast("Escolha o tamanho"); if (lista(p.cores).length && !J.cor) return toast("Escolha a cor"); const k = v2 ? chave(p.id, J.tam, J.cor) : String(p.id), ja = qtdK(k); poe(k, v2 ? ja + J.n : J.n, { id: p.id, tam: J.tam, cor: J.cor }); atualizaCartoes(J.p.id); atualiza(); fecha(); toast(ja ? "Pedido atualizado ✓" : "Adicionado ao pedido ✓"); }
+    else if (a == "cq") { const l = ped.find(x => x.k == v); if (!l) return; const id = l.id; poe(v, Math.max(0, l.n + (+b.dataset.d))); atualizaCartoes(id); atualiza(); if (ped.length) janCarro(); else fecha(); }
     else if (a == "envia") { const tel = String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""); window.open(`https://wa.me/${tel}?text=${encodeURIComponent(textoPedido())}`, "_blank"); }
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
