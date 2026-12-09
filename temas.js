@@ -605,7 +605,7 @@
         ocupado(null);
       },
       /* produto */
-      pfoto: () => { lerProd(); escolher("image/*", async f => { try { ocupado("Preparando a foto…"); let r = await BFFoto.prep(f, { max: 2000 }); if (r.fundo && confirm("Essa foto tem fundo. Tirar o fundo agora? (grátis, no seu aparelho)")) { const sem = await BFFoto.tirarFundo(f, (m) => ocupado("Tirando o fundo…", m)); r = await BFFoto.prep(sem, { max: 2000 }); } ocupado(null); const bl = BFFoto.ajustar ? await BFFoto.ajustar(r.blob) : r.blob; if (!bl) return; ocupado("Enviando a foto…"); const up = await ST.cfg.subir(new File([bl], "produto.webp", { type: bl.type })); ST.pp.p.img = up.id; reabreProd(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }); },
+      pfoto: () => { lerProd(); escolher("image/*", async f => { try { ocupado("Preparando a foto…"); let r = await BFFoto.prep(f, { max: 2000 }); ocupado(null); const bl = BFFoto.ajustar ? await BFFoto.ajustar(r.blob) : r.blob; if (!bl) return; ocupado("Enviando a foto…"); const up = await ST.cfg.subir(new File([bl], "produto.webp", { type: bl.type })); ST.pp.p.img = up.id; reabreProd(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }); },
       pbanco: () => { lerProd(); ST.bq = ""; janelaBanco(); },
       pusa: () => { const it = ST.banco.itens.find(x => x.id == v); if (!it) return; ST.pp.p.img = it.foto; if (!ST.pp.p.nome) ST.pp.p.nome = it.nome; reabreProd(); },
       pvolta: () => reabreProd(),
