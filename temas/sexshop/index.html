@@ -92,6 +92,7 @@ img{display:block;max-width:100%}
 .trk>.cd{flex:0 0 clamp(152px,44vw,196px);scroll-snap-align:start}
 .sec.todos .trk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
 .sh .volta{margin-left:0;padding:9px;border-radius:14px}.sh .volta svg{width:18px;height:18px}.catv{border-top:0;padding-top:18px}.trk>.cd.mais{align-items:center;justify-content:center;gap:8px;text-align:center;font:inherit;color:var(--texto);cursor:pointer;border-style:dashed}.cd.mais b{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}.cd.mais small{font-size:11px;font-weight:700;color:var(--sutil)}.cd.mais>svg{width:20px;height:20px;color:var(--pri)}.emcat .hero,.emcat .banners{display:none}
+.subf{display:flex;gap:8px;overflow-x:auto;padding:0 18px 10px;scrollbar-width:none}.subf::-webkit-scrollbar{display:none}.subf button{flex:none;padding:9px 15px;border-radius:12px;border:1px solid var(--linha);background:var(--cartao);font:inherit;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--texto);cursor:pointer}.subf button.on{background:var(--texto);border-color:var(--texto);color:var(--cartao)}.sh h2 .sbn{display:block;margin-top:2px;font-style:normal;font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--pri)}
 .ordf{display:flex;gap:8px;overflow-x:auto;padding:0 18px 14px;scrollbar-width:none}.ordf::-webkit-scrollbar{display:none}.ordf button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--linha);background:var(--cartao);font:inherit;font-size:12px;font-weight:800;color:var(--texto);cursor:pointer}.ordf button.on{background:var(--pri);border-color:var(--pri);color:var(--sobrePri)}
 .pag{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding:8px 14px 28px}.pag button,.pag i{min-width:36px;height:40px;padding:0 6px;display:grid;place-items:center;border-radius:13px;border:1px solid var(--linha);background:var(--cartao);font:inherit;font-size:14px;font-weight:800;font-style:normal;color:var(--texto);cursor:pointer}.pag i{min-width:14px;padding:0;border:0;background:none;color:var(--sutil)}.pag button.on{background:var(--pri);border-color:var(--pri);color:var(--sobrePri)}.pag button:disabled{opacity:.35;cursor:default}.pag svg{width:16px;height:16px}.pag small{width:100%;margin-top:4px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--sutil)}.catv .sh h2{flex:1}
 @media(min-width:720px){.catv .res{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1000px){.catv .res{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -570,7 +571,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   /* busca: procura em nome, descrição e categoria */
   function busca(q) {
     const r = $("#res"), l = $("#lista"), t = sem(q).trim(); if (!r || !l) return;
-    if (!t) { const [s, pg] = catAtual(); if (s && mostraCat(s, false, pg)) return; r.hidden = true; l.hidden = false; return; }
+    if (!t) { const [s, pg, sb] = catAtual(); if (s && mostraCat(s, false, pg, sb)) return; r.hidden = true; l.hidden = false; return; }
     const ps = t.split(/\s+/), L2 = todos().filter(p => { const h = sem(p.nome + " " + (p.desc || "") + " " + (p.cat || "")); return ps.every(x => h.includes(x)); });
     l.hidden = true; r.hidden = false;
     r.innerHTML = `<section class="sec"><div class="sh"><h2>Resultados<small>${L2.length} ${L2.length == 1 ? "produto" : "produtos"} para “${esc(q.trim())}”</small></h2><button data-a="limpa">Limpar${I.x}</button></div>${L2.length ? `<div class="res">${L2.map(cartao).join("")}</div>` : `<div class="vazio">${I.busca}<br>Nenhum produto encontrado.<br>Tente outra palavra.</div>`}</section>`;
@@ -584,28 +585,31 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   const POR = 10;
   let ORD = "";
   /* categoria e página atuais: /loja/categoria/2 (ou #categoria/2 no link antigo) */
-  const catAtual = () => { let a, b; if (BASE) { const p = location.pathname.split("/").filter(Boolean); a = p[1]; b = p[2]; } else { const h = decodeURIComponent(location.hash.slice(1)); if (h.indexOf("c-") === 0) return ["", 1]; [a, b] = h.split("/"); } return [decodeURIComponent(a || "").toLowerCase(), Math.max(1, parseInt(b, 10) || 1)]; };
-  const urlCat = (s, pg) => { const t = s ? s + (pg > 1 ? "/" + pg : "") : ""; return BASE ? BASE + (t ? "/" + t : "") : location.pathname + location.search + (t ? "#" + t : ""); };
+  const catAtual = () => { let P; if (BASE) P = location.pathname.split("/").filter(Boolean).slice(1); else { const h = decodeURIComponent(location.hash.slice(1)); if (h.indexOf("c-") === 0) return ["", 1, ""]; P = h.split("/"); } P = P.map(x => decodeURIComponent(x || "").toLowerCase()); const a = P[0] || "", sb = P[1] && !/^d+$/.test(P[1]) ? P[1] : "", pg = parseInt(sb ? P[2] : P[1], 10) || 1; return [a, Math.max(1, pg), sb]; };
+  const urlCat = (s, pg, sb) => { const t = s ? s + (sb ? "/" + sb : "") + (pg > 1 ? "/" + pg : "") : ""; return BASE ? BASE + (t ? "/" + t : "") : location.pathname + location.search + (t ? "#" + t : ""); };
   const ordena = L => ORD == "menor" ? L.slice().sort((a, b) => a.preco - b.preco) : ORD == "maior" ? L.slice().sort((a, b) => b.preco - a.preco) : ORD == "promo" ? L.filter(p => desc(p) > 0) : L;
   const numeros = (pg, n) => { if (n <= 7) return Array.from({ length: n }, (x, i) => i + 1); const S = [1, n, pg - 1, pg, pg + 1].filter(x => x >= 1 && x <= n), L = [...new Set(S)].sort((a, b) => a - b), R = []; L.forEach((x, i) => { if (i && x - L[i - 1] > 1) R.push(0); R.push(x); }); return R; };
-  function mostraCat(s, empurra, pg) {
+  const subsDe = c => { const M = new Map(); (c.produtos || []).forEach(p => { const n = String(p.sub || "").trim(), k = slug(n); if (n && k && !M.has(k)) M.set(k, n); }); return [...M].sort((a, b) => a[1].localeCompare(b[1], "pt-BR")); };
+  function mostraCat(s, empurra, pg, sb) {
     const c = catDe(s), r = $("#res"), l = $("#lista"); if (!c || !r || !l) return false;
     const q = $("#q"); if (q) q.value = "";
     if (!l.hidden) Y0 = scrollY;
     if (r.dataset.cat != s) ORD = "";
-    const L = ordena(c.produtos.map(p => ({ ...p, cat: c.nome }))), np = Math.max(1, Math.ceil(L.length / POR)); pg = Math.min(Math.max(1, pg || 1), np);
-    l.hidden = true; r.hidden = false; r.dataset.cat = s; r.dataset.pg = pg; document.body.classList.add("emcat");
+    const SB = subsDe(c); if (SB.length < 2 || !SB.some(x => x[0] == sb)) sb = "";
+    const L = ordena(c.produtos.filter(p => !sb || slug(String(p.sub || "").trim()) == sb).map(p => ({ ...p, cat: c.nome }))), np = Math.max(1, Math.ceil(L.length / POR)); pg = Math.min(Math.max(1, pg || 1), np);
+    l.hidden = true; r.hidden = false; r.dataset.cat = s; r.dataset.pg = pg; r.dataset.sub = sb || ""; document.body.classList.add("emcat");
     const fil = c.produtos.length > 3 ? `<div class="ordf">${[["", "Todos"], ["menor", "Menor preço"], ["maior", "Maior preço"], ["promo", "Em promoção"]].map(([k, t]) => `<button data-a="ord" data-v="${k}" class="${ORD == k ? "on" : ""}">${t}</button>`).join("")}</div>` : "";
     const pag = np > 1 ? `<nav class="pag" aria-label="Páginas"><button data-a="pg" data-v="${pg - 1}" ${pg == 1 ? "disabled" : ""} aria-label="Anterior">${I.volta}</button>${numeros(pg, np).map(x => x ? `<button data-a="pg" data-v="${x}" class="${x == pg ? "on" : ""}">${x}</button>` : "<i>…</i>").join("")}<button data-a="pg" data-v="${pg + 1}" ${pg == np ? "disabled" : ""} aria-label="Próxima">${I.seta}</button><small>Página ${pg} de ${np}</small></nav>` : "";
-    const n = c.produtos.length;
-    r.innerHTML = `<section class="sec catv"><div class="sh"><button class="volta" data-a="volta" aria-label="Voltar">${I.volta}</button><span class="shi">${icCat(c.nome)}</span><h2>${esc(c.nome)}<small>${ORD == "promo" ? `${L.length} em promoção` : `${n} ${n == 1 ? "produto" : "produtos"}`}${np > 1 ? ` · ${(pg - 1) * POR + 1} a ${Math.min(pg * POR, L.length)}` : ""}</small></h2></div>${fil}${L.length ? `<div class="res">${L.slice((pg - 1) * POR, pg * POR).map(cartao).join("")}</div>` : `<div class="vazio">Nenhum produto em promoção nesta categoria agora.</div>`}${pag}</section>`;
+    const n = sb ? L.length : c.produtos.length, nSub = sb ? (SB.find(x => x[0] == sb) || [])[1] : "";
+    const fsub = SB.length >= 2 ? `<div class="subf"><button data-a="sub" data-v="" class="${sb ? "" : "on"}">Todos</button>${SB.map(([k, t]) => `<button data-a="sub" data-v="${esc(k)}" class="${sb == k ? "on" : ""}">${esc(t)}</button>`).join("")}</div>` : "";
+    r.innerHTML = `<section class="sec catv"><div class="sh"><button class="volta" data-a="volta" aria-label="Voltar">${I.volta}</button><span class="shi">${icCat(c.nome)}</span><h2>${esc(c.nome)}${nSub ? `<em class="sbn">${esc(nSub)}</em>` : ""}<small>${ORD == "promo" ? `${L.length} em promoção` : `${n} ${n == 1 ? "produto" : "produtos"}`}${np > 1 ? ` · ${(pg - 1) * POR + 1} a ${Math.min(pg * POR, L.length)}` : ""}</small></h2></div>${fsub}${fil}${L.length ? `<div class="res">${L.slice((pg - 1) * POR, pg * POR).map(cartao).join("")}</div>` : `<div class="vazio">Nenhum produto em promoção nesta categoria agora.</div>`}${pag}</section>`;
     const ch = $("#chips"); if (ch) ch.querySelectorAll("button").forEach(b => { const on = b.dataset.v == s; b.classList.toggle("on", on); if (on) b.scrollIntoView({ inline: "center", block: "nearest" }); });
-    if (empurra) { history.pushState({ cat: s, pg }, "", urlCat(s, pg)); VEIO = true; }
-    document.title = c.nome + (pg > 1 ? " · Página " + pg : "") + " · " + ((T.loja && T.loja.nome) || "Loja");
+    if (empurra) { history.pushState({ cat: s, pg }, "", urlCat(s, pg, sb)); VEIO = true; }
+    document.title = c.nome + (nSub ? " · " + nSub : "") + (pg > 1 ? " · Página " + pg : "") + " · " + ((T.loja && T.loja.nome) || "Loja");
     scrollTo({ top: 0, behavior: "instant" }); return true;
   }
   function saiCat() { const r = $("#res"), l = $("#lista"); if (!r || !l) return; r.hidden = true; r.dataset.cat = ""; r.innerHTML = ""; l.hidden = false; document.body.classList.remove("emcat"); document.title = TIT0; scrollTo({ top: Y0, behavior: "instant" }); }
-  addEventListener("popstate", () => { const [s, pg] = catAtual(); if (!(s && mostraCat(s, false, pg))) saiCat(); });
+  addEventListener("popstate", () => { const [s, pg, sb] = catAtual(); if (!(s && mostraCat(s, false, pg, sb))) saiCat(); });
 
   /* ===== janelas ===== */
   function abre(el) { $("#vu").classList.add("on"); el.classList.add("on"); document.body.style.overflow = "hidden"; }
@@ -662,8 +666,9 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     else if (a == "cat" && $("#res") && $("#res").dataset.cat) { mostraCat(v, true); }
     else if (a == "cat") { const q = $("#q"); if (q && q.value) { q.value = ""; busca(""); } const s = document.getElementById("c-" + v); if (s) s.scrollIntoView({ behavior: "smooth" }); }
     else if (a == "todos") { mostraCat(v, true); }
-    else if (a == "pg") { const r = $("#res"); if (r && r.dataset.cat) mostraCat(r.dataset.cat, true, +v); }
-    else if (a == "ord") { const r = $("#res"); if (r && r.dataset.cat) { ORD = v; mostraCat(r.dataset.cat, false, 1); history.replaceState(history.state, "", urlCat(r.dataset.cat, 1)); } }
+    else if (a == "pg") { const r = $("#res"); if (r && r.dataset.cat) mostraCat(r.dataset.cat, true, +v, r.dataset.sub); }
+    else if (a == "sub") { const r = $("#res"); if (r && r.dataset.cat && r.dataset.sub != v) mostraCat(r.dataset.cat, true, 1, v); }
+    else if (a == "ord") { const r = $("#res"); if (r && r.dataset.cat) { ORD = v; const sb = r.dataset.sub; mostraCat(r.dataset.cat, false, 1, sb); history.replaceState(history.state, "", urlCat(r.dataset.cat, 1, sb)); } }
     else if (a == "volta") { if (VEIO) history.back(); else { history.replaceState(null, "", urlCat("")); saiCat(); } }
     else if (a == "prod") { const p = achar(v); if (p) janProd(p); }
     else if (a == "mais" || a == "menos") { const p = achar(v); if (!p || p.esg) return; if (temVar(p)) { janProd(p); return; } const n = qtdK(String(v)) + (a == "mais" ? 1 : -1); poe(String(v), Math.max(0, n)); atualizaCartoes(v); atualiza(); if (a == "mais" && n == 1) toast("Adicionado ao pedido ✓"); }
@@ -676,7 +681,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
   desenha();
-  { const [s, pg] = catAtual(); if (s) mostraCat(s, false, pg); }
+  { const [s, pg, sb] = catAtual(); if (s) mostraCat(s, false, pg, sb); }
 })();
 </script>
 </body>
