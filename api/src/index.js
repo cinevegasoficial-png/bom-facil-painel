@@ -618,7 +618,7 @@ export default {
     const h = cors(env, req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     const url = new URL(req.url), p = url.pathname;
-    if (url.hostname === CAT_HOST) return catalogo(url);
+    if (url.hostname === CAT_HOST) return catalogo(url, env);
 
     try {
       if (req.method === "GET" && p === "/") return json({ ok: true }, 200, h);
