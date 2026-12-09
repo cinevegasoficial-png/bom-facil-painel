@@ -417,6 +417,15 @@ const okUrl = u => { try { const x = new URL(u); return (x.protocol === "https:"
 /* ===== lojas dos clientes no link curto: catalogos.cinevegas.com.br/nome-da-loja ===== */
 const CAT_HOST = "catalogos.cinevegas.com.br", SITE = "https://painel.cinevegas.com.br";
 const CAT_VAZIO = "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><title>Catálogos Cinevegas</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;color:#f4f4f5;font-family:system-ui,sans-serif;text-align:center;padding:24px}b{display:block;font-size:20px;margin-bottom:6px}span{color:#a1a1aa}</style></head><body><div><b>Loja não encontrada</b><span>Confira o link que você recebeu.</span></div></body></html>";
+/* depois do nome da loja: categoria, subcategoria (opcional) e página (opcional) — ex.: /loja/cosmeticos/geis/2 */
+function catOk(P) {
+  if (!P.length) return true;
+  const nome = x => /^[a-z0-9-]{1,80}$/.test(x), pag = x => /^[1-9][0-9]{0,3}$/.test(x);
+  if (P.length > 3 || !nome(P[0])) return false;
+  if (P.length == 1) return true;
+  if (pag(P[1])) return P.length == 2;
+  return nome(P[1]) && (P.length == 2 || pag(P[2]));
+}
 async function catalogo(url, env) {
   /* /nome-da-loja ou /nome-da-loja/categoria (a categoria a própria loja abre, sem recarregar) */
   const partes = decodeURIComponent(url.pathname).split("/").filter(Boolean).map(s => s.toLowerCase()), seg = partes[0] || "";
