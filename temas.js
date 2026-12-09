@@ -197,7 +197,7 @@
   function md(html) { let m = $(".bft-md"); if (html === null) { if (m) m.remove(); return; } if (!m) { m = document.createElement("div"); m.className = "bft-md"; m.addEventListener("click", ev => { if (ev.target === m) md(null); else clique(ev); }); m.addEventListener("input", digita); m.addEventListener("change", digita); document.body.appendChild(m); } m.innerHTML = `<div>${html}</div>`; }
   const escolher = (accept, cb, multi) => { const i = document.createElement("input"); i.type = "file"; i.accept = accept; i.multiple = !!multi; i.onchange = () => { if (i.files.length) cb(multi ? [...i.files] : i.files[0]); }; i.click(); };
   let armado = null; const confirma = (k, m) => { if (armado == k) { armado = null; return true; } armado = k; toast(m); setTimeout(() => { if (armado == k) armado = null; }, 3000); return false; };
-  async function subirImg(f, max) { const r = window.BFFoto ? await BFFoto.prep(f, { max: max || 1400, aparar: false }) : { blob: f }; const up = await ST.cfg.subir(new File([r.blob], "img.webp", { type: r.blob.type || f.type })); return up.id; }
+  async function subirImg(f, max) { const r = window.BFFoto ? await BFFoto.prep(f, { max: max || 1400, aparar: false, q: .86 }) : { blob: f }; const up = await ST.cfg.subir(new File([r.blob], "img.webp", { type: r.blob.type || f.type })); return up.id; }
   /* código-fonte do tema (do site ou enviado pelo adm) */
   const FONTES = {};
   async function fonte(t) { const k = t.arquivo || t.caminho; if (FONTES[k]) return FONTES[k]; const url = t.arquivo ? ST.cfg.furl(t.arquivo) : t.caminho; const h = await (await fetch(url)).text(); FONTES[k] = h; return h; }
@@ -348,6 +348,7 @@
     const nP = d.categorias.reduce((a, c) => a + c.produtos.length, 0);
     const loja = `<div class="bft-fp"><span class="th" ${thumb(d.loja.logo)}>${d.loja.logo ? "" : IC.img}</span><div><button class="b g sm" data-k="clogo">${IC.up}${d.loja.logo ? "Trocar o logo" : "Enviar o logo"}</button>${d.loja.logo ? `<button class="b g sm" data-k="clogox" style="margin-left:6px">Tirar</button>` : ""}<div class="bft-hint">PNG com fundo transparente fica melhor. Sem logo, aparece o nome.</div></div></div>
       <div class="bft-f"><label>Tamanho do logo</label><div class="bft-rg"><input type="range" min="60" max="200" step="5" data-tam="1" value="${+d.loja.logoTam || 100}"><b id="bfttam">${+d.loja.logoTam || 100}%</b></div><div class="bft-hint" style="margin-top:2px">Ajusta sozinho em celular e computador.</div></div>
+      <div class="bft-f"><button class="b g sm" data-k="cleve">${IC.img}Deixar imagens leves</button><div class="bft-hint">Reduz o peso do logo, dos banners e das fotos dos produtos para a loja abrir mais rápido no celular. A aparência continua a mesma.</div></div>
       <div class="bft-f"><label>Nome da loja</label><input class="in" data-d="loja.nome" value="${esc(d.loja.nome)}" maxlength="60"></div>
       <div class="bft-2"><div class="bft-f"><label>WhatsApp (recebe os pedidos)</label><input class="in" data-d="loja.whatsapp" value="${esc(d.loja.whatsapp)}" inputmode="tel" placeholder="DDD + número"></div><div class="bft-f"><label>Instagram</label><input class="in" data-d="loja.instagram" value="${esc(d.loja.instagram)}" placeholder="seuperfil"></div></div>
       <div class="bft-f"><label>${E.nicho ? "Horário de funcionamento" : "Validade das ofertas / horário"}</label><input class="in" data-d="loja.validade" value="${esc(d.loja.validade || "")}" maxlength="120" placeholder="${E.nicho ? "Ex.: Todos os dias, das 18h às 23h30" : "Ex.: Ofertas válidas até 07/12"}"></div>
@@ -573,8 +574,20 @@
         P.N.forEach(x => { if (!x.sel) return; let c = d.categorias.find(c => !c.tipo && c.nome == x.cat); if (!c) { c = { nome: x.cat || "Novos produtos", produtos: [] }; d.categorias.push(c); } c.produtos.push({ id: "n" + rid(), nome: x.nome, desc: "", preco: x.preco, de: 0, un: "", img: x.foto || "", pend: 1 }); k++; });
         ST.pl = null; md(null); if (!n && !k) return; mudou(); desenhaEditor();
         toast([n ? `${n} preço${n == 1 ? "" : "s"} atualizado${n == 1 ? "" : "s"}` : "", k ? `${k} produto${k == 1 ? "" : "s"} novo${k == 1 ? "" : "s"} aguardando foto` : ""].filter(Boolean).join(" e ") + ". Toque em Salvar para enviar"); },
-      clogo: () => escolher("image/*", async f => { try { ocupado("Enviando o logo…"); d.loja.logo = await subirImg(f, 800); mudou(); desenhaEditor(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
+      clogo: () => escolher("image/*", async f => { try { ocupado("Enviando o logo…"); d.loja.logo = await subirImg(f, 500); mudou(); desenhaEditor(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
       clogox: () => { d.loja.logo = ""; mudou(); desenhaEditor(); },
+      cleve: async () => { const R = [], ad = (o, k, mx) => { if (o && typeof o[k] == "string" && o[k] && !/^(https?:|data:)/.test(o[k])) R.push([o, k, mx]); };
+        ad(d.loja, "logo", 500); ad(d.layout, "heroImg", 1200); (d.banners || []).forEach(b => ad(b, "img", 1600)); (d.categorias || []).forEach(c => (c.produtos || []).forEach(p => ad(p, "img", 900)));
+        if (!R.length || !window.BFFoto) return toast("Não há imagens para ajustar");
+        const feito = {}; let n = 0, antes = 0, depois = 0;
+        try { for (let i = 0; i < R.length; i++) { const [o, k, mx] = R[i], id = o[k]; ocupado("Deixando as imagens leves…", `${i + 1} de ${R.length}`, i / R.length);
+            if (feito[id] !== undefined) { if (feito[id]) o[k] = feito[id]; continue; }
+            feito[id] = ""; const bl = await (await fetch(ST.cfg.furl(id))).blob(); if (bl.type == "image/webp" && bl.size < 80e3) continue;
+            const r = await BFFoto.prep(bl, { max: mx, aparar: false, q: .85 }); if (!r.blob || r.blob.size > bl.size * .85) continue;
+            const up = await ST.cfg.subir(new File([r.blob], "img.webp", { type: r.blob.type })); feito[id] = o[k] = up.id; n++; antes += bl.size; depois += r.blob.size; }
+        } catch (x) { toast(x.message || "Não consegui ajustar todas"); }
+        ocupado(null); if (!n) return toast("As imagens já estão leves");
+        mudou(); desenhaEditor(); toast(`${n} imagem${n == 1 ? "" : "s"} mais leve${n == 1 ? "" : "s"}: ${Math.round(antes / 1024)} KB → ${Math.round(depois / 1024)} KB. Toque em Salvar para enviar`); },
       cest: () => { Object.assign(d.cores, ESTILOS[+v].c(d.cores.pri || "#ff6b00")); mudou(); desenhaEditor(); },
       cmarca: () => { marca(v); mudou(); desenhaEditor(); },
       ztadd: () => { d.pizza.tamanhos.push({ id: "t" + rid().slice(0, 4), nome: "", fatias: 0 }); mudou(); desenhaEditor(); const L = ST.el.querySelectorAll('[data-tk="nome"]'); if (L.length) L[L.length - 1].focus(); },

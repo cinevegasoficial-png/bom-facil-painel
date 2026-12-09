@@ -417,10 +417,24 @@ const okUrl = u => { try { const x = new URL(u); return (x.protocol === "https:"
 /* ===== lojas dos clientes no link curto: catalogos.cinevegas.com.br/nome-da-loja ===== */
 const CAT_HOST = "catalogos.cinevegas.com.br", SITE = "https://painel.cinevegas.com.br";
 const CAT_VAZIO = "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><title>Catálogos Cinevegas</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;color:#f4f4f5;font-family:system-ui,sans-serif;text-align:center;padding:24px}b{display:block;font-size:20px;margin-bottom:6px}span{color:#a1a1aa}</style></head><body><div><b>Loja não encontrada</b><span>Confira o link que você recebeu.</span></div></body></html>";
-async function catalogo(url) {
+async function catalogo(url, env) {
   const seg = decodeURIComponent(url.pathname).split("/").filter(Boolean).join("/").toLowerCase();
   const html = (b, st, cc) => new Response(b, { status: st, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": cc || "public, max-age=300" } });
   if (!/^[a-z0-9-]{3,60}$/.test(seg)) return html(CAT_VAZIO, 404, "public, max-age=60");
+  /* entrega a loja pronta numa ida só: dados + tema juntos (sem a página buscar um e depois o outro) */
+  try {
+    const pv = await env.DB.get("pubt:" + seg, "json");
+    if (!pv) return html(CAT_VAZIO, 404, "public, max-age=30");
+    if (!pv.ativo) return html(CAT_VAZIO.replace("Loja não encontrada", "Loja fora do ar no momento").replace("Confira o link que você recebeu.", "Volte daqui a pouco para ver as ofertas."), 200, "public, max-age=15");
+    const t = pv.tema || {}; let tema = "";
+    if (t.caminho && /^[a-z0-9/_.-]+\.html$/i.test(t.caminho)) { const r = await fetch(SITE + "/" + t.caminho, { cf: { cacheTtl: 300, cacheEverything: true } }); if (r.ok) tema = await r.text(); }
+    else if (t.arquivo && /^[a-z0-9]{6,40}$/.test(t.arquivo)) tema = (await env.DB.get("file:" + t.arquivo, "text")) || "";
+    if (tema) {
+      const dados = "<script>window.TEMA=" + JSON.stringify(pv.dados).replace(/</g, "\\u003c") + ";</script>";
+      tema = /<head[^>]*>/i.test(tema) ? tema.replace(/<head[^>]*>/i, m => m + dados) : dados + tema;
+      return html(tema, 200, "public, max-age=15");
+    }
+  } catch (x) { /* se algo falhar, cai no jeito antigo abaixo */ }
   /* a página da loja é a mesma do painel (/t/); a base faz os temas carregarem de lá */
   const r = await fetch(SITE + "/t/index.html", { cf: { cacheTtl: 300, cacheEverything: true } });
   if (!r.ok) return html(CAT_VAZIO, 502, "no-store");
