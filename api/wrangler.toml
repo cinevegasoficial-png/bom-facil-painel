@@ -3,6 +3,8 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 # lojas dos clientes com link curto: catalogos.cinevegas.com.br/nome-da-loja
 routes = [{ pattern = "catalogos.cinevegas.com.br", custom_domain = true }]
+# mantém o endereço workers.dev ligado (o painel, o rastreio e os webhooks usam ele)
+workers_dev = true
 
 # Armazenamento dos dados do painel (clientes, pedidos, arquivos, mensalidades)
 [[kv_namespaces]]
