@@ -91,6 +91,8 @@ img{display:block;max-width:100%}
 .trk{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;padding:2px 18px 16px;scrollbar-width:none}.trk::-webkit-scrollbar{display:none}
 .trk>.cd{flex:0 0 clamp(152px,44vw,196px);scroll-snap-align:start}
 .sec.todos .trk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+.sh .volta{margin-left:0;padding:9px;border-radius:14px}.sh .volta svg{width:18px;height:18px}.catv{border-top:0;padding-top:18px}.catv .sh h2{flex:1}
+@media(min-width:720px){.catv .res{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1000px){.catv .res{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:2px 18px 18px}
 
 /* ===== cartão do produto ===== */
@@ -430,6 +432,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     x: sv('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>', 2.2),
     mais: sv('<path d="M12 6v12M6 12h12"/>', 2.4),
     menos: sv('<path d="M6 12h12"/>', 2.4),
+    volta: sv('<path d="M15 5l-7 7 7 7"/>', 2.2),
     seta: sv('<path d="M9 6l6 6-6 6"/>', 2.2),
     seta2: sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 2.2),
     tag: sv('<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.2 1.2 0 0 1 0 1.7l-6.8 6.8a1.2 1.2 0 0 1-1.7 0z"/><circle cx="8" cy="8" r="1.4"/>', 2),
@@ -565,11 +568,31 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   /* busca: procura em nome, descrição e categoria */
   function busca(q) {
     const r = $("#res"), l = $("#lista"), t = sem(q).trim(); if (!r || !l) return;
-    if (!t) { r.hidden = true; l.hidden = false; return; }
+    if (!t) { const s = catAtual(); if (s && mostraCat(s, false)) return; r.hidden = true; l.hidden = false; return; }
     const ps = t.split(/\s+/), L2 = todos().filter(p => { const h = sem(p.nome + " " + (p.desc || "") + " " + (p.cat || "")); return ps.every(x => h.includes(x)); });
     l.hidden = true; r.hidden = false;
     r.innerHTML = `<section class="sec"><div class="sh"><h2>Resultados<small>${L2.length} ${L2.length == 1 ? "produto" : "produtos"} para “${esc(q.trim())}”</small></h2><button data-a="limpa">Limpar${I.x}</button></div>${L2.length ? `<div class="res">${L2.map(cartao).join("")}</div>` : `<div class="vazio">${I.busca}<br>Nenhum produto encontrado.<br>Tente outra palavra.</div>`}</section>`;
   }
+
+  /* ===== tela da categoria: catalogos.../loja/categoria (troca o endereço sem recarregar a loja) ===== */
+  const BASE = window.TEMA_BASE || (() => { const p = location.pathname.split("/").filter(Boolean); return location.hostname.indexOf("catalogos.") === 0 && p.length ? "/" + p[0] : null; })();
+  const TIT0 = document.title;
+  let VEIO = false;
+  const catDe = s => s ? T.categorias.find(c => slug(c.nome) == s && (c.produtos || []).length) : null;
+  const catAtual = () => { if (BASE) return decodeURIComponent(location.pathname.split("/").filter(Boolean)[1] || "").toLowerCase(); const h = decodeURIComponent(location.hash.slice(1)); return h.indexOf("c-") === 0 ? "" : h; };
+  const urlCat = s => BASE ? BASE + (s ? "/" + s : "") : location.pathname + location.search + (s ? "#" + s : "");
+  function mostraCat(s, empurra) {
+    const c = catDe(s), r = $("#res"), l = $("#lista"); if (!c || !r || !l) return false;
+    const q = $("#q"); if (q) q.value = "";
+    l.hidden = true; r.hidden = false; r.dataset.cat = s;
+    r.innerHTML = `<section class="sec catv"><div class="sh"><button class="volta" data-a="volta" aria-label="Voltar">${I.volta}</button><span class="shi">${icCat(c.nome)}</span><h2>${esc(c.nome)}<small>${c.produtos.length} ${c.produtos.length == 1 ? "produto" : "produtos"}</small></h2></div><div class="res">${c.produtos.map(p => cartao({ ...p, cat: c.nome })).join("")}</div></section>`;
+    const ch = $("#chips"); if (ch) ch.querySelectorAll("button").forEach(b => { const on = b.dataset.v == s; b.classList.toggle("on", on); if (on) b.scrollIntoView({ inline: "center", block: "nearest" }); });
+    if (empurra) { history.pushState({ cat: s }, "", urlCat(s)); VEIO = true; }
+    document.title = c.nome + " · " + ((T.loja && T.loja.nome) || "Loja");
+    scrollTo(0, 0); return true;
+  }
+  function saiCat() { const r = $("#res"), l = $("#lista"); if (!r || !l) return; r.hidden = true; r.dataset.cat = ""; r.innerHTML = ""; l.hidden = false; document.title = TIT0; }
+  addEventListener("popstate", () => { const s = catAtual(); if (!(s && mostraCat(s, false))) saiCat(); });
 
   /* ===== janelas ===== */
   function abre(el) { $("#vu").classList.add("on"); el.classList.add("on"); document.body.style.overflow = "hidden"; }
@@ -618,12 +641,15 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     const b = ev.target.closest("[data-a]"); if (!b) { if (ev.target.id == "vu") fecha(); return; }
     const a = b.dataset.a, v = b.dataset.v;
     if (a == "menu") janMenu();
-    else if (a == "fecha" || a == "vai") { fecha(); if (a == "vai") { const q = $("#q"); if (q && q.value) { q.value = ""; busca(""); } } }
+    else if (a == "vai") { fecha(); ev.preventDefault(); mostraCat((b.getAttribute("href") || "").replace("#c-", ""), true); return; }
+    else if (a == "fecha") fecha();
     else if (a == "carro") janCarro();
     else if (a == "busca") { const q = $("#q"); if (q) { if (q.value) busca(q.value); else q.focus(); } }
     else if (a == "limpa") { const q = $("#q"); if (q) q.value = ""; busca(""); }
+    else if (a == "cat" && $("#res") && $("#res").dataset.cat) { mostraCat(v, true); }
     else if (a == "cat") { const q = $("#q"); if (q && q.value) { q.value = ""; busca(""); } const s = document.getElementById("c-" + v); if (s) s.scrollIntoView({ behavior: "smooth" }); }
-    else if (a == "todos") { const s = document.getElementById("c-" + v); if (s) { const on = s.classList.toggle("todos"); b.firstChild.textContent = on ? "Ver menos" : "Ver todos"; if (!on) s.scrollIntoView({ behavior: "smooth" }); } }
+    else if (a == "todos") { mostraCat(v, true); }
+    else if (a == "volta") { if (VEIO) history.back(); else { history.replaceState(null, "", urlCat("")); saiCat(); } }
     else if (a == "prod") { const p = achar(v); if (p) janProd(p); }
     else if (a == "mais" || a == "menos") { const p = achar(v); if (!p || p.esg) return; if (temVar(p)) { janProd(p); return; } const n = qtdK(String(v)) + (a == "mais" ? 1 : -1); poe(String(v), Math.max(0, n)); atualizaCartoes(v); atualiza(); if (a == "mais" && n == 1) toast("Adicionado ao pedido ✓"); }
     else if (a == "jt") { J.tam = v; pintaJan(); }
@@ -635,6 +661,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
   desenha();
+  { const s = catAtual(); if (s) mostraCat(s, false); }
 })();
 </script>
 </body>

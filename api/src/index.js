@@ -431,7 +431,7 @@ async function catalogo(url, env) {
     if (t.caminho && /^[a-z0-9/_.-]+\.html$/i.test(t.caminho)) { const r = await fetch(SITE + "/" + t.caminho, { cf: { cacheTtl: 300, cacheEverything: true } }); if (r.ok) tema = await r.text(); }
     else if (t.arquivo && /^[a-z0-9]{6,40}$/.test(t.arquivo)) tema = (await env.DB.get("file:" + t.arquivo, "text")) || "";
     if (tema) {
-      const dados = "<script>window.TEMA=" + JSON.stringify(pv.dados).replace(/</g, "\\u003c") + ";</script>";
+      const dados = "<script>window.TEMA_BASE=\"/" + seg + "\";window.TEMA=" + JSON.stringify(pv.dados).replace(/</g, "\\u003c") + ";</script>";
       tema = /<head[^>]*>/i.test(tema) ? tema.replace(/<head[^>]*>/i, m => m + dados) : dados + tema;
       return html(tema, 200, "public, max-age=15");
     }
