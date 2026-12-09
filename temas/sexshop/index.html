@@ -91,7 +91,7 @@ img{display:block;max-width:100%}
 .trk{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;padding:2px 18px 16px;scrollbar-width:none}.trk::-webkit-scrollbar{display:none}
 .trk>.cd{flex:0 0 clamp(152px,44vw,196px);scroll-snap-align:start}
 .sec.todos .trk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
-.sh .volta{margin-left:0;padding:9px;border-radius:14px}.sh .volta svg{width:18px;height:18px}.catv{border-top:0;padding-top:18px}.catv .sh h2{flex:1}
+.sh .volta{margin-left:0;padding:9px;border-radius:14px}.sh .volta svg{width:18px;height:18px}.catv{border-top:0;padding-top:18px}.trk>.cd.mais{align-items:center;justify-content:center;gap:8px;text-align:center;font:inherit;color:var(--texto);cursor:pointer;border-style:dashed}.cd.mais b{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}.cd.mais small{font-size:11px;font-weight:700;color:var(--sutil)}.cd.mais>svg{width:20px;height:20px;color:var(--pri)}.emcat .hero,.emcat .banners{display:none}.catv .sh h2{flex:1}
 @media(min-width:720px){.catv .res{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1000px){.catv .res{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:2px 18px 18px}
 
@@ -536,7 +536,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
       <div id="lista">
         <div class="selos"><div>${I.caixa}<b>Embalagem discreta</b></div><div>${I.cadeado}<b>Compra sigilosa</b></div><div>${I.chat}<b>Pedido no WhatsApp</b></div></div>
         ${EXTRA.length ? `<div class="dest${EXTRA.length > 1 ? " varios" : ""}">${EXTRA.map(p => `<button class="dc" data-a="prod" data-v="${p.id}"><div><span class="tt">${esc(p.tit || "Promoção")}</span><h3>${esc(p.nome)}</h3>${desc(p) ? `<s>${brl(p.de)}</s>` : ""}${preco(p.preco, desc(p) ? "NO PIX" : p.un)}</div><span class="ft">${ilu(p)}</span></button>`).join("")}</div>` : ""}
-        ${cats.length ? cats.map(c => `<section class="sec" id="c-${slug(c.nome)}"><div class="sh"><span class="shi">${icCat(c.nome)}</span><h2>${esc(c.nome)}<small>${c.produtos.length} ${c.produtos.length == 1 ? "produto" : "produtos"}</small></h2>${c.produtos.length > 2 ? `<button data-a="todos" data-v="${slug(c.nome)}">Ver todos${I.seta}</button>` : ""}</div><div class="trk">${c.produtos.map(p => cartao({ ...p, cat: c.nome })).join("")}</div></section>`).join("") : `<div class="vazio">Nenhum produto cadastrado ainda.</div>`}
+        ${cats.length ? cats.map(c => `<section class="sec" id="c-${slug(c.nome)}"><div class="sh"><span class="shi">${icCat(c.nome)}</span><h2>${esc(c.nome)}<small>${c.produtos.length} ${c.produtos.length == 1 ? "produto" : "produtos"}</small></h2>${c.produtos.length > 2 ? `<button data-a="todos" data-v="${slug(c.nome)}">Ver todos${I.seta}</button>` : ""}</div><div class="trk">${(c.produtos.length > 7 ? c.produtos.slice(0, 5) : c.produtos).map(p => cartao({ ...p, cat: c.nome })).join("")}${c.produtos.length > 7 ? `<button class="cd mais" data-a="todos" data-v="${slug(c.nome)}"><b>Ver todos</b><small>${c.produtos.length} produtos</small>${I.seta2}</button>` : ""}</div></section>`).join("") : `<div class="vazio">Nenhum produto cadastrado ainda.</div>`}
       </div>
       <div id="res" hidden></div>
       <footer class="rod">${logo()}<p>${esc((T.loja && T.loja.endereco) || "")}</p>${T.loja && T.loja.validade ? `<p>${esc(T.loja.validade)}</p>` : ""}<div class="lk">${T.loja && T.loja.whatsapp ? `<a href="https://wa.me/${esc(T.loja.whatsapp)}" target="_blank" rel="noopener">${I.zap}WhatsApp</a>` : ""}${T.loja && T.loja.instagram ? `<a href="https://instagram.com/${esc(T.loja.instagram)}" target="_blank" rel="noopener">${I.insta}Instagram</a>` : ""}</div><p class="dis">Venda proibida para menores de 18 anos.</p></footer>
@@ -577,21 +577,22 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   /* ===== tela da categoria: catalogos.../loja/categoria (troca o endereço sem recarregar a loja) ===== */
   const BASE = window.TEMA_BASE || (() => { const p = location.pathname.split("/").filter(Boolean); return location.hostname.indexOf("catalogos.") === 0 && p.length ? "/" + p[0] : null; })();
   const TIT0 = document.title;
-  let VEIO = false;
+  let VEIO = false, Y0 = 0;
   const catDe = s => s ? T.categorias.find(c => slug(c.nome) == s && (c.produtos || []).length) : null;
   const catAtual = () => { if (BASE) return decodeURIComponent(location.pathname.split("/").filter(Boolean)[1] || "").toLowerCase(); const h = decodeURIComponent(location.hash.slice(1)); return h.indexOf("c-") === 0 ? "" : h; };
   const urlCat = s => BASE ? BASE + (s ? "/" + s : "") : location.pathname + location.search + (s ? "#" + s : "");
   function mostraCat(s, empurra) {
     const c = catDe(s), r = $("#res"), l = $("#lista"); if (!c || !r || !l) return false;
     const q = $("#q"); if (q) q.value = "";
-    l.hidden = true; r.hidden = false; r.dataset.cat = s;
+    if (!l.hidden) Y0 = scrollY;
+    l.hidden = true; r.hidden = false; r.dataset.cat = s; document.body.classList.add("emcat");
     r.innerHTML = `<section class="sec catv"><div class="sh"><button class="volta" data-a="volta" aria-label="Voltar">${I.volta}</button><span class="shi">${icCat(c.nome)}</span><h2>${esc(c.nome)}<small>${c.produtos.length} ${c.produtos.length == 1 ? "produto" : "produtos"}</small></h2></div><div class="res">${c.produtos.map(p => cartao({ ...p, cat: c.nome })).join("")}</div></section>`;
     const ch = $("#chips"); if (ch) ch.querySelectorAll("button").forEach(b => { const on = b.dataset.v == s; b.classList.toggle("on", on); if (on) b.scrollIntoView({ inline: "center", block: "nearest" }); });
     if (empurra) { history.pushState({ cat: s }, "", urlCat(s)); VEIO = true; }
     document.title = c.nome + " · " + ((T.loja && T.loja.nome) || "Loja");
-    scrollTo(0, 0); return true;
+    scrollTo({ top: 0, behavior: "instant" }); return true;
   }
-  function saiCat() { const r = $("#res"), l = $("#lista"); if (!r || !l) return; r.hidden = true; r.dataset.cat = ""; r.innerHTML = ""; l.hidden = false; document.title = TIT0; }
+  function saiCat() { const r = $("#res"), l = $("#lista"); if (!r || !l) return; r.hidden = true; r.dataset.cat = ""; r.innerHTML = ""; l.hidden = false; document.body.classList.remove("emcat"); document.title = TIT0; scrollTo({ top: Y0, behavior: "instant" }); }
   addEventListener("popstate", () => { const s = catAtual(); if (!(s && mostraCat(s, false))) saiCat(); });
 
   /* ===== janelas ===== */
