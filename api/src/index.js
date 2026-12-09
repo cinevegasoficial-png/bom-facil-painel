@@ -418,9 +418,10 @@ const okUrl = u => { try { const x = new URL(u); return (x.protocol === "https:"
 const CAT_HOST = "catalogos.cinevegas.com.br", SITE = "https://painel.cinevegas.com.br";
 const CAT_VAZIO = "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><title>Catálogos Cinevegas</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;color:#f4f4f5;font-family:system-ui,sans-serif;text-align:center;padding:24px}b{display:block;font-size:20px;margin-bottom:6px}span{color:#a1a1aa}</style></head><body><div><b>Loja não encontrada</b><span>Confira o link que você recebeu.</span></div></body></html>";
 async function catalogo(url, env) {
-  const seg = decodeURIComponent(url.pathname).split("/").filter(Boolean).join("/").toLowerCase();
+  /* /nome-da-loja ou /nome-da-loja/categoria (a categoria a própria loja abre, sem recarregar) */
+  const partes = decodeURIComponent(url.pathname).split("/").filter(Boolean).map(s => s.toLowerCase()), seg = partes[0] || "";
   const html = (b, st, cc) => new Response(b, { status: st, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": cc || "public, max-age=300" } });
-  if (!/^[a-z0-9-]{3,60}$/.test(seg)) return html(CAT_VAZIO, 404, "public, max-age=60");
+  if (!/^[a-z0-9-]{3,60}$/.test(seg) || partes.length > 2 || (partes[1] && !/^[a-z0-9-]{1,80}$/.test(partes[1]))) return html(CAT_VAZIO, 404, "public, max-age=60");
   /* entrega a loja pronta numa ida só: dados + tema juntos (sem a página buscar um e depois o outro) */
   try {
     const pv = await env.DB.get("pubt:" + seg, "json");
