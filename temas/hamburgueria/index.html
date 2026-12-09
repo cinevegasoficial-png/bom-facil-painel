@@ -208,6 +208,7 @@ img{display:block;max-width:100%}
 .tot{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:900;font-size:17px}
 .toast{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translate(-50%,-20px);z-index:80;padding:11px 16px;border-radius:14px;background:#111;color:#fff;font-weight:800;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 10px 30px rgba(0,0,0,.3)}.toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.logo{cursor:pointer}
 </style>
 </head>
 <body>
@@ -601,6 +602,8 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
   document.addEventListener("keydown", ev => { if (ev.key == "Escape") fecha(); });
+  /* logo: volta para a página inicial da loja */
+  document.addEventListener("click", ev => { const lg = ev.target.closest(".logo"); if (!lg) return; ev.preventDefault(); ev.stopPropagation(); try { fecha(); } catch (e) { } const q = document.getElementById("q"); if (q && q.value) { q.value = ""; try { busca(""); } catch (e) { } } scrollTo({ top: 0, behavior: "smooth" }); }, true);
   desenha();
 })();
 </script>

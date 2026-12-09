@@ -248,6 +248,7 @@ img{display:block;max-width:100%}
 .pv-im{background:radial-gradient(circle at 50% 45%,#fff 0,color-mix(in srgb,var(--fundo) 75%,#fff) 78%)}
 .cta{background:var(--topo);color:var(--sobreTopo)}.cta svg{color:var(--pri)}
 .cta.zap{background:#25d366;color:#fff}.cta.zap svg{color:#fff}
+.logo{cursor:pointer}
 </style>
 </head>
 <body>
@@ -680,6 +681,8 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     else if (a == "envia") { const tel = String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""); window.open(`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(textoPedido())}`, "_blank"); }
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
+  /* logo: volta para a página inicial da loja */
+  document.addEventListener("click", ev => { const lg = ev.target.closest(".logo"); if (!lg) return; ev.preventDefault(); ev.stopPropagation(); try { fecha(); } catch (e) { } const q = document.getElementById("q"); if (q && q.value) { q.value = ""; try { busca(""); } catch (e) { } } scrollTo({ top: 0, behavior: "smooth" }); }, true);
   desenha();
 })();
 </script>

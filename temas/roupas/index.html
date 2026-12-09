@@ -310,6 +310,7 @@ img{display:block;max-width:100%}
 .hero .hp.foto{width:54%;z-index:1}
 .hero .hp.foto img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
 .hero .hp.foto::before{display:block;content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,color-mix(in srgb,var(--texto) 5%,var(--fundo)) 0,color-mix(in srgb,var(--texto) 5%,var(--fundo)) 4%,transparent 50%)}
+.logo{cursor:pointer}
 </style>
 </head>
 <body>
@@ -850,6 +851,8 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     else if (a == "envia") { const tel = String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""); window.open(`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(textoPedido())}`, "_blank"); }
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
+  /* logo: volta para a página inicial da loja */
+  document.addEventListener("click", ev => { const lg = ev.target.closest(".logo"); if (!lg) return; ev.preventDefault(); ev.stopPropagation(); try { fecha(); } catch (e) { } const q = document.getElementById("q"); if (q && q.value) { q.value = ""; try { busca(""); } catch (e) { } } scrollTo({ top: 0, behavior: "smooth" }); }, true);
   desenha();
 })();
 </script>
