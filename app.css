@@ -468,3 +468,4 @@ textarea.in,.fl textarea{min-height:90px;resize:vertical}
 .rsi .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.rsi .nm small{display:block}.rsi .x{flex:none}
 .rsf{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rsf #rsap{grid-column:1/-1}.rsf .b{grid-column:1/-1;justify-self:end}
 #mdl .sh{max-height:92vh;overflow:auto}
+.sb.evpend{color:#d97706;font-weight:700}

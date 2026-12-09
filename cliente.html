@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261204i">
+<link rel="stylesheet" href="app.css?v=20261209a">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* ===== só da área do cliente (o visual base vem de app.css, o mesmo do painel do administrador) ===== */
@@ -916,7 +916,7 @@ function evV(e) {
   <div class="card" style="margin-top:14px"><div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><h1>${esc(e.nome)}</h1><div class="row" style="gap:6px;margin-top:6px" id="evchip">${evChip({ ev: { ...ev, rascunho: EVS.r } })}</div></div>
    <label class="sw2" title="Liga ou desliga o encarte para o público"><input type="checkbox" data-a="evon"${ev.ativo ? " checked" : ""}${ev.html ? "" : " disabled"}><span></span><b>${ev.ativo ? "Ligado" : "Desligado"}</b></label></div>
    <div class="evlk"><span class="sb">${esc(linkEv(""))}</span><input class="in" id="evsl" value="${esc(ev.slug || slugify(cli().nome))}" autocapitalize="none" spellcheck="false"><button class="b g sm" data-a="evslug">Salvar link</button>${ev.slug ? `<button class="b g sm" data-a="copy" data-t="${esc(linkEv(ev.slug))}">Copiar</button><a class="b g sm" href="${esc(linkEv(ev.slug))}" target="_blank" rel="noopener">Abrir</a>` : ""}</div>
-   <div class="row" style="margin-top:14px"><button class="b g sm" data-a="evhtml">${ICON.plus}${ev.html ? "Subir novo HTML" : "Subir HTML"}</button>${ev.html && (ev.pags || []).length ? `<button class="b g sm" data-a="pgm">${IC.layers}Organizar páginas</button>` : ""}<span class="sp"></span><span class="sb" id="evst">${EVS.sujo ? "Salvando rascunho…" : pend ? "Rascunho salvo · ainda não publicado" : ev.pub ? "Tudo publicado" : ""}</span>${ev.pub && pend ? `<button class="b dg sm" data-a="evdesc">Descartar rascunho</button>` : ""}${ev.pub ? `<button class="b g sm" data-a="evhist">${ICON.history}Histórico</button>` : ""}<button class="b" data-a="evpub"${ev.html ? "" : " disabled"}>Publicar</button></div></div>
+   <div class="row" style="margin-top:14px"><button class="b g sm" data-a="evhtml">${ICON.plus}${ev.html ? "Subir novo HTML" : "Subir HTML"}</button>${ev.html && (ev.pags || []).length ? `<button class="b g sm" data-a="pgm">${IC.layers}Organizar páginas</button>` : ""}<span class="sp"></span><span class="sb${EVS.sujo ? " evpend" : ""}" id="evst">${EVS.sujo ? "Alterações não salvas" : pend ? "Rascunho salvo · ainda não publicado" : ev.pub ? "Tudo publicado" : ""}</span>${ev.pub && pend ? `<button class="b dg sm" data-a="evdesc">Descartar rascunho</button>` : ""}${ev.pub ? `<button class="b g sm" data-a="evhist">${ICON.history}Histórico</button>` : ""}<button class="b g" data-a="evsalva" id="evsv"${EVS.sujo ? "" : " hidden"}>Salvar</button><button class="b" data-a="evpub"${ev.html ? "" : " disabled"}>Publicar</button></div></div>
   ${ev.html ? `<div class="stb">${[["prod", `Produtos (${EVS.r.prod.length})`], ["prc", "Atualizar preços"], ["info", `Informações${nI ? ` (${nI})` : ""}`], ["wpp", "WhatsApp"]].map(([k, t]) => `<button class="${EVS.aba == k ? "on" : ""}" data-a="evaba" data-s="${k}">${t}</button>`).join("")}</div>` : ""}
   ${corpo}</div>`;
 }
@@ -949,8 +949,9 @@ async function fotoQuadrada(f) {
 }
 function vndSujo() { VND.sujo = true; const b = $("#vsalva"); if (b) b.disabled = false; }
 const evE = () => encs().find(x => x.id == EVS.eid);
-function evStatus() { const el = $("#evst"); if (el) el.textContent = EVS.sujo ? "Salvando rascunho…" : "Rascunho salvo · ainda não publicado"; }
-function evSalvarDepois() { EVS.sujo = true; evStatus(); clearTimeout(EVS.t); EVS.t = setTimeout(evSalvar, 1200); }
+/* salva só no botão (1 gravação por edição, não importa quantos preços mudaram); trocar de aba ou publicar salva antes */
+function evStatus() { const el = $("#evst"), b = $("#evsv"); if (el) { el.textContent = EVS.sujo ? "Alterações não salvas" : "Rascunho salvo · ainda não publicado"; el.classList.toggle("evpend", !!EVS.sujo); } if (b) b.hidden = !EVS.sujo; }
+function evSalvarDepois() { EVS.sujo = true; evStatus(); }
 async function evCall(path, body) { const d = await call(path, { encarteId: EVS.eid, ...body }); D.cliente.encartes = d.encartes; D.sit = d.sit; return d; }
 async function evSalvar() {
   clearTimeout(EVS.t); if (!EVS.sujo) return;
@@ -1055,7 +1056,7 @@ const act = {
   gnav(b) { if (!GL) return; const e = encs().find(x => x.id == GL.eid), n = artes(e).length; GL.i = (GL.i + +b.d + n) % n; galDraw(); },
   gbx(b) { const e = GL && encs().find(x => x.id == GL.eid); if (e) baixarArte(e, b.f); },
   bxall(b) { const e = encs().find(x => x.id == b.i); if (e) baixarTodos(e); },
-  tab(b) { fecharPop(); V.tab = b.t == "enc" ? "ini" : b.t; V.ev = null; draw(); scrollTo({ top: 0 }); if (b.t == "chat") chatSync(true, true); if (b.t == "men") setTimeout(pixDesenhar, 30); },
+  async tab(b) { if (V.ev && EVS.sujo) await evSalvar(); fecharPop(); V.tab = b.t == "enc" ? "ini" : b.t; V.ev = null; draw(); scrollTo({ top: 0 }); if (b.t == "chat") chatSync(true, true); if (b.t == "men") setTimeout(pixDesenhar, 30); },
   mgo(b) { act.tab(b); },
   ir(b) { if (V.tab != "ini" || V.ev) act.tab({ t: "ini" }); const el = document.getElementById(b.t); if (el) el.scrollIntoView({ behavior: "smooth" }); },
   ngo(b) { act.tab({ t: b.t }); },
@@ -1093,7 +1094,7 @@ const act = {
   pixcp() { if (PIXC) copiar(PIXC); },
   comp(b) { COMPM = b.m; const i = $("#cpick"); i.value = ""; i.click(); },
   evmen() { V.ev = null; act.tab({ t: "men" }); },
-  vev(b) { if (bloq()) return toast("Edição bloqueada por mensalidade em atraso"); V.ev = b.i; EVS.eid = null; draw(); scrollTo({ top: 0 }); },
+  async vev(b) { if (bloq()) return toast("Edição bloqueada por mensalidade em atraso"); if (EVS.sujo) await evSalvar(); V.ev = b.i; EVS.eid = null; draw(); scrollTo({ top: 0 }); },
   async evback() { await evSalvar(); V.ev = null; V.tab = "ini"; draw(); },
   evpg: b => { EVS.pg = +b.i; EVS.sel = null; draw(); },
   evsel: b => { EVS.sel = +b.i; draw(); const r = $("#evr" + b.i); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); },
@@ -1150,6 +1151,7 @@ const act = {
   evhtml: () => { if (bloq()) return; const i = $("#hpick"); i.value = ""; i.click(); },
   async evon() { const e = evE(), on = !(e.ev && e.ev.ativo); try { await evCall("/cliente/ev", { ativo: on }); draw(); toast(on ? (e.ev && e.ev.pub ? "Encarte ligado: já está no ar ✓" : "Ligado. Publique para o público ver") : "Encarte desligado: o link mostra “indisponível”"); } catch (x) { toast(x.message); draw(); } },
   async evslug() { try { await evCall("/cliente/ev", { slug: $("#evsl").value }); draw(); toast("Link salvo ✓"); } catch (x) { toast(x.message); } },
+  async evsalva() { await evSalvar(); if (!EVS.sujo) toast("Rascunho salvo ✓"); },
   async evpub() {
     await evSalvar(); if (EVS.sujo) return;
     const e = evE();
@@ -1214,5 +1216,6 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && TK
 /* ===== início ===== */
 (() => { const s = SES.get(); if (s && s.t) iniciar(s.t).then(() => { if (!D) LG.mostrar(); }); else LG.mostrar(); })();
 </script>
+<script>addEventListener("beforeunload", e => { try { if (V.ev && EVS.sujo) { e.preventDefault(); e.returnValue = ""; } } catch (x) { } });</script>
 </body>
 </html>
