@@ -131,7 +131,9 @@
 .bft-plb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px dashed rgba(255,198,0,.55);background:rgba(255,198,0,.06);color:var(--t)}
 .bft-plb:hover{border-style:solid}.bft-plb svg{width:26px;height:26px;color:var(--y);flex:none}.bft-plb b{display:block;font-size:14px}.bft-plb small{display:block;color:var(--m);font-size:12px;margin-top:2px}
 .bft-md>div:has(.bft-plh){width:min(620px,100%)}
-.bft-plh{display:flex;align-items:center;gap:12px;margin-bottom:12px}.bft-plh .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,198,0,.12);color:var(--y);flex:none}.bft-plh .ic svg{width:22px;height:22px}.bft-plh h3{margin:0;font-size:18px}.bft-plh small{color:var(--m);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bft-plh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bft-imb{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:4px 0 2px}.bft-ims{padding:12px;border-radius:14px;border:1px solid var(--l);background:var(--c2)}.bft-ims b{display:block;font-size:22px;font-weight:900;line-height:1}.bft-ims small{display:block;margin-top:4px;font-size:11.5px;color:var(--m)}.bft-ims.er b{color:#ff6b6b}
+.bft-plm{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:0;border:0;background:none;color:var(--m);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer}.bft-plm svg{width:15px;height:15px}.bft-plh .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,198,0,.12);color:var(--y);flex:none}.bft-plh .ic svg{width:22px;height:22px}.bft-plh h3{margin:0;font-size:18px}.bft-plh small{color:var(--m);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bft-plf{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}.bft-plf button{flex:none;border:1px solid var(--l);background:none;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--m);display:flex;gap:6px;align-items:center}.bft-plf button.on{border-color:var(--y);color:var(--y)}.bft-plf em{font-style:normal;opacity:.8}
 .bft-pll{display:flex;flex-direction:column;gap:6px;max-height:min(52vh,460px);overflow:auto}
 .bft-plr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--l);background:var(--bg);color:var(--t)}
@@ -184,7 +186,7 @@
   /* aviso próprio, por cima da tela de temas (o aviso do painel fica atrás dela) */
   let tt0 = null;
   const toast = m => { let e = $(".bft-toast"); if (!e) { e = document.createElement("div"); e.className = "bft-toast"; document.body.appendChild(e); } e.textContent = m; e.classList.add("on"); clearTimeout(tt0); tt0 = setTimeout(() => e.classList.remove("on"), 4200); };
-  function ocupado(t, sub) { let o = $(".bfa-busy"); if (t === null) { if (o) o.remove(); return; } if (!o) { o = document.createElement("div"); o.className = "bfa-busy"; o.innerHTML = '<div><div class="bfa-spin"></div><b></b><small></small><div class="bfa-bar" style="display:none"><i></i></div></div>'; document.body.appendChild(o); } o.querySelector("b").textContent = t || ""; o.querySelector("small").textContent = sub || ""; }
+  function ocupado(t, sub, frac) { let o = $(".bfa-busy"); if (t === null) { if (o) o.remove(); return; } if (!o) { o = document.createElement("div"); o.className = "bfa-busy"; o.innerHTML = '<div><div class="bfa-spin"></div><b></b><small></small><div class="bfa-bar" style="display:none"><i></i></div></div>'; document.body.appendChild(o); } o.querySelector("b").textContent = t || ""; o.querySelector("small").textContent = sub || ""; const br = o.querySelector(".bfa-bar"); if (br) { br.style.display = frac == null ? "none" : ""; if (frac != null) br.querySelector("i").style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + "%"; } }
   function abreTela(cfg, desenha) {
     estilo(); fecha(true);
     const el = document.createElement("div"); el.className = "bft"; el.id = "bft"; document.body.appendChild(el);
@@ -368,7 +370,7 @@
     const dest = `${d.destaques.map((x, i) => `<div class="bft-pr" data-k="cdest" data-v="${i}"><span class="th" ${thumb(x.img)}>${x.img ? "" : IC.estrela}</span><span style="min-width:0"><b>${esc(x.titulo || "Promoção")} · ${esc(x.nome || "")}</b><small>${x.de > x.preco ? "de " + brl(x.de) + " por " : ""}${brl(x.preco)}</small></span><span class="vl">${IC.edit}</span></div>`).join("") || `<div class="bft-hint">Nenhum destaque. O destaque aparece em cima, no cartão colorido.</div>`}
       <button class="bft-add" data-k="cdadd">${IC.plus}Adicionar destaque</button>`;
     const pzOn = E.nicho == "pizzaria" || E.nicho == "hamburgueria" || d.categorias.some(ehPizza), exOn = E.nicho == "hamburgueria" || d.categorias.some(ehExtras), icN = E.nicho == "hamburgueria" ? IC.burger : E.nicho == "pizzaria" ? IC.pizza : IC.cat;
-    const cats = `<button class="bft-plb" data-k="cplan">${IC.sheet}<span><b>Planilha: preços e produtos novos</b><small>Atualiza os preços e adiciona os produtos que ainda não estão na loja. A nossa equipe coloca as fotos.</small></span></button>${E.modelo ? `<div class="bft-mod">${icN}<span><b>Este é um ${NICHO_FIXO.includes(E.nicho) ? "cardápio" : "catálogo"} de exemplo.</b> Troque pelos seus ${E.nicho == "hamburgueria" ? "lanches" : E.nicho == "pizzaria" ? "sabores" : "produtos"}, preços e fotos. É só tocar em cada item.</span></div>` : ""}${d.categorias.map((c, ci) => `<div class="bft-cat"><div class="ch"><input data-cn="${ci}" value="${esc(c.nome)}" placeholder="Nome da categoria" maxlength="40"><button class="bft-ib" data-k="ccmv" data-v="${ci}" ${ci == 0 ? "disabled" : ""} aria-label="Subir">${IC.cima}</button><button class="bft-ib" data-k="ccdel" data-v="${ci}" aria-label="Apagar categoria">${IC.del}</button></div>
+    const cats = `<button class="bft-plb" data-k="cplan">${IC.sheet}<span><b>Planilha: preços, produtos e fotos</b><small>Atualiza os preços e adiciona os produtos que ainda não estão na loja. Se a planilha tiver Categoria, Subcategoria e o link da Imagem, tudo já entra no lugar certo, com as fotos.</small></span></button><button class="bft-plm" data-k="cmodelo">${IC.down || IC.sheet}Baixar modelo de planilha</button>${E.modelo ? `<div class="bft-mod">${icN}<span><b>Este é um ${NICHO_FIXO.includes(E.nicho) ? "cardápio" : "catálogo"} de exemplo.</b> Troque pelos seus ${E.nicho == "hamburgueria" ? "lanches" : E.nicho == "pizzaria" ? "sabores" : "produtos"}, preços e fotos. É só tocar em cada item.</span></div>` : ""}${d.categorias.map((c, ci) => `<div class="bft-cat"><div class="ch"><input data-cn="${ci}" value="${esc(c.nome)}" placeholder="Nome da categoria" maxlength="40"><button class="bft-ib" data-k="ccmv" data-v="${ci}" ${ci == 0 ? "disabled" : ""} aria-label="Subir">${IC.cima}</button><button class="bft-ib" data-k="ccdel" data-v="${ci}" aria-label="Apagar categoria">${IC.del}</button></div>
         ${pzOn ? `<label class="bft-ctp"><input type="checkbox" data-ct="${ci}"${ehPizza(c) ? " checked" : ""}>${IC.pizza}<span><b>Categoria de pizzas</b><small>${ehPizza(c) ? "Preço por tamanho e meio a meio" : "Ligue para ter tamanhos e meio a meio (deixe desligado em bebidas)"}</small></span></label>` : ""}
         ${exOn ? `<label class="bft-ctp"><input type="checkbox" data-cx="${ci}"${ehExtras(c) ? " checked" : ""}>${IC.burger}<span><b>Lanches com adicionais</b><small>${ehExtras(c) ? "Os produtos desta categoria mostram os adicionais" : "Ligue para mostrar os adicionais (deixe desligado em bebidas)"}</small></span></label>` : ""}
         ${c.produtos.map((p, pi) => `<div class="bft-pr" data-k="cprod" data-v="${ci}:${pi}"><span class="th" ${thumb(p.img)}>${p.img ? "" : ehPizza(c) ? IC.pizza : ehExtras(c) ? IC.burger : IC.img}</span><span style="min-width:0"><b>${esc(p.nome)}</b><small>${p.pend ? `<em class="bft-pend">${p.img ? "Aguardando a equipe publicar" : "Aguardando foto da equipe"}</em>` : esc(p.desc || "")}</small></span><span class="vl">${ehPizza(c) && p.precos && Object.keys(p.precos).length ? `<small style="display:block;font-weight:700;color:var(--m);font-size:10.5px">a partir de</small>${brl(aPartirP(p))}` : brl(p.preco)}${p.esg ? `<div class="es">ESGOTADO</div>` : ""}</span></div>`).join("")}
@@ -449,9 +451,94 @@
     d.categorias.forEach(c => c.produtos.forEach(p => { if (p.nome && !(p.precos && Object.keys(p.precos).length)) L.push({ nome: p.nome, preco: +p.preco || 0, ref: p, onde: c.nome }); }));
     return L;
   }
+  /* ===== importação completa: planilha com colunas (nome, preço, categoria, subcategoria, foto por link…) ===== */
+  const COLS = [["img", /^(imagem|imagens|foto|fotos|url|link|image|picture|url da imagem|link da imagem|url da foto|link da foto|foto url|imagem url|url imagem|link imagem)$/], ["de", /^(preco de|de|preco original|preco antigo|preco cheio|valor original|valor antigo|antes|preco normal)$/],
+    ["preco", /^(preco|valor|preco de venda|preco venda|venda|por|preco por|preco final|valor de venda|valor venda|preco promocional)$/], ["nome", /^(nome|produto|nome do produto|titulo|item|descricao do produto|nome produto)$/],
+    ["cat", /^(categoria|categorias|departamento|secao|grupo)$/], ["sub", /^(subcategoria|sub categoria|subcategorias|subgrupo|sub grupo|tipo)$/], ["desc", /^(descricao|detalhes|observacao|observacoes|info|informacoes|descricao curta)$/],
+    ["tams", /^(tamanho|tamanhos|grade|numeracao)$/], ["cores", /^(cor|cores)$/], ["un", /^(unidade|un|und|medida)$/]];
+  const COLS2 = [["img", /imag|foto|url|link/], ["sub", /sub ?cat|subgrupo/], ["cat", /categ|depart/], ["de", /preco de|original|antigo/], ["preco", /preco|valor/], ["nome", /produto|nome/], ["desc", /descri/]];
+  const hNorm = h => nrm(h).replace(/\(.*?\)/g, " ").replace(/r\$/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  function mapaCols(cab) {
+    const M = {}, H = cab.map(hNorm);
+    H.forEach((h, i) => { const k = (COLS.find(([k, re]) => !(k in M) && re.test(h)) || [])[0]; if (k) M[k] = i; });
+    H.forEach((h, i) => { if (Object.values(M).includes(i) || !h) return; const k = (COLS2.find(([k, re]) => !(k in M) && re.test(h)) || [])[0]; if (k) M[k] = i; });
+    if (!("nome" in M) && "desc" in M) { M.nome = M.desc; delete M.desc; }
+    return M;
+  }
+  const chaveNome = s => nrm(s).replace(/[^a-z0-9]+/g, "");
+  const valNum = v => typeof v == "number" ? Math.round(v * 100) / 100 : BFPlanilha.numBR ? Math.round(BFPlanilha.numBR(String(v || "")) * 100) / 100 : 0;
+  async function impTenta(f, d) {
+    if (!BFPlanilha.tabela) return false;
+    const T = await BFPlanilha.tabela(f); if (!T) return false;
+    const M = mapaCols(T.cab); if (!("nome" in M) || !("preco" in M) || !("img" in M || "cat" in M || "sub" in M)) return false;
+    const cel = (r, k) => k in M ? String(r[M[k]] == null ? "" : r[M[k]]).trim() : "";
+    const ex = new Map(); d.categorias.forEach(c => (c.produtos || []).forEach(p => { if (p.nome) ex.set(chaveNome(p.nome), { p, c }); }));
+    const L = [], vistos = new Set(); let ign = 0;
+    T.linhas.forEach(r => {
+      const nome = cel(r, "nome"); if (!nome || (nome.match(/[a-zà-ú]/gi) || []).length < 2) { ign++; return; }
+      const k = chaveNome(nome); if (vistos.has(k)) { ign++; return; } vistos.add(k);
+      const pr = valNum(r[M.preco]), de = "de" in M ? valNum(r[M.de]) : 0, img = cel(r, "img").split(/[\s,;|]+/).find(u => /^https?:\/\//i.test(u)) || "";
+      const it = { nome, preco: pr > 0 && pr < 1e6 ? pr : 0, de: de > pr ? de : 0, cat: cel(r, "cat"), sub: cel(r, "sub").slice(0, 40), desc: cel(r, "desc").slice(0, 160), tams: cel(r, "tams").slice(0, 80), cores: cel(r, "cores").slice(0, 120), un: cel(r, "un").slice(0, 10), img, ja: ex.get(k) || null };
+      L.push(it);
+    });
+    if (!L.length) throw { message: "Não achei produtos nessa planilha" };
+    const catsEx = new Set(d.categorias.map(c => chaveNome(c.nome))), novasCats = [...new Set(L.filter(x => !x.ja && x.cat && !catsEx.has(chaveNome(x.cat))).map(x => x.cat))];
+    ST.imp = { arq: f.name, L, ign, novasCats, trocaFoto: false, M };
+    md(impHtml()); return true;
+  }
+  function impHtml() {
+    const I = ST.imp, nov = I.L.filter(x => !x.ja), atu = I.L.filter(x => x.ja), fotos = I.L.filter(x => x.img && (!x.ja || I.trocaFoto || !x.ja.p.img)).length, comFoto = atu.filter(x => x.img && x.ja.p.img).length;
+    const box = (n, t) => `<div class="bft-ims"><b>${n}</b><small>${t}</small></div>`;
+    return `<div class="bft-plh"><span class="ic">${IC.sheet}</span><div style="min-width:0;flex:1"><h3>Importar planilha</h3><small>${esc(I.arq)} · ${I.L.length} produto${I.L.length == 1 ? "" : "s"}</small></div></div>
+      <div class="bft-imb">${box(nov.length, "novos")}${box(atu.length, "já na loja (atualizar)")}${box(fotos, "fotos para baixar")}${box(I.novasCats.length, "categorias novas")}</div>
+      ${I.novasCats.length ? `<div class="bft-hint" style="margin:10px 0 0"><b>Categorias que serão criadas:</b> ${I.novasCats.map(esc).join(", ")}</div>` : ""}
+      ${comFoto ? `<label class="bft-sw" style="margin-top:12px"><input type="checkbox" data-k="imptf"${I.trocaFoto ? " checked" : ""}>${comFoto == 1 ? "Trocar também a foto do produto que já tem foto" : `Trocar também as fotos dos ${comFoto} produtos que já têm foto`}</label>` : ""}
+      <div class="bft-pll" style="max-height:38vh">${I.L.slice(0, 200).map(x => `<div class="bft-plr${x.ja ? "" : " alt"}" style="cursor:default"><span class="nm"><b>${esc(x.nome)}</b><small>${x.ja ? "Atualizar · " + esc(x.ja.c.nome) : "Novo · " + esc(x.cat || "Novos produtos")}${x.sub ? " · " + esc(x.sub) : ""}${x.img ? " · com foto" : ""}</small></span><span class="pr">${x.de ? `<s>R$ ${fmP(x.de)}</s>` : ""}<b>${x.preco ? "R$ " + fmP(x.preco) : "—"}</b></span></div>`).join("")}${I.L.length > 200 ? `<div class="bft-hint">… e mais ${I.L.length - 200}</div>` : ""}</div>
+      <div class="bft-hint" style="margin:10px 0 0">Produtos que já estão na loja recebem o preço e os dados da planilha (o que estiver vazio na planilha não muda). As fotos são baixadas pelos links e ficam leves automaticamente.${I.ign ? ` ${I.ign} linha${I.ign == 1 ? "" : "s"} sem nome ou repetida${I.ign == 1 ? "" : "s"} ficou de fora.` : ""}</div>
+      <div class="bft-plft"><span style="flex:1"></span><button class="b g" data-k="impc">Cancelar</button><button class="b" data-k="impok">Importar ${I.L.length} produto${I.L.length == 1 ? "" : "s"}</button></div>`;
+  }
+  const b64Blob = (b64, tipo) => { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: tipo }); };
+  async function impAplica(d) {
+    const I = ST.imp; md(null); const fila = [];
+    const catDe = nome => { const k = chaveNome(nome || "Novos produtos"); let c = d.categorias.find(c => !c.tipo && chaveNome(c.nome) == k); if (!c) { c = { nome: titulo(nome || "Novos produtos"), produtos: [] }; d.categorias.push(c); } return c; };
+    I.L.forEach(x => {
+      let p;
+      if (x.ja) { p = x.ja.p; if (x.preco) p.preco = x.preco; if (x.de) p.de = x.de; ["desc", "sub", "tams", "cores", "un"].forEach(k => { if (x[k]) p[k] = x[k]; }); delete p.pend; }
+      else { p = { id: "n" + rid(), nome: x.nome, desc: x.desc, preco: x.preco, de: x.de, un: x.un, img: "", esg: false }; ["sub", "tams", "cores"].forEach(k => { if (x[k]) p[k] = x[k]; }); catDe(x.cat).produtos.push(p); }
+      if (x.img && (!x.ja || I.trocaFoto || !p.img)) fila.push([p, x.img]);
+    });
+    mudou(); desenhaEditor();
+    const cache = {}, falhas = []; let feitas = 0, prox = 0;
+    const umaFoto = async ([p, url]) => {
+      try {
+        if (!cache[url]) cache[url] = (async () => { const r = await ST.cfg.api("/img-link", { url }); const bl = b64Blob(r.data, r.tipo); const pr = window.BFFoto ? await BFFoto.prep(bl, { max: 1000, aparar: false, q: .85 }) : { blob: bl }; const up = await ST.cfg.subir(new File([pr.blob], "produto.webp", { type: pr.blob.type })); return up.id; })();
+        p.img = await cache[url];
+      } catch (x) { delete cache[url]; falhas.push({ nome: p.nome, motivo: (x && x.message) || "Não consegui baixar" }); }
+      feitas++; ocupado("Baixando as fotos…", `${feitas} de ${fila.length}`, feitas / fila.length);
+    };
+    if (fila.length) {
+      ocupado("Baixando as fotos…", `0 de ${fila.length}`, 0);
+      await Promise.all([0, 1, 2].map(async () => { while (prox < fila.length) await umaFoto(fila[prox++]); }));
+      ocupado(null); mudou(); desenhaEditor();
+    }
+    const ok = fila.length - falhas.length, nNov = I.L.filter(x => !x.ja).length, nAt = I.L.length - nNov;
+    ST.imp = null;
+    md(`<h3>Planilha importada</h3><div class="bft-imb"><div class="bft-ims"><b>${nNov}</b><small>novos</small></div><div class="bft-ims"><b>${nAt}</b><small>atualizados</small></div><div class="bft-ims"><b>${ok}</b><small>fotos baixadas</small></div>${falhas.length ? `<div class="bft-ims er"><b>${falhas.length}</b><small>fotos com problema</small></div>` : ""}</div>
+      ${falhas.length ? `<div class="bft-hint" style="margin:12px 0 6px"><b>Estes ficaram sem foto</b> (coloque pelo editor ou confira o link):</div><div class="bft-pll" style="max-height:30vh">${falhas.map(x => `<div class="bft-plr nao" style="cursor:default"><span class="nm"><b>${esc(x.nome)}</b><small>${esc(x.motivo)}</small></span></div>`).join("")}</div>` : ""}
+      <div class="bft-hint" style="margin:12px 0 0">Confira os produtos e toque em <b>Salvar</b> para a loja receber as mudanças.</div>
+      <div class="bft-plft"><span style="flex:1"></span><button class="b" data-k="impfim">Entendi</button></div>`);
+  }
+  function impModelo() {
+    const L = [["Nome", "Preço", "Preço de", "Categoria", "Subcategoria", "Descrição", "Tamanhos", "Cores", "Imagem"],
+      ["Gel excitante morango 15g", "29,90", "34,90", "Cosméticos sensuais", "Géis", "Efeito quente", "", "", "https://exemplo.com/fotos/gel-morango.jpg"],
+      ["Conjunto de renda", "89,90", "", "Lingerie", "Conjuntos", "Renda com bojo", "P, M, G", "Preto, Vermelho", "https://drive.google.com/file/d/SEU_ID/view"]];
+    const csv = "\uFEFF" + L.map(r => r.map(v => /[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(";")).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "modelo-planilha-loja.csv"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
   async function planLer(f, d) {
     try {
       ocupado("Lendo a planilha…");
+      if (await impTenta(f, d)) { ocupado(null); return; }
       const linhas = await BFPlanilha.ler(f), P = planProds(d);
       if (!linhas.length) throw { message: "Não achei produtos com preço nessa planilha" };
       const R = P.length ? BFCasar.casar(P, linhas) : [], usadas = new Set(); R.forEach(r => (r.cand || []).forEach(j => usadas.add(j)));
@@ -565,6 +652,11 @@
       rver: () => { const t2 = ST.D.temas.find(x => x.id == v); if (t2) redesVer(t2); },
       rusar: async () => { try { ocupado("Preparando o modelo…"); const r = await ST.cfg.api("/cliente/modelo/usar", { tema: v }); ocupado(null); md(null); if (ST.cfg.usarModelo) ST.cfg.usarModelo(r); } catch (x) { ocupado(null); toast(x.message || "Não consegui abrir o modelo"); } },
       rsol: async () => { try { ocupado("Enviando…"); await ST.cfg.api("/cliente/modelo/solicitar", { tema: v }); ocupado(null); md(null); toast("Pedido enviado ✓ A nossa equipe vai falar com você"); } catch (x) { ocupado(null); toast(x.message || "Não consegui enviar"); } },
+      impc: () => { ST.imp = null; md(null); },
+      impok: () => impAplica(d),
+      imptf: () => { if (ST.imp) { ST.imp.trocaFoto = !ST.imp.trocaFoto; md(impHtml()); } },
+      impfim: () => md(null),
+      cmodelo: () => impModelo(),
       cplan: () => { if (!window.BFPlanilha || !window.BFCasar) return toast("Carregando… tente de novo em instantes"); escolher(".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf", f => planLer(f, d)); },
       pflt: () => { ST.pl.f = v; md(planHtml()); novosBind(); },
       ptn: () => { const n = ST.pl.N[+v]; if (n) { n.sel = !n.sel; md(planHtml()); novosBind(); } },

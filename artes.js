@@ -141,6 +141,31 @@
     }
     return out;
   }
+  /* planilha com colunas (cabeçalho + linhas), para a importação completa da loja (nome, preço, categoria, foto…) */
+  function csvLinhas(t) {
+    t = t.replace(/^\uFEFF/, ""); const l1 = (t.split(/\r?\n/).find(x => x.trim()) || "");
+    const cnt = ch => l1.split(ch).length - 1, sep = [";", ",", "\t", "|"].sort((a, b) => cnt(b) - cnt(a))[0];
+    const R = []; let row = [], cel = "", q = false;
+    for (let i = 0; i < t.length; i++) { const c = t[i];
+      if (q) { if (c == '"') { if (t[i + 1] == '"') { cel += '"'; i++; } else q = false; } else cel += c; continue; }
+      if (c == '"' && cel === "") q = true; else if (c == sep) { row.push(cel); cel = ""; } else if (c == "\n" || c == "\r") { if (c == "\r" && t[i + 1] == "\n") i++; row.push(cel); R.push(row); row = []; cel = ""; } else cel += c; }
+    if (cel !== "" || row.length) { row.push(cel); R.push(row); }
+    return R;
+  }
+  async function lerTabela(f) {
+    const n = (f.name || "").toLowerCase(); let R = [];
+    if (/\.(xlsx|xls|xlsm|ods)$/.test(n)) {
+      await carregaScript(XLSX_URL); const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+      for (const sn of wb.SheetNames) { const X = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: "" }); if (X.length > 1) { R = X; break; } }
+    } else if (/\.(csv|txt|tsv)$/.test(n) || /csv|text/.test(f.type)) {
+      const bf = await f.arrayBuffer(); let t; try { t = new TextDecoder("utf-8", { fatal: true }).decode(bf); } catch (x) { t = new TextDecoder("windows-1252").decode(bf); }
+      R = csvLinhas(t);
+    } else return null;
+    R = R.map(r => r.map(v => typeof v == "string" ? v.trim() : v)).filter(r => r.some(v => v !== "" && v != null));
+    let hi = -1; for (let i = 0; i < Math.min(R.length, 15); i++) { const r = R[i].map(v => nrm(v)); if (r.some(v => /produto|nome|descri|titulo|item/.test(v)) && r.some(v => /preco|valor|venda|r\$/.test(v))) { hi = i; break; } }
+    if (hi < 0) return null;
+    return { cab: R[hi].map(v => String(v == null ? "" : v).trim()), linhas: R.slice(hi + 1) };
+  }
   const PARADAS = new Set(["de", "da", "do", "das", "dos", "com", "c", "e", "em", "cx", "caixa", "fd", "fardo", "un", "und", "unid", "pct", "pacote", "dp", "display"]);
   function tokens(s) {
     s = nrm(s).replace(/(\d)\s*,\s*(\d)/g, "$1.$2").replace(/(\d+(?:\.\d+)?)\s*(kg|g|gr|grs|ml|l|lt|lts|un|und|m)\b/g, (m, a, u) => a + ({ gr: "g", grs: "g", lt: "l", lts: "l", und: "un" }[u] || u));
@@ -1064,5 +1089,5 @@
     } else if (t.dataset.r && S.prc && S.prc.res && ev.type == "change") { const r = S.prc.res.find(x => x.i == +t.dataset.r); if (r) { r[t.dataset.k] = t.checked; desenha(); } }
   }
   window.BFArte = { abrir, fechar, desenharArte, estilos };
-  window.BFPlanilha = { ler: lerPlanilha };
+  window.BFPlanilha = { ler: lerPlanilha, tabela: lerTabela, numBR };
 })();
