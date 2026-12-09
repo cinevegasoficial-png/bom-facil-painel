@@ -26,6 +26,15 @@ const CONFIG = {
 </script>
 <script src="https://bom-facil-ia.bom-facil-ia.workers.dev/r.js" data-t="site" async></script>
 
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1157507880595099');
+fbq('track','PageView');
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="pay.cakto.com.br"]');if(a&&!window.__fbIC){window.__fbIC=1;fbq('track','InitiateCheckout',{value:9.99,currency:'BRL',content_name:'Personagem de Natal'});}},true);
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1157507880595099&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel -->
 <style>
 :root{
   --bg:#06150f; --bg2:#0b2219; --card:rgba(255,255,255,.045); --line:rgba(233,196,106,.16); --line2:rgba(255,255,255,.08);
