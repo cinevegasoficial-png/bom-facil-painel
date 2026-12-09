@@ -370,7 +370,7 @@
     const dest = `${d.destaques.map((x, i) => `<div class="bft-pr" data-k="cdest" data-v="${i}"><span class="th" ${thumb(x.img)}>${x.img ? "" : IC.estrela}</span><span style="min-width:0"><b>${esc(x.titulo || "Promoção")} · ${esc(x.nome || "")}</b><small>${x.de > x.preco ? "de " + brl(x.de) + " por " : ""}${brl(x.preco)}</small></span><span class="vl">${IC.edit}</span></div>`).join("") || `<div class="bft-hint">Nenhum destaque. O destaque aparece em cima, no cartão colorido.</div>`}
       <button class="bft-add" data-k="cdadd">${IC.plus}Adicionar destaque</button>`;
     const pzOn = E.nicho == "pizzaria" || E.nicho == "hamburgueria" || d.categorias.some(ehPizza), exOn = E.nicho == "hamburgueria" || d.categorias.some(ehExtras), icN = E.nicho == "hamburgueria" ? IC.burger : E.nicho == "pizzaria" ? IC.pizza : IC.cat;
-    const cats = `<button class="bft-plb" data-k="cplan">${IC.sheet}<span><b>Planilha: preços, produtos e fotos</b><small>Atualiza os preços e adiciona os produtos que ainda não estão na loja. Se a planilha tiver Categoria, Subcategoria e o link da Imagem, tudo já entra no lugar certo, com as fotos.</small></span></button><button class="bft-plm" data-k="cmodelo">${IC.down || IC.sheet}Baixar modelo de planilha</button>${E.modelo ? `<div class="bft-mod">${icN}<span><b>Este é um ${NICHO_FIXO.includes(E.nicho) ? "cardápio" : "catálogo"} de exemplo.</b> Troque pelos seus ${E.nicho == "hamburgueria" ? "lanches" : E.nicho == "pizzaria" ? "sabores" : "produtos"}, preços e fotos. É só tocar em cada item.</span></div>` : ""}${d.categorias.map((c, ci) => `<div class="bft-cat"><div class="ch"><input data-cn="${ci}" value="${esc(c.nome)}" placeholder="Nome da categoria" maxlength="40"><button class="bft-ib" data-k="ccmv" data-v="${ci}" ${ci == 0 ? "disabled" : ""} aria-label="Subir">${IC.cima}</button><button class="bft-ib" data-k="ccdel" data-v="${ci}" aria-label="Apagar categoria">${IC.del}</button></div>
+    const cats = `<button class="bft-plb" data-k="cplan">${IC.sheet}<span><b>Planilha: preços e produtos novos</b><small>Atualiza os preços e adiciona os produtos que ainda não estão na loja. Se a planilha tiver uma coluna com o link da imagem, as fotos dos produtos novos já entram.</small></span></button><button class="bft-plm" data-k="cmodelo">${IC.down || IC.sheet}Baixar modelo de planilha</button>${E.modelo ? `<div class="bft-mod">${icN}<span><b>Este é um ${NICHO_FIXO.includes(E.nicho) ? "cardápio" : "catálogo"} de exemplo.</b> Troque pelos seus ${E.nicho == "hamburgueria" ? "lanches" : E.nicho == "pizzaria" ? "sabores" : "produtos"}, preços e fotos. É só tocar em cada item.</span></div>` : ""}${d.categorias.map((c, ci) => `<div class="bft-cat"><div class="ch"><input data-cn="${ci}" value="${esc(c.nome)}" placeholder="Nome da categoria" maxlength="40"><button class="bft-ib" data-k="ccmv" data-v="${ci}" ${ci == 0 ? "disabled" : ""} aria-label="Subir">${IC.cima}</button><button class="bft-ib" data-k="ccdel" data-v="${ci}" aria-label="Apagar categoria">${IC.del}</button></div>
         ${pzOn ? `<label class="bft-ctp"><input type="checkbox" data-ct="${ci}"${ehPizza(c) ? " checked" : ""}>${IC.pizza}<span><b>Categoria de pizzas</b><small>${ehPizza(c) ? "Preço por tamanho e meio a meio" : "Ligue para ter tamanhos e meio a meio (deixe desligado em bebidas)"}</small></span></label>` : ""}
         ${exOn ? `<label class="bft-ctp"><input type="checkbox" data-cx="${ci}"${ehExtras(c) ? " checked" : ""}>${IC.burger}<span><b>Lanches com adicionais</b><small>${ehExtras(c) ? "Os produtos desta categoria mostram os adicionais" : "Ligue para mostrar os adicionais (deixe desligado em bebidas)"}</small></span></label>` : ""}
         ${c.produtos.map((p, pi) => `<div class="bft-pr" data-k="cprod" data-v="${ci}:${pi}"><span class="th" ${thumb(p.img)}>${p.img ? "" : ehPizza(c) ? IC.pizza : ehExtras(c) ? IC.burger : IC.img}</span><span style="min-width:0"><b>${esc(p.nome)}</b><small>${p.pend ? `<em class="bft-pend">${p.img ? "Aguardando a equipe publicar" : "Aguardando foto da equipe"}</em>` : esc(p.desc || "")}</small></span><span class="vl">${ehPizza(c) && p.precos && Object.keys(p.precos).length ? `<small style="display:block;font-weight:700;color:var(--m);font-size:10.5px">a partir de</small>${brl(aPartirP(p))}` : brl(p.preco)}${p.esg ? `<div class="es">ESGOTADO</div>` : ""}</span></div>`).join("")}
@@ -467,83 +467,42 @@
   }
   const chaveNome = s => nrm(s).replace(/[^a-z0-9]+/g, "");
   const valNum = v => typeof v == "number" ? Math.round(v * 100) / 100 : BFPlanilha.numBR ? Math.round(BFPlanilha.numBR(String(v || "")) * 100) / 100 : 0;
-  async function impTenta(f, d) {
-    if (!BFPlanilha.tabela) return false;
-    const T = await BFPlanilha.tabela(f); if (!T) return false;
-    const M = mapaCols(T.cab); if (!("nome" in M) || !("preco" in M) || !("img" in M || "cat" in M || "sub" in M)) return false;
-    const cel = (r, k) => k in M ? String(r[M[k]] == null ? "" : r[M[k]]).trim() : "";
-    const ex = new Map(); d.categorias.forEach(c => (c.produtos || []).forEach(p => { if (p.nome) ex.set(chaveNome(p.nome), { p, c }); }));
-    const L = [], vistos = new Set(); let ign = 0;
-    T.linhas.forEach(r => {
-      const nome = cel(r, "nome"); if (!nome || (nome.match(/[a-zà-ú]/gi) || []).length < 2) { ign++; return; }
-      const k = chaveNome(nome); if (vistos.has(k)) { ign++; return; } vistos.add(k);
-      const pr = valNum(r[M.preco]), de = "de" in M ? valNum(r[M.de]) : 0, img = cel(r, "img").split(/[\s,;|]+/).find(u => /^https?:\/\//i.test(u)) || "";
-      const it = { nome, preco: pr > 0 && pr < 1e6 ? pr : 0, de: de > pr ? de : 0, cat: cel(r, "cat"), sub: cel(r, "sub").slice(0, 40), desc: cel(r, "desc").slice(0, 160), tams: cel(r, "tams").slice(0, 80), cores: cel(r, "cores").slice(0, 120), un: cel(r, "un").slice(0, 10), img, ja: ex.get(k) || null };
-      L.push(it);
-    });
-    if (!L.length) throw { message: "Não achei produtos nessa planilha" };
-    const catsEx = new Set(d.categorias.map(c => chaveNome(c.nome))), novasCats = [...new Set(L.filter(x => !x.ja && x.cat && !catsEx.has(chaveNome(x.cat))).map(x => x.cat))];
-    ST.imp = { arq: f.name, L, ign, novasCats, trocaFoto: false, M };
-    md(impHtml()); return true;
-  }
-  function impHtml() {
-    const I = ST.imp, nov = I.L.filter(x => !x.ja), atu = I.L.filter(x => x.ja), fotos = I.L.filter(x => x.img && (!x.ja || I.trocaFoto || !x.ja.p.img)).length, comFoto = atu.filter(x => x.img && x.ja.p.img).length;
-    const box = (n, t) => `<div class="bft-ims"><b>${n}</b><small>${t}</small></div>`;
-    return `<div class="bft-plh"><span class="ic">${IC.sheet}</span><div style="min-width:0;flex:1"><h3>Importar planilha</h3><small>${esc(I.arq)} · ${I.L.length} produto${I.L.length == 1 ? "" : "s"}</small></div></div>
-      <div class="bft-imb">${box(nov.length, "novos")}${box(atu.length, "já na loja (atualizar)")}${box(fotos, "fotos para baixar")}${box(I.novasCats.length, "categorias novas")}</div>
-      ${I.novasCats.length ? `<div class="bft-hint" style="margin:10px 0 0"><b>Categorias que serão criadas:</b> ${I.novasCats.map(esc).join(", ")}</div>` : ""}
-      ${comFoto ? `<label class="bft-sw" style="margin-top:12px"><input type="checkbox" data-k="imptf"${I.trocaFoto ? " checked" : ""}>${comFoto == 1 ? "Trocar também a foto do produto que já tem foto" : `Trocar também as fotos dos ${comFoto} produtos que já têm foto`}</label>` : ""}
-      <div class="bft-pll" style="max-height:38vh">${I.L.slice(0, 200).map(x => `<div class="bft-plr${x.ja ? "" : " alt"}" style="cursor:default"><span class="nm"><b>${esc(x.nome)}</b><small>${x.ja ? "Atualizar · " + esc(x.ja.c.nome) : "Novo · " + esc(x.cat || "Novos produtos")}${x.sub ? " · " + esc(x.sub) : ""}${x.img ? " · com foto" : ""}</small></span><span class="pr">${x.de ? `<s>R$ ${fmP(x.de)}</s>` : ""}<b>${x.preco ? "R$ " + fmP(x.preco) : "—"}</b></span></div>`).join("")}${I.L.length > 200 ? `<div class="bft-hint">… e mais ${I.L.length - 200}</div>` : ""}</div>
-      <div class="bft-hint" style="margin:10px 0 0">Produtos que já estão na loja recebem o preço e os dados da planilha (o que estiver vazio na planilha não muda). As fotos são baixadas pelos links e ficam leves automaticamente.${I.ign ? ` ${I.ign} linha${I.ign == 1 ? "" : "s"} sem nome ou repetida${I.ign == 1 ? "" : "s"} ficou de fora.` : ""}</div>
-      <div class="bft-plft"><span style="flex:1"></span><button class="b g" data-k="impc">Cancelar</button><button class="b" data-k="impok">Importar ${I.L.length} produto${I.L.length == 1 ? "" : "s"}</button></div>`;
+  /* planilha com colunas (CSV/Excel): lê nome, preço e o link da foto de cada linha; sem colunas reconhecidas, usa o leitor antigo */
+  async function planLinhas(f) {
+    if (BFPlanilha.tabela) { try { const T = await BFPlanilha.tabela(f); if (T) { const M = mapaCols(T.cab); if ("nome" in M && "preco" in M) {
+      const cel = (r, k) => k in M ? String(r[M[k]] == null ? "" : r[M[k]]).trim() : "";
+      return T.linhas.map(r => ({ nome: cel(r, "nome"), preco: valNum(r[M.preco]), img: cel(r, "img").split(/[\s,;|]+/).find(u => /^https?:\/\//i.test(u)) || "" })).filter(l => l.nome && /[a-zà-ú]{3}/i.test(l.nome) && l.preco > 0 && l.preco < 1e5);
+    } } } catch (x) { } }
+    return BFPlanilha.ler(f);
   }
   const b64Blob = (b64, tipo) => { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: tipo }); };
-  async function impAplica(d) {
-    const I = ST.imp; md(null); const fila = [];
-    const catDe = nome => { const k = chaveNome(nome || "Novos produtos"); let c = d.categorias.find(c => !c.tipo && chaveNome(c.nome) == k); if (!c) { c = { nome: titulo(nome || "Novos produtos"), produtos: [] }; d.categorias.push(c); } return c; };
-    I.L.forEach(x => {
-      let p;
-      if (x.ja) { p = x.ja.p; if (x.preco) p.preco = x.preco; if (x.de) p.de = x.de; ["desc", "sub", "tams", "cores", "un"].forEach(k => { if (x[k]) p[k] = x[k]; }); delete p.pend; }
-      else { p = { id: "n" + rid(), nome: x.nome, desc: x.desc, preco: x.preco, de: x.de, un: x.un, img: "", esg: false }; ["sub", "tams", "cores"].forEach(k => { if (x[k]) p[k] = x[k]; }); catDe(x.cat).produtos.push(p); }
-      if (x.img && (!x.ja || I.trocaFoto || !p.img)) fila.push([p, x.img]);
-    });
-    mudou(); desenhaEditor();
-    const cache = {}, falhas = []; let feitas = 0, prox = 0;
-    const umaFoto = async ([p, url]) => {
+  /* baixa as fotos pelos links da planilha (o servidor busca, o aparelho deixa leve e envia) */
+  async function baixaFotos(fila) {
+    const cache = {}; let feitas = 0, prox = 0, falhas = 0;
+    const uma = async ([p, url]) => {
       try {
         if (!cache[url]) cache[url] = (async () => { const r = await ST.cfg.api("/img-link", { url }); const bl = b64Blob(r.data, r.tipo); const pr = window.BFFoto ? await BFFoto.prep(bl, { max: 1000, aparar: false, q: .85 }) : { blob: bl }; const up = await ST.cfg.subir(new File([pr.blob], "produto.webp", { type: pr.blob.type })); return up.id; })();
-        p.img = await cache[url];
-      } catch (x) { delete cache[url]; falhas.push({ nome: p.nome, motivo: (x && x.message) || "Não consegui baixar" }); }
+        p.img = await cache[url]; delete p.pend;
+      } catch (x) { delete cache[url]; falhas++; }
       feitas++; ocupado("Baixando as fotos…", `${feitas} de ${fila.length}`, feitas / fila.length);
     };
-    if (fila.length) {
-      ocupado("Baixando as fotos…", `0 de ${fila.length}`, 0);
-      await Promise.all([0, 1, 2].map(async () => { while (prox < fila.length) await umaFoto(fila[prox++]); }));
-      ocupado(null); mudou(); desenhaEditor();
-    }
-    const ok = fila.length - falhas.length, nNov = I.L.filter(x => !x.ja).length, nAt = I.L.length - nNov;
-    ST.imp = null;
-    md(`<h3>Planilha importada</h3><div class="bft-imb"><div class="bft-ims"><b>${nNov}</b><small>novos</small></div><div class="bft-ims"><b>${nAt}</b><small>atualizados</small></div><div class="bft-ims"><b>${ok}</b><small>fotos baixadas</small></div>${falhas.length ? `<div class="bft-ims er"><b>${falhas.length}</b><small>fotos com problema</small></div>` : ""}</div>
-      ${falhas.length ? `<div class="bft-hint" style="margin:12px 0 6px"><b>Estes ficaram sem foto</b> (coloque pelo editor ou confira o link):</div><div class="bft-pll" style="max-height:30vh">${falhas.map(x => `<div class="bft-plr nao" style="cursor:default"><span class="nm"><b>${esc(x.nome)}</b><small>${esc(x.motivo)}</small></span></div>`).join("")}</div>` : ""}
-      <div class="bft-hint" style="margin:12px 0 0">Confira os produtos e toque em <b>Salvar</b> para a loja receber as mudanças.</div>
-      <div class="bft-plft"><span style="flex:1"></span><button class="b" data-k="impfim">Entendi</button></div>`);
+    ocupado("Baixando as fotos…", `0 de ${fila.length}`, 0);
+    await Promise.all([0, 1, 2].map(async () => { while (prox < fila.length) await uma(fila[prox++]); }));
+    ocupado(null); return falhas;
   }
   function impModelo() {
-    const L = [["Nome", "Preço", "Preço de", "Categoria", "Subcategoria", "Descrição", "Tamanhos", "Cores", "Imagem"],
-      ["Gel excitante morango 15g", "29,90", "34,90", "Cosméticos sensuais", "Géis", "Efeito quente", "", "", "https://exemplo.com/fotos/gel-morango.jpg"],
-      ["Conjunto de renda", "89,90", "", "Lingerie", "Conjuntos", "Renda com bojo", "P, M, G", "Preto, Vermelho", "https://drive.google.com/file/d/SEU_ID/view"]];
+    const L = [["Nome", "Preço", "Imagem"], ["Gel excitante morango 15g", "29,90", "https://exemplo.com/fotos/gel-morango.jpg"], ["Conjunto de renda", "89,90", "https://drive.google.com/file/d/SEU_ID/view"]];
     const csv = "\uFEFF" + L.map(r => r.map(v => /[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(";")).join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "modelo-planilha-loja.csv"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   async function planLer(f, d) {
     try {
       ocupado("Lendo a planilha…");
-      if (await impTenta(f, d)) { ocupado(null); return; }
-      const linhas = await BFPlanilha.ler(f), P = planProds(d);
+      const linhas = await planLinhas(f), P = planProds(d);
       if (!linhas.length) throw { message: "Não achei produtos com preço nessa planilha" };
       const R = P.length ? BFCasar.casar(P, linhas) : [], usadas = new Set(); R.forEach(r => (r.cand || []).forEach(j => usadas.add(j)));
       const vistos = new Set(), N = linhas.filter((l, j) => { const k = nrm(l.nome).replace(/[^a-z0-9]/g, ""); if (usadas.has(j) || vistos.has(k)) return false; vistos.add(k); return true; })
-        .map(l => ({ nome: titulo(BFCasar.mostra ? BFCasar.mostra(l.nome) : l.nome), preco: Math.round(l.preco * (BFCasar.fator ? BFCasar.fator(l.nome) || 1 : 1) * 100) / 100, sel: false, cat: "", foto: "" }));
+        .map(l => ({ nome: titulo(BFCasar.mostra ? BFCasar.mostra(l.nome) : l.nome), preco: Math.round(l.preco * (BFCasar.fator ? BFCasar.fator(l.nome) || 1 : 1) * 100) / 100, sel: false, cat: "", foto: "", link: l.img || "" }));
       N.forEach(n => n.sel = N.length <= 150);
       if (N.length && ST.cfg.banco) { try { ocupado("Procurando as fotos no banco de imagens…"); const B = await ST.cfg.banco(), it = (B.itens || []).filter(x => x.foto); if (it.length) BFCasar.casar(N.map(n => ({ nome: n.nome, preco: 0 })), it.map(x => ({ nome: [x.nome, x.emb].filter(Boolean).join(" "), preco: 0 }))).forEach((r, i) => { if (r.st != "nao" && r.ri >= 0 && it[r.ri]) N[i].foto = it[r.ri].foto; }); } catch (x) { console.warn(x); } }
       const cat0 = (d.categorias.find(c => !c.tipo) || {}).nome || "Novos produtos"; N.forEach(n => n.cat = cat0);
@@ -652,10 +611,6 @@
       rver: () => { const t2 = ST.D.temas.find(x => x.id == v); if (t2) redesVer(t2); },
       rusar: async () => { try { ocupado("Preparando o modelo…"); const r = await ST.cfg.api("/cliente/modelo/usar", { tema: v }); ocupado(null); md(null); if (ST.cfg.usarModelo) ST.cfg.usarModelo(r); } catch (x) { ocupado(null); toast(x.message || "Não consegui abrir o modelo"); } },
       rsol: async () => { try { ocupado("Enviando…"); await ST.cfg.api("/cliente/modelo/solicitar", { tema: v }); ocupado(null); md(null); toast("Pedido enviado ✓ A nossa equipe vai falar com você"); } catch (x) { ocupado(null); toast(x.message || "Não consegui enviar"); } },
-      impc: () => { ST.imp = null; md(null); },
-      impok: () => impAplica(d),
-      imptf: () => { if (ST.imp) { ST.imp.trocaFoto = !ST.imp.trocaFoto; md(impHtml()); } },
-      impfim: () => md(null),
       cmodelo: () => impModelo(),
       cplan: () => { if (!window.BFPlanilha || !window.BFCasar) return toast("Carregando… tente de novo em instantes"); escolher(".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf", f => planLer(f, d)); },
       pflt: () => { ST.pl.f = v; md(planHtml()); novosBind(); },
@@ -663,10 +618,12 @@
       ptg: () => { const r = ST.pl.R[+v]; if (r && (r.st == "alt" || r.st == "dup")) { r.sel = !r.sel; md(planHtml()); } },
       ptodos: () => { const P = ST.pl; if (P.f == "novos") { const q = nrm(P.q), L = P.N.filter(n => !q || nrm(n.nome).includes(q)), on = !L.every(n => n.sel); L.forEach(n => n.sel = on); md(planHtml()); novosBind(); return; } const L = P.R.filter(r => r.st == "alt" || r.st == "dup"), on = !L.every(r => r.sel); L.forEach(r => r.sel = on); md(planHtml()); },
       pcanc: () => { ST.pl = null; md(null); },
-      papl: () => { const P = ST.pl; let n = 0, k = 0; P.R.forEach(r => { if (r.sel && r.novo > 0) { P.P[r.i].ref.preco = r.novo; n++; } });
-        P.N.forEach(x => { if (!x.sel) return; let c = d.categorias.find(c => !c.tipo && c.nome == x.cat); if (!c) { c = { nome: x.cat || "Novos produtos", produtos: [] }; d.categorias.push(c); } c.produtos.push({ id: "n" + rid(), nome: x.nome, desc: "", preco: x.preco, de: 0, un: "", img: x.foto || "", pend: 1 }); k++; });
+      papl: async () => { const P = ST.pl, fila = []; let n = 0, k = 0; P.R.forEach(r => { if (r.sel && r.novo > 0) { P.P[r.i].ref.preco = r.novo; n++; } });
+        P.N.forEach(x => { if (!x.sel) return; let c = d.categorias.find(c => !c.tipo && c.nome == x.cat); if (!c) { c = { nome: x.cat || "Novos produtos", produtos: [] }; d.categorias.push(c); } const np = { id: "n" + rid(), nome: x.nome, desc: "", preco: x.preco, de: 0, un: "", img: x.foto || "", pend: 1 }; if (np.img) delete np.pend; c.produtos.push(np); if (!np.img && x.link) fila.push([np, x.link]); k++; });
         ST.pl = null; md(null); if (!n && !k) return; mudou(); desenhaEditor();
-        toast([n ? `${n} preço${n == 1 ? "" : "s"} atualizado${n == 1 ? "" : "s"}` : "", k ? `${k} produto${k == 1 ? "" : "s"} novo${k == 1 ? "" : "s"} aguardando foto` : ""].filter(Boolean).join(" e ") + ". Toque em Salvar para enviar"); },
+        const falhas = fila.length ? await baixaFotos(fila) : 0; if (fila.length) { mudou(); desenhaEditor(); }
+        const semFoto = falhas + P.N.filter(x => x.sel && !x.foto && !x.link).length;
+        toast([n ? `${n} preço${n == 1 ? "" : "s"} atualizado${n == 1 ? "" : "s"}` : "", k ? `${k} produto${k == 1 ? "" : "s"} novo${k == 1 ? "" : "s"}` : ""].filter(Boolean).join(" e ") + (fila.length ? `, ${fila.length - falhas} foto${fila.length - falhas == 1 ? "" : "s"} baixada${fila.length - falhas == 1 ? "" : "s"}` : "") + (semFoto ? ` (${semFoto} aguardando foto)` : "") + ". Toque em Salvar para enviar"); },
       clogo: () => escolher("image/*", async f => { try { ocupado("Enviando o logo…"); d.loja.logo = await subirImg(f, 500); mudou(); desenhaEditor(); } catch (x) { toast(x.message || "Não consegui enviar"); } ocupado(null); }),
       clogox: () => { d.loja.logo = ""; mudou(); desenhaEditor(); },
       cleve: async () => { const R = [], ad = (o, k, mx) => { if (o && typeof o[k] == "string" && o[k] && !/^(https?:|data:)/.test(o[k])) R.push([o, k, mx]); };
