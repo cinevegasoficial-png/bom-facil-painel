@@ -414,6 +414,19 @@ export class Presenca {
   }
 }
 const okUrl = u => { try { const x = new URL(u); return (x.protocol === "https:" || x.protocol === "http:") && x.hostname.includes("."); } catch (e) { return false; } };
+/* ===== lojas dos clientes no link curto: catalogos.cinevegas.com.br/nome-da-loja ===== */
+const CAT_HOST = "catalogos.cinevegas.com.br", SITE = "https://painel.cinevegas.com.br";
+const CAT_VAZIO = "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><title>Catálogos Cinevegas</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;color:#f4f4f5;font-family:system-ui,sans-serif;text-align:center;padding:24px}b{display:block;font-size:20px;margin-bottom:6px}span{color:#a1a1aa}</style></head><body><div><b>Loja não encontrada</b><span>Confira o link que você recebeu.</span></div></body></html>";
+async function catalogo(url) {
+  const seg = decodeURIComponent(url.pathname).split("/").filter(Boolean).join("/").toLowerCase();
+  const html = (b, st, cc) => new Response(b, { status: st, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": cc || "public, max-age=300" } });
+  if (!/^[a-z0-9-]{3,60}$/.test(seg)) return html(CAT_VAZIO, 404, "public, max-age=60");
+  /* a página da loja é a mesma do painel (/t/); a base faz os temas carregarem de lá */
+  const r = await fetch(SITE + "/t/index.html", { cf: { cacheTtl: 300, cacheEverything: true } });
+  if (!r.ok) return html(CAT_VAZIO, 502, "no-store");
+  const h = (await r.text()).replace(/<head[^>]*>/i, m => m + "<base href=\"" + SITE + "/t/\">");
+  return html(h, 200);
+}
 /* ===== Cakto: vendas aprovadas e pendentes de hoje + avisos em tempo real (webhook) ===== */
 const CK = "https://api.cakto.com.br/public_api/";
 const CK_EVENTOS = ["purchase_approved", "purchase_refused", "pix_gerado", "boleto_gerado", "picpay_gerado", "checkout_abandonment", "pix_expirado", "refund", "chargeback"];
@@ -591,6 +604,7 @@ export default {
     const h = cors(env, req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     const url = new URL(req.url), p = url.pathname;
+    if (url.hostname === CAT_HOST) return catalogo(url);
 
     try {
       if (req.method === "GET" && p === "/") return json({ ok: true }, 200, h);

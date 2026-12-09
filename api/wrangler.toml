@@ -1,6 +1,8 @@
 name = "bom-facil-ia"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
+# lojas dos clientes com link curto: catalogos.cinevegas.com.br/nome-da-loja
+routes = [{ pattern = "catalogos.cinevegas.com.br", custom_domain = true }]
 
 # Armazenamento dos dados do painel (clientes, pedidos, arquivos, mensalidades)
 [[kv_namespaces]]
@@ -9,7 +11,7 @@ id = "1229e86e82ac47ffa5c54cadad837a9d"
 
 [vars]
 # Sites que podem usar a API (separados por vírgula)
-ALLOWED_ORIGINS = "https://cinevegasoficial-png.github.io,https://painel.cinevegas.com.br"
+ALLOWED_ORIGINS = "https://cinevegasoficial-png.github.io,https://painel.cinevegas.com.br,https://catalogos.cinevegas.com.br"
 
 # Backup automático todo dia às 03:00 (horário de Brasília = 06:00 UTC)
 [triggers]

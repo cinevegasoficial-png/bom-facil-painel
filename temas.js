@@ -269,7 +269,7 @@
     abreTela(cfg, desenhaCli); ST.modo = "cli"; ST.D = null; ST.cat = ""; desenhaCli();
     cfg.api("/cliente/loja", {}).then(D => { if (!ST) return; ST.D = D; if (cfg.editar && D.loja && D.loja.tema && D.temas.some(t => t.id == D.loja.tema)) abreEditor(D.loja.tema); else desenhaCli(); }).catch(x => toast(x.message || "Não consegui abrir os temas"));
   }
-  const urlLoja = slug => location.origin + location.pathname.replace(/[^/]*$/, "") + "t/" + slug;
+  const urlLoja = slug => /^(127.0.0.1|localhost)$/.test(location.hostname) ? location.origin + location.pathname.replace(/[^/]*$/, "") + "t/" + slug : "https://catalogos.cinevegas.com.br/" + slug;
   function desenhaCli() {
     if (ST.ed) return desenhaEditor();
     const D = ST.D, el = ST.el;
