@@ -254,6 +254,7 @@ img{display:block;max-width:100%}
 .cp::placeholder{color:color-mix(in srgb,var(--texto) 50%,var(--fundo))!important;opacity:1}
 .cp:focus{outline:none;border-color:var(--pri)!important;background:color-mix(in srgb,var(--texto) 7%,var(--fundo))!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 22%,transparent)}
 .cp:-webkit-autofill{-webkit-text-fill-color:var(--texto);-webkit-box-shadow:0 0 0 40px color-mix(in srgb,var(--texto) 5%,var(--fundo)) inset}
+.cv{display:flex;align-items:center;justify-content:center;gap:5px;margin:16px auto 0;font-size:9.5px;font-weight:600;letter-spacing:.03em;opacity:.55;white-space:nowrap}.cvh{width:12px;height:13px;display:grid;place-items:center;background:linear-gradient(135deg,#ffc600,#f58a00);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);flex:none}.cvh svg{width:8px;height:8px}.cv b{font-family:Montserrat,system-ui,sans-serif;font-weight:900;font-size:9px;letter-spacing:.12em;text-transform:uppercase}.cv b em{font-style:normal;color:#f59e00}
 </style>
 </head>
 <body>
@@ -576,6 +577,8 @@ function zapVend(msg) {
     document.addEventListener("keydown", tk);
     el.addEventListener("click", e => { const b = e.target.closest("[data-zt]"); if (b) { abreZap(V[+b.dataset.zt].tel, msg); fim(); } else if (e.target === el || e.target.closest("[data-zx]")) fim(); });
   }
+  /* crédito: desenvolvido por Cinevegas */
+  const CV = `<div class="cv">Desenvolvido por<span class="cvh"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 21.5c.7-4.2.4-8-1-11.2"/><path d="M11.5 10.3C9.2 7.6 6.2 7.4 3.6 9.3"/><path d="M11.5 10.3C10.4 6.8 7.6 5.2 4.6 5.6"/><path d="M11.5 10.3c.8-3.6 3.4-5.6 7-5.3"/><path d="M11.5 10.3c2.6-2 5.8-1.8 8.4.6"/><path d="M8 21.5h9"/></svg></span><b>Cine<em>vegas</em></b></div>`;
   const logo = () => `<div class="logo${T.loja && T.loja.logo ? " img" : ""}">${T.loja && T.loja.logo ? `<img src="${esc(T.loja.logo)}" alt="${esc(T.loja.nome)}">` : `<b>${I.coracao}${esc((T.loja && T.loja.nome) || "Sua loja")}</b>`}</div>`;
 
   /* ===== pedido (fica salvo neste aparelho) ===== */
@@ -616,7 +619,7 @@ function zapVend(msg) {
         ${cats.length ? cats.map(c => `<section class="sec" id="c-${slug(c.nome)}"><div class="sh"><span class="shi">${icCat(c.nome)}</span><h2>${esc(c.nome)}<small>${c.produtos.length} ${c.produtos.length == 1 ? "produto" : "produtos"}</small></h2>${c.produtos.length > 2 ? `<button data-a="todos" data-v="${slug(c.nome)}">Ver todos${I.seta}</button>` : ""}</div><div class="trk">${(c.produtos.length > 7 ? c.produtos.slice(0, 5) : c.produtos).map(p => cartao({ ...p, cat: c.nome })).join("")}${c.produtos.length > 7 ? `<button class="cd mais" data-a="todos" data-v="${slug(c.nome)}"><b>Ver todos</b><small>${c.produtos.length} produtos</small>${I.seta2}</button>` : ""}</div></section>`).join("") : `<div class="vazio">Nenhum produto cadastrado ainda.</div>`}
       </div>
       <div id="res" hidden></div>
-      <footer class="rod">${logo()}<p>${esc((T.loja && T.loja.endereco) || "")}</p>${T.loja && T.loja.validade ? `<p>${esc(T.loja.validade)}</p>` : ""}<div class="lk">${T.loja && T.loja.whatsapp ? `<a href="https://wa.me/${esc(T.loja.whatsapp)}" target="_blank" rel="noopener">${I.zap}WhatsApp</a>` : ""}${T.loja && T.loja.instagram ? `<a href="https://instagram.com/${esc(T.loja.instagram)}" target="_blank" rel="noopener">${I.insta}Instagram</a>` : ""}</div><p class="dis">Venda proibida para menores de 18 anos.</p></footer>
+      <footer class="rod">${logo()}<p>${esc((T.loja && T.loja.endereco) || "")}</p>${T.loja && T.loja.validade ? `<p>${esc(T.loja.validade)}</p>` : ""}<div class="lk">${T.loja && T.loja.whatsapp ? `<a href="https://wa.me/${esc(T.loja.whatsapp)}" target="_blank" rel="noopener">${I.zap}WhatsApp</a>` : ""}${T.loja && T.loja.instagram ? `<a href="https://instagram.com/${esc(T.loja.instagram)}" target="_blank" rel="noopener">${I.insta}Instagram</a>` : ""}</div><p class="dis">Venda proibida para menores de 18 anos.</p>${CV}</footer>
       <div class="barra" id="barra"><div><small id="bri"></small><b id="brt"></b></div><button data-a="carro">${I.sacola}Ver pedido</button></div>`;
     atualiza(); ligaBanners(); ligaChips(); alturaTopo();
   }
