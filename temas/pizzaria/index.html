@@ -217,6 +217,12 @@ img{display:block;max-width:100%}
 .zv-f svg{width:14px;height:14px}
 @media (min-width:700px){.zv{align-items:center}.zv-c{border-radius:28px;transform:translateY(24px) scale(.97)}.zv-g{display:none}}
 @media (prefers-reduced-motion:reduce){.zv,.zv-c,.zv-i{transition:none}}
+
+/* campos do pedido: legíveis em tema claro e escuro */
+.cp{background:color-mix(in srgb,var(--texto) 5%,var(--fundo))!important;border:1px solid color-mix(in srgb,var(--texto) 14%,var(--fundo))!important;color:var(--texto)!important;caret-color:var(--pri);transition:border-color .2s,box-shadow .2s,background .2s}
+.cp::placeholder{color:color-mix(in srgb,var(--texto) 50%,var(--fundo))!important;opacity:1}
+.cp:focus{outline:none;border-color:var(--pri)!important;background:color-mix(in srgb,var(--texto) 7%,var(--fundo))!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 22%,transparent)}
+.cp:-webkit-autofill{-webkit-text-fill-color:var(--texto);-webkit-box-shadow:0 0 0 40px color-mix(in srgb,var(--texto) 5%,var(--fundo)) inset}
 </style>
 </head>
 <body>
