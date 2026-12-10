@@ -19,6 +19,7 @@
   --cartao:color-mix(in srgb,var(--fundo) 55%,#fff);--linha:color-mix(in srgb,var(--texto) 10%,var(--fundo));--sutil:color-mix(in srgb,var(--texto) 56%,var(--fundo));--suave:color-mix(in srgb,var(--pri) 9%,var(--fundo));--caixa:color-mix(in srgb,var(--texto) 5%,var(--fundo));--sombra:0 10px 28px rgba(20,8,14,.10);--cartaoFundo:var(--cartao);--cartaoTexto:var(--texto);--seloFundo:var(--cartao);--seloTexto:var(--texto)}
 .cd{--cartao:var(--cartaoFundo);--texto:var(--cartaoTexto);--suave:color-mix(in srgb,var(--pri) 9%,var(--cartaoFundo));--caixa:color-mix(in srgb,var(--cartaoTexto) 5%,var(--cartaoFundo));--sutil:color-mix(in srgb,var(--cartaoTexto) 56%,var(--cartaoFundo));--linha:color-mix(in srgb,var(--cartaoTexto) 12%,var(--cartaoFundo));color:var(--cartaoTexto)}
 .selos div{--cartao:var(--seloFundo);--texto:var(--seloTexto);--linha:color-mix(in srgb,var(--seloTexto) 12%,var(--seloFundo));color:var(--seloTexto)}
+.cd,.selos div{border-color:transparent!important}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e7e2e5;color:var(--texto)}
