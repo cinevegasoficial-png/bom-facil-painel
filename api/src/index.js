@@ -306,7 +306,7 @@ const limpaTema = (x, cats) => ({ id: okIdT(x && x.id) ? x.id : rid(8), nome: st
 const temaLiberado = (t, c) => !!t && (t.todos || (t.planos || []).includes(c.plano) || (t.clientes || []).includes(c.id));
 const hexT = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : "";
 const num2 = v => Math.max(0, Math.round((parseFloat(v) || 0) * 100) / 100);
-const CORES_T = ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIcone", "carroFundo", "carroIcone", "logoFundo"];
+const CORES_T = ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIcone", "carroFundo", "carroIcone", "logoFundo", "cartaoFundo", "cartaoTexto", "seloFundo", "seloTexto"];
 function limpaLoja(d) {
   d = d || {}; const l = d.loja || {}, cores = {}; CORES_T.forEach(k => { const v = hexT((d.cores || {})[k]); if (v) cores[k] = v; }); cores.logoFundoComImagem = !!((d.cores || {}).logoFundoComImagem);
   /* nicho pizzaria: tamanhos, meio a meio (regra + adicional) e preço por tamanho em cada sabor */

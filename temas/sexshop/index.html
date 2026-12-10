@@ -16,7 +16,9 @@
    TEMA.layout = { heroTit, heroDest, heroSub, heroBtn (capa sem banner), preco: "grande"|"simples", foto: "quadrada"|"redonda" } (opcional) */
 :root{--logoTam:1;--topoH:140px;--pri:#d81b60;--topo:#0f0a10;--fundo:#f5f1f3;--texto:#1b1418;--preco:#d81b60;--menuFundo:#ffffff;--menuIcone:#0f0a10;--carroFundo:#ffffff;--carroIcone:#0f0a10;--logoFundo:#ffffff;
   --sobrePri:#ffffff;--sobreTopo:#ffffff;--sobreLogo:#141414;
-  --cartao:color-mix(in srgb,var(--fundo) 55%,#fff);--linha:color-mix(in srgb,var(--texto) 10%,var(--fundo));--sutil:color-mix(in srgb,var(--texto) 56%,var(--fundo));--suave:color-mix(in srgb,var(--pri) 9%,var(--fundo));--caixa:color-mix(in srgb,var(--texto) 5%,var(--fundo));--sombra:0 10px 28px rgba(20,8,14,.10)}
+  --cartao:color-mix(in srgb,var(--fundo) 55%,#fff);--linha:color-mix(in srgb,var(--texto) 10%,var(--fundo));--sutil:color-mix(in srgb,var(--texto) 56%,var(--fundo));--suave:color-mix(in srgb,var(--pri) 9%,var(--fundo));--caixa:color-mix(in srgb,var(--texto) 5%,var(--fundo));--sombra:0 10px 28px rgba(20,8,14,.10);--cartaoFundo:var(--cartao);--cartaoTexto:var(--texto);--seloFundo:var(--cartao);--seloTexto:var(--texto)}
+.cd{--cartao:var(--cartaoFundo);--texto:var(--cartaoTexto);--suave:color-mix(in srgb,var(--pri) 9%,var(--cartaoFundo));--caixa:color-mix(in srgb,var(--cartaoTexto) 5%,var(--cartaoFundo));--sutil:color-mix(in srgb,var(--cartaoTexto) 56%,var(--cartaoFundo));--linha:color-mix(in srgb,var(--cartaoTexto) 12%,var(--cartaoFundo));color:var(--cartaoTexto)}
+.selos div{--cartao:var(--seloFundo);--texto:var(--seloTexto);--linha:color-mix(in srgb,var(--seloTexto) 12%,var(--seloFundo));color:var(--seloTexto)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e7e2e5;color:var(--texto)}
@@ -481,7 +483,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   const iluSvg = nome => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${ILU[qualIlu(nome)]}</svg>`;
 
   /* ===== cores (mesmos nomes em todos os temas) ===== */
-  const C = T.cores || {}; ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIcone", "carroFundo", "carroIcone", "logoFundo"].forEach(k => { const v = k == "preco" ? (C.preco || C.pri) : C[k]; if (/^#[0-9a-f]{6}$/i.test(v || "")) document.documentElement.style.setProperty("--" + k, v); });
+  const C = T.cores || {}; ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIcone", "carroFundo", "carroIcone", "logoFundo", "cartaoFundo", "cartaoTexto", "seloFundo", "seloTexto"].forEach(k => { const v = k == "preco" ? (C.preco || C.pri) : C[k]; if (/^#[0-9a-f]{6}$/i.test(v || "")) document.documentElement.style.setProperty("--" + k, v); });
   const tam0 = Math.min(200, Math.max(60, +(T.loja && T.loja.logoTam) || 100)); document.documentElement.style.setProperty("--logoTam", tam0 / 100);
   /* texto sempre legível sobre qualquer cor de marca */
   const sobre = h => { const n = parseInt(String(h || "#000000").slice(1), 16) || 0; return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > .62 ? "#141414" : "#ffffff"; };

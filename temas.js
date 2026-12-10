@@ -256,9 +256,12 @@
     ["Topo e rodapé", [["topo", "Fundo do topo", "Barra de cima e rodapé"], ["menuFundo,carroFundo", "Botões do topo", "Fundo dos botões de menu e carrinho"], ["menuIcone,carroIcone", "Ícones dos botões", "O desenho dentro dos botões"], ["logoFundo", "Fundo do logo", "Quadro atrás do logo"]]],
     ["Destaques e preços", [["pri", "Cor principal", "Faixa do topo, categorias, cartão de promoção e botões"], ["preco", "Preço", "Valor dos produtos e etiqueta (CX / -9%)"]]],
     ["Página", [["fundo", "Fundo da página", "Atrás da lista de produtos"], ["texto", "Texto", "Nome e descrição dos produtos"]]],
+    ["Cartões dos produtos", [["cartaoFundo", "Fundo do cartão", "Caixa de cada produto"], ["cartaoTexto", "Texto do cartão", "Nome e detalhes dentro do cartão"]], "m2"],
+    ["Selos", [["seloFundo", "Fundo dos selos", "Embalagem discreta, compra sigilosa…"], ["seloTexto", "Texto dos selos", "Escrita dos selos"]], "m2"],
   ];
   /* onde cada cor aparece na prévia (para piscar ao escolher) */
-  const ONDE = { topo: ".topo,.rod", menuFundo: ".bt-q", menuIcone: ".bt-q svg", logoFundo: ".topo .logo", pri: ".dc,.chips button.on,.cat>h2", preco: ".pd .preco", fundo: ".app", texto: ".pd h4" };
+  const M2 = ["sexshop", "joias", "roupas"];
+const ONDE = { cartaoFundo: ".cd", cartaoTexto: ".cd h3,.cd h4", seloFundo: ".selos div", seloTexto: ".selos b", topo: ".topo,.rod", menuFundo: ".bt-q", menuIcone: ".bt-q svg", logoFundo: ".topo .logo", pri: ".dc,.chips button.on,.cat>h2", preco: ".pd .preco", fundo: ".app", texto: ".pd h4" };
   /* dois estilos-base (claro e escuro); a cor da marca do cliente entra por cima (botões, destaques, preço) */
   const ESTILOS = [
     { n: "Claro", s: "Fundo branco, limpo e elegante", c: m => ({ pri: m, preco: m, topo: "#ffffff", fundo: "#ffffff", texto: "#17171a", menuFundo: "#f2f2f4", menuIcone: "#17171a", carroFundo: "#f2f2f4", carroIcone: "#17171a", logoFundo: "#ffffff" }) },
@@ -355,7 +358,7 @@
       <div class="bft-2"><div class="bft-f"><label>WhatsApp (recebe os pedidos)</label><input class="in" data-d="loja.whatsapp" value="${esc(d.loja.whatsapp)}" inputmode="tel" placeholder="DDD + número"></div><div class="bft-f"><label>Instagram</label><input class="in" data-d="loja.instagram" value="${esc(d.loja.instagram)}" placeholder="seuperfil"></div></div>
       <div class="bft-f"><label>${E.nicho ? "Horário de funcionamento" : "Validade das ofertas / horário"}</label><input class="in" data-d="loja.validade" value="${esc(d.loja.validade || "")}" maxlength="120" placeholder="${E.nicho ? "Ex.: Todos os dias, das 18h às 23h30" : "Ex.: Ofertas válidas até 07/12"}"></div>
       <div class="bft-f"><label>Endereço</label><input class="in" data-d="loja.endereco" value="${esc(d.loja.endereco)}" maxlength="160"></div>`;
-    const ea = estAtivo(d.cores), cv = k => esc(d.cores[k.split(",")[0]] || "#000000"), m = d.cores.pri || "#ff6b00";
+    const ea = estAtivo(d.cores), cv = k => { const c = d.cores, k0 = k.split(",")[0], mx = (a, b, p) => { const A = parseInt(String(a).slice(1), 16) || 0, B = parseInt(String(b).slice(1), 16) || 0; return "#" + [16, 8, 0].map(s => Math.round(((A >> s) & 255) * p + ((B >> s) & 255) * (1 - p)).toString(16).padStart(2, "0")).join(""); }, F = { cartaoFundo: () => mx(c.fundo || "#ffffff", "#ffffff", .55), seloFundo: () => mx(c.fundo || "#ffffff", "#ffffff", .55), cartaoTexto: () => c.texto, seloTexto: () => c.texto }; return esc(c[k0] || (F[k0] && F[k0]()) || "#000000"); }, m = d.cores.pri || "#ff6b00";
     const cores = `<label class="bft-lb">1. Estilo da loja</label><div class="bft-ests">${ESTILOS.map((e, i) => { const c = e.c(m); return `<button class="bft-est${i == ea ? " on" : ""}" data-k="cest" data-v="${i}"><span class="mk" style="background:${c.fundo}"><span class="tp" style="background:${c.topo}"><i style="background:${c.menuFundo}"></i><u style="background:${luz(c.topo) < .5 ? "#fff" : "#17171a"};opacity:.85"></u><i style="background:${c.carroFundo}"></i></span><span class="ln" style="background:${c.pri}"></span><span class="cd" style="background:${c.pri}"></span><span class="pr" style="color:${c.preco}">R$ 9,99</span></span><span>${e.n}<small>${e.s}</small></span></button>`; }).join("")}</div>
       <label class="bft-lb" style="display:block;margin-top:18px">2. Cor da sua marca</label>
       <label class="bft-cr bft-marca" data-onde="pri"><span class="sw" style="background:${esc(m)}"><input type="color" data-marca="1" value="${esc(m)}" aria-label="Cor da marca"></span><span class="tx"><b>Cor principal</b><small>Botões, categorias, cartão de promoção e preço</small></span><em>${esc(m).toUpperCase()}</em></label>
@@ -363,7 +366,7 @@
       <div class="bft-sug">${SUGEST.map(c => `<button data-k="cmarca" data-v="${c}" style="background:${c}" aria-label="Usar ${c}"></button>`).join("")}</div>
       <details class="bft-fino"${ST.ed.fino ? " open" : ""}><summary data-k="cfino">3. Ajuste fino (opcional) · cada parte separada</summary>
       <div class="bft-hint">Toque numa cor e veja na prévia onde ela aparece.</div>
-      ${GRUPOS.map(([g, L]) => `<div class="bft-grp"><h4>${g}</h4>${L.map(([k, n, s]) => `<label class="bft-cr" data-onde="${k.split(",")[0]}"><span class="sw" style="background:${cv(k)}"><input type="color" data-cor="${k}" value="${cv(k)}" aria-label="${n}"></span><span class="tx"><b>${n}</b><small>${s}</small></span><em>${cv(k).toUpperCase()}</em></label>`).join("")}</div>`).join("")}
+      ${GRUPOS.filter(x => !x[2] || M2.includes(ST.ed.nicho)).map(([g, L]) => `<div class="bft-grp"><h4>${g}</h4>${L.map(([k, n, s]) => `<label class="bft-cr" data-onde="${k.split(",")[0]}"><span class="sw" style="background:${cv(k)}"><input type="color" data-cor="${k}" value="${cv(k)}" aria-label="${n}"></span><span class="tx"><b>${n}</b><small>${s}</small></span><em>${cv(k).toUpperCase()}</em></label>`).join("")}</div>`).join("")}
       <label class="bft-sw" style="margin-top:14px;font-size:13px"><input type="checkbox" data-d="cores.logoFundoComImagem"${d.cores.logoFundoComImagem ? " checked" : ""}>Mostrar o fundo do logo também quando o logo for imagem</label></details>`;
     const bans = `<div class="bft-imgs">${d.banners.map((b, i) => `<div style="background-image:url(${ST.cfg.furl(b.img)})"><span class="tb"><button data-k="cbmv" data-v="${i}" aria-label="Mover">${IC.cima}</button><button data-k="cbdel" data-v="${i}" aria-label="Apagar">${IC.del}</button></span></div>`).join("")}</div>
       <button class="bft-add" data-k="cbadd">${IC.plus}Adicionar banner</button><div class="bft-hint">Arte pronta do seu designer, formato largo (2,35 × 1). Ex.: 1600 × 680 px. Passam sozinhos se tiver mais de um.${ST.ed.nicho ? " Com banner, ele aparece no lugar da capa." : ""}</div>`;
@@ -639,7 +642,7 @@
         } catch (x) { toast(x.message || "Não consegui ajustar todas"); }
         ocupado(null); if (!n) return toast("As imagens já estão leves");
         mudou(); desenhaEditor(); toast(`${n} imagem${n == 1 ? "" : "s"} mais leve${n == 1 ? "" : "s"}: ${Math.round(antes / 1024)} KB → ${Math.round(depois / 1024)} KB. Toque em Salvar para enviar`); },
-      cest: () => { Object.assign(d.cores, ESTILOS[+v].c(d.cores.pri || "#ff6b00")); mudou(); desenhaEditor(); },
+      cest: () => { ["cartaoFundo", "cartaoTexto", "seloFundo", "seloTexto"].forEach(k => delete d.cores[k]); Object.assign(d.cores, ESTILOS[+v].c(d.cores.pri || "#ff6b00")); mudou(); desenhaEditor(); },
       cmarca: () => { marca(v); mudou(); desenhaEditor(); },
       ztadd: () => { d.pizza.tamanhos.push({ id: "t" + rid().slice(0, 4), nome: "", fatias: 0 }); mudou(); desenhaEditor(); const L = ST.el.querySelectorAll('[data-tk="nome"]'); if (L.length) L[L.length - 1].focus(); },
       ztdel: () => { const t = d.pizza.tamanhos[+v]; if (!confirma("zt" + v, `Toque de novo para apagar o tamanho "${t.nome || "sem nome"}"`)) return; d.pizza.tamanhos.splice(+v, 1); mudou(); desenhaEditor(); },

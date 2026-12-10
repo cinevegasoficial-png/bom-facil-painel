@@ -16,7 +16,9 @@
    TEMA.layout = { heroTit, heroDest, heroSub, heroBtn (capa sem banner), preco: "grande"|"simples", foto: "quadrada"|"redonda" } (opcional) */
 :root{--logoTam:1;--topoH:140px;--pri:#a8743a;--topo:#14171b;--fundo:#f2f1ee;--texto:#15181c;--preco:#15181c;--menuFundo:#ffffff;--menuIcone:#14171b;--carroFundo:#ffffff;--carroIcone:#14171b;--logoFundo:#ffffff;
   --sobrePri:#ffffff;--sobreTopo:#ffffff;--sobreLogo:#141414;
-  --cartao:color-mix(in srgb,var(--fundo) 55%,#fff);--linha:color-mix(in srgb,var(--texto) 10%,var(--fundo));--sutil:color-mix(in srgb,var(--texto) 56%,var(--fundo));--suave:color-mix(in srgb,var(--pri) 9%,var(--fundo));--caixa:color-mix(in srgb,var(--texto) 5%,var(--fundo));--sombra:0 10px 28px rgba(30,22,8,.10)}
+  --cartao:color-mix(in srgb,var(--fundo) 55%,#fff);--linha:color-mix(in srgb,var(--texto) 10%,var(--fundo));--sutil:color-mix(in srgb,var(--texto) 56%,var(--fundo));--suave:color-mix(in srgb,var(--pri) 9%,var(--fundo));--caixa:color-mix(in srgb,var(--texto) 5%,var(--fundo));--sombra:0 10px 28px rgba(30,22,8,.10);--cartaoFundo:var(--cartao);--cartaoTexto:var(--texto);--seloFundo:transparent;--seloTexto:var(--sutil)}
+.cd{--cartao:var(--cartaoFundo);--texto:var(--cartaoTexto);--suave:color-mix(in srgb,var(--pri) 9%,var(--cartaoFundo));--caixa:color-mix(in srgb,var(--cartaoTexto) 5%,var(--cartaoFundo));--sutil:color-mix(in srgb,var(--cartaoTexto) 56%,var(--cartaoFundo));--linha:color-mix(in srgb,var(--cartaoTexto) 12%,var(--cartaoFundo));color:var(--cartaoTexto)}
+.selos div{--cartao:var(--seloFundo);--texto:var(--seloTexto);--linha:color-mix(in srgb,var(--seloTexto) 12%,var(--seloFundo));color:var(--seloTexto)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#dedcd8;color:var(--texto)}
@@ -294,9 +296,9 @@ img{display:block;max-width:100%}
 .hero .go{background:var(--topo);border-color:var(--topo);color:var(--sobreTopo)}.hero .go svg{color:var(--pri)}
 .hero .go:hover{background:var(--pri);border-color:var(--pri)}
 .selos{gap:0;padding:18px 18px 4px}
-.selos div{background:transparent;border:0;border-radius:0;padding:4px 6px}
+.selos div{background:var(--seloFundo);border:0;border-radius:0;padding:4px 6px}
 .selos div+div{border-left:1px solid var(--linha)}
-.selos b{color:var(--sutil);font-weight:700}
+.selos b{color:var(--seloTexto);font-weight:700}
 .dc{background:var(--cartao);color:var(--texto);border:1px solid var(--linha);box-shadow:none}
 .dc::before{border-color:color-mix(in srgb,var(--pri) 30%,transparent)}
 .dc .tt{background:var(--suave);border-color:transparent;color:color-mix(in srgb,var(--pri) 85%,#000)}
@@ -682,7 +684,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   const iluSvg = nome => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="bfo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a6"/><stop offset=".5" stop-color="#d4a64a"/><stop offset="1" stop-color="#b98a2e"/></linearGradient></defs>${ILU[qualIlu(nome)]}</svg>`;
 
   /* ===== cores (mesmos nomes em todos os temas) ===== */
-  const C = T.cores || {}; ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIcone", "carroFundo", "carroIcone", "logoFundo"].forEach(k => { const v = k == "preco" ? (C.preco || C.pri) : C[k]; if (/^#[0-9a-f]{6}$/i.test(v || "")) document.documentElement.style.setProperty("--" + k, v); });
+  const C = T.cores || {}; ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIcone", "carroFundo", "carroIcone", "logoFundo", "cartaoFundo", "cartaoTexto", "seloFundo", "seloTexto"].forEach(k => { const v = k == "preco" ? (C.preco || C.pri) : C[k]; if (/^#[0-9a-f]{6}$/i.test(v || "")) document.documentElement.style.setProperty("--" + k, v); });
   const tam0 = Math.min(200, Math.max(60, +(T.loja && T.loja.logoTam) || 100)); document.documentElement.style.setProperty("--logoTam", tam0 / 100);
   /* texto sempre legível sobre qualquer cor de marca */
   const sobre = h => { const n = parseInt(String(h || "#000000").slice(1), 16) || 0; return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > .62 ? "#141414" : "#ffffff"; };
