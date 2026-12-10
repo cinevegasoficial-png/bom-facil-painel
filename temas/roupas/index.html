@@ -313,6 +313,39 @@ img{display:block;max-width:100%}
 .hero .hp.foto img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
 .hero .hp.foto::before{display:block;content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,color-mix(in srgb,var(--texto) 5%,var(--fundo)) 0,color-mix(in srgb,var(--texto) 5%,var(--fundo)) 4%,transparent 50%)}
 .logo{cursor:pointer}
+
+/* WhatsApp: cor do botão + escolha do vendedor */
+:root{--zap:#25d366;--sobreZap:#ffffff}
+.cta.zap{background:var(--zap)!important;color:var(--sobreZap)!important;box-shadow:0 10px 26px -10px color-mix(in srgb,var(--zap) 75%,transparent)}
+.cta.zap svg{color:var(--sobreZap)!important}
+.zv{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,6,10,.58);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+.zv.on{opacity:1}
+.zv-c{position:relative;width:min(480px,100%);max-height:88vh;overflow:auto;background:var(--fundo);color:var(--texto);border-radius:28px 28px 0 0;padding:12px 20px calc(22px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.9,.25,1);box-shadow:0 -20px 60px rgba(0,0,0,.35)}
+.zv.on .zv-c{transform:none}
+.zv-g{width:42px;height:4px;border-radius:9px;background:color-mix(in srgb,var(--texto) 18%,transparent);margin:0 auto 18px}
+.zv-x{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--texto) 7%,var(--fundo));color:var(--texto);cursor:pointer}
+.zv-x svg{width:16px;height:16px}
+.zv-e{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--zap)}
+.zv-e i{width:7px;height:7px;border-radius:50%;background:var(--zap);box-shadow:0 0 0 4px color-mix(in srgb,var(--zap) 22%,transparent)}
+.zv-c h3{font-size:21px;line-height:1.2;font-weight:800;margin:10px 44px 6px 0;letter-spacing:-.01em}
+.zv-c>p{font-size:13.5px;line-height:1.5;color:color-mix(in srgb,var(--texto) 62%,var(--fundo));margin:0 0 18px}
+.zv-l{display:grid;gap:10px}
+.zv-i{display:flex;align-items:center;gap:14px;width:100%;padding:12px 12px 12px 12px;border-radius:20px;border:1px solid color-mix(in srgb,var(--texto) 9%,var(--fundo));background:color-mix(in srgb,var(--texto) 3%,var(--fundo));color:inherit;font:inherit;text-align:left;cursor:pointer;opacity:0;transform:translateY(10px);transition:transform .2s,border-color .2s,background .2s,opacity .35s}
+.zv.on .zv-i{opacity:1;transform:none}
+.zv-i:hover,.zv-i:focus-visible{border-color:color-mix(in srgb,var(--zap) 55%,var(--fundo));background:color-mix(in srgb,var(--zap) 7%,var(--fundo));outline:none}
+.zv-i:active{transform:scale(.985)}
+.zv-a{position:relative;flex:none;width:54px;height:54px;border-radius:50%;padding:2.5px;background:conic-gradient(from 210deg,var(--zap),color-mix(in srgb,var(--zap) 35%,var(--fundo)),var(--zap))}
+.zv-a span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:2.5px solid var(--fundo);background:color-mix(in srgb,var(--pri) 85%,#000) center/cover no-repeat;color:#fff;font-weight:800;font-size:17px;letter-spacing:.02em}
+.zv-a b{position:absolute;right:1px;bottom:2px;width:14px;height:14px;border-radius:50%;background:var(--zap);border:2.5px solid var(--fundo)}
+.zv-t{flex:1;min-width:0}
+.zv-t strong{display:block;font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zv-t small{display:block;margin-top:3px;font-size:12px;color:color-mix(in srgb,var(--texto) 55%,var(--fundo))}
+.zv-go{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--zap);color:var(--sobreZap)}
+.zv-go svg{width:20px;height:20px}
+.zv-f{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;font-size:11.5px;color:color-mix(in srgb,var(--texto) 50%,var(--fundo))}
+.zv-f svg{width:14px;height:14px}
+@media (min-width:700px){.zv{align-items:center}.zv-c{border-radius:28px;transform:translateY(24px) scale(.97)}.zv-g{display:none}}
+@media (prefers-reduced-motion:reduce){.zv,.zv-c,.zv-i{transition:none}}
 </style>
 </head>
 <body>
@@ -684,12 +717,12 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   const iluSvg = nome => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="bfo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a6"/><stop offset=".5" stop-color="#d4a64a"/><stop offset="1" stop-color="#b98a2e"/></linearGradient></defs>${ILU[qualIlu(nome)]}</svg>`;
 
   /* ===== cores (mesmos nomes em todos os temas) ===== */
-  const C = T.cores || {}; ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIcone", "carroFundo", "carroIcone", "logoFundo", "cartaoFundo", "cartaoTexto", "seloFundo", "seloTexto"].forEach(k => { const v = k == "preco" ? (C.preco || C.pri) : C[k]; if (/^#[0-9a-f]{6}$/i.test(v || "")) document.documentElement.style.setProperty("--" + k, v); });
+  const C = T.cores || {}; ["pri", "topo", "fundo", "texto", "preco", "menuFundo", "menuIcone", "carroFundo", "carroIcone", "logoFundo", "zap", "cartaoFundo", "cartaoTexto", "seloFundo", "seloTexto"].forEach(k => { const v = k == "preco" ? (C.preco || C.pri) : C[k]; if (/^#[0-9a-f]{6}$/i.test(v || "")) document.documentElement.style.setProperty("--" + k, v); });
   const tam0 = Math.min(200, Math.max(60, +(T.loja && T.loja.logoTam) || 100)); document.documentElement.style.setProperty("--logoTam", tam0 / 100);
   /* texto sempre legível sobre qualquer cor de marca */
   const sobre = h => { const n = parseInt(String(h || "#000000").slice(1), 16) || 0; return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > .62 ? "#141414" : "#ffffff"; };
   const raiz = document.documentElement.style, cs = getComputedStyle(document.documentElement), cor = k => (cs.getPropertyValue("--" + k) || "").trim();
-  raiz.setProperty("--sobrePri", sobre(cor("pri"))); raiz.setProperty("--sobreTopo", sobre(cor("topo"))); raiz.setProperty("--sobreLogo", sobre(cor("logoFundo")));
+  raiz.setProperty("--sobrePri", sobre(cor("pri"))); raiz.setProperty("--sobreZap", sobre(cor("zap"))); raiz.setProperty("--sobreTopo", sobre(cor("topo"))); raiz.setProperty("--sobreLogo", sobre(cor("logoFundo")));
   if (/^#[0-9a-f]{6}$/i.test(C.logoFundo || "") && C.logoFundoComImagem) raiz.setProperty("--logoImgFundo", C.logoFundo);
   document.querySelector('meta[name="theme-color"]').content = C.topo || "#14171b";
   document.title = (T.loja && T.loja.nome ? T.loja.nome + " · " : "") + "Loja";
@@ -706,6 +739,28 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   const preco = (v, tag) => { const [i, c] = (+v || 0).toFixed(2).split(".");
     return `<span class="preco"><span class="rs">R$</span><span class="i">${(+i).toLocaleString("pt-BR")}</span><span class="c"><b>,${c}</b>${tag ? `<span class="u">${esc(tag)}</span>` : ""}</span></span>`; };
   const precoP = p => { const d = desc(p), tag = d > 0 ? "PIX" : p.un; return SIMPLES ? `<span class="ps">${brl(p.preco)}${tag ? `<i>${esc(tag)}</i>` : ""}</span>` : preco(p.preco, tag); };
+  
+  /* ===== WhatsApp: 2 ou mais vendedores = o cliente escolhe por quem quer ser atendido ===== */
+  const telOk = s => { let d = String(s || "").replace(/\D/g, ""); if (d.length == 10 || d.length == 11) d = "55" + d; return d.length >= 12 ? d : ""; };
+  const abreZap = (tel, msg) => window.open(`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(msg)}`, "_blank");
+  const iniV = n => String(n || "").trim().split(/\s+/).filter(w => /^[a-z0-9À-ÿ]/i.test(w)).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
+  function zapVend(msg) {
+    const V = ((T.loja && T.loja.vend) || []).map(v => ({ nome: v.nome || "Atendimento", foto: v.foto || "", tel: telOk(v.tel) })).filter(v => v.tel);
+    if (V.length < 2) return abreZap(V.length ? V[0].tel : String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""), msg);
+    const old = document.getElementById("zv"); if (old) old.remove();
+    const el = document.createElement("div"); el.className = "zv"; el.id = "zv";
+    const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    const CAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    el.innerHTML = `<div class="zv-c" role="dialog" aria-modal="true" aria-label="Escolha o vendedor"><div class="zv-g"></div><button class="zv-x" data-zx aria-label="Fechar">${X}</button>
+      <span class="zv-e"><i></i>Atendimento</span><h3>Por quem deseja ser atendido?</h3><p>Seu pedido vai direto para o WhatsApp de quem você escolher.</p>
+      <div class="zv-l">${V.map((v, i) => `<button class="zv-i" data-zt="${i}" style="transition-delay:${60 + i * 45}ms"><span class="zv-a"><span${v.foto ? ` style="background-image:url('${esc(v.foto)}')"` : ""}>${v.foto ? "" : esc(iniV(v.nome))}</span><b></b></span><span class="zv-t"><strong>${esc(v.nome)}</strong><small>Atendimento pelo WhatsApp</small></span><span class="zv-go">${I.zap}</span></button>`).join("")}</div>
+      <div class="zv-f">${CAD}Conversa direta e segura com a loja</div></div>`;
+    document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+    const fim = () => { el.classList.remove("on"); document.removeEventListener("keydown", tk); setTimeout(() => el.remove(), 320); };
+    const tk = e => { if (e.key == "Escape") fim(); };
+    document.addEventListener("keydown", tk);
+    el.addEventListener("click", e => { const b = e.target.closest("[data-zt]"); if (b) { abreZap(V[+b.dataset.zt].tel, msg); fim(); } else if (e.target === el || e.target.closest("[data-zx]")) fim(); });
+  }
   const logo = () => `<div class="logo${T.loja && T.loja.logo ? " img" : ""}">${T.loja && T.loja.logo ? `<img src="${esc(T.loja.logo)}" alt="${esc(T.loja.nome)}">` : `<b>${I.cabide}${esc((T.loja && T.loja.nome) || "Sua loja")}</b>`}</div>`;
 
   /* ===== pedido (fica salvo neste aparelho) ===== */
@@ -850,7 +905,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     else if (a == "jq") { J.n = Math.max(1, Math.min(99, J.n + (+v))); pintaJan(); }
     else if (a == "jpoe") { const p = J.p, v2 = temVar(p); if (lista(p.tams).length && !J.tam) return toast("Escolha o tamanho"); if (lista(p.cores).length && !J.cor) return toast("Escolha a cor"); const k = v2 ? chave(p.id, J.tam, J.cor) : String(p.id), ja = qtdK(k); poe(k, v2 ? ja + J.n : J.n, { id: p.id, tam: J.tam, cor: J.cor }); atualizaCartoes(J.p.id); atualiza(); fecha(); toast(ja ? "Pedido atualizado ✓" : "Adicionado ao pedido ✓"); }
     else if (a == "cq") { const l = ped.find(x => x.k == v); if (!l) return; const id = l.id; poe(v, Math.max(0, l.n + (+b.dataset.d))); atualizaCartoes(id); atualiza(); if (ped.length) janCarro(); else fecha(); }
-    else if (a == "envia") { const tel = String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""); window.open(`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(textoPedido())}`, "_blank"); }
+    else if (a == "envia") zapVend(textoPedido());
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
   /* logo: volta para a página inicial da loja */
