@@ -251,7 +251,11 @@ window.TEMA = window.TEMA || {
   const telOk = s => { let d = String(s || "").replace(/\D/g, ""); if (d.length == 10 || d.length == 11) d = "55" + d; return d.length >= 12 ? d : ""; };
   const abreZap = (tel, msg) => window.open(`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(msg)}`, "_blank");
   const iniV = n => String(n || "").trim().split(/\s+/).filter(w => /^[a-z0-9À-ÿ]/i.test(w)).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
-  function zapVend(msg) {
+  /* pedido mínimo: abaixo do valor, mostra quanto falta e não envia */
+const minimoLoja = () => Math.max(0, +((T.loja || {}).minimo) || 0);
+const faltaMin = () => { const m = minimoLoja(); return m && total() < m ? Math.round((m - total()) * 100) / 100 : 0; };
+const minHtml = () => { const f = faltaMin(), m = minimoLoja(); if (!f) return ""; return `<div class="bfmin" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.6 7.2a2 2 0 0 1-2 1.6H9.1a2 2 0 0 1-2-1.6L5 3H2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg><b>Faltam <em>${brl(f)}</em> para o pedido mínimo</b><small>O pedido mínimo da loja é de ${brl(m)}</small><i style="--p:${Math.min(98, Math.floor(total() / m * 100))}%"></i></div>`; };
+function zapVend(msg) {
     const V = ((T.loja && T.loja.vend) || []).map(v => ({ nome: v.nome || "Atendimento", foto: v.foto || "", tel: telOk(v.tel) })).filter(v => v.tel);
     if (V.length < 2) return abreZap(V.length ? V[0].tel : String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""), msg);
     const old = document.getElementById("zv"); if (old) old.remove();
@@ -340,7 +344,7 @@ window.TEMA = window.TEMA || {
     const L = Object.entries(carro).map(([id, n]) => ({ p: achar(id), n })).filter(x => x.p);
     $("#jan").innerHTML = `<div class="pega"></div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><h3>Seu pedido</h3><button class="fx" data-a="fecha" aria-label="Fechar">${I.x}</button></div>
       ${L.length ? L.map(({ p, n }) => `<div class="ci"><span class="ft">${foto(p.img)}</span><div style="min-width:0"><b>${esc(p.nome)}</b><small>${n} × ${brl(p.preco)}${p.un ? " / " + esc(p.un) : ""}</small></div><div class="mq"><button data-a="cq" data-v="${esc(p.id)}" data-d="-1" aria-label="Menos">${I.menos}</button><span>${n}</span><button data-a="cq" data-v="${esc(p.id)}" data-d="1" aria-label="Mais">${I.mais}</button></div></div>`).join("")
-        + `<div class="tot"><span>Total</span><span>${brl(total())}</span></div><input class="cp" id="cn" placeholder="Seu nome (opcional)" autocomplete="name"><button class="cta zap" data-a="envia">${I.zap}Enviar pedido no WhatsApp</button>`
+        + `<div class="tot"><span>Total</span><span>${brl(total())}</span></div>${minHtml()}<input class="cp" id="cn" placeholder="Seu nome (opcional)" autocomplete="name"><button class="cta zap${faltaMin() ? " off" : ""}" data-a="envia"${faltaMin() ? ' aria-disabled="true"' : ""}>${I.zap}Enviar pedido no WhatsApp</button>`
         : `<div class="vazio">Seu pedido está vazio.<br>Toque num produto para adicionar.</div>`}`;
     abre($("#jan"));
   }
@@ -364,7 +368,7 @@ window.TEMA = window.TEMA || {
     else if (a == "q") { jq = Math.max(1, Math.min(999, jq + (+v))); $("#jq").textContent = jq; $("#jt").textContent = `${carro[jp.id] ? "Atualizar pedido" : "Adicionar"} · ${brl(jp.preco * jq)}`; }
     else if (a == "poe") { if (!achar(jp.id)) { T.categorias[0].produtos.push({ ...jp }); } carro[jp.id] = jq; guarda(); fecha(); atualizaCarro(); toast("Adicionado ao pedido ✓"); }
     else if (a == "cq") { const n = (carro[v] || 0) + (+b.dataset.d); if (n > 0) carro[v] = n; else delete carro[v]; guarda(); atualizaCarro(); if (nItens()) janCarro(); else fecha(); }
-    else if (a == "envia") zapVend(textoPedido());
+    else if (a == "envia") { if (faltaMin()) { const m = document.querySelector(".bfmin"); if (m) { m.classList.remove("bate"); void m.offsetWidth; m.classList.add("bate"); } return; } zapVend(textoPedido()); }
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
     document.addEventListener("keydown", ev => { if (ev.key == "Escape") fecha(); });
@@ -376,6 +380,16 @@ window.TEMA = window.TEMA || {
 </script>
 <!-- barra de aviso no topo (texto, cronômetro e modo Natal): mesma em todos os temas, nas cores de cada um -->
 <style>
+.bfmin{margin:12px 0 2px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--pri) 9%,var(--cartao,#fff));color:var(--texto);display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+.bfmin svg{width:20px;height:20px;color:var(--pri);grid-row:span 2}
+.bfmin b{font-size:13px;font-weight:800;line-height:1.3}
+.bfmin b em{font-style:normal;color:var(--pri)}
+.bfmin small{font-size:11.5px;opacity:.75;line-height:1.3}
+.bfmin i{grid-column:1/-1;display:block;height:5px;border-radius:9px;background:color-mix(in srgb,var(--pri) 18%,transparent);overflow:hidden;margin-top:4px}
+.bfmin i::after{content:"";display:block;height:100%;width:var(--p);background:var(--pri);border-radius:9px;transition:width .3s}
+.bfmin.bate{animation:bfbate .45s}
+@keyframes bfbate{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.cta.zap.off{opacity:.5;filter:saturate(.6);cursor:not-allowed}
 .bfav{--avF:var(--pri);--avT:var(--sobrePri);position:relative;z-index:31;overflow:hidden;background:var(--avF);color:var(--avT);font-family:inherit;padding:calc(7px + env(safe-area-inset-top)) 14px 7px;min-height:36px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center}
 .bfav ~ .topo{padding-top:12px}
 .bfav .tx{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;line-height:1.25;position:relative;z-index:2}
