@@ -135,6 +135,11 @@
 .bft-imb{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:4px 0 2px}.bft-ims{padding:12px;border-radius:14px;border:1px solid var(--l);background:var(--c2)}.bft-ims b{display:block;font-size:22px;font-weight:900;line-height:1}.bft-ims small{display:block;margin-top:4px;font-size:11.5px;color:var(--m)}.bft-ims.er b{color:#ff6b6b}
 .bft-plm{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:0;border:0;background:none;color:var(--m);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer}.bft-plm svg{width:15px;height:15px}.bft-plh .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,198,0,.12);color:var(--y);flex:none}.bft-plh .ic svg{width:22px;height:22px}.bft-plh h3{margin:0;font-size:18px}.bft-plh small{color:var(--m);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bft-plf{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}.bft-plf button{flex:none;border:1px solid var(--l);background:none;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--m);display:flex;gap:6px;align-items:center}.bft-plf button.on{border-color:var(--y);color:var(--y)}.bft-plf em{font-style:normal;opacity:.8}
+.bft-sg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-2px 0 4px 42px}
+.bft-sg em{font-style:normal;font-size:11px;font-weight:800;color:var(--m);text-transform:uppercase;letter-spacing:.04em}
+.bft-sg button{max-width:100%;border:1px dashed rgba(255,198,0,.55);background:rgba(255,198,0,.06);color:var(--t);border-radius:10px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;text-align:left;white-space:normal}
+.bft-sg button b{color:var(--y);margin-left:4px;white-space:nowrap}
+.bft-sg button:hover{border-style:solid;background:rgba(255,198,0,.14)}
 .bft-pll{display:flex;flex-direction:column;gap:6px;max-height:min(52vh,460px);overflow:auto}
 .bft-plr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--l);background:var(--bg);color:var(--t)}
 .bft-plr:disabled{cursor:default;opacity:.7}.bft-plr.on{border-color:rgba(255,198,0,.6);background:rgba(255,198,0,.06)}
@@ -517,16 +522,23 @@ function dadosComUrl(d) { const u = id => id ? ST.cfg.furl(id) : "", p = x => ({
       if (N.length && ST.cfg.banco) { try { ocupado("Procurando as fotos no banco de imagens…"); const B = await ST.cfg.banco(), it = (B.itens || []).filter(x => x.foto); if (it.length) BFCasar.casar(N.map(n => ({ nome: n.nome, preco: 0 })), it.map(x => ({ nome: [x.nome, x.emb].filter(Boolean).join(" "), preco: 0 }))).forEach((r, i) => { if (r.st != "nao" && r.ri >= 0 && it[r.ri]) N[i].foto = it[r.ri].foto; }); } catch (x) { console.warn(x); } }
       N.forEach(n => { if (n.link) n.foto = ""; }); /* com link na planilha, vale a foto do link */
       const cat0 = (d.categorias.find(c => !c.tipo) || {}).nome || "Novos produtos"; N.forEach(n => n.cat = cat0);
-      ST.pl = { arq: f.name, P, R, N, q: "", f: R.some(r => r.st == "alt") ? "alt" : N.length ? "novos" : "all" };
+      ST.pl = { arq: f.name, P, R, N, L: linhas, q: "", f: R.some(r => r.st == "alt") ? "alt" : N.length ? "novos" : "all" };
       ocupado(null); md(planHtml()); novosBind();
     } catch (x) { ocupado(null); toast(x.message || "Não consegui ler a planilha"); }
+  }
+  /* "Não achado": até 3 linhas parecidas da planilha para escolher (nada é aplicado sozinho) */
+  function planSugs(r, ix) {
+    const P = ST.pl; if (r.st != "nao" || !P.L || !window.BFCasar || !BFCasar.sugerir) return "";
+    const nome = P.P[r.i].nome; if (!r.sugs) r.sugs = BFCasar.sugerir(nome, P.L, 3); if (!r.sugs.length) return "";
+    const k = BFCasar.fator(nome) || 1;
+    return `<div class="bft-sg"><em>Talvez seja:</em>${r.sugs.map(j => `<button data-k="psug" data-v="${ix}:${j}">${esc(P.L[j].nome)} <b>R$ ${fmP(Math.round(P.L[j].preco * k * 100) / 100)}</b></button>`).join("")}</div>`;
   }
   function planHtml() {
     const P = ST.pl, R = P.R, c = k => R.filter(r => r.st == k).length, L = P.f == "all" ? R : R.filter(r => r.st == P.f), nSel = R.filter(r => r.sel).length, nNov = P.N.filter(n => n.sel).length;
     const st = { alt: ["Alterar", "alt"], dup: ["Conferir", "dup"], igual: ["Sem mudança", "igual"], nao: ["Não achado", "nao"] };
     return `<div class="bft-plh"><span class="ic">${IC.sheet}</span><div style="min-width:0;flex:1"><h3>Planilha</h3><small>${esc(P.arq)} · ${R.length} produto${R.length == 1 ? "" : "s"} da loja${P.N.length ? ` · ${P.N.length} novo${P.N.length == 1 ? "" : "s"}` : ""}</small></div></div>
     <div class="bft-plf">${[["alt", "Alterar"], ["dup", "Conferir"], ["novos", "Novos"], ["igual", "Sem mudança"], ["nao", "Não achados"], ["all", "Todos"]].filter(([k]) => k != "novos" || P.N.length).map(([k, t]) => `<button class="${P.f == k ? "on" : ""}" data-k="pflt" data-v="${k}">${t}<em>${k == "all" ? R.length : k == "novos" ? P.N.length : c(k)}</em></button>`).join("")}</div>
-    ${P.f == "novos" ? novosHtml() : `<div class="bft-pll">${L.map(r => { const p = P.P[r.i], pode = r.st == "alt" || r.st == "dup"; return `<button class="bft-plr ${r.st}${r.sel ? " on" : ""}" data-k="ptg" data-v="${R.indexOf(r)}"${pode ? "" : " disabled"}><span class="ck">${pode ? (r.sel ? IC.ok : "") : ""}</span><span class="nm"><b>${esc(p.nome)}</b><small>${esc(p.onde)}${r.aviso ? " · " + esc(r.aviso) : ""}</small></span><span class="pr">${r.st == "nao" ? `<em>${st.nao[0]}</em>` : r.st == "igual" ? `<b>R$ ${fmP(p.preco)}</b>` : `<s>R$ ${fmP(p.preco) || "0,00"}</s><b>R$ ${fmP(r.novo)}</b>`}</span></button>`; }).join("") || `<div class="bft-hint" style="padding:16px;text-align:center">Nada aqui.</div>`}</div>`}
+    ${P.f == "novos" ? novosHtml() : `<div class="bft-pll">${L.map(r => { const p = P.P[r.i], pode = r.st == "alt" || r.st == "dup"; return `<button class="bft-plr ${r.st}${r.sel ? " on" : ""}" data-k="ptg" data-v="${R.indexOf(r)}"${pode ? "" : " disabled"}><span class="ck">${pode ? (r.sel ? IC.ok : "") : ""}</span><span class="nm"><b>${esc(p.nome)}</b><small>${esc(p.onde)}${r.aviso ? " · " + esc(r.aviso) : ""}</small></span><span class="pr">${r.st == "nao" ? `<em>${st.nao[0]}</em>` : r.st == "igual" ? `<b>R$ ${fmP(p.preco)}</b>` : `<s>R$ ${fmP(p.preco) || "0,00"}</s><b>R$ ${fmP(r.novo)}</b>`}</span></button>${planSugs(r, R.indexOf(r))}`; }).join("") || `<div class="bft-hint" style="padding:16px;text-align:center">Nada aqui.</div>`}</div>`}
     <div class="bft-hint" style="margin:10px 0 0">${P.f == "novos" ? "Escolha a categoria de cada um. Os produtos novos entram escondidos e aparecem na loja quando a nossa equipe colocar as fotos." : "Só os preços mudam. Nome, foto e descrição ficam como estão. Produtos fora da planilha não mudam."}</div>
     <div class="bft-plft">${c("alt") + c("dup") ? `<button class="b g sm" data-k="ptodos">Marcar/desmarcar</button>` : ""}<span style="flex:1"></span><button class="b g" data-k="pcanc">Cancelar</button><button class="b" data-k="papl"${nSel + nNov ? "" : " disabled"}>${[nSel ? `${nSel} preço${nSel == 1 ? "" : "s"}` : "", nNov ? `${nNov} novo${nNov == 1 ? "" : "s"}` : ""].filter(Boolean).join(" + ") || "Aplicar"}</button></div>`;
   }
@@ -636,6 +648,7 @@ function dadosComUrl(d) { const u = id => id ? ST.cfg.furl(id) : "", p = x => ({
       cplan: () => { if (!window.BFPlanilha || !window.BFCasar) return toast("Carregando… tente de novo em instantes"); escolher(".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf", f => planLer(f, d)); },
       pflt: () => { ST.pl.f = v; md(planHtml()); novosBind(); },
       ptn: () => { const n = ST.pl.N[+v]; if (n) { n.sel = !n.sel; md(planHtml()); novosBind(); } },
+      psug: () => { const P = ST.pl, [a, j] = String(v).split(":").map(Number), r = P.R[a], l = P.L[j]; if (!r || !l) return; const k = BFCasar.fator(P.P[r.i].nome) || 1; Object.assign(r, { ri: j, novo: Math.round(l.preco * k * 100) / 100, st: "alt", sel: true, aviso: "Escolhido por você" + (k != 1 ? ` · R$ ${fmP(l.preco)} × ${k}` : "") }); md(planHtml()); },
       ptg: () => { const r = ST.pl.R[+v]; if (r && (r.st == "alt" || r.st == "dup")) { r.sel = !r.sel; md(planHtml()); } },
       ptodos: () => { const P = ST.pl; if (P.f == "novos") { const q = nrm(P.q), L = P.N.filter(n => !q || nrm(n.nome).includes(q)), on = !L.every(n => n.sel); L.forEach(n => n.sel = on); md(planHtml()); novosBind(); return; } const L = P.R.filter(r => r.st == "alt" || r.st == "dup"), on = !L.every(r => r.sel); L.forEach(r => r.sel = on); md(planHtml()); },
       pcanc: () => { ST.pl = null; md(null); },

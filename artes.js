@@ -82,6 +82,11 @@
 .bfa-pi{display:grid;grid-template-columns:22px 52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--l);border-radius:14px;background:var(--c)}
 .bfa-pi.on{border-color:rgba(255,198,0,.55)}.bfa-pi .nm{min-width:0}.bfa-pi .nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bfa-pi .nm small{display:block;color:var(--m);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bfa-pi .vl{text-align:right}.bfa-pi .vl s{display:block;color:var(--m);font-size:12px}.bfa-pi .vl b{font-family:ui-monospace,monospace}
+.bfa-sgs{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bfa-sgs em{font-style:normal;font-size:11px;font-weight:800;color:var(--m);text-transform:uppercase;letter-spacing:.04em}
+.bfa-sgs button{max-width:100%;border:1px dashed rgba(255,198,0,.55);background:rgba(255,198,0,.06);color:var(--t);border-radius:10px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;text-align:left;white-space:normal}
+.bfa-sgs button b{color:var(--y);margin-left:4px;white-space:nowrap}
+.bfa-sgs button:hover{border-style:solid;background:rgba(255,198,0,.14)}
 .bfa-sug{grid-column:2/-1;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--m);padding:8px 10px;border-radius:10px;background:var(--c2)}.bfa-sug b{color:var(--t)}
 .bfa-flt{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.bfa-flt button{border:1px solid var(--l);background:var(--c);color:var(--m);font-weight:700;font-size:13px;padding:7px 12px;border-radius:20px;cursor:pointer}.bfa-flt button.on{color:#111;background:var(--y);border-color:var(--y)}
 .bfa-drop{display:block;width:100%;padding:34px 18px;border:1.5px dashed var(--l);border-radius:18px;background:var(--c);color:var(--t);text-align:center;font-weight:800;cursor:pointer}.bfa-drop small{display:block;color:var(--m);font-weight:600;margin-top:6px}
@@ -527,6 +532,14 @@
     const textos = tx.length ? `<div class="bfa-txt"><h4>Textos da arte</h4>${tx.map(({ t, i }) => `<label>${esc(t.label)}${txtMudou(t) ? ` <span class="bfa-tag bfa-ok">alterado</span>` : ""}</label><input class="in" data-t="${i}" value="${esc(t.v)}"${ro ? " disabled" : ""}>`).join("")}</div>` : "";
     return seletor + `<div class="bfa-g"><div class="bfa-pv"><div class="bfa-cv${S.dw ? " dw" : ""}" id="bfacv" style="aspect-ratio:${b.w}/${b.h};background-image:url(${src})">${caixas}<span class="bfa-pvb" id="bfapvb"${S.rend ? "" : " hidden"}><i class="bfa-spin"></i>Atualizando a prévia…</span></div>${tools}</div><div class="bfa-l">${textos}${lista}</div></div>`;
   }
+  /* "Não achado": até 3 linhas parecidas da planilha para escolher (nada é aplicado sozinho) */
+  function artSugs(r) {
+    const P = S.prc; if (r.st != "nao" || !P.linhas || !window.BFCasar || !BFCasar.sugerir) return "";
+    const o = todos()[r.i], nome = o && o.p.nome; if (!nome) return "";
+    if (!r.sugs) r.sugs = BFCasar.sugerir(nome, P.linhas, 3); if (!r.sugs.length) return "";
+    const k = BFCasar.fator(nome) || 1;
+    return `<div class="bfa-sgs"><em>Talvez seja:</em>${r.sugs.map(j => `<button data-b="psug" data-v="${r.i}:${j}"${S.cfg.bloq ? " disabled" : ""}>${esc(P.linhas[j].nome)} <b>${brl(Math.round(P.linhas[j].preco * k * 100) / 100)}</b></button>`).join("")}</div>`;
+  }
   function telaPlanilha() {
     const P = S.prc;
     if (!P || !P.res) return `<div class="bfa-hero" style="margin-top:6px"><div class="ic">${IC.sheet}</div><h3>Atualizar pela planilha</h3><p>Envie a planilha com os preços atuais. O sistema acha cada produto pelo nome em todas as artes, troca o preço e, quando o nome da planilha for diferente, sugere a troca do nome para você aprovar.</p>
@@ -539,7 +552,7 @@
       const th = `<span class="bfa-th" style="width:52px;height:${Math.round(p.h * k)}px;background-image:url(${S.cfg.furl(b.id)});background-size:${Math.round(b.w * k)}px auto;background-position:-${Math.round(p.x * k)}px -${Math.round(p.y * k)}px"></span>`;
       return `<div class="bfa-pi${r.sel ? " on" : ""}">${r.st == "alt" || r.st == "dup" ? `<input type="checkbox" data-r="${r.i}" data-k="sel"${r.sel ? " checked" : ""}>` : "<span></span>"}${th}<span class="nm"><b>${esc(p.nome || "Produto sem nome")}</b><small>${l ? "Planilha: " + esc(l.nome) : "Não está na planilha"} · Arte ${o.bi + 1}${r.memo ? " · ligação lembrada" : ""}</small>${r.aviso ? `<small style="color:#f5a000;font-weight:700">⚠ ${esc(r.aviso)}</small>` : ""}</span>
       <span class="vl">${l && r.st != "nao" ? `<s>${brl(p.preco)}</s><b>${brl(r.novo)}</b>` : `<b style="color:var(--m)">${brl(p.preco)}</b>`}<br><i class="chip ${s[1]}">${s[0]}</i></span>
-      ${r.sug ? `<label class="bfa-sug"><input type="checkbox" data-r="${r.i}" data-k="nomeSel"${r.nomeSel ? " checked" : ""}>Trocar o nome para <b>${esc(r.sug)}</b></label>` : ""}</div>`; }).join("") || `<div class="bfa-hint">Nada nesta lista.</div>`}</div>
+      ${artSugs(r)}${r.sug ? `<label class="bfa-sug"><input type="checkbox" data-r="${r.i}" data-k="nomeSel"${r.nomeSel ? " checked" : ""}>Trocar o nome para <b>${esc(r.sug)}</b></label>` : ""}</div>`; }).join("") || `<div class="bfa-hint">Nada nesta lista.</div>`}</div>
     <div class="bfa-ft"><div><small>Produtos fora da planilha ficam como estão.</small><span class="bfa-sp"></span><button class="b g" data-b="pcancela">Cancelar</button><button class="b" data-b="paplica"${nSel ? "" : " disabled"}>Aplicar ${nSel} alteraç${nSel == 1 ? "ão" : "ões"}</button></div></div>`;
   }
 
@@ -1060,6 +1073,7 @@
       planilha: () => { if (!ro) escolher(".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf", planilha); },
       pflt: () => { S.prc.f = v; desenha(); },
       pcancela: () => { S.prc = null; desenha(); },
+      psug: () => { if (ro || !S.prc) return; const [i, j] = String(v).split(":").map(Number), r = S.prc.res.find(x => x.i == i), l = S.prc.linhas[j], o = todos()[i]; if (!r || !l || !o) return; const k = BFCasar.fator(o.p.nome) || 1; Object.assign(r, { ri: j, novo: Math.round(l.preco * k * 100) / 100, st: "alt", sel: true, aviso: "Escolhido por você" + (k != 1 ? ` · ${brl(l.preco)} × ${k}` : "") }); desenha(); },
       paplica: () => {
         if (ro || !S.prc) return; const P = todos(); let n = 0, m = 0;
         S.prc.res.forEach(r => { const p = P[r.i] && P[r.i].p; if (!p) return; if (r.sel) { p.preco = r.novo; n++; } if (r.nomeSel && r.sug) { p.nome = r.sug; m++; }
