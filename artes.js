@@ -434,10 +434,14 @@
     if (cur != orig && cur != ger) return "trocou";
     return ar.ok ? "prod" : "conf";
   }
+  /* cada produto precisa de um código só dele: a leitura numera b1, b2… em cada arte, e o mesmo código em duas artes
+     fazia a alteração de um produto cair no produto da outra arte */
+  function idsUnicos() { const vis = new Set(); (S.ar.base || []).forEach((b, bi) => (b.prods || []).forEach(p => { let id = String(p.id || "p"); if (vis.has(id)) { let k = 2; const raiz = id + "-a" + (bi + 1); id = raiz; while (vis.has(id)) id = raiz + "-" + k++; p.id = id; } vis.add(id); })); }
   function abrir(cfg) {
     estilos(); fechar(true);
     S = { cfg, e: cfg.e, ar: Object.assign({ base: [], orig: [], ger: [], gerado: 0, ok: false }, clone(cfg.e.ar || {})), i: 0, sel: null, aba: "prod", dw: false, prc: null, sujo: false, t: null, prev: {}, sh: null };
     const d = document.createElement("div"); d.className = "bfa"; d.id = "bfa"; document.body.appendChild(d);
+    idsUnicos();
     document.documentElement.style.overflow = "hidden";
     d.addEventListener("click", clique); d.addEventListener("input", digita); d.addEventListener("change", digita);
     document.addEventListener("keydown", tecla);
@@ -605,7 +609,7 @@
         base.push({ id: A[i].id, w: c.width, h: c.height, prods: B });
       }
       BFAreas.fimOCR();
-      S.ar = { base, orig: clone(S.e.arquivos || []), ger: [], gerado: 0, ok: false }; S.i = 0; S.sel = null;
+      S.ar = { base, orig: clone(S.e.arquivos || []), ger: [], gerado: 0, ok: false }; idsUnicos(); S.i = 0; S.sel = null;
       ocupado("Salvando a leitura…", "", 1); await salvar();
       const n = base.reduce((a, b) => a + b.prods.length, 0);
       toast(`${n} produtos lidos. Confira e toque em Confirmar leitura`);
@@ -1020,7 +1024,7 @@
   let armado = null;
   const confirma = (k, m) => { if (armado == k) { armado = null; return true; } armado = k; toast(m); setTimeout(() => { if (armado == k) armado = null; }, 3000); return false; };
   const escolher = (accept, cb) => { const i = document.createElement("input"); i.type = "file"; i.accept = accept; i.onchange = () => { if (i.files[0]) cb(i.files[0]); }; i.click(); };
-  function achar(id) { for (const b of S.ar.base) { const p = b.prods.find(q => q.id == id); if (p) return p; } return null; }
+  function achar(id) { const cur = S.ar.base[S.i]; if (cur) { const p = cur.prods.find(q => q.id == id); if (p) return p; } for (const b of S.ar.base) { const p = b.prods.find(q => q.id == id); if (p) return p; } return null; }
   function clique(ev) {
     const t = ev.target.closest("[data-b]"); if (!t || !S) return; const v = t.dataset.v, ro = !!S.cfg.bloq;
     const A = {
