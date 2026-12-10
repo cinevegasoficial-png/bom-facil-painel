@@ -537,7 +537,10 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
 
   /* ===== dados ===== */
   /* destaques com preço viram itens que podem ir para o pedido */
-  const EXTRA = T.destaques.map((d, i) => d && d.preco > 0 ? { id: "d" + i, nome: d.nome || d.titulo || "Oferta", desc: d.desc || "", preco: +d.preco, de: +d.de || 0, un: d.un || "", img: d.img || "", tit: d.titulo || "" } : null).filter(Boolean);
+  const EXTRA = T.destaques.map((d, i) => d && d.preco > 0 ? { id: "d" + i, nome: d.nome || d.titulo || "Oferta", desc: d.desc || "", preco: +d.preco, de: +d.de || 0, un: d.un || "", img: d.img || "", tit: d.titulo || "", prods: Array.isArray(d.prods) ? d.prods : [] } : null).filter(Boolean);
+  /* produtos escolhidos no painel para os destaques: 1 = abre o produto; 2 ou mais = página /destaques */
+  const DESTP = (() => { const M = new Map(); T.categorias.forEach(c => (c.produtos || []).forEach(p => M.set(String(p.id), { ...p, cat: c.nome }))); const V = new Set(), L = []; EXTRA.forEach(d => d.prods.forEach(id => { const p = M.get(String(id)); if (p && !V.has(p.id)) { V.add(p.id); L.push(p); } })); return L; })();
+  const alvoDest = d => { const L = d.prods.filter(id => DESTP.some(p => String(p.id) == String(id))); return L.length == 1 ? `data-a="prod" data-v="${esc(L[0])}"` : L.length > 1 ? `data-a="todos" data-v="destaques"` : `data-a="prod" data-v="${d.id}"`; };
   const todos = () => T.categorias.flatMap(c => (c.produtos || []).map(p => ({ ...p, cat: c.nome }))).concat(EXTRA);
   const achar = id => todos().find(p => String(p.id) === String(id));
   const desc = p => +p.de > +p.preco ? Math.round((1 - p.preco / p.de) * 100) : 0;
@@ -603,7 +606,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
       ${cats.length ? `<div class="nav"><div class="chips" id="chips">${cats.map((c, i) => `<button data-a="cat" data-v="${slug(c.nome)}" class="${i ? "" : "on"}">${icCat(c.nome)}${esc(c.nome)}</button>`).join("")}</div></div>` : ""}
       <div id="lista">
         <div class="selos"><div>${I.caixa}<b>Embalagem discreta</b></div><div>${I.cadeado}<b>Compra sigilosa</b></div><div>${I.chat}<b>Pedido no WhatsApp</b></div></div>
-        ${EXTRA.length ? `<div class="dest${EXTRA.length > 1 ? " varios" : ""}">${EXTRA.map(p => `<button class="dc" data-a="prod" data-v="${p.id}"><div><span class="tt">${esc(p.tit || "Promoção")}</span><h3>${esc(p.nome)}</h3>${desc(p) ? `<s>${brl(p.de)}</s>` : ""}${preco(p.preco, desc(p) ? "NO PIX" : p.un)}</div><span class="ft">${ilu(p)}</span></button>`).join("")}</div>` : ""}
+        ${EXTRA.length ? `<div class="dest${EXTRA.length > 1 ? " varios" : ""}">${EXTRA.map(p => `<button class="dc" ${alvoDest(p)}><div><span class="tt">${esc(p.tit || "Promoção")}</span><h3>${esc(p.nome)}</h3>${desc(p) ? `<s>${brl(p.de)}</s>` : ""}${preco(p.preco, desc(p) ? "NO PIX" : p.un)}</div><span class="ft">${ilu(p)}</span></button>`).join("")}</div>` : ""}
         ${cats.length ? cats.map(c => `<section class="sec" id="c-${slug(c.nome)}"><div class="sh"><span class="shi">${icCat(c.nome)}</span><h2>${esc(c.nome)}<small>${c.produtos.length} ${c.produtos.length == 1 ? "produto" : "produtos"}</small></h2>${c.produtos.length > 2 ? `<button data-a="todos" data-v="${slug(c.nome)}">Ver todos${I.seta}</button>` : ""}</div><div class="trk">${(c.produtos.length > 7 ? c.produtos.slice(0, 5) : c.produtos).map(p => cartao({ ...p, cat: c.nome })).join("")}${c.produtos.length > 7 ? `<button class="cd mais" data-a="todos" data-v="${slug(c.nome)}"><b>Ver todos</b><small>${c.produtos.length} produtos</small>${I.seta2}</button>` : ""}</div></section>`).join("") : `<div class="vazio">Nenhum produto cadastrado ainda.</div>`}
       </div>
       <div id="res" hidden></div>
@@ -646,7 +649,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   const BASE = window.TEMA_BASE || (() => { const p = location.pathname.split("/").filter(Boolean); return location.hostname.indexOf("catalogos.") === 0 && p.length ? "/" + p[0] : null; })();
   const TIT0 = document.title;
   let VEIO = false, Y0 = 0;
-  const catDe = s => s ? T.categorias.find(c => slug(c.nome) == s && (c.produtos || []).length) : null;
+  const catDe = s => s == "destaques" ? (DESTP.length ? { nome: "Destaques", produtos: DESTP } : null) : s ? T.categorias.find(c => slug(c.nome) == s && (c.produtos || []).length) : null;
   const POR = 10;
   let ORD = "";
   /* categoria e página atuais: /loja/categoria/2 (ou #categoria/2 no link antigo) */
@@ -667,7 +670,7 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
     const pag = np > 1 ? `<nav class="pag" aria-label="Páginas"><button data-a="pg" data-v="${pg - 1}" ${pg == 1 ? "disabled" : ""} aria-label="Anterior">${I.volta}</button>${numeros(pg, np).map(x => x ? `<button data-a="pg" data-v="${x}" class="${x == pg ? "on" : ""}">${x}</button>` : "<i>…</i>").join("")}<button data-a="pg" data-v="${pg + 1}" ${pg == np ? "disabled" : ""} aria-label="Próxima">${I.seta}</button><small>Página ${pg} de ${np}</small></nav>` : "";
     const n = sb ? L.length : c.produtos.length, nSub = sb ? (SB.find(x => x[0] == sb) || [])[1] : "";
     const fsub = SB.length >= 2 ? `<div class="subf"><button data-a="sub" data-v="" class="${sb ? "" : "on"}">Todos</button>${SB.map(([k, t]) => `<button data-a="sub" data-v="${esc(k)}" class="${sb == k ? "on" : ""}">${esc(t)}</button>`).join("")}</div>` : "";
-    r.innerHTML = `<section class="sec catv"><div class="sh"><button class="volta" data-a="volta" aria-label="Voltar">${I.volta}</button><span class="shi">${icCat(c.nome)}</span><h2>${esc(c.nome)}${nSub ? `<em class="sbn">${esc(nSub)}</em>` : ""}<small>${ORD == "promo" ? `${L.length} em promoção` : `${n} ${n == 1 ? "produto" : "produtos"}`}${np > 1 ? ` · ${(pg - 1) * POR + 1} a ${Math.min(pg * POR, L.length)}` : ""}</small></h2></div>${fsub}${fil}${L.length ? `<div class="res">${L.slice((pg - 1) * POR, pg * POR).map(cartao).join("")}</div>` : `<div class="vazio">Nenhum produto em promoção nesta categoria agora.</div>`}${pag}</section>`;
+    r.innerHTML = `<section class="sec catv"><div class="sh"><button class="volta" data-a="volta" aria-label="Voltar">${I.volta}</button><span class="shi">${s == "destaques" ? I.tag : icCat(c.nome)}</span><h2>${esc(c.nome)}${nSub ? `<em class="sbn">${esc(nSub)}</em>` : ""}<small>${ORD == "promo" ? `${L.length} em promoção` : `${n} ${n == 1 ? "produto" : "produtos"}`}${np > 1 ? ` · ${(pg - 1) * POR + 1} a ${Math.min(pg * POR, L.length)}` : ""}</small></h2></div>${fsub}${fil}${L.length ? `<div class="res">${L.slice((pg - 1) * POR, pg * POR).map(cartao).join("")}</div>` : `<div class="vazio">Nenhum produto em promoção nesta categoria agora.</div>`}${pag}</section>`;
     const ch = $("#chips"); if (ch) ch.querySelectorAll("button").forEach(b => { const on = b.dataset.v == s; b.classList.toggle("on", on); if (on) b.scrollIntoView({ inline: "center", block: "nearest" }); });
     if (empurra) { history.pushState({ cat: s, pg }, "", urlCat(s, pg, sb)); VEIO = true; }
     document.title = c.nome + (nSub ? " · " + nSub : "") + (pg > 1 ? " · Página " + pg : "") + " · " + ((T.loja && T.loja.nome) || "Loja");
