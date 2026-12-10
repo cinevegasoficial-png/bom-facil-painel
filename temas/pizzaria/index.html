@@ -538,5 +538,45 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   desenha();
 })();
 </script>
+<!-- barra de aviso no topo (texto, cronômetro e modo Natal): mesma em todos os temas, nas cores de cada um -->
+<style>
+.bfav{position:relative;z-index:31;overflow:hidden;background:var(--pri);color:var(--sobrePri);font-family:inherit;padding:calc(7px + env(safe-area-inset-top)) 14px 7px;min-height:36px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center}
+.bfav ~ .topo{padding-top:12px}
+.bfav .tx{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;line-height:1.25;position:relative;z-index:2}
+.bfav .cr{display:inline-flex;gap:4px;position:relative;z-index:2}
+.bfav .cr span{min-width:30px;padding:3px 5px;border-radius:7px;background:color-mix(in srgb,var(--sobrePri) 16%,transparent);font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.bfav .cr small{display:block;font-size:7.5px;font-weight:800;letter-spacing:.08em;opacity:.8}
+.bfav.natal{background:linear-gradient(90deg,color-mix(in srgb,var(--pri) 78%,#000) 0%,var(--pri) 50%,color-mix(in srgb,var(--pri) 78%,#000) 100%);min-height:42px}
+.bfav.natal::before{content:"";position:absolute;inset:-40px 0 0;z-index:1;pointer-events:none;opacity:.55;background-image:radial-gradient(1.6px 1.6px at 10% 20%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 30% 60%,#fff 50%,transparent 51%),radial-gradient(1.8px 1.8px at 55% 30%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 75% 70%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90% 15%,#fff 50%,transparent 51%);background-size:180px 40px;animation:bfneve 6s linear infinite}
+@keyframes bfneve{to{transform:translateY(40px)}}
+.bfav .tx i{font-style:normal;font-family:Georgia,"Playfair Display",serif;font-style:italic;text-transform:none;letter-spacing:0;font-size:1.25em;font-weight:700}
+.bfav .pn{position:absolute;z-index:3;top:50%;left:100%;width:132px;height:40px;margin-top:-20px;pointer-events:none;color:var(--sobrePri);animation:bfnoel 10s linear infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.bfav .pn svg{width:100%;height:100%;overflow:visible;animation:bfvoo 1.2s ease-in-out infinite}
+@keyframes bfnoel{0%{left:100%}45%{left:-140px}100%{left:-140px}}
+@keyframes bfvoo{50%{transform:translateY(-3px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.bfav .pn,.bfav.natal::before{animation:none;display:none}}
+</style>
+<script>
+(function () {
+  const T = window.TEMA || {}, A = (T.loja || {}).aviso || {};
+  if (!A.on) return;
+  const fim = A.fim ? new Date(A.fim).getTime() : 0;
+  if (fim && fim <= Date.now()) return;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const txt = (A.txt || "").trim() || (A.natal ? "Ofertas de Natal" : "");
+  const b = document.createElement("div"); b.className = "bfav" + (A.natal ? " natal" : ""); b.setAttribute("role", "note");
+  const noel = '<svg viewBox="0 0 132 40" aria-hidden="true"><g fill="currentColor"><g transform="translate(30 0) scale(-1 1)"><path d="M2 21c3-1 5 0 6 2l2 7h1l1-6c2-1 4-1 6 0l1 6h1l1-6 2-1c1-3 2-5 1-8l3-4-1-1-3 2c-1-2-1-4 1-6l-2 1c-1 2 0 3 0 5l-2 1c-2-2-3-3-3-6l-1 1c0 3 1 4 3 6l-1 2c-5 0-9 1-12 3-2 0-4 0-6 2z"/></g><g transform="translate(82 0) scale(-1 1)"><path d="M28 21c3-1 5 0 6 2l2 7h1l1-6c2-1 4-1 6 0l1 6h1l1-6 2-1c1-3 2-5 1-8l3-4-1-1-3 2c-1-2-1-4 1-6l-2 1c-1 2 0 3 0 5l-2 1c-2-2-3-3-3-6l-1 1c0 3 1 4 3 6l-1 2c-5 0-9 1-12 3-2 0-4 0-6 2z"/></g><path d="M76 24h40c4 0 7-3 8-7l1-3 2 1-1 3c-1 6-5 10-10 10H80l-1 3c-1 2-3 3-5 3h48v2H74c-3 0-5-2-4-5l1-3c-2 0-3-2-2-4z"/><path d="M98 23c0-6 2-10 7-11 4 0 7 3 7 8v3z"/><circle cx="106" cy="9" r="4"/><path d="M103 7c1-4 5-6 9-5 2 1 4 3 4 6l-3-1c-1-2-3-3-5-2z"/></g><path d="M53 15c8 2 16 5 24 9" stroke="currentColor" stroke-width="1" fill="none" opacity=".8"/><circle cx="117" cy="8" r="1.8" fill="#fff"/><path d="M101 9.5c2 1.5 7 1.5 9 0" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+  const tx = txt ? (A.natal && !A.txt ? '<span class="tx"><i>Ofertas</i> de Natal</span>' : `<span class="tx">${esc(txt)}</span>`) : "";
+  b.innerHTML = tx + (fim ? '<span class="cr"></span>' : "") + (A.natal ? `<span class="pn">${noel}</span>` : "");
+  const topo = document.querySelector(".topo"); if (topo) topo.before(b); else document.body.prepend(b);
+  if (fim) {
+    const cr = b.querySelector(".cr"), p2 = n => String(n).padStart(2, "0");
+    const tic = () => { const s = Math.max(0, Math.floor((fim - Date.now()) / 1000)); if (!s) { b.remove(); clearInterval(iv); return; }
+      const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+      cr.innerHTML = (d ? `<span>${d}<small>DIAS</small></span>` : "") + `<span>${p2(h)}<small>HORAS</small></span><span>${p2(m)}<small>MIN</small></span><span>${p2(x)}<small>SEG</small></span>`; };
+    const iv = setInterval(tic, 1000); tic();
+  }
+})();
+</script>
 </body>
 </html>
