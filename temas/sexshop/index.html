@@ -499,7 +499,9 @@ window.TEMA = window.TEMA || JSON.parse(document.getElementById("bf-exemplo").te
   };
 
   /* ===== ilustrações discretas (quando o produto ainda não tem foto) ===== */
-  const V = "#7a1236", R = "#e2557f", P = "#221a1f", G = "#d4a64a", N = "#f3d6ca";
+  /* cores dos desenhos seguem a cor principal do tema */
+  const PRI = /^#[0-9a-f]{6}$/i.test((T.cores || {}).pri || "") ? T.cores.pri : "#d81b60", mixC = (a, b, p) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return "#" + [16, 8, 0].map(k => Math.round(((A >> k) & 255) * (1 - p) + ((B >> k) & 255) * p).toString(16).padStart(2, "0")).join(""); };
+  const V = mixC(PRI, "#000000", .45), R = mixC(PRI, "#ffffff", .22), P = mixC(PRI, "#000000", .86), G = "#d4a64a", N = mixC(PRI, "#ffffff", .8);
   const ILU = {
     lingerie: `<path d="M20 8l2.5 18M44 8l-2.5 18" stroke="${P}" stroke-width="1.6" stroke-linecap="round"/><path d="M10 30c3-9 15-11 22 4-6 7-18 7-22-4z" fill="${P}"/><path d="M54 30c-3-9-15-11-22 4 6 7 18 7 22-4z" fill="${P}"/><path d="M13 30c3-6 12-7 17 2M51 30c-3-6-12-7-17 2" stroke="${R}" stroke-width="1" stroke-dasharray="1.5 2" fill="none"/><path d="M10 31c-1 5 1 9 5 11h34c4-2 6-6 5-11" stroke="${P}" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="32" cy="36" r="2.2" fill="${R}"/>`,
     calcinha: `<path d="M8 18h48l-2 6c-8 2-14 8-17 22h-10C24 32 18 26 10 24z" fill="${P}"/><path d="M8 18h48" stroke="${R}" stroke-width="3" stroke-linecap="round"/><path d="M12 22c6 1 12 6 15 14M52 22c-6 1-12 6-15 14" stroke="${R}" stroke-width="1" stroke-dasharray="1.5 2" fill="none"/><circle cx="32" cy="22" r="2.4" fill="${R}"/>`,
