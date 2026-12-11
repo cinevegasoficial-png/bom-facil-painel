@@ -311,6 +311,27 @@
 :root[data-theme=light] .pvgh,:root[data-theme=light] .pvth{background:#fafbfc}
 :root[data-theme=light] #toast{background:#15161a;color:#fff;box-shadow:0 8px 24px rgba(16,24,40,.2)}
 @media(max-width:520px){#nicho,.pvdemo{display:none}.pvh .pvr8{gap:6px}}
+/* ===== celular ===== */
+.pvv>section{min-width:0}
+@media(max-width:1099px){.pvv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:899px){
+ input,select,textarea{font-size:16px!important}  /* abaixo de 16px o iPhone dá zoom ao tocar no campo */
+ html,body{overflow-x:hidden}
+ .temcart .pvm{padding-bottom:170px}
+ #toast{top:68px}
+ .kbd{display:none}
+ .pvt>div>p,.pvt>p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .pvpm{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}
+ .pvpm button{padding:10px 2px!important;font-size:11.5px!important;gap:4px!important;min-width:0}
+ .pvcart.open{max-height:calc(100dvh - 24px);padding-bottom:env(safe-area-inset-bottom,0px)}
+ .pvcart.open .pvits{min-height:0}
+ .pvch{position:relative}.pvcart.open .pvch:before{content:"";position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:var(--l)}
+ .pvt{margin-bottom:14px}.pvt h1{font-size:24px}
+ .pvp{min-height:58px}
+ .pvcb .b{height:44px;padding:0 18px}
+ .md .sh{max-height:calc(100dvh - 24px)}
+ .pvk button{height:62px}
+}
 /* ===== harmonia: avatares neutros, segmentado suave, cobrar ===== */
 .pvl .av,#mdl .av{flex:none;background:var(--yt);color:var(--ya);border:1px solid var(--l)}
 .pvrw .pvpos{flex:none}
@@ -552,7 +573,7 @@ function rCart(){
  <div class="pvcred">${ic('trophy')}<span>Esta venda conta para <b>${esc(vn(credito()))}</b>${c?.vend&&c.vend!=S.op?' · dá para trocar ao cobrar':c&&!c.vend?' · ela fica vinculada a quem vender':''}</span></div>
  <div class="pvact">${S.cart.modo=='orc'?`<button class="b lg" data-a="salvaOrc" ${n?'':'disabled'}>Salvar orçamento · ${brl(T.tot)}</button><button class="b g sm" data-a="limpar">Descartar orçamento</button>`
   :`<button class="b lg" data-a="cobrar" ${n?'':'disabled'}>Cobrar ${brl(T.tot)}<span class="kbd">F9</span></button>${n?`<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="b g sm" style="flex:1" data-a="comoOrc">Salvar como orçamento</button><button class="b g sm" style="flex:1" data-a="limpar">Cancelar venda</button></div>`:''}`}</div>`;
- const bar=$('#cbar');if(bar){bar.innerHTML=n?`<span>${n} ${n==1?'item':'itens'}<b>${brl(T.tot)}</b></span><button class="b sm" data-a="abreCart">Ver venda</button>`:'';bar.style.visibility=n?'visible':'hidden'}
+ document.body.classList.toggle('temcart',n>0);const bar=$('#cbar');if(bar){bar.innerHTML=n?`<span>${n} ${n==1?'item':'itens'}<b>${brl(T.tot)}</b></span><button class="b sm" data-a="abreCart">Ver venda</button>`:'';bar.style.visibility=n?'visible':'hidden'}
 }
 function addItem(p,v,serie,forca){
  if(!S.caixa.aberto)return toast('Abra o caixa para vender');

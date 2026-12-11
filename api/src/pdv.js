@@ -5,7 +5,8 @@
 const OP_TTL = 14 * 3600, BLOQ_ERROS = 5, BLOQ_MS = 5 * 60e3, AUT_MAX = 8, AUT_TTL = 15 * 60;
 const FORMAS = ["dinheiro", "pix", "debito", "credito", "fiado"];
 const PERM0 = { desconto: 1, vend: 1, estoque: 1, sangria: 0, fiado: 1 };
-const CFG0 = () => ({ nome: "", larg: 80, rod: "Obrigado pela preferência!", perm: { ...PERM0 }, formas: Object.fromEntries(FORMAS.map(f => [f, { on: 1, taxa_bp: 0, dias: f === "credito" ? 30 : f === "debito" ? 1 : f === "fiado" ? 30 : 0 }])) });
+const NICHOS = ["roupas", "sexshop", "eletronicos", "outro"];
+const CFG0 = () => ({ nome: "", nicho: "roupas", zap: "", larg: 80, rod: "Obrigado pela preferência!", perm: { ...PERM0 }, formas: Object.fromEntries(FORMAS.map(f => [f, { on: 1, taxa_bp: 0, dias: f === "credito" ? 30 : f === "debito" ? 1 : f === "fiado" ? 30 : 0 }])) });
 
 /* ---------- utilidades ---------- */
 const ok = b => ({ s: 200, b }), erro = (s, code, message, x) => ({ s, b: { code, message, ...(x || {}) } });
@@ -37,6 +38,8 @@ function limpaCfg(b, atual) {
   const c = { ...atual };
   if (b.nome !== undefined) c.nome = txt(b.nome, 60);
   if (b.larg !== undefined) c.larg = +b.larg === 58 ? 58 : 80;
+  if (b.nicho !== undefined) c.nicho = NICHOS.includes(b.nicho) ? b.nicho : "outro";
+  if (b.zap !== undefined) c.zap = txt(b.zap, 20).replace(/\D/g, "");
   if (b.rod !== undefined) c.rod = txt(b.rod, 120);
   if (b.perm && typeof b.perm === "object") Object.keys(PERM0).forEach(k => { if (k in b.perm) c.perm[k] = b.perm[k] ? 1 : 0; });
   if (b.formas && typeof b.formas === "object") FORMAS.forEach(f => { const x = b.formas[f]; if (x && typeof x === "object") c.formas[f] = { on: x.on ? 1 : 0, taxa_bp: int(x.taxa_bp, 0, 3000), dias: int(x.dias, 0, 120) }; });
@@ -193,9 +196,10 @@ async function rota(p, b, loja, lib, env) {
   }
 
   /* ----- configuração (gerente) ----- */
-  if (p === "config/salvar") {
-    ehGer(); await gerente(env, loja, b.aut);
-    const c = limpaCfg(b.cfg || {}, cfg);
+  if (p === "config/salvar") { /* dados da loja e notinha: gerente · formas: gerente · regras do PIN: gerente com PIN */
+    ehGer(); const x = b.cfg || {};
+    if (x.perm) await gerente(env, loja, b.aut);
+    const c = limpaCfg(x, cfg);
     await D.prepare("INSERT INTO config (loja,json) VALUES (?,?) ON CONFLICT(loja) DO UPDATE SET json=excluded.json").bind(loja, JSON.stringify(c)).run();
     return ok({ cfg: c });
   }
@@ -403,8 +407,12 @@ async function rota(p, b, loja, lib, env) {
       D.prepare("INSERT INTO caixa_movs (id,loja,caixa,tipo,forma,valor_c,obs,usuario,t) VALUES (?,?,?,'receb',?,?,?,?,?)").bind(rid(12), loja, cx.id, forma, v, "Fiado · " + cli.nome, op.id, agora)]);
     return ok({ saldo_c: saldo - v });
   }
+  if (p === "fiado/movs") { /* movimentos do último ano, para a tela de Fiado */
+    const R = (await D.prepare("SELECT f.*, v.num AS vnum FROM fiado_movs f LEFT JOIN vendas v ON v.id=f.venda WHERE f.loja=? AND f.t>? ORDER BY f.t LIMIT 5000").bind(loja, agora - 400 * 864e5).all()).results;
+    return ok({ movs: R.map(({ loja, ...m }) => m) });
+  }
   if (p === "fiado/extrato") {
-    const R = (await D.prepare("SELECT * FROM fiado_movs WHERE loja=? AND cli=? ORDER BY t DESC LIMIT 200").bind(loja, txt(b.cli, 40)).all()).results;
+    const R = (await D.prepare("SELECT f.*, v.num AS vnum FROM fiado_movs f LEFT JOIN vendas v ON v.id=f.venda WHERE f.loja=? AND f.cli=? ORDER BY f.t DESC LIMIT 200").bind(loja, txt(b.cli, 40)).all()).results;
     return ok({ movs: R.map(({ loja, ...m }) => m), saldo_c: await saldoFiado(env, loja, txt(b.cli, 40)) });
   }
 
@@ -417,12 +425,12 @@ async function rota(p, b, loja, lib, env) {
     const descr = txt(b.descr, 80), v = cent(b.valor_c), venc = /^\d{4}-\d{2}-\d{2}$/.test(b.venc || "") ? b.venc : "";
     if (descr.length < 2 || !v || !venc) pare(400, "conta", "Preencha descrição, valor e vencimento.");
     if (b.id) {
-      const r = await D.prepare("UPDATE contas SET descr=?,cat=?,valor_c=?,venc=?,rep=? WHERE id=? AND loja=?").bind(descr, txt(b.cat, 30), v, venc, b.rep ? 1 : 0, txt(b.id, 40), loja).run();
+      const r = await D.prepare("UPDATE contas SET descr=?,fo=?,cat=?,valor_c=?,venc=?,rep=? WHERE id=? AND loja=?").bind(descr, txt(b.fo, 60), txt(b.cat, 30), v, venc, b.rep ? 1 : 0, txt(b.id, 40), loja).run();
       if (!r.meta.changes) pare(404, "conta", "Conta não encontrada.");
       return ok({ id: b.id });
     }
     const id = rid(10);
-    await D.prepare("INSERT INTO contas (id,loja,descr,cat,valor_c,venc,rep,criado) VALUES (?,?,?,?,?,?,?,?)").bind(id, loja, descr, txt(b.cat, 30), v, venc, b.rep ? 1 : 0, agora).run();
+    await D.prepare("INSERT INTO contas (id,loja,descr,fo,cat,valor_c,venc,rep,criado) VALUES (?,?,?,?,?,?,?,?,?)").bind(id, loja, descr, txt(b.fo, 60), txt(b.cat, 30), v, venc, b.rep ? 1 : 0, agora).run();
     return ok({ id });
   }
   if (p === "conta/pagar") {
@@ -433,7 +441,7 @@ async function rota(p, b, loja, lib, env) {
     if (c.rep) { /* próxima do mês seguinte (dia 31 vira o último dia do mês) */
       const [y, m, d] = c.venc.split("-").map(Number), ult = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
       const nv = new Date(Date.UTC(y, m, Math.min(d, ult))).toISOString().slice(0, 10);
-      S.push(D.prepare("INSERT INTO contas (id,loja,descr,cat,valor_c,venc,rep,criado) VALUES (?,?,?,?,?,?,1,?)").bind(rid(10), loja, c.descr, c.cat, c.valor_c, nv, agora));
+      S.push(D.prepare("INSERT INTO contas (id,loja,descr,fo,cat,valor_c,venc,rep,criado) VALUES (?,?,?,?,?,?,?,1,?)").bind(rid(10), loja, c.descr, c.fo, c.cat, c.valor_c, nv, agora));
     }
     await D.batch(S);
     return ok({ ok: true });

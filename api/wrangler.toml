@@ -27,3 +27,22 @@ class_name = "Presenca"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Presenca"]
+
+# ---------- só para testar no computador (npx wrangler dev --env local) ----------
+# O banco do PDV (D1) ainda não existe na Cloudflare; aqui ele roda só na máquina.
+[env.local]
+workers_dev = true
+routes = []
+[env.local.vars]
+ALLOWED_ORIGINS = ""
+[[env.local.kv_namespaces]]
+binding = "DB"
+id = "1229e86e82ac47ffa5c54cadad837a9d"
+[[env.local.d1_databases]]
+binding = "PDV"
+database_name = "bom-facil-pdv-local"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+[[env.local.durable_objects.bindings]]
+name = "AOVIVO"
+class_name = "Presenca"

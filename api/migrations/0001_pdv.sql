@@ -171,6 +171,7 @@ CREATE TABLE contas (
   id TEXT PRIMARY KEY,
   loja TEXT NOT NULL,
   descr TEXT NOT NULL,
+  fo TEXT NOT NULL DEFAULT '',                 -- para quem (fornecedor, imobiliária...)
   cat TEXT NOT NULL DEFAULT '',
   valor_c INTEGER NOT NULL,
   venc TEXT NOT NULL,                          -- AAAA-MM-DD
