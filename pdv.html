@@ -607,7 +607,6 @@ function modalPg(){
  if(!S.formas[S.pg.f]?.on)S.pg.f=Object.keys(FORMAS).find(k=>S.formas[k].on&&k!='fiado')||'dinheiro';
  modal(`<div class="pvpgh"><div><h3>Cobrar</h3><div class="sb">${esc(c?.n||'Consumidor final')}</div></div><div class="pvpgt"><small>Total</small><b>${brl(T.tot)}</b></div></div>
  ${c?.vend&&c.vend!=S.op?`<div class="fl" style="margin:14px 0 0">Esta venda conta para</div><div class="pvop" id="pgvd">${[[c.vend,'vendedor dela'],[S.op,'atendeu agora']].map(([id,t])=>`<button class="${S.pg.vend==id?'on':''}" data-a="pgvd" data-v="${id}"><b>${esc(pn(vn(id)))}</b><small>${t}</small></button>`).join('')}</div>`:`<div class="sb" style="margin-top:6px">Conta para ${esc(vn(S.pg.vend))}</div>`}
- <label class="fl" style="margin:12px 0 0">CPF ou CNPJ na nota <span class="sb">(opcional)</span><input class="in" id="pgdoc" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="Só se a cliente pedir" value="${esc(S.pg.doc||'')}" oninput="S.pg.doc=this.value"></label>
  ${S.pg.list.length?`<div class="pvlst">${S.pg.list.map((p,k)=>`<div class="pvli">${ic(FORMAS[p.f].i,'width="20" style="color:var(--ya);flex:none"')}<span><b>${FORMAS[p.f].n}${p.parc>1?` em ${p.parc}x`:''}</b>${p.troco?`<small>Recebeu ${brl(p.rec)} · troco ${brl(p.troco)}</small>`:''}</span><b>${brl(p.v)}</b><button class="x" data-a="pgrm" data-k="${k}" title="Tirar">${ic('x','width="16"')}</button></div>`).join('')}</div>`:''}
  ${falta>0?`<div class="pvpm" id="pgm">${Object.entries(FORMAS).filter(([k])=>S.formas[k].on).map(([k,f])=>`<button class="${S.pg.f==k?'on':''}" data-a="pgf" data-f="${k}">${ic(f.i)}${f.n}</button>`).join('')}</div>
  <div class="f2"><label class="fl"><span id="pglab">${S.pg.f=='dinheiro'?'Valor recebido':'Valor'}</span><input class="in" id="pgv" inputmode="decimal" value="${falta.toFixed(2).replace('.',',')}" oninput="A.troco()" onkeydown="if(event.key=='Enter')A.pgok()"></label><div id="pgx">${pgX()}</div></div>
@@ -626,7 +625,7 @@ function finalizar(){
 function cupom(v){
  const c=cl(v.cli),tr=v.pag.reduce((a,b)=>a+(b.troco||0),0),nm=i=>S.cupDisc&&i.d?i.d:i.n;
  modal(`<h3>Venda concluída</h3><div class="sb">Venda nº ${v.id} · ${brl(v.tot)} · conta para ${esc(vn(v.vend))}</div>
- <div class="pvcup" style="${S.cfg.larg=='58'?'max-width:250px;margin:12px auto;font-size:11px':''}"><div class="c"><b>${esc(S.loja.toUpperCase())}</b><br><small>CUPOM NÃO FISCAL</small><br><small>${new Date(v.t).toLocaleString('pt-BR')} · Nº ${v.id}</small>${v.doc?`<br><small>${v.doc.length==11?'CPF':'CNPJ'}: ${v.doc.length==11?v.doc.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):v.doc.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5')}</small>`:''}</div><hr>
+ <div class="pvcup" style="${S.cfg.larg=='58'?'max-width:250px;margin:12px auto;font-size:11px':''}"><div class="c"><b>${esc(S.loja.toUpperCase())}</b><br><small>CUPOM NÃO FISCAL</small><br><small>${new Date(v.t).toLocaleString('pt-BR')} · Nº ${v.id}</small></div><hr>
  ${v.its.map(i=>`<div>${esc(nm(i))}${i.v&&!(S.cupDisc&&i.d)?' · '+esc(i.v):''}</div><div class="r"><small>${i.q} x ${brl(i.p)}</small><span>${brl(i.q*i.p)}</span></div>${i.serie?`<small>Série/IMEI: ${esc(i.serie)}</small><br>`:''}${i.g?`<small>Garantia: ${i.g} ${i.g==1?'mês':'meses'} (até ${new Date(v.t+i.g*30*DIA).toLocaleDateString('pt-BR')})</small>`:''}`).join('')}<hr>
  ${v.desc?`<div class="r"><span>Subtotal</span><span>${brl(v.sub)}</span></div><div class="r"><span>Desconto</span><span>− ${brl(v.desc)}</span></div>`:''}
  <div class="r"><b>TOTAL</b><b>${brl(v.tot)}</b></div>
@@ -634,7 +633,7 @@ function cupom(v){
  <small>Cliente: ${esc(c?.n||'Consumidor final')}<br>Vendedor: ${esc(vn(v.vend))}${v.op!=v.vend?`<br>Caixa: ${esc(vn(v.op))}`:''}</small>
  <div class="c" style="margin-top:8px">${esc(S.cfg.rod)}</div></div>
  ${S.disc?`<label class="ck"><input type="checkbox" ${S.cupDisc?'checked':''} onchange="S.cupDisc=this.checked;cupom(S.vendas.find(x=>x.id==${v.id}))"> Cupom discreto (nomes genéricos nos produtos)</label>`:''}
- <div class="row"><button class="b g" onclick="print()">${ic('print','width="18"')} Imprimir notinha</button><button class="b g" data-a="nfce" data-id="${v.id}">${ic('shield','width="18"')} Nota fiscal</button>${c?`<a class="b g" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}?text=${encodeURIComponent(`Oi ${pn(c.n)}! Obrigado pela compra na ${S.loja}. Total: ${brl(v.tot)}. Qualquer coisa, é só chamar.`)}">${ic('wa','width="18"')} WhatsApp</a>`:''}<button class="b sp" data-a="fecha">Nova venda</button></div>`);
+ <div class="row"><button class="b g" onclick="print()">${ic('print','width="18"')} Imprimir notinha</button>${c?`<a class="b g" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}?text=${encodeURIComponent(`Oi ${pn(c.n)}! Obrigado pela compra na ${S.loja}. Total: ${brl(v.tot)}. Qualquer coisa, é só chamar.`)}">${ic('wa','width="18"')} WhatsApp</a>`:''}<button class="b sp" data-a="fecha">Nova venda</button></div>`);
 }
 
 /* cliente na venda */
@@ -866,7 +865,6 @@ const A={
  salvaVend(){const n=$('#vn').value.trim();if(n.length<2)return toast('Digite o nome');if(!/^\d{4}$/.test($('#vp').value))return toast('O PIN precisa ter 4 números');S.vends.push({id:'v'+Date.now(),n,com:num($('#vc').value),meta:num($('#vm').value)||1});fecha();ir('vendedores');toast('Vendedor cadastrado')},
  cf(d){S.cf=d.f;ir('clientes')},
  setVend(id,v,sel){const c=cl(id);if(sel)sel.value=c.vend||'';if((c.vend||'')==(v||''))return;pinSe('vend','Trocar vendedor da cliente',`${esc(c.n)}: de <b>${c.vend?esc(vn(c.vend)):'sem vendedor'}</b> para <b>${v?esc(vn(v)):'sem vendedor'}</b>.`,()=>{c.vend=v||null;fecha();if(S.tab=='clientes')rCli();toast(v?'Agora as compras dela contam para '+pn(vn(v)):'Cliente sem vendedor')})},
- nfce(d){const v=S.vendas.find(x=>x.id==d.id);modal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>Nota fiscal (NFC-e)</h3><span class="chip info">Próxima versão</span></div><p class="sb">Quando a loja ativar a nota fiscal, este botão emite a NFC-e desta venda na hora. Sai o cupom fiscal com QR Code para imprimir ou mandar no WhatsApp da cliente.</p><div class="pvpi2"><div><span>Certificado digital A1</span><span>da loja</span></div><div><span>Inscrição estadual</span><span>da loja</span></div><div><span>Código CSC</span><span>gerado na Sefaz</span></div><div><span>NCM de cada produto</span><span>no cadastro</span></div></div><p class="sb">A emissão passa por uma empresa autorizada (ex.: Focus NFe, PlugNotas, Nuvem Fiscal), que cobra por nota ou por mês.</p><div class="row"><span class="sp"></span><button class="b g" data-a="recup" data-id="${v.id}">Voltar ao cupom</button></div>`)},
  recup(d){S.cupDisc=S.disc;cupom(S.vendas.find(x=>x.id==d.id))},
  verCli(d){modalCli(d.id)},
  operador(){modal(`<h3>Quem está no caixa?</h3><div class="sb">Cada vendedor entra com o próprio PIN.</div><div class="pvlst">${S.vends.filter(v=>v.ativo!==false).map(v=>`<button class="pvli" data-a="pin" data-id="${v.id}"><span class="av">${ini(v.n)}</span><span><b>${esc(v.n)}</b><small>${v.id==S.op?'No caixa agora':'Toque para entrar'}</small></span></button>`).join('')}</div>`)},
@@ -973,7 +971,6 @@ function modalProd(id){
  <label class="fl">Opções (tamanho, cor, modelo), separadas por vírgula<input class="in" id="po" value="${esc(p.vs?p.vs.map(x=>x.n).join(', '):'')}" placeholder="Ex.: P, M, G"${tr}></label>
  ${S.nicho=='eletronicos'?`<div class="f2"><label class="fl">Garantia (meses)<input class="in" id="pg" inputmode="numeric" value="${p.g||''}"></label><label class="ck" style="margin-top:28px"><input type="checkbox" id="ps" ${p.s?'checked':''}> Pedir nº de série</label></div>`:''}
  ${S.disc?`<label class="fl">Nome discreto no cupom<input class="in" id="pd" value="${esc(p.d||'')}" placeholder="Ex.: Acessório"></label>`:''}
- <label class="fl">NCM, para a nota fiscal (versão 2)<input class="in" id="pncm" value="${esc(p.ncm||'')}" placeholder="Ex.: 6109.10.00"></label>
  <div class="row"><button class="b g" data-a="fecha">Voltar</button><button class="b sp" data-a="salvaProd" data-id="${id||''}">Salvar</button></div>`);
 }
 
@@ -1032,7 +1029,6 @@ function vReceber(){
 }
 
 /* ---------- Configurações ---------- */
-function cardNF(){return`<div class="card"><div class="row" style="justify-content:space-between"><h2>Nota fiscal (NFC-e)</h2><span class="chip info">Próxima versão</span></div><p class="sb">Para ativar: certificado digital A1, inscrição estadual, código CSC da Sefaz e o NCM de cada produto (o campo já está em Cadastros › Produtos).</p></div>`}
 function vConfig(){
  const P=[['desconto','Dar desconto','Na tela de venda'],['vend','Trocar o vendedor da cliente','Na tela de Clientes'],['estoque','Corrigir estoque','Contagem na tela de Estoque'],['sangria','Sangria','Tirar dinheiro do caixa'],['fiado','Liberar fiado e mudar limite','Na tela de Fiado']];
  return`<div class="pvt"><div><h1>Configurações</h1><p class="sb">Dados da loja, notinha e o que precisa do PIN da gerência.</p></div></div>
@@ -1040,7 +1036,6 @@ function vConfig(){
  <div class="card"><h2>Loja</h2><div style="height:12px"></div><label class="fl">Nome que sai na notinha<input class="in" value="${esc(S.loja)}" onchange="A.cfgMuda('nome',this.value.trim())"></label><label class="fl">Tipo de loja<select onchange="A.cfgMuda('nicho',this.value)">${[['roupas','Roupas e acessórios'],['sexshop','Sex shop (nome discreto no cupom)'],['eletronicos','Eletrônicos (garantia e nº de série)'],['outro','Outro']].map(([k,n])=>`<option value="${k}" ${S.nicho==k?'selected':''}>${n}</option>`).join('')}</select></label><label class="fl">WhatsApp da loja<input class="in" value="${esc(S.cfg.zap)}" onchange="A.cfgMuda('zap',this.value)"></label></div>
  <div class="card"><h2>Notinha</h2><div style="height:12px"></div><div class="fl">Largura da impressora<div class="pvseg" style="display:flex;margin-top:6px">${['58','80'].map(l=>`<button style="flex:1" class="${S.cfg.larg==l?'on':''}" data-a="larg" data-l="${l}">${l} mm</button>`).join('')}</div></div><label class="fl">Mensagem no fim da notinha<input class="in" value="${esc(S.cfg.rod)}" onchange="A.cfgMuda('rod',this.value)"></label></div>
  <div class="card"><h2>Precisa do PIN da gerência</h2><p class="sb" style="margin:4px 0">Ligado: o vendedor só faz com o PIN do dono ou do gerente. Mudar estas regras também pede o PIN.</p>${P.map(([k,n,s])=>`<div class="pvopt"><span><b>${n}</b><small>${s}</small></span><label class="pvsw"><input type="checkbox" ${S.perm[k]?'checked':''} onchange="A.perm('${k}',this)"><i></i></label></div>`).join('')}</div>
- ${cardNF()}
  </div>`;
 }
 
@@ -1060,7 +1055,7 @@ Object.assign(A,{
  salvaProd(d){const n=$('#pn').value.trim(),pr=num($('#pp').value),cod=$('#pb').value.trim(),ops=$('#po').value.split(',').map(x=>x.trim()).filter(Boolean);
   if(n.length<2)return toast('Digite o nome');if(!pr)return toast('Digite o preço');if(cod&&S.prods.some(p=>p.cod==cod&&p.id!=d.id))return toast('Esse código já é de outro produto');
   let p=d.id?prod(d.id):null;if(!p){p={id:'p'+Date.now(),e:0,vs:null};S.prods.push(p)}
-  const old=p.vs||[];Object.assign(p,{n,p:pr,c:$('#pc').value,cod:cod||'2'+String(Date.now()).slice(-11),ncm:$('#pncm').value.trim()});
+  const old=p.vs||[];Object.assign(p,{n,p:pr,c:$('#pc').value,cod:cod||'2'+String(Date.now()).slice(-11)});
   p.vs=ops.length?ops.map(o=>({n:o,e:old.find(x=>x.n==o)?.e||0})):null;if(!ops.length&&old.length)p.e=old.reduce((a,b)=>a+b.e,0);
   if($('#pg'))p.g=Math.round(num($('#pg').value))||0;if($('#ps'))p.s=$('#ps').checked?1:0;if($('#pd'))p.d=$('#pd').value.trim();
   fecha();ir('produtos');toast('Produto salvo · já vale no catálogo')},
@@ -1183,6 +1178,6 @@ document.addEventListener('keydown',e=>{const m=$('#mdl').innerHTML;if(e.key=='E
 
 if(MODO_DEMO){gerar('roupas');ir('vender')}
 </script>
-<script src="pdv-servidor.js?v=20261211i"></script>
+<script src="pdv-servidor.js?v=20261211k"></script>
 </body>
 </html>

@@ -34,27 +34,6 @@ async function cfgDe(env, loja) {
   c.formas = Object.fromEntries(FORMAS.map(f => [f, { ...z.formas[f], ...((c.formas || {})[f] || {}) }]));
   return c;
 }
-/* CPF (11) ou CNPJ (14) com dígitos verificadores certos; '' se vazio; null se inválido */
-export function docOk(v) {
-  const d = String(v || "").replace(/\D/g, ""); if (!d) return "";
-  if (/^(\d)\1+$/.test(d)) return null;
-  if (d.length === 11) { const dv = n => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = s * 10 % 11; return r === 10 ? 0 : r; }; return dv(9) === +d[9] && dv(10) === +d[10] ? d : null; }
-  if (d.length === 14) { const dv = n => { const p = n === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; const s = p.reduce((a, x, i) => a + x * +d[i], 0) % 11; return s < 2 ? 0 : 11 - s; }; return dv(12) === +d[12] && dv(13) === +d[13] ? d : null; }
-  return null;
-}
-/* dados da nota fiscal (NFC-e). O código do contribuinte (CSC) não fica aqui: vai para o emissor quando ele for escolhido. */
-const REGIMES = ["simples", "mei", "normal"];
-function limpaFiscal(x, a) {
-  a = a || {}; const r = { ...a };
-  if (x.cnpj !== undefined) { const d = String(x.cnpj).replace(/\D/g, ""); if (d && (d.length !== 14 || !docOk(d))) pare(400, "cnpj", "CNPJ inválido."); r.cnpj = d; }
-  if (x.ie !== undefined) r.ie = txt(x.ie, 20).replace(/[^0-9a-zA-Z]/g, "").toUpperCase();
-  if (x.razao !== undefined) r.razao = txt(x.razao, 80);
-  if (x.regime !== undefined) r.regime = REGIMES.includes(x.regime) ? x.regime : "simples";
-  if (x.cfop !== undefined) { if (!/^\d{4}$/.test(String(x.cfop))) pare(400, "cfop", "CFOP tem 4 números (ex.: 5102)."); r.cfop = String(x.cfop); }
-  if (x.csosn !== undefined) { if (!/^\d{3}$/.test(String(x.csosn))) pare(400, "csosn", "CSOSN/CST tem 3 números (ex.: 102)."); r.csosn = String(x.csosn); }
-  if (x.amb !== undefined) r.amb = x.amb === "producao" ? "producao" : "homologacao";
-  return r;
-}
 function limpaCfg(b, atual) {
   const c = { ...atual }; /* sinc (versão do catálogo já copiada) passa direto */
   if (b.nome !== undefined) c.nome = txt(b.nome, 60);
@@ -64,7 +43,6 @@ function limpaCfg(b, atual) {
   if (b.rod !== undefined) c.rod = txt(b.rod, 120);
   if (b.perm && typeof b.perm === "object") Object.keys(PERM0).forEach(k => { if (k in b.perm) c.perm[k] = b.perm[k] ? 1 : 0; });
   if (b.formas && typeof b.formas === "object") FORMAS.forEach(f => { const x = b.formas[f]; if (x && typeof x === "object") c.formas[f] = { on: x.on ? 1 : 0, taxa_bp: int(x.taxa_bp, 0, 3000), dias: int(x.dias, 0, 120) }; });
-  if (b.fiscal && typeof b.fiscal === "object") c.fiscal = limpaFiscal(b.fiscal, c.fiscal);
   if (!FORMAS.some(f => f !== "fiado" && c.formas[f].on)) c.formas.dinheiro.on = 1; /* sempre sobra uma forma */
   return c;
 }
@@ -391,13 +369,12 @@ async function rota(p, b, loja, lib, env, cat) {
     const meu = {}; if (b.pedido) { const px = await D.prepare("SELECT itens FROM pedidos WHERE id=? AND loja=?").bind(txt(b.pedido, 40), loja).first(); J(px && px.itens, []).forEach(i => meu[i.opcao] = (meu[i.opcao] || 0) + i.qtd); }
     its.forEach(i => { const livre = i.estoque === null ? 0 : i.estoque - Math.max(0, i.reservado - (meu[i.opcao] || 0)); if (i.estoque !== null && pedido[i.opcao] > livre && !falta.some(f => f.opcao === i.opcao)) falta.push({ opcao: i.opcao, nome: i.nome, tem: livre, pede: pedido[i.opcao], ...(i.reservado - (meu[i.opcao] || 0) > 0 ? { reservado: i.reservado - (meu[i.opcao] || 0) } : {}) }); });
     if (falta.length && !b.forca && !fora) pare(409, "estoque", "Sem estoque suficiente.", { falta });
-    const doc = docOk(b.doc); if (doc === null) pare(400, "doc", "CPF ou CNPJ inválido. Confira os números.");
     const ped = b.pedido && idOk(b.pedido) ? await D.prepare("SELECT * FROM pedidos WHERE id=? AND loja=? AND st IN ('novo','separando')").bind(b.pedido, loja).first() : null;
     if (b.pedido && !ped) pare(409, "pedido", "Esse pedido já foi fechado.");
     const orc = b.orc && idOk(b.orc) ? await D.prepare("SELECT id FROM orcamentos WHERE id=? AND loja=? AND st='aberto'").bind(b.orc, loja).first() : null;
 
     const id = fora && idOk(b.novo_id) && b.novo_id.length >= 12 && !(await D.prepare("SELECT 1 FROM vendas WHERE id=?").bind(b.novo_id).first()) ? b.novo_id : rid(12), S = [
-      D.prepare("INSERT INTO vendas (id,loja,num,t,cli,vend,op,canal,caixa,sub_c,desc_c,tot_c,aut,orc,doc) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,?,?,?,?,?,?,?,?,?,? FROM vendas WHERE loja=?").bind(id, loja, agora, cli ? cli.id : null, vend, op.id, ped ? "catalogo" : "balcao", cx.id, sub, desc, tot, aut || "", orc ? orc.id : null, doc, loja)];
+      D.prepare("INSERT INTO vendas (id,loja,num,t,cli,vend,op,canal,caixa,sub_c,desc_c,tot_c,aut,orc) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,?,?,?,?,?,?,?,?,? FROM vendas WHERE loja=?").bind(id, loja, agora, cli ? cli.id : null, vend, op.id, ped ? "catalogo" : "balcao", cx.id, sub, desc, tot, aut || "", orc ? orc.id : null, loja)];
     if (ped) { S.push(...soltaReserva(D, loja, J(ped.itens, []))); S.push(D.prepare("UPDATE pedidos SET st='ok', venda=?, cli=? WHERE id=? AND loja=?").bind(id, cli ? cli.id : null, ped.id, loja)); }
     its.forEach(i => S.push(D.prepare("INSERT INTO venda_itens (venda,loja,opcao,prod,nome,qtd,preco_c,serie) VALUES (?,?,?,?,?,?,?,?)").bind(id, loja, i.opcao, i.prod, i.nome, i.qtd, i.preco_c, i.serie)));
     pags.forEach(x => S.push(D.prepare("INSERT INTO pagamentos (venda,loja,forma,valor_c,parc,rec_c) VALUES (?,?,?,?,?,?)").bind(id, loja, x.forma, x.valor_c, x.parc, x.rec_c)));

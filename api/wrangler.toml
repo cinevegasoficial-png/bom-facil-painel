@@ -28,8 +28,15 @@ class_name = "Presenca"
 tag = "v1"
 new_sqlite_classes = ["Presenca"]
 
+# Banco do PDV (frente de caixa): produtos, estoque, vendas, caixa, fiado. Região leste dos EUA (a mais perto do Brasil).
+[[d1_databases]]
+binding = "PDV"
+database_name = "bom-facil-pdv"
+database_id = "9372ba85-0052-4725-ad75-3f730466c911"
+migrations_dir = "migrations"
+
 # ---------- só para testar no computador (npx wrangler dev --env local) ----------
-# O banco do PDV (D1) ainda não existe na Cloudflare; aqui ele roda só na máquina.
+# Aqui o banco do PDV (D1) roda só na máquina.
 [env.local]
 workers_dev = true
 routes = []

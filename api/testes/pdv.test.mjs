@@ -295,17 +295,13 @@ test("sem internet: fila não duplica, vale a hora da venda, passa estoque e fia
   assert.equal((await L.r("venda/finalizar", { ...corpo, fora: 0, chave: "" })).b.code, "estoque");
 });
 
-test("relatório por período, CPF na nota e dados fiscais", async () => {
+test("relatório por período", async () => {
   const L = await loja();
-  const { docOk } = await import("../src/pdv.js");
-  assert.equal(docOk("529.982.247-25"), "52998224725"); assert.equal(docOk("111.111.111-11"), null); assert.equal(docOk("52998224724"), null);
-  assert.equal(docOk("11.222.333/0001-81"), "11222333000181"); assert.equal(docOk(""), "");
   await L.r("produto/salvar", { op: L.ana, nome: "Saia", preco_c: 8000, opcoes: [{ nome: "", controla: false }] });
   const o = (await L.r("dados", { op: L.ana })).b.produtos[0].opcoes[0].id;
   await L.r("config/salvar", { op: L.ana, cfg: { formas: { credito: { on: 1, taxa_bp: 300, dias: 30 } } } });
-  assert.equal((await L.r("venda/finalizar", { op: L.ana, itens: [{ opcao: o, qtd: 1 }], pags: [{ forma: "pix", valor_c: 8000 }], doc: "123" })).b.code, "doc");
-  const v = await L.r("venda/finalizar", { op: L.ana, vend: L.uBruno, itens: [{ opcao: o, qtd: 2 }], pags: [{ forma: "credito", valor_c: 16000, parc: 2 }], doc: "529.982.247-25" });
-  assert.equal(v.s, 200); assert.equal(v.b.venda.doc, "52998224725");
+  const v = await L.r("venda/finalizar", { op: L.ana, vend: L.uBruno, itens: [{ opcao: o, qtd: 2 }], pags: [{ forma: "credito", valor_c: 16000, parc: 2 }] });
+  assert.equal(v.s, 200);
   await L.r("venda/finalizar", { op: L.ana, itens: [{ opcao: o, qtd: 1 }], pags: [{ forma: "pix", valor_c: 8000 }] });
   const r = (await L.r("relatorio", { op: L.ana, de: Date.now() - 864e5, ate: Date.now() + 1000 })).b;
   assert.deepEqual([r.tot.n, r.tot.f], [2, 24000]);
@@ -313,9 +309,4 @@ test("relatório por período, CPF na nota e dados fiscais", async () => {
   assert.equal(r.formas.find(x => x.forma === "credito").liq, 15520);
   assert.equal(r.vends.find(x => x.vend === L.uBruno).f, 16000);
   assert.equal(r.dias.reduce((a, x) => a + x.f, 0), 24000);
-  /* fiscal: só gerente, CNPJ conferido */
-  assert.equal((await L.r("config/salvar", { op: L.ana, cfg: { fiscal: { cnpj: "11222333000100" } } })).b.code, "cnpj");
-  const c = (await L.r("config/salvar", { op: L.ana, cfg: { fiscal: { cnpj: "11.222.333/0001-81", regime: "simples", cfop: "5102", csosn: "102" } } })).b.cfg;
-  assert.equal(c.fiscal.cnpj, "11222333000181");
-  assert.equal((await L.r("config/salvar", { op: L.bruno, cfg: { fiscal: { cfop: "5405" } } })).b.code, "so_gerente");
 });

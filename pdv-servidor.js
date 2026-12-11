@@ -17,9 +17,11 @@ Object.assign(S, { caixa: { aberto: false, mov: [] }, peds: [], prods: [], venda
 const guardaOp = v => { OP = v || ''; try { v ? localStorage.setItem('bf_pdv_op', v) : localStorage.removeItem('bf_pdv_op'); } catch (e) { } };
 
 const st = document.createElement('style');
-st.textContent = `#ent{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
-#ent .card{width:min(420px,100%);padding:24px}#ent .brand{justify-content:center;margin-bottom:18px}#ent h2{margin:0 0 4px}
-#ent .pvlst{max-height:none}body.ocup,body.ocup *{cursor:progress!important}body.ocup #mdl .b{opacity:.6;pointer-events:none}`;
+st.textContent = `#ent{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px 16px;overflow:auto;background:var(--bg);background-image:radial-gradient(600px 360px at 85% -5%,rgba(255,198,0,.16),transparent 70%),radial-gradient(640px 400px at -10% 105%,rgba(245,138,0,.14),transparent 70%)}
+#ent::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(127,127,127,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(127,127,127,.06) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%);mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%);pointer-events:none}
+#ent .lgb .hx{position:relative}#ent .pvsel2{position:absolute;right:-12px;bottom:-4px;width:30px;height:30px;border-radius:10px;background:var(--t);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg)}#ent .pvsel2 svg{width:17px;height:17px}
+#ent .pvtag{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:var(--t);color:var(--bg);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}#ent .pvtag svg{width:15px;height:15px}
+#ent .lgf h2{margin:0 0 4px}#ent .pvlst{max-height:none}#ent .lgf .row .b{width:auto;height:44px;font-size:14px}body.ocup,body.ocup *{cursor:progress!important}body.ocup #mdl .b{opacity:.6;pointer-events:none}`;
 document.head.appendChild(st);
 
 /* ---------- conversa com o servidor ---------- */
@@ -72,7 +74,7 @@ const semNet = e => e && e.code === 'offline';
 const offline = () => fila.length > 0 || navigator.onLine === false || semServ;
 const guardaFila = () => { lsP('bf_pdv_fila', fila); lsP('bf_pdv_falhas', falhas); };
 /* cópia da tela para abrir sem internet */
-const CK = 'bf_pdv_cache', CAMPOS = ['nicho', 'disc', 'loja', 'op', 'perm', 'cfg', 'formas', 'lojaOn', 'fiscal', 'vends', 'prods', 'cats', 'clis', 'vendas', 'caixa', 'contas', 'orcs', 'fiado', 'movs', 'peds', 'pclis', 'seq', 'cxUlt'];
+const CK = 'bf_pdv_cache', CAMPOS = ['nicho', 'disc', 'loja', 'op', 'perm', 'cfg', 'formas', 'lojaOn', 'vends', 'prods', 'cats', 'clis', 'vendas', 'caixa', 'contas', 'orcs', 'fiado', 'movs', 'peds', 'pclis', 'seq', 'cxUlt'];
 function guardaCache() { const x = {}; CAMPOS.forEach(k => x[k] = S[k]); lsP(CK, { em: Date.now(), S: x }); }
 function restaura() {
   const c = lsJ(CK, null); if (!c || !c.S || !c.S.prods) return false;
@@ -144,22 +146,38 @@ function status() {
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('pdv-sw.js', { scope: 'pdv' }).catch(() => { });
 
 /* ---------- telas de entrada ---------- */
-function ent(html) { let e = $('#ent'); if (!e) { e = document.createElement('div'); e.id = 'ent'; document.body.appendChild(e); } e.innerHTML = `<div class="card">${document.querySelector('.brand').outerHTML}${html}</div>`; return e; }
+const ICX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="10.5" width="17" height="9" rx="2"/><path d="M7 10.5V5.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v5M9 7.5h6M8 15h.01M12 15h.01M16 15h.01"/></svg>';
+const SVG2 = {
+  palm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 21.5c.7-4.2.4-8-1-11.2"/><path d="M11.5 10.3C9.2 7.6 6.2 7.4 3.6 9.3"/><path d="M11.5 10.3C10.4 6.8 7.6 5.2 4.6 5.6"/><path d="M11.5 10.3c.8-3.6 3.4-5.6 7-5.3"/><path d="M11.5 10.3c2.6-2 5.8-1.8 8.4.6"/><path d="M8 21.5h9"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-3.8 4-6 8-6s7.2 2.2 8 6"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' };
+/* mesma cara do login da área do cliente; o selo "PDV · Frente de caixa" mostra que é o caixa */
+function ent(html, rod) {
+  let e = $('#ent'); if (!e) { e = document.createElement('div'); e.id = 'ent'; document.body.appendChild(e); }
+  e.innerHTML = `<div class="lgc"><div class="lgb"><div class="hx">${SVG2.palm}<span class="pvsel2">${ICX}</span></div><div class="wm">Cine<i>vegas</i></div><span class="pvtag">${ICX}PDV · Frente de caixa</span></div>
+  <div class="lgf">${html}</div>${rod ? `<div class="lgx">${rod}</div>` : ''}</div>`; return e;
+}
 function telaLogin() {
   fecha();
-  ent(`<h2>Entrar no PDV</h2><div class="sb">Use o mesmo usuário e senha da sua área do cliente.</div><div style="height:14px"></div>
-  <form id="flog"><label class="fl">Usuário<input class="in" id="lu" autocomplete="username" autocapitalize="none"></label>
-  <label class="fl">Senha<input class="in" id="ls" type="password" autocomplete="current-password"></label>
-  <label class="ck"><input type="checkbox" id="lm" checked> Manter conectado neste aparelho</label>
-  <button class="b full" style="height:50px;margin-top:8px">Entrar</button></form>`);
-  $('#flog').onsubmit = e => { e.preventDefault(); faz(async () => {
-    const r = await http('/cliente/login', { usuario: $('#lu').value.trim(), senha: $('#ls').value });
-    TK = r.token; ses.set({ t: TK }, $('#lm').checked); await telaPin();
-  }); };
+  ent(`<form id="flog" novalidate><h2>Abrir o caixa da loja</h2><p>Entre com o mesmo usuário e senha da sua área do cliente. Depois, cada pessoa usa o próprio PIN.</p>
+  <label class="fl">Usuário<div class="lgi">${SVG2.user}<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Seu usuário"></div></label>
+  <label class="fl">Senha<div class="lgi">${SVG2.lock}<input id="ls" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="lgv" id="lv" aria-label="Mostrar senha">${SVG2.eye}</button></div></label>
+  <label class="ck"><input type="checkbox" id="lm" checked>Manter conectado neste aparelho</label>
+  <div class="lge" role="alert" id="le"></div><button class="b" type="submit" id="lb">Entrar no PDV</button></form>`, 'Esqueceu a senha? Fale com a Cinevegas.');
+  $('#lv').onclick = () => { const p = $('#ls'); p.type = p.type == 'password' ? 'text' : 'password'; p.focus(); };
+  $('#flog').onsubmit = async e => {
+    e.preventDefault(); const er = $('#le'), bt = $('#lb'), f = $('#flog'); er.textContent = '';
+    if (!$('#lu').value.trim() || !$('#ls').value) { er.textContent = 'Preencha usuário e senha'; return; }
+    bt.disabled = true; bt.textContent = 'Entrando…';
+    try { const r = await http('/cliente/login', { usuario: $('#lu').value.trim(), senha: $('#ls').value }); TK = r.token; ses.set({ t: TK }, $('#lm').checked); await telaPin(); return; }
+    catch (x) { er.textContent = x.message || 'Não foi possível entrar'; f.classList.remove('shk'); void f.offsetWidth; f.classList.add('shk'); $('#ls').select(); }
+    bt.disabled = false; bt.textContent = 'Entrar no PDV';
+  };
   setTimeout(() => $('#lu')?.focus(), 50);
 }
 async function telaPin() {
-  fecha(); ent('<div class="sb" style="text-align:center">Carregando…</div>');
+  fecha(); ent('<p style="text-align:center;margin:6px 0">Carregando…</p>');
   let r;
   try { r = await http('/pdv/inicio'); }
   catch (e) {
@@ -195,7 +213,7 @@ function mapProd(p) {
 const opcDe = oid => S.opc.get(oid);
 function mapItem(i) { const o = opcDe(i.opcao), p = o && prod(o.pid); return { pid: o ? o.pid : i.prod, oid: i.opcao, n: p ? p.n : i.nome, d: p ? p.d : '', g: p ? p.g : 0, v: o ? o.v : '', q: i.qtd, p: R(i.preco_c), serie: i.serie || '' }; }
 function mapVenda(v) {
-  return { id: v.num, sid: v.id, doc: v.doc || '', t: v.t, op: v.op, vend: v.vend, cli: v.cli, canal: v.canal, st: v.st, sub: R(v.sub_c), desc: R(v.desc_c), tot: R(v.tot_c), its: v.itens.map(mapItem),
+  return { id: v.num, sid: v.id, t: v.t, op: v.op, vend: v.vend, cli: v.cli, canal: v.canal, st: v.st, sub: R(v.sub_c), desc: R(v.desc_c), tot: R(v.tot_c), its: v.itens.map(mapItem),
     pag: v.pags.map(x => ({ f: x.forma, v: R(x.valor_c), parc: x.parc, ...(x.rec_c > x.valor_c ? { rec: R(x.rec_c), troco: R(x.rec_c - x.valor_c) } : {}) })) };
 }
 const dia = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
@@ -212,7 +230,6 @@ async function carregarNet() {
     cfg: { larg: String(cfg.larg), rod: cfg.rod, zap: cfg.zap || '' },
     formas: Object.fromEntries(Object.entries(cfg.formas).map(([k, f]) => [k, { on: f.on, taxa: f.taxa_bp / 100, dias: f.dias }])) });
   S.lojaOn = d.loja_online && d.loja_online.slug ? d.loja_online : null;
-  S.fiscal = cfg.fiscal || {};
   S.vends = d.usuarios.map(u => ({ id: u.id, n: u.nome, tel: u.tel, pap: u.pap, com: u.com_bp / 100, meta: R(u.meta_c) || 1, ativo: u.ativo }));
   S.prods = d.produtos.map(mapProd);
   S.opc = new Map(); S.prods.forEach(p => (p.vs || [{ oid: p.oid, n: '' }]).forEach(o => S.opc.set(o.oid, { pid: p.id, v: o.n })));
@@ -268,8 +285,7 @@ finalizar = function () {
     const T = totais(), c = cl(S.cart.cli), o = S.cart.orc ? S.orcs.find(x => x.id == S.cart.orc) : null;
     const body = { cli: c ? c.id : null, vend: S.pg.vend || credito(), itens: itensDe(S.cart.its), desc_c: C(T.desc), orc: o ? o.sid : '', pedido: S.cart.ped || '', forca: !!S.cart.forcou, aut: T.desc ? S.autPin || '' : '',
       pags: S.pg.list.map(p => ({ forma: p.f, valor_c: C(p.v), parc: p.parc || 1, rec_c: C(p.rec || 0) })) };
-    const doc = String(S.pg.doc || '').replace(/\D/g, ''); if (doc && docOk(doc) === null) { toast('CPF ou CNPJ inválido. Confira os números.'); S.pg.list.pop(); return modalPg(); }
-    body.doc = doc; body.novo_id = rid(14);
+    body.novo_id = rid(14);
     let r;
     try { const x = await muda('venda/finalizar', body, () => fin0()); if (x.off) return; r = x.r; }
     catch (e) {
@@ -385,7 +401,7 @@ Object.assign(A, {
     const opcoes = ops.length ? ops.map(o => { const x = p && p.vs && p.vs.find(y => y.n == o); return { id: x ? x.oid : '', nome: o, cod: x ? x.cod : '', controla: x ? !x.sc : true }; })
       : [{ id: p && !p.vs ? p.oid : '', nome: '', cod, controla: p && !p.vs ? !p.sc : true }];
     const extra = { serie: $('#ps') ? $('#ps').checked : !!(p && p.s), garantia: $('#pg') ? $('#pg').value.trim() : (p && p.g) || '', discreto: $('#pd') ? $('#pd').value.trim() : (p && p.d) || '' };
-    faz(async () => { await pdv('produto/salvar', { id: d.id || '', nome: n, preco_c: C(pr), cat: $('#pc').value.trim(), ncm: $('#pncm').value.trim(), extra, opcoes }); fecha(); await carregar(); ir('produtos'); toast('Produto salvo'); });
+    faz(async () => { await pdv('produto/salvar', { id: d.id || '', nome: n, preco_c: C(pr), cat: $('#pc').value.trim(), ncm: (p && p.ncm) || '', extra, opcoes }); fecha(); await carregar(); ir('produtos'); toast('Produto salvo'); });
   },
 
   /* financeiro */
@@ -447,38 +463,6 @@ Object.assign(A, {
     comPin('Mudar permissão', 'Só a gerência muda estas regras.', null, async aut => { await pdv('config/salvar', { cfg: { perm: { [k]: v ? 1 : 0 } }, aut }); fecha(); await carregar(); toast('Permissão atualizada'); });
   },
 });
-
-/* ---------- NFC-e: dados fiscais (a emissão entra quando o emissor for escolhido) ---------- */
-function docOk(v) {
-  const d = String(v || '').replace(/\D/g, ''); if (!d) return ''; if (/^(\d)\1+$/.test(d)) return null;
-  if (d.length === 11) { const dv = n => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = s * 10 % 11; return r === 10 ? 0 : r; }; return dv(9) === +d[9] && dv(10) === +d[10] ? d : null; }
-  if (d.length === 14) { const dv = n => { const p = n === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; const s = p.reduce((a, x, i) => a + x * +d[i], 0) % 11; return s < 2 ? 0 : 11 - s; }; return dv(12) === +d[12] && dv(13) === +d[13] ? d : null; }
-  return null;
-}
-const cnpjF = d => d ? d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5') : '';
-cardNF = function () {
-  const f = S.fiscal || {}, ger = (S.vends.find(v => v.id == S.op) || {}).pap === 'gerente', dis = ger ? '' : ' disabled';
-  const semNcm = S.prods.filter(p => !/^\d{8}$/.test(p.ncm || '')).length, dados = !!(f.cnpj && f.ie && f.razao);
-  const it = (ok, n, s) => `<div class="pvopt"><span><b>${n}</b><small>${s}</small></span><span class="chip ${ok ? 'ok' : 'pe'}">${ok ? 'Pronto' : 'Falta'}</span></div>`;
-  return `<div class="card"><div class="row" style="justify-content:space-between"><h2>Nota fiscal (NFC-e)</h2><span class="chip info">Preparando</span></div>
-  <p class="sb" style="margin:4px 0 10px">Preencha uma vez. Quando o emissor for ligado, a nota sai direto do Cobrar, com QR Code. Até lá o cupom continua "não fiscal". ${ger ? '' : 'Só o gerente edita.'}</p>
-  <label class="fl">CNPJ<input class="in" id="fcnpj" inputmode="numeric" value="${esc(cnpjF(f.cnpj))}"${dis}></label>
-  <label class="fl">Razão social<input class="in" id="frazao" value="${esc(f.razao || '')}"${dis}></label>
-  <div class="f2"><label class="fl">Inscrição estadual<input class="in" id="fie" value="${esc(f.ie || '')}"${dis}></label><label class="fl">Regime<select id="freg"${dis}>${[['simples', 'Simples Nacional'], ['mei', 'MEI'], ['normal', 'Lucro presumido / real']].map(([k, n]) => `<option value="${k}"${(f.regime || 'simples') == k ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
-  <div class="f2"><label class="fl">CFOP padrão<input class="in" id="fcfop" inputmode="numeric" maxlength="4" value="${esc(f.cfop || '5102')}"${dis}></label><label class="fl">CSOSN / CST padrão<input class="in" id="fcsosn" inputmode="numeric" maxlength="3" value="${esc(f.csosn || '102')}"${dis}></label></div>
-  <p class="sb" style="margin:-4px 0 10px">Confirme o CFOP e o CSOSN com o contador da loja.</p>
-  ${ger ? '<div class="row"><span class="sp"></span><button class="b sm" data-a="salvaFiscal">Salvar dados fiscais</button></div>' : ''}
-  <div class="sec" style="margin:16px 0 6px">O que falta para emitir</div>
-  ${it(dados, 'Dados da loja', 'CNPJ, razão social e inscrição estadual')}
-  ${it(!semNcm, 'NCM dos produtos', semNcm ? semNcm + (semNcm == 1 ? ' produto sem NCM' : ' produtos sem NCM') + ' (Produtos › editar)' : 'Todos com NCM')}
-  ${it(false, 'Certificado digital A1 e código CSC', 'Entram junto com o emissor, direto no sistema dele')}
-  ${it(false, 'Emissor da nota', 'Empresa autorizada que transmite à Sefaz (cobra por nota ou por mês)')}</div>`;
-};
-A.salvaFiscal = function () {
-  const x = { cnpj: $('#fcnpj').value, razao: $('#frazao').value.trim(), ie: $('#fie').value, regime: $('#freg').value, cfop: $('#fcfop').value.trim(), csosn: $('#fcsosn').value.trim() };
-  if (x.cnpj.replace(/\D/g, '') && docOk(x.cnpj.replace(/\D/g, '')) === null) return toast('CNPJ inválido. Confira os números.');
-  faz(async () => { await pdv('config/salvar', { cfg: { fiscal: x } }); await carregar(); ir('config'); toast('Dados fiscais salvos'); });
-};
 
 /* ---------- relatórios de qualquer período (vêm do servidor) ---------- */
 const vPainel0 = vPainel, dias0 = desenhaDias;
