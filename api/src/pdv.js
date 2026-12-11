@@ -258,7 +258,7 @@ async function rota(p, b, loja, lib, env) {
     const o = idOk(b.opcao) && await D.prepare("SELECT * FROM opcoes WHERE id=? AND loja=? AND ativo=1").bind(b.opcao, loja).first();
     if (!o) pare(404, "opcao", "Produto não encontrado.");
     const tipo = b.tipo === "correcao" ? "correcao" : "entrada", qtd = int(b.qtd, 0, 1e6);
-    const por = tipo === "correcao" ? await gerente(env, loja, b.aut) : await autSe(env, loja, cfg, "estoque", b.aut);
+    const por = tipo === "correcao" ? await autSe(env, loja, cfg, "estoque", b.aut) : ""; /* entrada é livre; correção segue a regra "Corrigir estoque" */
     if (tipo === "entrada" && qtd < 1) pare(400, "qtd", "Digite a quantidade.");
     const atual = o.estoque ?? 0, delta = tipo === "entrada" ? qtd : qtd - atual;
     await D.batch([

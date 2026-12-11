@@ -310,6 +310,7 @@
 :root[data-theme=light] .pvday{background:#fafbfc}
 :root[data-theme=light] .pvgh,:root[data-theme=light] .pvth{background:#fafbfc}
 :root[data-theme=light] #toast{background:#15161a;color:#fff;box-shadow:0 8px 24px rgba(16,24,40,.2)}
+.real #nicho,.real .pvdemo{display:none}
 @media(max-width:520px){#nicho,.pvdemo{display:none}.pvh .pvr8{gap:6px}}
 /* ===== celular ===== */
 .pvv>section{min-width:0}
@@ -374,6 +375,11 @@
 
 <script>
 /* ===================== base ===================== */
+/* pdv.html?demo = protótipo com dados de exemplo · sem ?demo = loja real (pdv-servidor.js) */
+const MODO_DEMO=/[?&]demo\b/.test(location.search);
+if(!MODO_DEMO)document.documentElement.classList.add('real');
+/* estoque sem controle (produto que não conta unidades) */
+const SC=99999,qtE=e=>e>=SC?'sem controle':e>0?e+' em estoque':'Zerado',eu=p=>{const e=estq(p);return e>=SC||e<0?0:e};
 const IC={
  cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1l1.6-6.8H6.3"/>',
  chart:'<path d="M3.5 20.5h17"/><path d="M6.5 16.5v-5M11.5 16.5v-9M16.5 16.5v-6.5"/>',
@@ -552,7 +558,7 @@ function rGrid(){
  const q=S.q.trim().toLowerCase();
  const L=S.prods.filter(p=>(S.cat=='Todos'||p.c==S.cat)&&(!q||p.n.toLowerCase().includes(q)||p.cod.startsWith(q)));
  S.lista=L;
- const et=e=>`<span class="${e<=0?'zero':e<=3?'lo':''}">${e>0?e+' em estoque':'Zerado'}</span>`;
+ const et=e=>`<span class="${e<=0?'zero':e<=3?'lo':''}">${qtE(e)}</span>`;
  $('#grid').innerHTML=L.length?`<div class="pvgh"><span>Produto</span><span>Estoque</span><span>Preço</span><span></span></div>`+L.map(p=>{const e=estq(p);return`<button class="pvp" data-a="prod" data-id="${p.id}">
   <span class="nm"><b>${esc(p.n)}</b><small>${[p.c,p.vs?p.vs.length+' opções':'',p.s?'nº de série':'',p.conf?'<span class="zero">conferir estoque</span>':''].filter(Boolean).join(' · ')}<span class="pvetm"> · ${et(e)}</span></small></span>
   <span class="et">${et(e)}</span><span class="pr">${brl(p.p)}</span><span class="pvad">${ic('plus')}</span></button>`}).join(''):`<div class="empty" style="border:0">Nenhum produto encontrado.</div>`;
@@ -585,7 +591,7 @@ function addItem(p,v,serie,forca){
 function modalVar(p){
  S.selv=p.vs?Math.max(0,p.vs.findIndex(x=>disp(p,x.n)>0)):-1;
  modal(`<h3>${esc(p.n)}</h3><div class="sb">${brl(p.p)}${p.g?` · Garantia de ${p.g} ${p.g==1?'mês':'meses'}`:''}</div>
- ${p.vs?`<div class="pvvar" id="vvar">${p.vs.map((x,i)=>{const d=disp(p,x.n);return`<button data-a="selv" data-i="${i}" class="${i==S.selv?'on':''}"><b>${esc(x.n)}</b><small style="${d>0?'':'color:var(--r)'}">${d>0?d+' em estoque':'Zerado'}</small></button>`}).join('')}</div>`:'<div style="height:12px"></div>'}
+ ${p.vs?`<div class="pvvar" id="vvar">${p.vs.map((x,i)=>{const d=disp(p,x.n);return`<button data-a="selv" data-i="${i}" class="${i==S.selv?'on':''}"><b>${esc(x.n)}</b><small style="${d>0?'':'color:var(--r)'}">${qtE(d)}</small></button>`}).join('')}</div>`:'<div style="height:12px"></div>'}
  ${p.s?`<label class="fl">Número de série ou IMEI<input class="in" id="ser" placeholder="Bipe ou digite" autocomplete="off"></label>`:''}
  <div class="row"><button class="b g" data-a="fecha">Voltar</button><button class="b sp" data-a="addv" data-id="${p.id}">Adicionar à venda</button></div>`);
  setTimeout(()=>$('#ser')?.focus(),50);
@@ -924,7 +930,7 @@ function fiadoInfo(cid){
 /* ---------- Estoque ---------- */
 const eBaixo=p=>p.vs?p.vs.some(x=>x.e>0&&x.e<=3):p.e>0&&p.e<=3, eZero=p=>p.vs?p.vs.some(x=>x.e<=0):p.e<=0;
 function vEstoque(){
- const P=S.prods,un=P.reduce((a,p)=>a+Math.max(0,estq(p)),0),val=P.reduce((a,p)=>a+Math.max(0,estq(p))*p.p,0);
+ const P=S.prods,un=P.reduce((a,p)=>a+eu(p),0),val=P.reduce((a,p)=>a+eu(p)*p.p,0);
  return`<div class="pvt"><div><h1>Estoque</h1><p class="sb">O mesmo estoque do catálogo online: vendeu aqui, baixa lá.</p></div><button class="b sm" data-a="entrada">${ic('plus','width="16"')} Entrada de mercadoria</button></div>
  <div class="stats"><div class="stat"><span>Unidades</span><b>${un}</b></div><div class="stat"><span>Valor em estoque</span><b style="font-size:19px">${brl(val)}</b></div><div class="stat pe"><span>Com estoque baixo</span><b>${P.filter(eBaixo).length}</b></div><div class="stat al"><span>Zerados · conferir</span><b>${P.filter(eZero).length} · ${P.filter(p=>p.conf).length}</b></div></div>
  <div class="pvfil" style="margin-top:14px"><div class="pvseg">${[['todos','Todos'],['baixo','Baixo'],['zerado','Zerado'],['conf','Conferir']].map(([k,n])=>`<button class="${S.ef==k?'on':''}" data-a="ef" data-f="${k}">${n}</button>`).join('')}</div><div class="pvs">${ic('search')}<input placeholder="Buscar produto ou código" value="${esc(S.eq)}" oninput="S.eq=this.value;rEst()"></div></div>
@@ -934,7 +940,7 @@ function rEst(){
  const q=S.eq.toLowerCase(),cls=e=>e<=0?'zero':e<=3?'lo':'';
  let L=S.prods.filter(p=>!q||p.n.toLowerCase().includes(q)||p.cod.startsWith(q));
  if(S.ef=='baixo')L=L.filter(eBaixo);else if(S.ef=='zerado')L=L.filter(eZero);else if(S.ef=='conf')L=L.filter(p=>p.conf);
- $('#estl').innerHTML=L.map(p=>{const e=estq(p);return`<button class="pvtr2" style="grid-template-columns:minmax(0,1fr) auto 16px" data-a="verEst" data-id="${p.id}"><span class="nm"><b>${esc(p.n)}${p.conf?' <span class="chip al" style="margin-left:6px">Conferir</span>':''}</b>${p.vs?`<span class="pvvc">${p.vs.map(x=>`<span class="${cls(x.e)}">${esc(x.n)}: ${x.e}</span>`).join('')}</span>`:`<small>${p.c} · cód. ${p.cod}</small>`}</span><span class="mo" style="color:${e<=0?'var(--r)':e<=3?'var(--y)':'inherit'}">${e} un.</span>${ic('chev','width="16" style="color:var(--m)"')}</button>`}).join('')||'<div class="empty" style="border:0">Nada neste filtro.</div>';
+ $('#estl').innerHTML=L.map(p=>{const e=estq(p);return`<button class="pvtr2" style="grid-template-columns:minmax(0,1fr) auto 16px" data-a="verEst" data-id="${p.id}"><span class="nm"><b>${esc(p.n)}${p.conf?' <span class="chip al" style="margin-left:6px">Conferir</span>':''}</b>${p.vs?`<span class="pvvc">${p.vs.map(x=>`<span class="${cls(x.e)}">${esc(x.n)}: ${x.e>=SC?'—':x.e}</span>`).join('')}</span>`:`<small>${p.c} · cód. ${p.cod}</small>`}</span><span class="mo" style="color:${e<=0?'var(--r)':e<=3?'var(--y)':'inherit'}">${e>=SC?'—':e+' un.'}</span>${ic('chev','width="16" style="color:var(--m)"')}</button>`}).join('')||'<div class="empty" style="border:0">Nada neste filtro.</div>';
 }
 after.estoque=rEst;
 function modalEst(id){
@@ -942,12 +948,12 @@ function modalEst(id){
  modal(`<h3>${esc(p.n)}</h3><div class="sb">${p.c} · cód. ${p.cod}</div>
  <div class="pvseg" style="display:flex;margin:14px 0 8px"><button style="flex:1" class="${ent?'on':''}" data-a="em" data-m="ent" data-id="${id}">Entrada (somar)</button><button style="flex:1" class="${ent?'':'on'}" data-a="em" data-m="cor" data-id="${id}">Corrigir (contagem)</button></div>
  <div class="sb">${ent?'Digite quantas chegaram de cada opção.':'Digite o que foi contado na prateleira. Isso tira a marca de "Conferir".'}</div>
- <div>${(p.vs||[{n:'',e:p.e}]).map((x,i)=>`<div class="pvopt"><span><b>${esc(x.n||'Quantidade')}</b><small>Agora: ${x.e} un.</small></span><input class="in pvsm" data-ei="${i}" inputmode="numeric" placeholder="${ent?'+0':x.e}"></div>`).join('')}</div>
+ <div>${(p.vs||[{n:'',e:p.e}]).map((x,i)=>`<div class="pvopt"><span><b>${esc(x.n||'Quantidade')}</b><small>Agora: ${x.e>=SC?'sem controle':x.e+' un.'}</small></span><input class="in pvsm" data-ei="${i}" inputmode="numeric" placeholder="${ent?'+0':x.e}"></div>`).join('')}</div>
  <label class="fl" style="margin-top:12px">Observação<input class="in" id="eo" placeholder="${ent?'Ex.: nota do fornecedor 1234':'Ex.: contagem de sexta'}"></label>
  ${H.length?`<div class="sec" style="margin:4px 0 8px">Últimos movimentos</div><div class="pvlst" style="max-height:20vh">${H.map(m=>`<div class="pvli"><span><b>${m.tipo=='ent'?'Entrada':'Correção'} · ${esc(m.txt)}</b><small>${dt(m.t)} ${hr(m.t)} · ${esc(vn(m.por))}${m.obs?' · '+esc(m.obs):''}</small></span></div>`).join('')}</div>`:''}
  <div class="row"><button class="b g" data-a="fecha">Voltar</button><button class="b sp" data-a="estOk" data-id="${id}">Salvar</button></div>`);
 }
-const entLista=q=>S.prods.filter(p=>!q||p.n.toLowerCase().includes(q.toLowerCase())||p.cod.startsWith(q)).map(p=>`<button class="pvli" data-a="verEst" data-id="${p.id}"><span><b>${esc(p.n)}</b><small>${p.c} · ${estq(p)} em estoque</small></span>${ic('chev','width="16" style="color:var(--m)"')}</button>`).join('')||'<div class="empty">Nenhum produto.</div>';
+const entLista=q=>S.prods.filter(p=>!q||p.n.toLowerCase().includes(q.toLowerCase())||p.cod.startsWith(q)).map(p=>`<button class="pvli" data-a="verEst" data-id="${p.id}"><span><b>${esc(p.n)}</b><small>${p.c} · ${qtE(estq(p))}</small></span>${ic('chev','width="16" style="color:var(--m)"')}</button>`).join('')||'<div class="empty">Nenhum produto.</div>';
 
 /* ---------- Produtos ---------- */
 function vProdutos(){
@@ -959,7 +965,7 @@ function modalProd(id){
  const p=id?prod(id):{n:'',c:S.cats[0],p:0,cod:'',vs:null};
  modal(`<h3>${id?'Editar produto':'Novo produto'}</h3><div style="height:12px"></div>
  <label class="fl">Nome<input class="in" id="pn" value="${esc(p.n)}"></label>
- <div class="f2"><label class="fl">Preço<input class="in" id="pp" inputmode="decimal" value="${p.p?String(p.p).replace('.',','):''}"></label><label class="fl">Categoria<select id="pc">${S.cats.map(c=>`<option ${c==p.c?'selected':''}>${c}</option>`).join('')}</select></label></div>
+ <div class="f2"><label class="fl">Preço<input class="in" id="pp" inputmode="decimal" value="${p.p?String(p.p).replace('.',','):''}"></label><label class="fl">Categoria<input class="in" id="pc" list="pcl" value="${esc(p.c||'')}" placeholder="Ex.: Vestidos" autocomplete="off"><datalist id="pcl">${S.cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label></div>
  <label class="fl">Código de barras<input class="in" id="pb" value="${esc(p.cod)}" placeholder="Bipe ou digite (vazio = gera um)"></label>
  <label class="fl">Opções (tamanho, cor, modelo), separadas por vírgula<input class="in" id="po" value="${esc(p.vs?p.vs.map(x=>x.n).join(', '):'')}" placeholder="Ex.: P, M, G"></label>
  ${S.nicho=='eletronicos'?`<div class="f2"><label class="fl">Garantia (meses)<input class="in" id="pg" inputmode="numeric" value="${p.g||''}"></label><label class="ck" style="margin-top:28px"><input type="checkbox" id="ps" ${p.s?'checked':''}> Pedir nº de série</label></div>`:''}
@@ -972,8 +978,8 @@ function modalProd(id){
 function vFormas(){
  return`<div class="pvt"><div><h1>Formas de pagamento</h1><p class="sb">As taxas e os prazos da maquininha entram em Contas a receber. Forma desligada não aparece no Cobrar.</p></div></div>
  <div class="card">${Object.entries(FORMAS).map(([k,f])=>{const x=S.formas[k],na=k=='pix'||k=='dinheiro';return`<div class="pvopt">${ic(f.i,'width="22" style="color:var(--ya);flex:none"')}<span><b>${f.n}</b><small>${k=='fiado'?'Prazo padrão para a cliente pagar':na?'Entra na hora, sem taxa':'Taxa e prazo da maquininha'}</small></span>
- ${na?'':`${k=='fiado'?'':`<label class="sb" style="display:flex;align-items:center;gap:6px">Taxa <input class="in pvsm" style="width:72px" inputmode="decimal" value="${String(x.taxa).replace('.',',')}" onchange="S.formas.${k}.taxa=num(this.value)"> %</label>`}<label class="sb" style="display:flex;align-items:center;gap:6px"><input class="in pvsm" style="width:60px" inputmode="numeric" value="${x.dias}" onchange="S.formas.${k}.dias=Math.round(num(this.value))"> dias</label>`}
- <label class="pvsw" title="Ligar ou desligar"><input type="checkbox" ${x.on?'checked':''} onchange="S.formas.${k}.on=this.checked?1:0"><i></i></label></div>`}).join('')}</div>`;
+ ${na?'':`${k=='fiado'?'':`<label class="sb" style="display:flex;align-items:center;gap:6px">Taxa <input class="in pvsm" style="width:72px" inputmode="decimal" value="${String(x.taxa).replace('.',',')}" onchange="A.cfgMuda('formas.${k}.taxa',num(this.value))"> %</label>`}<label class="sb" style="display:flex;align-items:center;gap:6px"><input class="in pvsm" style="width:60px" inputmode="numeric" value="${x.dias}" onchange="A.cfgMuda('formas.${k}.dias',Math.round(num(this.value)))"> dias</label>`}
+ <label class="pvsw" title="Ligar ou desligar"><input type="checkbox" ${x.on?'checked':''} onchange="A.cfgMuda('formas.${k}.on',this.checked?1:0)"><i></i></label></div>`}).join('')}</div>`;
 }
 
 /* ---------- Fiado ---------- */
@@ -1027,8 +1033,8 @@ function vConfig(){
  const P=[['desconto','Dar desconto','Na tela de venda'],['vend','Trocar o vendedor da cliente','Na tela de Clientes'],['estoque','Corrigir estoque','Contagem na tela de Estoque'],['sangria','Sangria','Tirar dinheiro do caixa'],['fiado','Liberar fiado e mudar limite','Na tela de Fiado']];
  return`<div class="pvt"><div><h1>Configurações</h1><p class="sb">Dados da loja, notinha e o que precisa do PIN da gerência.</p></div></div>
  <div class="grid g2">
- <div class="card"><h2>Loja</h2><div style="height:12px"></div><label class="fl">Nome que sai na notinha<input class="in" value="${esc(S.loja)}" onchange="S.loja=this.value.trim()||S.loja;nav()"></label><label class="fl">WhatsApp da loja<input class="in" value="${esc(S.cfg.zap)}" onchange="S.cfg.zap=this.value"></label></div>
- <div class="card"><h2>Notinha</h2><div style="height:12px"></div><div class="fl">Largura da impressora<div class="pvseg" style="display:flex;margin-top:6px">${['58','80'].map(l=>`<button style="flex:1" class="${S.cfg.larg==l?'on':''}" data-a="larg" data-l="${l}">${l} mm</button>`).join('')}</div></div><label class="fl">Mensagem no fim da notinha<input class="in" value="${esc(S.cfg.rod)}" onchange="S.cfg.rod=this.value"></label></div>
+ <div class="card"><h2>Loja</h2><div style="height:12px"></div><label class="fl">Nome que sai na notinha<input class="in" value="${esc(S.loja)}" onchange="A.cfgMuda('nome',this.value.trim())"></label><label class="fl">Tipo de loja<select onchange="A.cfgMuda('nicho',this.value)">${[['roupas','Roupas e acessórios'],['sexshop','Sex shop (nome discreto no cupom)'],['eletronicos','Eletrônicos (garantia e nº de série)'],['outro','Outro']].map(([k,n])=>`<option value="${k}" ${S.nicho==k?'selected':''}>${n}</option>`).join('')}</select></label><label class="fl">WhatsApp da loja<input class="in" value="${esc(S.cfg.zap)}" onchange="A.cfgMuda('zap',this.value)"></label></div>
+ <div class="card"><h2>Notinha</h2><div style="height:12px"></div><div class="fl">Largura da impressora<div class="pvseg" style="display:flex;margin-top:6px">${['58','80'].map(l=>`<button style="flex:1" class="${S.cfg.larg==l?'on':''}" data-a="larg" data-l="${l}">${l} mm</button>`).join('')}</div></div><label class="fl">Mensagem no fim da notinha<input class="in" value="${esc(S.cfg.rod)}" onchange="A.cfgMuda('rod',this.value)"></label></div>
  <div class="card"><h2>Precisa do PIN da gerência</h2><p class="sb" style="margin:4px 0">Ligado: o vendedor só faz com o PIN do dono ou do gerente. Mudar estas regras também pede o PIN.</p>${P.map(([k,n,s])=>`<div class="pvopt"><span><b>${n}</b><small>${s}</small></span><label class="pvsw"><input type="checkbox" ${S.perm[k]?'checked':''} onchange="A.perm('${k}',this)"><i></i></label></div>`).join('')}</div>
  <div class="card"><div class="row" style="justify-content:space-between"><h2>Nota fiscal (NFC-e)</h2><span class="chip info">Próxima versão</span></div><p class="sb">Para ativar: certificado digital A1, inscrição estadual, código CSC da Sefaz e o NCM de cada produto (o campo já está em Cadastros › Produtos).</p></div>
  </div>`;
@@ -1078,7 +1084,8 @@ Object.assign(A,{
   const[y,m,dd]=t.split('-').map(Number);S.contas.push({id:'k'+Date.now(),d,fo:$('#kf').value.trim()||'—',c:$('#kc').value,v,venc:new Date(y,m-1,dd).getTime(),pago:0,rep:$('#kr').checked});fecha();ir('pagar');toast('Conta cadastrada')},
  pagarK(d){const k=S.contas.find(x=>x.id==d.id);if(!confirm('Marcar "'+k.d+'" ('+brl(k.v)+') como paga?'))return;k.pago=Date.now();
   if(k.rep){const n=new Date(k.venc);S.contas.push({...k,id:'k'+Date.now(),pago:0,venc:new Date(n.getFullYear(),n.getMonth()+1,n.getDate()).getTime()})}ir('pagar');toast('Conta paga'+(k.rep?' · a do próximo mês já foi criada':''))},
- larg(d){S.cfg.larg=d.l;ir('config')},
+ larg(d){A.cfgMuda('larg',d.l)},
+ cfgMuda(k,v){const[a,b,c]=k.split('.');if(a=='formas')S.formas[b][c]=v;else if(a=='nome'){if(v)S.loja=v;nav()}else if(a=='nicho')S.nicho=v;else S.cfg[a]=v;if(a=='larg'||a=='nicho')ir('config')},
  perm(k,el){const v=el.checked;el.checked=!v;A.autoriza('Mudar permissão','Só a gerência muda estas regras.',()=>{S.perm[k]=v?1:0;fecha();ir('config');toast('Permissão atualizada')})},
 });
 
@@ -1165,7 +1172,8 @@ document.addEventListener('keydown',e=>{const m=$('#mdl').innerHTML;if(e.key=='E
  if(e.key=='F2'){e.preventDefault();if(S.tab!='vender')ir('vender');$('#bq')?.focus()}
  if(e.key=='F9'&&S.tab=='vender'&&S.cart.its.length){e.preventDefault();A.cobrar()}});
 
-gerar('roupas');ir('vender');
+if(MODO_DEMO){gerar('roupas');ir('vender')}
 </script>
+<script src="pdv-servidor.js?v=20261211a"></script>
 </body>
 </html>

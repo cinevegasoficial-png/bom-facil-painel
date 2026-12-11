@@ -44,6 +44,24 @@
         "../.wrangler-natal"
       ],
       "port": 8791
+    },
+    {
+      "name": "pdv-api",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler",
+        "dev",
+        "--cwd",
+        "api",
+        "--env",
+        "local",
+        "--local",
+        "--ip",
+        "127.0.0.1",
+        "--port",
+        "8787"
+      ],
+      "port": 8787
     }
   ]
 }
