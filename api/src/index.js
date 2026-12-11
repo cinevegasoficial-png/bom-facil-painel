@@ -2,11 +2,11 @@
 // Guarda clientes, pedidos de alteração, arquivos e mensalidades no KV (binding DB).
 // O painel do administrador (index.html) e a área do cliente (cliente.html) no GitHub Pages usam esta API.
 
-import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque, novoPedido } from "./pdv.js";
+import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque, novoPedido, cadastroSite } from "./pdv.js";
 /* pedido da loja online: a página manda em segundo plano (o WhatsApp abre do mesmo jeito).
    Só lojas com PDV guardam. Proteções: 6 pedidos por conexão a cada 10 min, pedido repetido em 2 min é ignorado,
    envio feito menos de 3 s depois de abrir a página é ignorado (robô). */
-const PED_JS = "(function(){var T0=Date.now(),pend=null;function tel(s){var d=String(s||'').replace(/\\D/g,'');if(d.length==10||d.length==11)d='55'+d;return d.length>=12?d:''}function vends(){var L=((window.TEMA||{}).loja||{}).vend||[];return L.map(function(v){return{nome:v.nome||'Atendimento',foto:v.foto||'',tel:tel(v.tel)}}).filter(function(v){return v.tel})}function cods(V){var vi={};return V.map(function(v){var c=String(v.nome||'vendedor').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'vendedor';vi[c]=(vi[c]||0)+1;return vi[c]>1?c+'-'+vi[c]:c})}var m=/[?&]v=([a-z0-9-]{1,30})/.exec(location.search),cod=m?m[1]:'';try{if(cod)sessionStorage.setItem('bf_v',cod);else cod=sessionStorage.getItem('bf_v')||''}catch(e){}function manda(p,vt){try{var b=JSON.stringify({itens:p.itens,nome:p.nome||'',end:p.end||'',vtel:vt||'',ms:Date.now()-T0});if(!window.TEMA_PED)return;if(navigator.sendBeacon&&navigator.sendBeacon(window.TEMA_PED,new Blob([b],{type:'text/plain'})))return;fetch(window.TEMA_PED,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}})}catch(e){}}window.TEMA_VLINK=function(){if(!cod)return null;var V=vends(),C=cods((((window.TEMA||{}).loja||{}).vend||[]).filter(function(v){return tel(v.tel)}));for(var i=0;i<V.length;i++)if(C[i]===cod)return V[i];return null};window.TEMA_PEDIDO=function(p){if(!p||!p.itens||!p.itens.length)return;var fx=window.TEMA_VLINK(),V=vends();if(fx)return manda(p,fx.tel);if(V.length<2)return manda(p,V.length?V[0].tel:'');pend=p};window.TEMA_ESCOLHA=function(t){if(pend){manda(pend,t);pend=null}};})();";
+const PED_JS = "(function(){var T0=Date.now(),pend=null;function tel(s){var d=String(s||'').replace(/\\D/g,'');if(d.length==10||d.length==11)d='55'+d;return d.length>=12?d:''}function vends(){var L=((window.TEMA||{}).loja||{}).vend||[];return L.map(function(v){return{nome:v.nome||'Atendimento',foto:v.foto||'',tel:tel(v.tel)}}).filter(function(v){return v.tel})}function cods(V){var vi={};return V.map(function(v){var c=String(v.nome||'vendedor').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'vendedor';vi[c]=(vi[c]||0)+1;return vi[c]>1?c+'-'+vi[c]:c})}var m=/[?&]v=([a-z0-9-]{1,30})/.exec(location.search),cod=m?m[1]:'';try{if(cod)sessionStorage.setItem('bf_v',cod);else cod=sessionStorage.getItem('bf_v')||''}catch(e){}function manda(p,vt){try{var cd={};try{cd=JSON.parse(localStorage.getItem('bf_cad:'+(window.TEMA_BASE||''))||'{}')||{}}catch(e){}var b=JSON.stringify({itens:p.itens,nome:p.nome||cd.nome||'',end:p.end||cd.ender||'',tel:cd.tel||'',doc:cd.doc||'',vtel:vt||'',ms:Date.now()-T0});if(!window.TEMA_PED)return;if(navigator.sendBeacon&&navigator.sendBeacon(window.TEMA_PED,new Blob([b],{type:'text/plain'})))return;fetch(window.TEMA_PED,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}})}catch(e){}}window.TEMA_VLINK=function(){if(!cod)return null;var V=vends(),C=cods((((window.TEMA||{}).loja||{}).vend||[]).filter(function(v){return tel(v.tel)}));for(var i=0;i<V.length;i++)if(C[i]===cod)return V[i];return null};window.TEMA_PEDIDO=function(p){if(!p||!p.itens||!p.itens.length)return;var fx=window.TEMA_VLINK(),V=vends();if(fx)return manda(p,fx.tel);if(V.length<2)return manda(p,V.length?V[0].tel:'');pend=p};window.TEMA_ESCOLHA=function(t){if(pend){manda(pend,t);pend=null}};})();";
 async function recebePedido(req, env, slug) {
   const nada = new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
   try {
@@ -23,7 +23,24 @@ async function recebePedido(req, env, slug) {
   } catch (e) { }
   return nada;
 }
+/* cadastro da cliente pela loja online: vai direto para os Clientes do PDV */
+async function recebeCadastro(req, env, slug) {
+  const R = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+  try {
+    if (!env.PDV || !/^[a-z0-9-]{3,60}$/.test(slug)) return R({ erro: "Cadastro indisponível." }, 404);
+    const t = await req.text(); if (t.length > 4000) return R({ erro: "Dados demais." }, 400);
+    const b = JSON.parse(t); if (!b || !(+b.ms >= 2500)) return R({ erro: "Tente de novo." }, 400);
+    const pv = await env.DB.get("pubt:" + slug, "json"); if (!pv || !pv.ativo || !pv._c) return R({ erro: "Cadastro indisponível." }, 404);
+    const c = await env.DB.get("cli:" + pv._c, "json"); if (!c || !c.pdv) return R({ erro: "Cadastro indisponível." }, 404);
+    const ip = (await sha("ip|" + (req.headers.get("CF-Connecting-IP") || "?"))).slice(0, 24), ch = "cadrl:" + c.id + ":" + ip, rl = (await env.DB.get(ch, "json")) || { n: 0 };
+    if (rl.n >= 5) return R({ erro: "Muitas tentativas. Tente daqui a pouco." }, 429);
+    await env.DB.put(ch, JSON.stringify({ n: rl.n + 1 }), { expirationTtl: 600 });
+    const r = await cadastroSite(env, c.id, b);
+    return R(r, r.erro ? 400 : 200);
+  } catch (e) { return R({ erro: "Não consegui cadastrar agora." }, 500); }
+}
 /* loja pública com o estoque do PDV aplicado (se a loja usa o PDV); qualquer falha mostra a loja como está */
+async function usaPdv(env, pv) { try { const c = env.PDV && pv._c && await env.DB.get("cli:" + pv._c, { type: "json", cacheTtl: 60 }); return !!(c && c.pdv); } catch (e) { return false; } }
 async function comEstoque(env, pv) { try { return aplicaEstoque(pv.dados, await estoquePublico(env, pv._c)); } catch (e) { return pv.dados; } }
 
 const MAX_BODY = 21 * 1024 * 1024; // ~15 MB de arquivo em base64
@@ -338,7 +355,7 @@ function limpaLoja(d) {
   const precos = x => { const o = {}; if (x && x.precos && typeof x.precos === "object") tams.forEach(t => { const v = num2(x.precos[t.id]); if (v) o[t.id] = v; }); return o; };
   const prod = x => { const o = { id: str(x && x.id, 30) || rid(6), nome: str(x && x.nome, 160), desc: str(x && x.desc, 160), preco: num2(x && x.preco), de: num2(x && x.de), un: str(x && x.un, 6), img: fidT(x && x.img), esg: !!(x && x.esg) }; if (x && x.pend) o.pend = 1; const vt = str(x && x.tams, 80), vc = str(x && x.cores, 120); if (vt) o.tams = vt; if (vc) o.cores = vc; const p = precos(x); if (Object.keys(p).length) { o.precos = p; if (!o.preco) o.preco = Math.min(...Object.values(p)); } return o; };
   return { loja: { nome: str(l.nome, 60), logo: fidT(l.logo), logoTam: Math.min(200, Math.max(60, Math.round(+l.logoTam || 100))), whatsapp: String(l.whatsapp || "").replace(/\D/g, "").slice(0, 15), endereco: str(l.endereco, 160), validade: str(l.validade, 120), instagram: str(l.instagram, 40).replace(/[^a-zA-Z0-9._]/g, ""), ...((+l.minimo > 0 && +l.minimo < 1e6) ? { minimo: Math.round(+l.minimo * 100) / 100 } : {}), ...(() => { const a = l.aviso || {}, av = { ...(a.on ? { on: true } : {}), ...(a.natal ? { natal: true } : {}), ...(str(a.txt, 90) ? { txt: str(a.txt, 90) } : {}), ...(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(a.fim || "") ? { fim: a.fim } : {}), ...Object.fromEntries(["cf", "ct", "cb", "cbt"].filter(k => /^#[0-9a-f]{6}$/i.test(a[k] || "")).map(k => [k, a[k]])) }; return Object.keys(av).length ? { aviso: av } : {}; })(), ...(() => { const vend = (Array.isArray(l.vend) ? l.vend : []).slice(0, 12).map(v => ({ nome: str(v && v.nome, 40), tel: String((v && v.tel) || "").replace(/\D/g, "").slice(0, 15), foto: fidT(v && v.foto) })).filter(v => v.tel.length >= 10); return vend.length ? { vend } : {}; })() }, cores,
-    banners: (Array.isArray(d.banners) ? d.banners : []).slice(0, 10).map(b => ({ img: fidT(b && b.img), link: /^https?:\/\//.test((b && b.link) || "") ? str(b.link, 300) : "" })).filter(b => b.img),
+    banners: (Array.isArray(d.banners) ? d.banners : []).slice(0, 10).map(b => ({ img: fidT(b && b.img), ...(fidT(b && b.imgD) ? { imgD: fidT(b.imgD) } : {}), link: /^https?:\/\//.test((b && b.link) || "") ? str(b.link, 300) : "" })).filter(b => b.img),
     destaques: (Array.isArray(d.destaques) ? d.destaques : []).slice(0, 10).map(x => ({ titulo: str(x && x.titulo, 30), ...prod(x), ...(Array.isArray(x && x.prods) && x.prods.length ? { prods: [...new Set(x.prods.slice(0, 60).map(v => str(v, 30)).filter(Boolean))] } : {}) })).filter(x => x.nome || x.preco),
     categorias: (Array.isArray(d.categorias) ? d.categorias : []).slice(0, 60).map(c => ({ nome: str(c && c.nome, 40), ...(c && (c.tipo === "pizza" || c.tipo === "extras") ? { tipo: c.tipo } : {}), ...(Array.isArray(c && c.subs) && c.subs.length ? { subs: [...new Set(c.subs.slice(0, 40).map(v => str(v, 40).trim()).filter(Boolean))] } : {}), produtos: (Array.isArray(c && c.produtos) ? c.produtos : []).slice(0, 500).map(prod).filter(p => p.nome) })).filter(c => c.nome),
     ...(d.pizza ? { pizza: { tamanhos: tams, meio: pz.meio !== false, regra: pz.regra === "maior" ? "maior" : "media", adicional: num2(pz.adicional) } } : {}),
@@ -361,7 +378,7 @@ function lojaPublica(c, t, origem) {
   const L = c.loja || {}, d = L.dados || {}, u = id => id ? origem + "/f/" + id : "";
   const p = x => ({ ...x, img: u(x.img) });
   return { ativo: true, nome: c.nome, tema: { caminho: t.caminho || "", arquivo: t.arquivo || "" }, _c: c.id,
-    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo), ...(d.loja && d.loja.vend ? { vend: d.loja.vend.map(v => ({ ...v, foto: u(v.foto) })) } : {}) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, ...(cat.tipo ? { tipo: cat.tipo } : {}), produtos: cat.produtos.filter(x => !x.pend).map(p), _n: cat.produtos.length })).filter(cat => cat.produtos.length || !cat._n).map(({ _n, ...cat }) => cat), ...(d.pizza ? { pizza: d.pizza } : {}), ...(d.extras ? { extras: d.extras } : {}), ...(d.layout ? { layout: { ...d.layout, ...(d.layout.heroImg ? { heroImg: u(d.layout.heroImg) } : {}) } } : {}) } };
+    dados: { loja: { ...d.loja, logo: u(d.loja && d.loja.logo), ...(d.loja && d.loja.vend ? { vend: d.loja.vend.map(v => ({ ...v, foto: u(v.foto) })) } : {}) }, cores: d.cores || {}, banners: (d.banners || []).map(b => ({ ...b, img: u(b.img), ...(b.imgD ? { imgD: u(b.imgD) } : {}) })), destaques: (d.destaques || []).map(p), categorias: (d.categorias || []).map(cat => ({ nome: cat.nome, ...(cat.tipo ? { tipo: cat.tipo } : {}), produtos: cat.produtos.filter(x => !x.pend).map(p), _n: cat.produtos.length })).filter(cat => cat.produtos.length || !cat._n).map(({ _n, ...cat }) => cat), ...(d.pizza ? { pizza: d.pizza } : {}), ...(d.extras ? { extras: d.extras } : {}), ...(d.layout ? { layout: { ...d.layout, ...(d.layout.heroImg ? { heroImg: u(d.layout.heroImg) } : {}) } } : {}) } };
 }
 
 /* dia no horário de Brasília (AAAA-MM-DD), com deslocamento em dias */
@@ -494,6 +511,7 @@ async function catalogo(url, env, req) {
   const partes = decodeURIComponent(url.pathname).split("/").filter(Boolean).map(s => s.toLowerCase()), seg = partes[0] || "";
   const html = (b, st, cc) => new Response(b, { status: st, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": cc || "public, max-age=300" } });
   if (req && req.method === "POST" && partes.length === 2 && partes[1] === "pedido") return recebePedido(req, env, seg);
+  if (req && req.method === "POST" && partes.length === 2 && partes[1] === "cadastro") return recebeCadastro(req, env, seg);
   if (!/^[a-z0-9-]{3,60}$/.test(seg) || !catOk(partes.slice(1)))return html(CAT_VAZIO, 404, "public, max-age=60");
   /* entrega a loja pronta numa ida só: dados + tema juntos (sem a página buscar um e depois o outro) */
   try {
@@ -504,7 +522,7 @@ async function catalogo(url, env, req) {
     if (t.caminho && /^[a-z0-9/_.-]+\.html$/i.test(t.caminho)) { const r = await fetch(SITE + "/" + t.caminho, { cf: { cacheTtl: 300, cacheEverything: true } }); if (r.ok) tema = await r.text(); }
     else if (t.arquivo && /^[a-z0-9]{6,40}$/.test(t.arquivo)) tema = (await env.DB.get("file:" + t.arquivo, "text")) || "";
     if (tema) {
-      const dados = "<script>window.TEMA_BASE=\"/" + seg + "\";window.TEMA_PED=\"/" + seg + "/pedido\";" + PED_JS + "window.TEMA=" + JSON.stringify(await comEstoque(env, pv)).replace(/</g, "\\u003c") + ";</script>";
+      const dados = "<script>window.TEMA_BASE=\"/" + seg + "\";window.TEMA_PED=\"/" + seg + "/pedido\";" + (await usaPdv(env, pv) ? "window.TEMA_CAD=\"/" + seg + "/cadastro\";" : "") + PED_JS + "window.TEMA=" + JSON.stringify(await comEstoque(env, pv)).replace(/</g, "\\u003c") + ";</script>";
       tema = /<head[^>]*>/i.test(tema) ? tema.replace(/<head[^>]*>/i, m => m + dados) : dados + tema;
       return html(tema, 200, "public, max-age=15");
     }

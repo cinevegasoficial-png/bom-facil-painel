@@ -323,14 +323,18 @@ async function rota(p, b, loja, lib, env, cat) {
     /* cadastrada sem internet, mas já existia: usa a que existe (a tela troca o id nas vendas da fila) */
     if (dup && fora && !c) return ok({ cliente: { id: dup.id, nome: dup.nome, tel: dup.tel, vend: dup.vend, lim_c: dup.lim_c }, existia: true });
     if (dup) pare(409, "tel", "Já existe cliente com esse telefone.");
+    let doc = b.doc === undefined ? (c ? c.doc : null) : (String(b.doc || "").replace(/\D/g, "") ? docOk(b.doc) : null);
+    if (doc === "") pare(400, "doc", "CPF ou CNPJ inválido.");
+    if (doc && await D.prepare("SELECT 1 FROM clientes WHERE loja=? AND doc=? AND id<>?").bind(loja, doc, (c && c.id) || "").first()) pare(409, "doc", "Já existe cliente com esse CPF/CNPJ.");
+    const nasc = b.nasc === undefined ? (c ? c.nasc : "") : nascOk(b.nasc), email = b.email === undefined ? (c ? c.email : "") : emailOk(b.email), ender = b.ender === undefined ? (c ? c.ender : "") : txt(b.ender, 200);
     let vend = b.vend === undefined ? (c ? c.vend : null) : (b.vend || null), lim = b.lim_c === undefined ? (c ? c.lim_c : 0) : cent(b.lim_c);
     if (vend && !(await usuarios(env, loja)).some(u => u.id === vend && u.ativo)) pare(400, "vend", "Vendedor inválido.");
     if (c && c.vend && vend !== c.vend) await autSe(env, loja, cfg, "vend", b.aut);
     if (lim !== (c ? c.lim_c : 0)) await autSe(env, loja, cfg, "fiado", b.aut);
     const id = c ? c.id : idOk(b.novo_id) && b.novo_id.length >= 10 && !(await D.prepare("SELECT 1 FROM clientes WHERE id=?").bind(b.novo_id).first()) ? b.novo_id : rid(10);
-    if (c) await D.prepare("UPDATE clientes SET nome=?,tel=?,vend=?,lim_c=?,obs=? WHERE id=? AND loja=?").bind(nome, tel, vend, lim, txt(b.obs, 300), id, loja).run();
-    else await D.prepare("INSERT INTO clientes (id,loja,nome,tel,vend,lim_c,obs,criado) VALUES (?,?,?,?,?,?,?,?)").bind(id, loja, nome, tel, vend, lim, txt(b.obs, 300), agora).run();
-    return ok({ cliente: { id, nome, tel, vend, lim_c: lim } });
+    if (c) await D.prepare("UPDATE clientes SET nome=?,tel=?,vend=?,lim_c=?,obs=?,doc=?,nasc=?,email=?,ender=? WHERE id=? AND loja=?").bind(nome, tel, vend, lim, txt(b.obs, 300), doc || null, nasc || "", email || "", ender || "", id, loja).run();
+    else await D.prepare("INSERT INTO clientes (id,loja,nome,tel,vend,lim_c,obs,criado,doc,nasc,email,ender) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)").bind(id, loja, nome, tel, vend, lim, txt(b.obs, 300), agora, doc || null, nasc || "", email || "", ender || "").run();
+    return ok({ cliente: { id, nome, tel, vend, lim_c: lim, doc: doc || null, nasc: nasc || "", email: email || "", ender: ender || "" } });
   }
   if (p === "cliente/historico") {
     const V = (await D.prepare("SELECT * FROM vendas WHERE loja=? AND cli=? ORDER BY t DESC LIMIT 50").bind(loja, txt(b.id, 40)).all()).results;
@@ -650,6 +654,37 @@ export function aplicaEstoque(dados, m) {
 /* nome da opção como o PDV guarda: "P · Preta", "P", "Preta" ou '' */
 const nomeOpcao = (tam, cor) => [txt(tam, 30), txt(cor, 30)].filter(Boolean).join(" · ");
 /* pedido feito na loja online: fica salvo e reserva o estoque (o WhatsApp abre do mesmo jeito) */
+/* CPF (11) ou CNPJ (14) com dígitos verificadores; devolve só os números ou "" */
+export function docOk(v) {
+  const d = String(v || "").replace(/\D/g, "");
+  if (!/^(\d{11}|\d{14})$/.test(d) || /^(\d)\1+$/.test(d)) return "";
+  if (d.length === 11) {
+    const dv = n => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+    return dv(9) === +d[9] && dv(10) === +d[10] ? d : "";
+  }
+  const dv = n => { const P = n === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; let s = 0; for (let i = 0; i < n; i++) s += +d[i] * P[i]; const r = s % 11; return r < 2 ? 0 : 11 - r; };
+  return dv(12) === +d[12] && dv(13) === +d[13] ? d : "";
+}
+const nascOk = v => { const s = txt(v, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return ""; const t = Date.parse(s + "T12:00:00Z"), a = +s.slice(0, 4); return t && a >= 1900 && t < Date.now() ? s : ""; };
+const emailOk = v => { const s = txt(v, 120).toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) ? s : ""; };
+/* cadastro feito pela cliente na loja online: o CPF/CNPJ não se repete; se já existe, não muda nada (ninguém troca dados de outra pessoa) */
+export async function cadastroSite(env, loja, b) {
+  const D = env.PDV, doc = docOk(b.doc), nome = txt(b.nome, 60), tel = txt(b.tel, 20).replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+  if (nome.length < 2) return { erro: "Digite seu nome." };
+  if (!doc) return { erro: "CPF ou CNPJ inválido." };
+  if (tel.length < 10 || tel.length > 11) return { erro: "Digite o WhatsApp com DDD." };
+  const ja = await D.prepare("SELECT id FROM clientes WHERE loja=? AND doc=?").bind(loja, doc).first();
+  if (ja) return { ok: true, existia: true };
+  const nasc = nascOk(b.nasc), email = emailOk(b.email), ender = txt(b.ender, 200);
+  /* já comprava no balcão com esse WhatsApp e sem CPF: completa o cadastro dela */
+  const mt = await D.prepare("SELECT id FROM clientes WHERE loja=? AND substr(tel,-8)=? AND doc IS NULL").bind(loja, tel.slice(-8)).first();
+  if (mt) { await D.prepare("UPDATE clientes SET doc=?, nasc=CASE WHEN nasc='' THEN ? ELSE nasc END, email=CASE WHEN email='' THEN ? ELSE email END, ender=CASE WHEN ender='' THEN ? ELSE ender END, site=1 WHERE id=? AND loja=? AND doc IS NULL").bind(doc, nasc, email, ender, mt.id, loja).run(); return { ok: true }; }
+  const cnt = await D.prepare("SELECT COUNT(*) AS n FROM clientes WHERE loja=? AND site=1 AND criado>?").bind(loja, Date.now() - 864e5).first();
+  if (cnt && cnt.n >= 300) return { erro: "Tente de novo mais tarde." };
+  try { await D.prepare("INSERT INTO clientes (id,loja,nome,tel,vend,lim_c,obs,criado,doc,nasc,email,ender,site) VALUES (?,?,?,?,NULL,0,'',?,?,?,?,?,1)").bind(rid(10), loja, nome, tel, Date.now(), doc, nasc, email, ender).run(); }
+  catch (e) { return { ok: true, existia: true }; }
+  return { ok: true };
+}
 export async function novoPedido(env, loja, b) {
   const D = env.PDV, agora = Date.now();
   const L = (Array.isArray(b.itens) ? b.itens : []).slice(0, 50).map(x => ({ id: txt(x && x.id, 40), op: nomeOpcao(x && x.tam, x && x.cor).toLowerCase(), qtd: int(x && x.n, 0, 99) })).filter(x => x.id && x.qtd > 0);
@@ -670,8 +705,9 @@ export async function novoPedido(env, loja, b) {
   Object.entries(pede).forEach(([o, q]) => S.push(D.prepare("UPDATE opcoes SET reservado=reservado+? WHERE id=? AND loja=? AND estoque IS NOT NULL").bind(q, o, loja)));
   const id = rid(12), tot = itens.reduce((a, i) => a + i.preco_c * i.qtd, 0);
   const vt = fim8(b.vtel), vend = vt.length === 8 ? await D.prepare("SELECT id FROM usuarios WHERE loja=? AND ativo=1 AND substr(tel,-8)=?").bind(loja, vt).first() : null;
-  S.unshift(D.prepare("INSERT INTO pedidos (id,loja,num,t,nome,tel,itens,tot_c,entrega,vend) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,?,?,?,?,? FROM pedidos WHERE loja=?")
-    .bind(id, loja, agora, txt(b.nome, 60), txt(b.tel, 20).replace(/\D/g, ""), JSON.stringify(itens), tot, JSON.stringify({ end: txt(b.end, 160) }), vend ? vend.id : null, loja));
+  const dc = docOk(b.doc), cl = dc ? await D.prepare("SELECT id, nome, tel FROM clientes WHERE loja=? AND doc=?").bind(loja, dc).first() : null;
+  S.unshift(D.prepare("INSERT INTO pedidos (id,loja,num,t,nome,tel,cli,itens,tot_c,entrega,vend) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,?,?,?,?,?,? FROM pedidos WHERE loja=?")
+    .bind(id, loja, agora, txt(b.nome, 60) || (cl ? cl.nome : ""), txt(b.tel, 20).replace(/\D/g, "") || (cl ? cl.tel : ""), cl ? cl.id : null, JSON.stringify(itens), tot, JSON.stringify({ end: txt(b.end, 160) }), vend ? vend.id : null, loja));
   await D.batch(S);
   const p = await D.prepare("SELECT num FROM pedidos WHERE id=?").bind(id).first();
   return ok({ ok: true, num: p.num });

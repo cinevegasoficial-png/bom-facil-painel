@@ -236,7 +236,7 @@ async function carregarNet() {
   S.cats = [...new Set(S.prods.map(p => p.c))].sort();
   if (!S.cats.length) S.cats = ['Geral'];
   if (!S.cats.includes(S.cat)) S.cat = 'Todos';
-  S.clis = d.clientes.map(c => ({ id: c.id, n: c.nome, tel: c.tel, vend: c.vend, lim: R(c.lim_c), ult: c.ult || 0 }));
+  S.clis = d.clientes.map(c => ({ id: c.id, n: c.nome, tel: c.tel, vend: c.vend, lim: R(c.lim_c), ult: c.ult || 0, doc: c.doc || '', nasc: c.nasc || '', email: c.email || '', ender: c.ender || '', site: c.site || 0 }));
   S.vendas = vs.vendas.filter(v => v.st === 'ok').map(mapVenda).sort((a, b) => a.t - b.t);
   S.caixa = cx.caixa ? { aberto: true, id: cx.caixa.id, ini: R(cx.caixa.inicial_c), desde: cx.caixa.aberto_t, op: cx.caixa.op_abre, ult: S.cxUlt,
     mov: cx.movs.map(m => ({ t: m.tipo, v: R(m.valor_c), f: m.forma, obs: m.obs, h: m.t })) } : { aberto: false, ult: S.cxUlt };
@@ -365,9 +365,11 @@ Object.assign(A, {
     const n = $('#nn').value.trim(), t = $('#nt').value.replace(/\D/g, '').replace(/^55/, ''), vend = $('#nv').value || null;
     if (n.length < 2) return toast('Digite o nome'); if (t.length < 10) return toast('Digite o WhatsApp com DDD');
     if (S.clis.some(c => c.tel == t)) return toast('Já existe cliente com esse WhatsApp');
+    const dc = ($('#nd') ? $('#nd').value : '').replace(/\D/g, '');
+    if (dc && !docValido(dc)) return toast('CPF ou CNPJ inválido'); if (dc && S.clis.some(c => c.doc == dc)) return toast('Já existe cliente com esse CPF/CNPJ');
     const nid = rid(12);
     faz(async () => {
-      const x = await muda('cliente/salvar', { nome: n, tel: t, vend, novo_id: nid }, () => { S.clis.push({ id: nid, n, tel: t, vend, lim: 0, ult: 0 }); toast('Cliente cadastrada'); if (d.v) { S.cart.cli = nid; fecha(); if (S.tab == 'vender') rCart(); } else { fecha(); ir('clientes'); } });
+      const x = await muda('cliente/salvar', { nome: n, tel: t, vend, novo_id: nid, ...(dc ? { doc: dc } : {}) }, () => { S.clis.push({ id: nid, n, tel: t, vend, lim: 0, ult: 0, doc: dc }); toast('Cliente cadastrada'); if (d.v) { S.cart.cli = nid; fecha(); if (S.tab == 'vender') rCart(); } else { fecha(); ir('clientes'); } });
       if (x.off) return; const r = x.r; await carregar(); toast('Cliente cadastrada');
       if (d.v) { S.cart.cli = r.cliente.id; fecha(); if (S.tab == 'vender') rCart(); } else { fecha(); ir('clientes'); } });
   },

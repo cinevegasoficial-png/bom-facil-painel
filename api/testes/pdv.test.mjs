@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
-import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque } from "../src/pdv.js";
+import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque, cadastroSite, docOk } from "../src/pdv.js";
 
 const MIG = new URL("../migrations/", import.meta.url);
 const ESQ = fs.readdirSync(MIG).filter(f => f.endsWith(".sql")).sort().map(f => fs.readFileSync(new URL(f, MIG), "utf8")).join("\n");
@@ -309,4 +309,23 @@ test("relatório por período", async () => {
   assert.equal(r.formas.find(x => x.forma === "credito").liq, 15520);
   assert.equal(r.vends.find(x => x.vend === L.uBruno).f, 16000);
   assert.equal(r.dias.reduce((a, x) => a + x.f, 0), 24000);
+});
+
+test("cadastro pela loja: CPF/CNPJ não se repete e completa cliente do balcão", async () => {
+  const L = await loja();
+  assert.equal(docOk("529.982.247-25"), "52998224725"); assert.equal(docOk("52998224724"), ""); assert.equal(docOk("11.222.333/0001-81"), "11222333000181");
+  assert.ok((await cadastroSite(L.env, L.id, { nome: "Carla", doc: "123", tel: "81999990000" })).erro);
+  assert.deepEqual(await cadastroSite(L.env, L.id, { nome: "Carla", doc: "529.982.247-25", tel: "(81) 99999-0000", nasc: "1990-05-02", email: "c@x.com", ender: "Rua A, 1" }), { ok: true });
+  assert.deepEqual(await cadastroSite(L.env, L.id, { nome: "Outra", doc: "52998224725", tel: "81988887777" }), { ok: true, existia: true });
+  /* cliente do balcão com o mesmo WhatsApp ganha o CNPJ, sem duplicar */
+  await L.r("cliente/salvar", { op: L.ana, nome: "Loja Bia", tel: "81977776666" });
+  assert.deepEqual(await cadastroSite(L.env, L.id, { nome: "Bia", doc: "11222333000181", tel: "5581977776666" }), { ok: true });
+  const d = await L.r("dados", { op: L.ana }), C = d.b.clientes;
+  assert.equal(C.length, 2);
+  const carla = C.find(c => c.nome === "Carla"), bia = C.find(c => c.nome === "Loja Bia");
+  assert.equal(carla.doc, "52998224725"); assert.equal(carla.nasc, "1990-05-02"); assert.equal(carla.site, 1);
+  assert.equal(bia.doc, "11222333000181");
+  /* no PDV também não repete */
+  const x = await L.r("cliente/salvar", { op: L.ana, nome: "Dup", tel: "81911112222", doc: "52998224725" });
+  assert.equal(x.s, 409);
 });
