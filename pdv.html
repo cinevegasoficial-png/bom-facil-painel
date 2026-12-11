@@ -147,7 +147,7 @@
 .pvlst{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:46vh;overflow:auto}
 .pvli{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--l);border-radius:12px;padding:9px 10px;text-align:left;color:var(--t);width:100%}
 .pvli .av{width:34px;height:34px;font-size:13px}
-.pvli span{flex:1;min-width:0}.pvli b{display:block;font-size:14px}.pvli small{color:var(--m);font-size:12px;font-weight:600}
+.pvli>span:not(.av){flex:1;min-width:0}.pvli b{display:block;font-size:14px}.pvli small{color:var(--m);font-size:12px;font-weight:600}
 @media(hover:hover){button.pvli:hover{border-color:rgba(255,198,0,.5)}}
 .pvk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:14px auto 0}
 .pvk button{height:56px;border-radius:14px;border:1px solid var(--l);background:var(--bg);font-size:20px;font-weight:800;color:var(--t)}
@@ -311,6 +311,22 @@
 :root[data-theme=light] .pvgh,:root[data-theme=light] .pvth{background:#fafbfc}
 :root[data-theme=light] #toast{background:#15161a;color:#fff;box-shadow:0 8px 24px rgba(16,24,40,.2)}
 @media(max-width:520px){#nicho,.pvdemo{display:none}.pvh .pvr8{gap:6px}}
+/* ===== harmonia: avatares neutros, segmentado suave, cobrar ===== */
+.pvl .av,#mdl .av{flex:none;background:var(--yt);color:var(--ya);border:1px solid var(--l)}
+.pvrw .pvpos{flex:none}
+:root{--segon:#34343b}:root[data-theme=light]{--segon:#fff}
+.pvseg{background:var(--c2)}
+.pvseg button.on{background:var(--segon);color:var(--t);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.pvpm button.on,.pvvar button.on{border-color:var(--yb);background:var(--yt);box-shadow:inset 0 0 0 1px var(--yb)}
+.pvpgh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pvpgt{text-align:right}.pvpgt small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--m)}
+.pvpgt b{font:800 26px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.02em}
+.pvop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.pvop button{border:1px solid var(--l);background:var(--bg);border-radius:12px;padding:9px 12px;text-align:left;color:var(--t)}
+.pvop button b{display:block;font-size:14px}.pvop button small{font-size:12px;color:var(--m);font-weight:600}
+.pvop button.on{border-color:var(--yb);background:var(--yt);box-shadow:inset 0 0 0 1px var(--yb)}
+.pvtroco{font:800 20px ui-monospace,SFMono-Regular,Menlo,monospace;margin-top:12px;color:var(--g);min-height:24px}
+.pvdots.shk{animation:shk .4s}
 .kbd{font:700 10.5px ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.14);margin-left:4px;letter-spacing:0}
 </style>
 </head>
@@ -382,7 +398,7 @@ const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agos
 const FORMAS={pix:{n:'Pix',i:'pix'},dinheiro:{n:'Dinheiro',i:'money'},debito:{n:'Débito',i:'card'},credito:{n:'Crédito',i:'card'},fiado:{n:'Fiado',i:'book'}};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
 function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
-function modal(h){$('#mdl').innerHTML=`<div class="md"><div class="bk" data-a="fecha"></div><div class="sh" id="sh">${h}</div></div>`}
+function modal(h){const sh=$('#sh');if(sh){sh.innerHTML=h;sh.scrollTop=0;return}$('#mdl').innerHTML=`<div class="md"><div class="bk" data-a="fecha"></div><div class="sh" id="sh" role="dialog" aria-modal="true">${h}</div></div>`}
 const fecha=()=>{$('#mdl').innerHTML=''};
 const hoje0=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
 function mes(off){const d=new Date();const a=new Date(d.getFullYear(),d.getMonth()+off,1);const b=new Date(d.getFullYear(),d.getMonth()+off+1,1);return[a.getTime(),b.getTime()]}
@@ -429,7 +445,7 @@ const CAT={
   {n:'Teclado Mecânico RGB',c:'Informática',p:279.9,s:1,g:6},
   {n:'Pen Drive 64 GB',c:'Informática',p:39.9}]}
 };
-const VENDS=[{id:'v1',n:'Ana Souza'},{id:'v2',n:'Bruno Lima'},{id:'v3',n:'Carla Mendes'},{id:'v4',n:'Diego Rocha'}];
+const VENDS=[{id:'v1',n:'Ana Souza',pin:'1111',pap:'gerente'},{id:'v2',n:'Bruno Lima',pin:'2222',pap:'vendedor'},{id:'v3',n:'Carla Mendes',pin:'3333',pap:'vendedor'},{id:'v4',n:'Diego Rocha',pin:'4444',pap:'vendedor'}];
 const NOMES=['Mariana Alves','Juliana Costa','Fernanda Lima','Patrícia Rocha','Camila Duarte','Larissa Melo','Renata Farias','Beatriz Nunes','Rafael Torres','Lucas Barros','Gabriela Pires','Aline Moura','Thiago Ramos','Vanessa Dias','Priscila Gomes','Bruna Freitas','Carolina Teixeira','Daniela Cardoso','Eduardo Araújo','Letícia Vieira','Marcos Pinto','Natália Correia','Paula Batista','Rodrigo Campos'];
 
 const S={tab:'vender',cat:'Todos',q:'',cart:{its:[],cli:null,desc:{t:'v',v:0}},pmes:0,rkm:'fat',rkmes:0,cf:'todos',cdias:30,cq:'',cv:'',op:'v1',seq:1050,perm:{desconto:1,vend:1,estoque:1,sangria:0,fiado:1},cfg:{larg:'80',rod:'Obrigado pela preferência!',zap:'(81) 99999-0000'},open:{},ef:'todos',eq:'',pf:'abertas',rf:'tudo',em:'ent'};
@@ -439,7 +455,7 @@ function gerar(k){
  Object.assign(S,{nicho:k,loja:C.loja,disc:!!C.disc,cats:C.cats,cat:'Todos',q:'',cart:{its:[],cli:null,desc:{t:'v',v:0}}});
  const est=()=>{const x=r();return x<.08?0:x<.2?1+Math.floor(r()*3):4+Math.floor(r()*14)};
  S.prods=C.p.map((p,i)=>({...p,id:'p'+i,cod:'789'+String(Math.floor(1e9+r()*8.9e9)),vs:p.v?p.v.map(n=>({n,e:est()})):null,e:p.v?0:est()}));
- S.vends=VENDS.map((v,i)=>({...v,com:i<2?3:2.5}));
+ S.vends=VENDS.map((v,i)=>({...v,com:i<2?3:2.5,ativo:true}));S.op='v1';
  S.clis=NOMES.map((n,i)=>({id:'c'+i,n,tel:'819'+(87000000+Math.floor(r()*12999999)),vend:i%6==5?null:S.vends[i%4].id}));
  S.vendas=[];
  const h0=hoje0(),agora=Date.now(),W=[['pix',.4],['credito',.3],['debito',.18],['dinheiro',.12]];
@@ -555,20 +571,21 @@ function modalVar(p){
 }
 
 /* cobrar */
+function pgFalta(){return r2(totais().tot-S.pg.list.reduce((a,b)=>a+b.v,0))}
+function pgX(){const f=S.pg.f,falta=pgFalta();return f=='credito'?`<label class="fl">Parcelas<select id="pgp">${Array.from({length:6},(_,i)=>`<option value="${i+1}">${i+1}x de ${brl(falta/(i+1))}</option>`).join('')}</select></label>`:f=='dinheiro'?`<div class="fl">Troco<div id="trc" class="pvtroco"></div></div>`:'<div></div>'}
+function pgDica(){const c=cl(S.cart.cli);return S.pg.f=='fiado'&&c?`Fiado · disponível ${brl(c.lim-fiadoInfo(c.id).saldo)} · vence em ${S.formas.fiado.dias} dias.`:S.pg.list.length?'Falta pagar '+brl(pgFalta())+'.':'Para pagar com duas formas, digite só a parte desta forma.'}
 function modalPg(){
- const T=totais();S.pg??={list:[],f:'pix',parc:1};
- const pago=r2(S.pg.list.reduce((a,b)=>a+b.v,0)),falta=r2(T.tot-pago);
- modal(`<h3>Cobrar</h3><div class="sb">${esc(cl(S.cart.cli)?.n||'Consumidor final')} · conta para ${esc(vn(S.pg.vend))}</div>
- ${(()=>{const c=cl(S.cart.cli);return c?.vend&&c.vend!=S.op?`<div class="fl" style="margin:14px 0 0">Esta venda conta para<div class="pvseg" style="display:flex;margin-top:6px">${[[c.vend,'vendedor dela'],[S.op,'atendeu agora']].map(([id,t])=>`<button style="flex:1" class="${S.pg.vend==id?'on':''}" data-a="pgvd" data-v="${id}">${esc(pn(vn(id)))} · ${t}</button>`).join('')}</div></div>`:''})()}
- <div class="pvsum"><span>Total da venda</span><b>${brl(T.tot)}</b></div>
- ${S.pg.list.length?`<div class="pvlst">${S.pg.list.map((p,k)=>`<div class="pvli">${ic(FORMAS[p.f].i,'width="20" style="color:var(--ya)"')}<span><b>${FORMAS[p.f].n}${p.parc>1?` em ${p.parc}x`:''}</b>${p.troco?`<small>Recebeu ${brl(p.rec)} · troco ${brl(p.troco)}</small>`:''}</span><b>${brl(p.v)}</b><button class="x" data-a="pgrm" data-k="${k}">${ic('x','width="16"')}</button></div>`).join('')}</div>`:''}
- ${falta>0?`<div class="pvpm">${Object.entries(FORMAS).filter(([k])=>S.formas[k].on).map(([k,f])=>`<button class="${S.pg.f==k?'on':''}" data-a="pgf" data-f="${k}">${ic(f.i)}${f.n}</button>`).join('')}</div>
- <div class="f2"><label class="fl">${S.pg.f=='dinheiro'?'Valor recebido':'Valor'}<input class="in" id="pgv" inputmode="decimal" value="${falta.toFixed(2).replace('.',',')}" oninput="A.troco()"></label>
- ${S.pg.f=='credito'?`<label class="fl">Parcelas<select id="pgp">${Array.from({length:6},(_,i)=>`<option value="${i+1}">${i+1}x de ${brl(falta/(i+1))}</option>`).join('')}</select></label>`:`<div class="fl">${S.pg.f=='dinheiro'?'Troco':'&nbsp;'}<div id="trc" style="font:800 20px ui-monospace,monospace;margin-top:12px;color:var(--g)"></div></div>`}</div>
- <div class="sb" style="margin:-4px 0 12px">${S.pg.f=='fiado'?'Fiado · disponível '+brl(cl(S.cart.cli).lim-fiadoInfo(S.cart.cli).saldo)+' · vence em '+S.formas.fiado.dias+' dias. ':''}${S.pg.list.length?'Falta pagar '+brl(falta)+'.':'Para pagar com duas formas, digite só a parte desta forma.'}</div>
+ const T=totais(),c=cl(S.cart.cli),pago=r2(S.pg.list.reduce((a,b)=>a+b.v,0)),falta=r2(T.tot-pago);
+ if(!S.formas[S.pg.f]?.on)S.pg.f=Object.keys(FORMAS).find(k=>S.formas[k].on&&k!='fiado')||'dinheiro';
+ modal(`<div class="pvpgh"><div><h3>Cobrar</h3><div class="sb">${esc(c?.n||'Consumidor final')}</div></div><div class="pvpgt"><small>Total</small><b>${brl(T.tot)}</b></div></div>
+ ${c?.vend&&c.vend!=S.op?`<div class="fl" style="margin:14px 0 0">Esta venda conta para</div><div class="pvop" id="pgvd">${[[c.vend,'vendedor dela'],[S.op,'atendeu agora']].map(([id,t])=>`<button class="${S.pg.vend==id?'on':''}" data-a="pgvd" data-v="${id}"><b>${esc(pn(vn(id)))}</b><small>${t}</small></button>`).join('')}</div>`:`<div class="sb" style="margin-top:6px">Conta para ${esc(vn(S.pg.vend))}</div>`}
+ ${S.pg.list.length?`<div class="pvlst">${S.pg.list.map((p,k)=>`<div class="pvli">${ic(FORMAS[p.f].i,'width="20" style="color:var(--ya);flex:none"')}<span><b>${FORMAS[p.f].n}${p.parc>1?` em ${p.parc}x`:''}</b>${p.troco?`<small>Recebeu ${brl(p.rec)} · troco ${brl(p.troco)}</small>`:''}</span><b>${brl(p.v)}</b><button class="x" data-a="pgrm" data-k="${k}" title="Tirar">${ic('x','width="16"')}</button></div>`).join('')}</div>`:''}
+ ${falta>0?`<div class="pvpm" id="pgm">${Object.entries(FORMAS).filter(([k])=>S.formas[k].on).map(([k,f])=>`<button class="${S.pg.f==k?'on':''}" data-a="pgf" data-f="${k}">${ic(f.i)}${f.n}</button>`).join('')}</div>
+ <div class="f2"><label class="fl"><span id="pglab">${S.pg.f=='dinheiro'?'Valor recebido':'Valor'}</span><input class="in" id="pgv" inputmode="decimal" value="${falta.toFixed(2).replace('.',',')}" oninput="A.troco()" onkeydown="if(event.key=='Enter')A.pgok()"></label><div id="pgx">${pgX()}</div></div>
+ <div class="sb" id="pgdica" style="margin:-4px 0 12px">${pgDica()}</div>
  <button class="b full" data-a="pgok" style="height:52px">${ic('check','width="20"')} Confirmar pagamento</button>`
  :`<div class="pvsum ok"><span>Tudo pago</span><b>${brl(pago)}</b></div><button class="b ok full" data-a="finaliza" style="height:52px;margin-top:12px">${ic('check','width="20"')} Finalizar venda</button>`}`);
- A.troco();
+ A.troco();setTimeout(()=>{const i=$('#pgv');if(i){i.focus();i.select()}},30);
 }
 function finalizar(){
  const T=totais(),c=cl(S.cart.cli);
@@ -659,15 +676,15 @@ function barras(el,data){
 /* ===================== VENDEDORES ===================== */
 function vVendedores(){
  const P=periodo(S.rkmes),ci=cliInfo();
- const L=S.vends.map(v=>{const V=P.V.filter(x=>x.vend==v.id);const f=soma(V);return{...v,f,q:V.length,tk:V.length?f/V.length:0,cv:S.clis.filter(c=>c.vend==v.id).length,pc:v.com,com:f*v.com/100}}).sort((a,b)=>S.rkm=='fat'?b.f-a.f:b.q-a.q);
+ const L=S.vends.filter(v=>v.ativo!==false||P.V.some(x=>x.vend==v.id)).map(v=>{const V=P.V.filter(x=>x.vend==v.id);const f=soma(V);return{...v,f,q:V.length,tk:V.length?f/V.length:0,cv:S.clis.filter(c=>c.vend==v.id).length,pc:v.com,com:f*v.com/100}}).sort((a,b)=>S.rkm=='fat'?b.f-a.f:b.q-a.q);
  const mn=MESES[new Date(P.a).getMonth()];
  return`<div class="pvt"><div><h1>Vendedores</h1><p class="sb">Ranking de ${mn}. A venda de uma cliente vinculada conta para o vendedor dela, inclusive as do catálogo. Se outra pessoa atender, ela escolhe na hora de cobrar para quem conta. Cliente sem vendedor fica vinculada a quem vendeu primeiro.</p></div>
  <div class="row"><div class="pvseg"><button class="${S.rkmes==0?'on':''}" data-a="rkmes" data-m="0">Este mês</button><button class="${S.rkmes==-1?'on':''}" data-a="rkmes" data-m="-1">Mês passado</button></div>
  <div class="pvseg"><button class="${S.rkm=='fat'?'on':''}" data-a="rkm" data-m="fat">Faturamento</button><button class="${S.rkm=='qtd'?'on':''}" data-a="rkm" data-m="qtd">Nº de vendas</button></div>
- <button class="b sm" data-a="novoVend">${ic('plus','width="16"')} Vendedor</button></div></div>
+ <button class="b sm" data-a="novoVend">${ic('plus','width="16"')} Usuário</button></div></div>
  <div class="pvrk">${L.map((v,i)=>{const pm=Math.min(100,v.f/v.meta*100);return`<button class="pvrw ${i<3?'p'+(i+1):''}" data-a="verVend" data-id="${v.id}">
   <span class="pvpos">${i+1}º</span>
-  <span class="nm"><b>${esc(v.n)}</b><small>${v.q} ${v.q==1?'venda':'vendas'} · ticket ${brl(v.tk)} · ${v.cv} clientes vinculados</small></span>
+  <span class="nm"><b>${esc(v.n)}${v.pap=='gerente'?' <span class="chip info" style="margin-left:6px">Gerente</span>':''}${v.ativo===false?' <span class="chip nv" style="margin-left:6px">Inativo</span>':''}</b><small>${v.q} ${v.q==1?'venda':'vendas'} · ticket ${brl(v.tk)} · ${v.cv} clientes vinculados</small></span>
   <span class="vl"><b>${S.rkm=='fat'?brl(v.f):v.q+' vendas'}</b><small>Comissão ${brl(v.com)} (${String(v.pc).replace('.',',')}%)</small></span>
   <span class="pvmeta"><span class="row"><span>Meta ${brl(v.meta)}</span><span>${Math.round(v.f/v.meta*100)}%</span></span><span class="pvtr" style="display:block"><i style="width:${pm}%"></i></span></span></button>`}).join('')}</div>`;
 }
@@ -678,7 +695,7 @@ function modalVend(id){
  <div class="pvlst" style="max-height:30vh">${C.map(c=>`<div class="pvli"><span class="av">${ini(c.n)}</span><span><b>${esc(c.n)}</b><small>${ci[c.id].ult?'Última compra há '+Math.floor((Date.now()-ci[c.id].ult)/DIA)+' dias':'Ainda não comprou'}</small></span><b style="font:700 13px ui-monospace,monospace">${brl(ci[c.id].tot)}</b></div>`).join('')||'<div class="empty">Nenhuma cliente vinculada.</div>'}</div>
  <div class="sec" style="margin:14px 0 8px">Últimas vendas do mês</div>
  <div class="pvlst" style="max-height:24vh">${V.map(x=>`<div class="pvli"><span><b>${esc(cl(x.cli)?.n||'Consumidor final')}</b><small>${dt(x.t)} ${hr(x.t)} · ${x.canal=='catalogo'?'catálogo':'balcão'}${x.op!=x.vend?' · caixa: '+esc(pn(vn(x.op))):''}</small></span><b style="font:700 13px ui-monospace,monospace">${brl(x.tot)}</b></div>`).join('')||'<div class="empty">Sem vendas neste mês.</div>'}</div>
- <button class="b g full" data-a="fecha">Fechar</button>`);
+ <div class="row"><button class="b g" data-a="editUser" data-id="${v.id}">Editar usuário</button><span class="sp"></span><button class="b g" data-a="fecha">Fechar</button></div>`);
 }
 
 /* ===================== CLIENTES ===================== */
@@ -787,7 +804,7 @@ const A={
   const v=p.vs?p.vs[S.selv].n:'';if(s&&S.cart.its.some(i=>i.serie==s.value.trim()))return toast('Esse número de série já está na venda');fecha();addItem(p,v,s?.value.trim()||'')},
  forca(d){fecha();addItem(prod(d.id),d.v,d.s,1)},
  pgvd(d){S.pg.vend=d.v;modalPg()},
- autoriza(tit,txt,cb){S.pinmode=cb;S.pinx='';modal(`<div style="text-align:center"><span class="av" style="width:54px;height:54px;margin:0 auto;background:var(--c2);color:var(--ya)">${ic('lock','width="24"')}</span><h3 style="margin-top:10px">${tit}</h3><div class="sb">${txt}</div><div class="sb" style="margin-top:4px">Digite o PIN da gerência (no protótipo, qualquer PIN entra).</div></div><div class="pvdots" id="pdots">${'<i></i>'.repeat(4)}</div><div class="pvk">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="pk" data-k="${k}">${k}</button>`).join('')}</div>`)},
+ autoriza(tit,txt,cb){S.pinmode=cb;S.pinx='';modal(`<div style="text-align:center"><span class="av" style="width:54px;height:54px;margin:0 auto;background:var(--c2);color:var(--ya)">${ic('lock','width="24"')}</span><h3 style="margin-top:10px">${tit}</h3><div class="sb">${txt}</div><div class="sb" style="margin-top:4px">Digite o PIN de um gerente. No protótipo, a gerente Ana usa 1111.</div></div><div class="pvdots" id="pdots">${'<i></i>'.repeat(4)}</div><div class="pvk">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="pk" data-k="${k}">${k}</button>`).join('')}</div>`)},
  qt(d){const i=S.cart.its[d.k];if(+d.d>0){if(disp(prod(i.pid),i.v)<=0)return addItem(prod(i.pid),i.v,'');i.q++}else if(--i.q<=0)S.cart.its.splice(d.k,1);rCart();rGrid()},
  rm(d){S.cart.its.splice(d.k,1);rCart();rGrid()},
  limpar(){if(confirm('Cancelar esta venda?')){S.cart={its:[],cli:null,desc:{t:'v',v:0}};rCart();rGrid();A.fechaCart()}},
@@ -823,9 +840,12 @@ const A={
  nfce(d){const v=S.vendas.find(x=>x.id==d.id);modal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>Nota fiscal (NFC-e)</h3><span class="chip info">Próxima versão</span></div><p class="sb">Quando a loja ativar a nota fiscal, este botão emite a NFC-e desta venda na hora. Sai o cupom fiscal com QR Code para imprimir ou mandar no WhatsApp da cliente.</p><div class="pvpi2"><div><span>Certificado digital A1</span><span>da loja</span></div><div><span>Inscrição estadual</span><span>da loja</span></div><div><span>Código CSC</span><span>gerado na Sefaz</span></div><div><span>NCM de cada produto</span><span>no cadastro</span></div></div><p class="sb">A emissão passa por uma empresa autorizada (ex.: Focus NFe, PlugNotas, Nuvem Fiscal), que cobra por nota ou por mês.</p><div class="row"><span class="sp"></span><button class="b g" data-a="recup" data-id="${v.id}">Voltar ao cupom</button></div>`)},
  recup(d){S.cupDisc=S.disc;cupom(S.vendas.find(x=>x.id==d.id))},
  verCli(d){modalCli(d.id)},
- operador(){modal(`<h3>Quem está no caixa?</h3><div class="sb">Cada vendedor entra com o próprio PIN.</div><div class="pvlst">${S.vends.map(v=>`<button class="pvli" data-a="pin" data-id="${v.id}"><span class="av">${ini(v.n)}</span><span><b>${esc(v.n)}</b><small>${v.id==S.op?'No caixa agora':'Toque para entrar'}</small></span></button>`).join('')}</div>`)},
- pin(d){S.pinv=d.id;S.pinx='';S.pinmode=null;const v=S.vends.find(x=>x.id==d.id);modal(`<div class="c" style="text-align:center"><span class="av" style="width:54px;height:54px;font-size:20px;margin:0 auto">${ini(v.n)}</span><h3 style="margin-top:10px">${esc(v.n)}</h3><div class="sb">Digite o PIN (no protótipo, qualquer PIN entra)</div></div><div class="pvdots" id="pdots">${'<i></i>'.repeat(4)}</div><div class="pvk">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="pk" data-k="${k}">${k}</button>`).join('')}</div>`)},
- pk(d){if(d.k=='⌫')S.pinx=S.pinx.slice(0,-1);else S.pinx+=d.k;document.querySelectorAll('#pdots i').forEach((e,i)=>e.classList.toggle('on',i<S.pinx.length));if(S.pinx.length==4&&typeof S.pinmode=='function'){const f=S.pinmode;S.pinmode=null;f();return}if(S.pinx.length==4){S.op=S.pinv;fecha();nav();if(S.tab=='vender')rCart();toast('Olá, '+pn(vn(S.op))+'!')}},
+ operador(){modal(`<h3>Quem está no caixa?</h3><div class="sb">Cada vendedor entra com o próprio PIN.</div><div class="pvlst">${S.vends.filter(v=>v.ativo!==false).map(v=>`<button class="pvli" data-a="pin" data-id="${v.id}"><span class="av">${ini(v.n)}</span><span><b>${esc(v.n)}</b><small>${v.id==S.op?'No caixa agora':'Toque para entrar'}</small></span></button>`).join('')}</div>`)},
+ pin(d){S.pinv=d.id;S.pinx='';S.pinmode=null;const v=S.vends.find(x=>x.id==d.id);modal(`<div class="c" style="text-align:center"><span class="av" style="width:54px;height:54px;font-size:20px;margin:0 auto">${ini(v.n)}</span><h3 style="margin-top:10px">${esc(v.n)}</h3><div class="sb">Digite o seu PIN. No protótipo, o de ${esc(pn(v.n))} é ${v.pin}.</div></div><div class="pvdots" id="pdots">${'<i></i>'.repeat(4)}</div><div class="pvk">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="pk" data-k="${k}">${k}</button>`).join('')}</div>`)},
+ pk(d){if(d.k=='⌫')S.pinx=S.pinx.slice(0,-1);else if(S.pinx.length<4)S.pinx+=d.k;const dots=document.querySelectorAll('#pdots i');dots.forEach((e,i)=>e.classList.toggle('on',i<S.pinx.length));if(S.pinx.length<4)return;
+  const erro=m=>{S.pinx='';const p=$('#pdots');p.classList.remove('shk');void p.offsetWidth;p.classList.add('shk');dots.forEach(e=>e.classList.remove('on'));toast(m)};
+  if(typeof S.pinmode=='function'){const g=S.vends.find(v=>v.ativo!==false&&v.pap=='gerente'&&v.pin==S.pinx);if(!g)return erro('PIN da gerência incorreto');const f=S.pinmode;S.pinmode=null;S.autPor=g.id;f();return}
+  const v=S.vends.find(x=>x.id==S.pinv);if(!v||v.pin!=S.pinx)return erro('PIN incorreto');S.op=v.id;fecha();nav();if(S.tab=='vender')rCart();toast('Olá, '+pn(v.n)+'!')},
  verPed(d){modalPed(d.id)},
  pedSep(d){S.peds.find(p=>p.id==d.id).st='sep';ir('pedidos');modalPed(d.id)},
  pedRec(d){if(confirm('Recusar o pedido '+d.id+'? A cliente precisa ser avisada.')){S.peds=S.peds.filter(p=>p.id!=d.id);fecha();ir('pedidos')}},
@@ -1084,8 +1104,43 @@ Object.assign(A,{
   <small>Válido até ${new Date(o.t+o.val*DIA).toLocaleDateString('pt-BR')}<br>Vendedor: ${esc(vn(o.vend))}</small><div class="c" style="margin-top:8px"><small>Orçamento sem valor fiscal</small></div></div>`;
   setTimeout(()=>print(),50)},
 });
+/* ===================== USUÁRIOS (gerência) + cobrar sem recarregar ===================== */
+function modalUser(id){
+ const v=id?S.vends.find(x=>x.id==id):{n:'',pap:'vendedor',com:3,meta:10000,ativo:true};S.upap=v.pap;
+ modal(`<h3>${id?'Editar usuário':'Novo usuário'}</h3><div class="sb">Criar e editar usuários pede o PIN de um gerente.</div><div style="height:12px"></div>
+ <label class="fl">Nome<input class="in" id="un" value="${esc(v.n)}" autocomplete="off"></label>
+ <div class="fl">Função<div class="pvop" id="upap" style="margin-top:6px">${[['vendedor','Vendedor','Vende e atende'],['gerente','Gerente','Libera desconto, estoque e fiado']].map(([k,n,s])=>`<button class="${v.pap==k?'on':''}" data-a="upap" data-p="${k}"><b>${n}</b><small>${s}</small></button>`).join('')}</div></div>
+ <div class="f2"><label class="fl">PIN (4 números)<input class="in" id="up" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${id?'Vazio = manter':'Ex.: 5678'}"></label><label class="fl">Comissão (%)<input class="in" id="uc" inputmode="decimal" value="${String(v.com).replace('.',',')}"></label></div>
+ <label class="fl">Meta do mês (R$)<input class="in" id="um" inputmode="decimal" value="${String(v.meta).replace('.',',')}"></label>
+ ${id?`<label class="ck"><input type="checkbox" id="ua" ${v.ativo!==false?'checked':''}> Ativo (desmarque para bloquear o acesso)</label>`:''}
+ <div class="row"><button class="b g" data-a="${id?'verVend':'fecha'}" data-id="${id||''}">Voltar</button><button class="b sp" data-a="salvaUser" data-id="${id||''}">Salvar</button></div>`);
+ setTimeout(()=>{if(!id)$('#un')?.focus()},30);
+}
+Object.assign(A,{
+ pgf(d){if(d.f=='fiado'){const c=cl(S.cart.cli);if(!c)return toast('Escolha a cliente para vender fiado');if(!c.lim)return toast(pn(c.n)+' não tem fiado liberado')}
+  S.pg.f=d.f;document.querySelectorAll('#pgm button').forEach(b=>b.classList.toggle('on',b.dataset.f==d.f));
+  $('#pglab').textContent=d.f=='dinheiro'?'Valor recebido':'Valor';$('#pgx').innerHTML=pgX();$('#pgdica').textContent=pgDica();A.troco();$('#pgv').focus()},
+ pgvd(d){S.pg.vend=d.v;document.querySelectorAll('#pgvd button').forEach(b=>b.classList.toggle('on',b.dataset.v==d.v))},
+ novoVend(){modalUser()},
+ editUser(d){modalUser(d.id)},
+ upap(d){S.upap=d.p;document.querySelectorAll('#upap button').forEach(b=>b.classList.toggle('on',b.dataset.p==d.p))},
+ salvaUser(d){
+  const n=$('#un').value.trim(),pin=$('#up').value.trim(),com=num($('#uc').value),meta=num($('#um').value),ativo=$('#ua')?$('#ua').checked:true,pap=S.upap,v=d.id?S.vends.find(x=>x.id==d.id):null;
+  if(n.length<2)return toast('Digite o nome');
+  if(!v&&!/^\d{4}$/.test(pin))return toast('O PIN precisa ter 4 números');
+  if(v&&pin&&!/^\d{4}$/.test(pin))return toast('O PIN precisa ter 4 números');
+  if(pin&&S.vends.some(x=>x.pin==pin&&x.id!=d.id))return toast('Esse PIN já é de outra pessoa');
+  if(com>50)return toast('Comissão alta demais');
+  const gerentes=S.vends.filter(x=>x.ativo!==false&&x.pap=='gerente'&&x.id!=d.id);
+  if(v&&v.pap=='gerente'&&(!ativo||pap!='gerente')&&!gerentes.length)return toast('A loja precisa de pelo menos um gerente ativo');
+  if(v&&!ativo&&v.id==S.op)return toast('Troque quem está no caixa antes de desativar');
+  A.autoriza(v?'Salvar usuário':'Criar usuário','Só a gerência cria e edita usuários.',()=>{
+   if(v)Object.assign(v,{n,pap,com,meta:meta||1,ativo,...(pin?{pin}:{})});else S.vends.push({id:'v'+Date.now(),n,pap,pin,com,meta:meta||1,ativo:true});
+   fecha();ir('vendedores');toast(v?'Usuário atualizado':pn(n)+' já pode entrar com o PIN')});
+ },
+});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset,b)}});
-document.addEventListener('keydown',e=>{const m=$('#mdl').innerHTML;if(e.key=='Escape'&&m)return fecha();if(m)return;
+document.addEventListener('keydown',e=>{const m=$('#mdl').innerHTML;if(e.key=='Escape'&&m)return fecha();if(m){if($('#pdots')&&/^[0-9]$/.test(e.key))A.pk({k:e.key});else if($('#pdots')&&e.key=='Backspace')A.pk({k:'⌫'});return}
  if(e.key=='F2'){e.preventDefault();if(S.tab!='vender')ir('vender');$('#bq')?.focus()}
  if(e.key=='F9'&&S.tab=='vender'&&S.cart.its.length){e.preventDefault();A.cobrar()}});
 
