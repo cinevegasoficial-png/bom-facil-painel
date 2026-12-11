@@ -26,7 +26,7 @@
 <script src="comum.js?v=20261207a"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
-<script src="temas.js?v=20261210j" defer></script>
+<script src="temas.js?v=20261211a" defer></script>
 <script src="brasil.js?v=20261202a" defer></script>
 <script src="atividade.js?v=20261207j" defer></script>
 <script src="banco.js?v=20261209c" defer></script>
@@ -206,7 +206,7 @@ function clienteV(c) {
   if (V.sub == "geral") {
     corpo = `<div class="grid g2"><div class="card"><h2 style="margin-bottom:10px">Dados</h2>
       <div class="files"><div class="file"><span class="nm">Usuário de acesso</span><b>@${esc(c.usuario)}</b></div><div class="file"><span class="nm">WhatsApp</span>${c.tel ? `<a href="https://wa.me/${esc(c.tel.length <= 11 ? "55" + c.tel : c.tel)}" target="_blank" rel="noopener">${esc(c.tel)}</a>` : `<span class="sb">—</span>`}</div>
-      <div class="file"><span class="nm">Plano</span><b>${pl ? esc(pl.nome) : c.valorAtual > 0 ? "Personalizado" : "—"}</b></div><div class="file"><span class="nm">Pedir alteração</span><b>${podeP(c) ? "Pode pedir" : "Só altera sozinho"}</b><span class="sb">${c.pedir ? "definido por você" : "pelo plano"}</span></div><div class="file"><span class="nm">Cliente desde</span><b>${dataBR(c.criado)}</b></div></div>
+      <div class="file"><span class="nm">Plano</span><b>${pl ? esc(pl.nome) : c.valorAtual > 0 ? "Personalizado" : "—"}</b></div><div class="file"><span class="nm">Pedir alteração</span><b>${podeP(c) ? "Pode pedir" : "Só altera sozinho"}</b><span class="sb">${c.pedir ? "definido por você" : "pelo plano"}</span></div><div class="file"><span class="nm">PDV</span><b>${c.pdv ? "Liberado" : "Não liberado"}</b></div><div class="file"><span class="nm">Cliente desde</span><b>${dataBR(c.criado)}</b></div></div>
       ${c.obs ? `<div class="sb" style="margin-top:12px;white-space:pre-wrap">${esc(c.obs)}</div>` : ""}</div>
       <div class="card"><h2 style="margin-bottom:10px">Últimas solicitações</h2>${peds.slice(0, 4).map(p => `<div class="file" style="cursor:pointer" data-a="sub" data-s="ped"><span class="ic">${ICON.edit}</span><span class="nm">${esc(p.obs || p.encarteNome)}</span><span class="chip ${PST[p.status][1]}">${PST[p.status][0]}</span></div>`).join("") || `<div class="sb">Nenhum pedido ainda.</div>`}</div></div>`;
   } else if (V.sub == "fot") {
@@ -482,6 +482,7 @@ function cliForm(c) {
   <div id="cfv"${CF.plano == "custom" ? "" : " hidden"}><label class="fl">Valor personalizado (R$/mês)<input class="in" id="cv" value="${!c.plano && c.valorAtual ? c.valorAtual : ""}" inputmode="decimal"></label></div>
   <div class="f2"><label class="fl">Dia do vencimento<input class="in" id="cd" type="number" min="1" max="28" value="${c.dia || 10}"></label><label class="fl">Cobrar a partir de<input class="in" id="ci" type="month" value="${esc(c.inicio || curYm())}"></label></div>
   <label class="fl">Pode pedir alteração para a equipe<select id="cpd"><option value="">Pelo plano (Atacado e Rede podem)</option><option value="sim"${c.pedir == "sim" ? " selected" : ""}>Sim, liberado</option><option value="nao"${c.pedir == "nao" ? " selected" : ""}>Não, só altera sozinho</option></select></label>
+  <label class="ck"><input type="checkbox" id="cpv"${c.pdv ? " checked" : ""}>PDV liberado (frente de caixa ligada ao catálogo)</label>
   <label class="fl">Observações<textarea class="in" id="co" placeholder="Anotações internas">${esc(c.obs)}</textarea></label>
   <label class="ck"><input type="checkbox" id="cb"${c.bloqueioManual ? " checked" : ""}>Bloquear manualmente (impede novos pedidos)</label>
   <div class="row"><button class="b g" data-a="mclose">Cancelar</button><span class="sp"></span><button class="b" data-a="scli">Salvar</button></div>`);
@@ -554,7 +555,7 @@ const ACT = {
   cfban: () => escolherImagem(async f => { toast("Enviando banner…"); try { const r = await enviarArquivo(f, TK); CF.banner = r.id; const el = $("#cfb"); el.style.backgroundImage = `url(${fileUrl(r.id)})`; el.innerHTML = ""; toast("Banner pronto. Toque em Salvar"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
   cbanner: b => escolherImagem(async f => { const c = cliOf(b.i); toast("Enviando banner…"); try { const r = await enviarArquivo(f, TK); await chamar("/admin/cliente", { ...dadosCli(c), banner: r.id }); toast("Banner atualizado ✓"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
   async scli() {
-    const body = { foto: CF.foto || "", id: CF.id, nome: $("#cn").value, usuario: $("#cu").value, senha: $("#cs").value, tel: $("#ct").value, plano: CF.plano == "custom" ? "" : CF.plano, valor: CF.plano == "custom" ? $("#cv").value : 0, dia: $("#cd").value, inicio: $("#ci").value, obs: $("#co").value, pedir: $("#cpd").value, bloqueioManual: $("#cb").checked, banner: CF.banner };
+    const body = { foto: CF.foto || "", id: CF.id, nome: $("#cn").value, usuario: $("#cu").value, senha: $("#cs").value, tel: $("#ct").value, plano: CF.plano == "custom" ? "" : CF.plano, valor: CF.plano == "custom" ? $("#cv").value : 0, dia: $("#cd").value, inicio: $("#ci").value, obs: $("#co").value, pedir: $("#cpd").value, pdv: $("#cpv").checked, bloqueioManual: $("#cb").checked, banner: CF.banner };
     if (CF.plano == "custom" && !(parseFloat(String(body.valor).replace(",", ".")) > 0)) return toast("Informe o valor personalizado");
     const novo = !CF.id;
     try { const d = await chamar("/admin/cliente", body); if (novo) { const c = d.clientes.find(x => x.usuario == body.usuario.trim().toLowerCase()); if (c) { V.cli = c.id; V.sub = "geral"; } } fechar(); toast("Cliente salvo ✓"); } catch (x) { }
@@ -659,7 +660,7 @@ const ACT = {
   async notif() { if (!("Notification" in window)) return toast("Este navegador não tem notificações"); const r = await Notification.requestPermission(); toast(r == "granted" ? "Avisos ativados ✓" : "Avisos não permitidos no navegador"); draw(); },
 };
 function baixarJson(o, nome) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: "application/json" })); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); }
-const dadosCli = c => ({ foto: c.foto || "", id: c.id, nome: c.nome, usuario: c.usuario, tel: c.tel, plano: c.plano || "", valor: c.plano ? 0 : c.valor, dia: c.dia, inicio: c.inicio, obs: c.obs, bloqueioManual: c.bloqueioManual, banner: c.banner || "", pedir: c.pedir || "" });
+const dadosCli = c => ({ foto: c.foto || "", id: c.id, nome: c.nome, usuario: c.usuario, tel: c.tel, plano: c.plano || "", valor: c.plano ? 0 : c.valor, dia: c.dia, inicio: c.inicio, obs: c.obs, bloqueioManual: c.bloqueioManual, banner: c.banner || "", pedir: c.pedir || "", pdv: !!c.pdv });
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || !ACT[b.dataset.a]) return; if (b.tagName != "A") e.preventDefault(); ACT[b.dataset.a](b.dataset); });
 document.addEventListener("keydown", e => { if (e.key == "Escape") { if (!$("#menu").hidden) menu(false); else if ($("#mdl").innerHTML) fechar(); } });
 app.addEventListener("input", e => { const t = e.target, i = t.dataset.pe; if (i === undefined || !PE) return; const k = t.dataset.k, p = PE[+i]; p[k] = k == "dest" ? t.checked : (k == "nome" || k == "para") ? t.value : parseFloat(String(t.value).replace(",", ".")) || 0; const s = app.querySelector("[data-a=spla]"); if (s) s.disabled = false; });

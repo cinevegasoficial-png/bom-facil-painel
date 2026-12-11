@@ -22,7 +22,7 @@
     var url = d.tema.caminho ? "../" + d.tema.caminho : API + "/f/" + d.tema.arquivo;
     return fetch(url).then(function (r) { return r.text(); }).then(function (h) {
       /* os dados entram antes de qualquer script do tema (window.TEMA) */
-      var dados = "<script>window.TEMA=" + JSON.stringify(d.dados).replace(/</g, "\\u003c") + ";<\/script>";
+      var dados = "<script>" + (d.pedjs ? "window.TEMA_PED=" + JSON.stringify(API + "/tl/" + encodeURIComponent(slug) + "/pedido") + ";" + d.pedjs : "") + "window.TEMA=" + JSON.stringify(d.dados).replace(/</g, "\\u003c") + ";<\/script>";
       h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function (m) { return m + dados; }) : dados + h;
       document.open(); document.write(h); document.close();
     });

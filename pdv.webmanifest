@@ -1,0 +1,16 @@
+{
+  "name": "PDV · Cinevegas",
+  "short_name": "PDV",
+  "description": "Frente de caixa ligada à loja online. Funciona sem internet.",
+  "start_url": "pdv.html",
+  "scope": "pdv",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#111114",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "favicon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

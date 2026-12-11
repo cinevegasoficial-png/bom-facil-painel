@@ -2,7 +2,29 @@
 // Guarda clientes, pedidos de alteração, arquivos e mensalidades no KV (binding DB).
 // O painel do administrador (index.html) e a área do cliente (cliente.html) no GitHub Pages usam esta API.
 
-import { pdvRota } from "./pdv.js";
+import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque, novoPedido } from "./pdv.js";
+/* pedido da loja online: a página manda em segundo plano (o WhatsApp abre do mesmo jeito).
+   Só lojas com PDV guardam. Proteções: 6 pedidos por conexão a cada 10 min, pedido repetido em 2 min é ignorado,
+   envio feito menos de 3 s depois de abrir a página é ignorado (robô). */
+const PED_JS = "(function(){var T0=Date.now(),pend=null;function tel(s){var d=String(s||'').replace(/\\D/g,'');if(d.length==10||d.length==11)d='55'+d;return d.length>=12?d:''}function vends(){var L=((window.TEMA||{}).loja||{}).vend||[];return L.map(function(v){return{nome:v.nome||'Atendimento',foto:v.foto||'',tel:tel(v.tel)}}).filter(function(v){return v.tel})}function cods(V){var vi={};return V.map(function(v){var c=String(v.nome||'vendedor').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'vendedor';vi[c]=(vi[c]||0)+1;return vi[c]>1?c+'-'+vi[c]:c})}var m=/[?&]v=([a-z0-9-]{1,30})/.exec(location.search),cod=m?m[1]:'';try{if(cod)sessionStorage.setItem('bf_v',cod);else cod=sessionStorage.getItem('bf_v')||''}catch(e){}function manda(p,vt){try{var b=JSON.stringify({itens:p.itens,nome:p.nome||'',end:p.end||'',vtel:vt||'',ms:Date.now()-T0});if(!window.TEMA_PED)return;if(navigator.sendBeacon&&navigator.sendBeacon(window.TEMA_PED,new Blob([b],{type:'text/plain'})))return;fetch(window.TEMA_PED,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}})}catch(e){}}window.TEMA_VLINK=function(){if(!cod)return null;var V=vends(),C=cods((((window.TEMA||{}).loja||{}).vend||[]).filter(function(v){return tel(v.tel)}));for(var i=0;i<V.length;i++)if(C[i]===cod)return V[i];return null};window.TEMA_PEDIDO=function(p){if(!p||!p.itens||!p.itens.length)return;var fx=window.TEMA_VLINK(),V=vends();if(fx)return manda(p,fx.tel);if(V.length<2)return manda(p,V.length?V[0].tel:'');pend=p};window.TEMA_ESCOLHA=function(t){if(pend){manda(pend,t);pend=null}};})();";
+async function recebePedido(req, env, slug) {
+  const nada = new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
+  try {
+    if (!env.PDV || !/^[a-z0-9-]{3,60}$/.test(slug)) return nada;
+    const t = await req.text(); if (t.length > 20000) return nada;
+    const b = JSON.parse(t); if (!b || !(+b.ms >= 3000)) return nada;
+    const pv = await env.DB.get("pubt:" + slug, "json"); if (!pv || !pv.ativo || !pv._c) return nada;
+    const c = await env.DB.get("cli:" + pv._c, "json"); if (!c || !c.pdv) return nada;
+    const ip = (await sha("ip|" + (req.headers.get("CF-Connecting-IP") || "?"))).slice(0, 24), ch = "pedrl:" + c.id + ":" + ip;
+    const marca = (await sha(JSON.stringify(b.itens))).slice(0, 16), rl = (await env.DB.get(ch, "json")) || { n: 0 };
+    if (rl.n >= 6 || (rl.m === marca && Date.now() - rl.t < 120000)) return nada;
+    await env.DB.put(ch, JSON.stringify({ n: rl.n + 1, m: marca, t: Date.now() }), { expirationTtl: 600 });
+    await novoPedido(env, c.id, b);
+  } catch (e) { }
+  return nada;
+}
+/* loja pública com o estoque do PDV aplicado (se a loja usa o PDV); qualquer falha mostra a loja como está */
+async function comEstoque(env, pv) { try { return aplicaEstoque(pv.dados, await estoquePublico(env, pv._c)); } catch (e) { return pv.dados; } }
 
 const MAX_BODY = 21 * 1024 * 1024; // ~15 MB de arquivo em base64
 const MAX_FILE = 15 * 1024 * 1024;
@@ -467,10 +489,11 @@ function catOk(P) {
   if (pag(P[1])) return P.length == 2;
   return nome(P[1]) && (P.length == 2 || pag(P[2]));
 }
-async function catalogo(url, env) {
+async function catalogo(url, env, req) {
   /* /nome-da-loja ou /nome-da-loja/categoria (a categoria a própria loja abre, sem recarregar) */
   const partes = decodeURIComponent(url.pathname).split("/").filter(Boolean).map(s => s.toLowerCase()), seg = partes[0] || "";
   const html = (b, st, cc) => new Response(b, { status: st, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": cc || "public, max-age=300" } });
+  if (req && req.method === "POST" && partes.length === 2 && partes[1] === "pedido") return recebePedido(req, env, seg);
   if (!/^[a-z0-9-]{3,60}$/.test(seg) || !catOk(partes.slice(1)))return html(CAT_VAZIO, 404, "public, max-age=60");
   /* entrega a loja pronta numa ida só: dados + tema juntos (sem a página buscar um e depois o outro) */
   try {
@@ -481,7 +504,7 @@ async function catalogo(url, env) {
     if (t.caminho && /^[a-z0-9/_.-]+\.html$/i.test(t.caminho)) { const r = await fetch(SITE + "/" + t.caminho, { cf: { cacheTtl: 300, cacheEverything: true } }); if (r.ok) tema = await r.text(); }
     else if (t.arquivo && /^[a-z0-9]{6,40}$/.test(t.arquivo)) tema = (await env.DB.get("file:" + t.arquivo, "text")) || "";
     if (tema) {
-      const dados = "<script>window.TEMA_BASE=\"/" + seg + "\";window.TEMA=" + JSON.stringify(pv.dados).replace(/</g, "\\u003c") + ";</script>";
+      const dados = "<script>window.TEMA_BASE=\"/" + seg + "\";window.TEMA_PED=\"/" + seg + "/pedido\";" + PED_JS + "window.TEMA=" + JSON.stringify(await comEstoque(env, pv)).replace(/</g, "\\u003c") + ";</script>";
       tema = /<head[^>]*>/i.test(tema) ? tema.replace(/<head[^>]*>/i, m => m + dados) : dados + tema;
       return html(tema, 200, "public, max-age=15");
     }
@@ -669,7 +692,8 @@ export default {
     const h = cors(env, req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     const url = new URL(req.url), p = url.pathname;
-    if (url.hostname === CAT_HOST) return catalogo(url, env);
+    if (url.hostname === CAT_HOST) return catalogo(url, env, req);
+    if (req.method === "POST" && /^\/tl\/[^/]+\/pedido$/.test(p)) return recebePedido(req, env, decodeURIComponent(p.split("/")[2]).toLowerCase());
 
     try {
       if (req.method === "GET" && p === "/") return json({ ok: true }, 200, h);
@@ -714,7 +738,7 @@ export default {
         const slug = decodeURIComponent(p.slice(4)).toLowerCase(), H = { ...h, "Cache-Control": "public, max-age=10" };
         const pv = /^[a-z0-9-]{3,60}$/.test(slug) ? await env.DB.get("pubt:" + slug, "json") : null;
         if (!pv) return json({ ativo: false, motivo: "nao_existe" }, 404, H);
-        const { _c, ...pr } = pv; return json(pr, 200, H);
+        const { _c, ...pr } = pv; if (pr.ativo && pr.dados) { pr.dados = await comEstoque(env, pv); pr.pedjs = PED_JS; } return json(pr, 200, H);
       }
 
       // encarte virtual publicado (público, leve: só os dados da versão publicada)
@@ -808,7 +832,7 @@ export default {
         if (sess.r !== "cli") return fail("forbidden", "Acesso negado", 403, h);
         const c = await env.DB.get("cli:" + sess.id, "json");
         if (!c) return fail("no_session", "Faça login novamente", 401, h);
-        const r = await pdvRota(p.slice(5), body, c.id, !!c.pdv, env);
+        const r = await pdvRota(p.slice(5), body, c.id, !!c.pdv, env, c.loja ? { em: c.loja.em, dados: c.loja.dados, slug: c.loja.ativo ? c.loja.slug : "" } : null);
         return json(r.b, r.s, h);
       }
 
@@ -949,6 +973,8 @@ export default {
           if (antes.slug && antes.slug !== slug) await env.DB.delete("pubt:" + antes.slug);
           if (slug) { if (c.loja.ativo) await env.DB.put("pubt:" + slug, JSON.stringify(lojaPublica(c, t, new URL(req.url).origin))); else await env.DB.put("pubt:" + slug, JSON.stringify({ ativo: false, motivo: "desligado", nome: c.nome, _c: c.id })); }
           await putDB(env, db);
+          /* PDV: o cadastro do caixa acompanha o catálogo (se falhar, o PDV acerta ao abrir) */
+          if (c.pdv && env.PDV) await sincronizaLoja(env, c.id, c.loja.dados).catch(() => { });
           return json({ ok: true, loja: c.loja }, 200, h);
         }
         /* banco de imagens: só as categorias liberadas para este cliente (só leitura) */

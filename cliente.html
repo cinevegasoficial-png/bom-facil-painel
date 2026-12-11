@@ -247,7 +247,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <script src="comum.js?v=20261207a"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
-<script src="temas.js?v=20261210j" defer></script>
+<script src="temas.js?v=20261211a" defer></script>
 <script src="banco.js?v=20261209c" defer></script>
 <script src="artes.js?v=20261210c" defer></script>
 <script>
@@ -279,6 +279,7 @@ const MST = { pago: ["Pago", "ok"], comprovante: ["Comprovante enviado", "info"]
 const FST = { pago: ["Em dia", "ok"], comprovante: ["Comprovante enviado", "info"], pendente: ["Em aberto", "pe"], atrasado: ["Atrasado", "al"], bloqueado: ["Bloqueado", "al"], isento: ["Sem mensalidade", "nv"] };
 const _s = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC = {
+  caixa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="10.5" width="17" height="9" rx="2"/><path d="M7 10.5V5.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v5M9 7.5h6M8 15h.01M12 15h.01M16 15h.01"/></svg>',
   chat: _s('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>'),
   send: _s('<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>'),
   up: _s('<path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14.5v3A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-3"/>'),
@@ -384,7 +385,7 @@ function sideV(nc) {
   const L = encs(), nSol = peds().filter(p => p.status != "concluido").length;
   const it = (k, ic, t, n, a = "tab") => `<button class="sdi${a == "tab" && V.tab == k && !V.ev ? " on" : ""}" data-a="${a}" data-t="${k}">${ic}<span>${t}</span>${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
   return `${brandHtml("Área do cliente")}${it("ini", IC.home, "Início")}
-  <div class="sdl">Meus encartes</div>${L.some(e => e.tipo == "virtual") ? it("s-ev", ICON.globe, "Encarte virtual", 0, "ir") : ""}${L.some(e => e.tipo != "virtual") ? it("s-red", ICON.image, "Artes para redes", 0, "ir") : ""}${it("", IC.layers, "Minha loja · Temas", 0, "temas")}
+  <div class="sdl">Meus encartes</div>${L.some(e => e.tipo == "virtual") ? it("s-ev", ICON.globe, "Encarte virtual", 0, "ir") : ""}${L.some(e => e.tipo != "virtual") ? it("s-red", ICON.image, "Artes para redes", 0, "ir") : ""}${it("", IC.layers, "Minha loja · Temas", 0, "temas")}${D && D.pdv ? it("", IC.caixa, "PDV · Frente de caixa", 0, "pdv") : ""}
   <div class="sdl">Minha conta</div>${it("sol", IC.list, "Solicitações", nSol)}${it("men", ICON.pix, "Mensalidade")}${it("chat", IC.chat, "Conversar", nc)}
   <div class="sdf"><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
 }
@@ -435,6 +436,7 @@ function iniV() {
   ${alerta ? avisoMens() : ""}${DSK.matches ? "" : resumoV()}
   ${!L.length ? `<div class="empty2"><span class="ci g">${IC.layers}</span><b>Nenhum encarte ainda</b><span>Assim que a nossa equipe cadastrar seus encartes, eles aparecem aqui.</span></div>` : ""}
   <button class="lojac" data-a="temas"><span class="ci g">${IC.layers}</span><span class="sp"><b>Minha loja · Temas</b><small>Escolha o visual, troque as cores e monte suas categorias e produtos</small></span><span class="go">${ICON.back}</span></button>
+  ${D && D.pdv ? `<button class="lojac" data-a="pdv"><span class="ci g">${IC.caixa}</span><span class="sp"><b>PDV · Frente de caixa</b><small>Vendas no balcão, estoque, vendedores, caixa e fiado</small></span><span class="go">${ICON.back}</span></button>` : ""}
   ${virt.length ? `<div id="s-ev" class="dk-anc"></div>` + secHead(ICON.globe, "Encarte virtual", "Você edita os preços e publica quando quiser") + virt.map(evCard).join("") : ""}
   ${redes.length ? `<div id="s-red" class="dk-anc"></div>` : ""}${redesHtml(redes)}`;
 }
@@ -1037,6 +1039,8 @@ const confirma = (k, msg) => { if (armed == k) { armed = null; return true; } ar
 const escolherImagem = cb => { IMGCB = cb; const i = $("#ipick"); i.value = ""; i.click(); };
 let IMGCB = null, COMPM = null;
 const act = {
+  /* PDV abre em outra aba, já com o mesmo login */
+  pdv() { window.open("pdv.html", "_blank"); },
   gal(b) { GL = { eid: b.i, i: null }; galDraw(); },
   /* minha loja: temas (galeria + editor) */
   temas(b) { if (!window.BFTemas) return toast("Carregando… tente de novo em instantes"); BFTemas.cliente({ editar: !!(b && b.editar), api: (p, b) => call(p, b), subir, furl, toast, banco: () => call("/cliente/banco", {}), nomeLoja: cli().nome || "", aoFechar: () => draw(),

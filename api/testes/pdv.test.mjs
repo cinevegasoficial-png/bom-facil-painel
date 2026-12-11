@@ -4,9 +4,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
-import { pdvRota } from "../src/pdv.js";
+import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque } from "../src/pdv.js";
 
-const ESQ = fs.readFileSync(new URL("../migrations/0001_pdv.sql", import.meta.url), "utf8");
+const MIG = new URL("../migrations/", import.meta.url);
+const ESQ = fs.readdirSync(MIG).filter(f => f.endsWith(".sql")).sort().map(f => fs.readFileSync(new URL(f, MIG), "utf8")).join("\n");
 
 /* D1 falso: mesma interface (prepare/bind/first/all/run/batch), com o limite de 100 valores do D1 */
 function d1() {
@@ -176,4 +177,145 @@ test("PIN de gerente errado 8 vezes trava as liberações por 15 min", async () 
   const L = await loja();
   for (let i = 0; i < 8; i++) await L.r("conta/excluir", { op: L.ana, id: "x", aut: "9999" });
   assert.equal((await L.r("conta/excluir", { op: L.ana, id: "x", aut: "1111" })).s, 429);
+});
+
+test("Minha loja: catálogo vira cadastro do PDV, estoque esgota a loja pública", async () => {
+  const L = await loja();
+  const dados = { categorias: [
+    { nome: "Vestidos", produtos: [{ id: "v1", nome: "Vestido Floral", preco: 129.9, tams: "P, M", cores: "Preta, Branca" }, { id: "v2", nome: "Vestido Liso", preco: 99 }] },
+    { nome: "Pizzas", tipo: "pizza", produtos: [{ id: "z1", nome: "Calabresa", preco: 40 }] }] };
+  const cat = { em: 1, dados };
+  let d = (await pdvRota("dados", { op: L.ana }, L.id, true, L.env, cat)).b;
+  assert.equal(d.produtos.length, 2, "pizza fica de fora");
+  const fl = d.produtos.find(p => p.origem === "v1");
+  assert.deepEqual(fl.opcoes.map(o => o.nome).sort(), ["M · Branca", "M · Preta", "P · Branca", "P · Preta"]);
+  assert.ok(fl.opcoes.every(o => o.estoque === null), "começa sem controle");
+  /* sem controle: a loja pública fica igual */
+  assert.deepEqual(aplicaEstoque(dados, await estoquePublico(L.env, L.id)), dados);
+  /* conta o estoque: só P Preta tem; M some, Branca some */
+  const op = n => fl.opcoes.find(o => o.nome === n).id;
+  for (const n of ["P · Branca", "M · Preta", "M · Branca"]) await L.r("estoque/mov", { op: L.ana, opcao: op(n), tipo: "correcao", qtd: 0, aut: "1111" });
+  await L.r("estoque/mov", { op: L.ana, opcao: op("P · Preta"), tipo: "correcao", qtd: 1, aut: "1111" });
+  let pub = aplicaEstoque(dados, await estoquePublico(L.env, L.id)).categorias[0].produtos[0];
+  assert.deepEqual([pub.tams, pub.cores, !!pub.esg], ["P", "Preta", false]);
+  /* vendeu a última: esgota */
+  await L.r("venda/finalizar", { op: L.ana, itens: [{ opcao: op("P · Preta"), qtd: 1 }], pags: [{ forma: "pix", valor_c: 12990 }] });
+  pub = aplicaEstoque(dados, await estoquePublico(L.env, L.id)).categorias[0].produtos[0];
+  assert.equal(pub.esg, true);
+  /* no PDV, produto do catálogo só muda código/NCM; preço continua o da Minha loja */
+  await L.r("produto/salvar", { op: L.ana, id: fl.id, nome: "Outro nome", preco_c: 1, ncm: "61041300", opcoes: fl.opcoes.map(o => ({ id: o.id, nome: o.nome, cod: o.nome === "P · Preta" ? "7891" : "" })) });
+  assert.equal((await L.r("produto/excluir", { op: L.ana, id: fl.id })).b.code, "catalogo");
+  d = (await L.r("dados", { op: L.ana })).b; const f2 = d.produtos.find(p => p.id === fl.id);
+  assert.deepEqual([f2.nome, f2.preco_c, f2.ncm, f2.opcoes.find(o => o.nome === "P · Preta").cod], ["Vestido Floral", 12990, "61041300", "7891"]);
+  /* catálogo muda: preço novo, tamanho G entra, Liso sai; estoque contado continua */
+  dados.categorias[0].produtos = [{ id: "v1", nome: "Vestido Floral", preco: 139.9, tams: "P, M, G", cores: "Preta, Branca" }];
+  d = (await pdvRota("dados", { op: L.ana }, L.id, true, L.env, { em: 2, dados })).b;
+  assert.equal(d.produtos.length, 1);
+  const f3 = d.produtos[0];
+  assert.equal(f3.preco_c, 13990); assert.equal(f3.opcoes.length, 6);
+  assert.equal(f3.opcoes.find(o => o.nome === "M · Preta").estoque, 0);
+  assert.equal(f3.opcoes.find(o => o.nome === "G · Preta").estoque, null);
+  /* nada mudou: não grava nada */
+  assert.equal((await sincronizaLoja(L.env, L.id, dados)).mudou, 0);
+});
+
+test("pedido do site: reserva estoque, bloqueia balcão, vira venda do catálogo, recusa devolve", async () => {
+  const L = await loja();
+  const dados = { categorias: [{ nome: "Vestidos", produtos: [{ id: "v1", nome: "Vestido", preco: 100, tams: "P, M" }] }] };
+  let d = (await pdvRota("dados", { op: L.ana }, L.id, true, L.env, { em: 1, dados })).b;
+  const op = n => d.produtos[0].opcoes.find(o => o.nome === n).id;
+  await L.r("estoque/mov", { op: L.ana, opcao: op("P"), tipo: "correcao", qtd: 2, aut: "1111" });
+  const { novoPedido } = await import("../src/pdv.js");
+  /* sem controle não reserva; P reserva 2 */
+  const r1 = await novoPedido(L.env, L.id, { itens: [{ id: "v1", tam: "P", n: 2 }, { id: "v1", tam: "M", n: 1 }, { id: "zz", n: 1 }], nome: "Maria", tel: "(11) 98888-7777", end: "Rua A" });
+  assert.equal(r1.b.num, 1);
+  let ps = (await L.r("pedidos", { op: L.ana })).b.pedidos;
+  assert.equal(ps[0].itens.length, 2); assert.equal(ps[0].tot_c, 30000); assert.equal(ps[0].tel, "11988887777");
+  /* loja pública: P está todo reservado */
+  const pub = aplicaEstoque(dados, await estoquePublico({ ...L.env }, L.id)).categorias[0].produtos[0];
+  assert.equal(pub.tams, "M");
+  /* balcão não consegue vender o reservado */
+  /* caixa já vem aberto pelo loja() */
+  const b1 = await L.r("venda/finalizar", { op: L.ana, itens: [{ opcao: op("P"), qtd: 1 }], pags: [{ forma: "pix", valor_c: 10000 }] });
+  assert.equal(b1.b.code, "estoque");
+  /* o próprio pedido vende */
+  await L.r("pedido/separar", { op: L.ana, id: ps[0].id });
+  const v = await L.r("venda/finalizar", { op: L.ana, pedido: ps[0].id, itens: [{ opcao: op("P"), qtd: 2 }, { opcao: op("M"), qtd: 1 }], pags: [{ forma: "pix", valor_c: 30000 }] });
+  assert.equal(v.s, 200, JSON.stringify(v.b)); assert.equal(v.b.venda.canal, "catalogo");
+  d = (await L.r("dados", { op: L.ana })).b;
+  const P = d.produtos[0].opcoes.find(o => o.nome === "P"); assert.deepEqual([P.estoque, P.reservado], [0, 0]);
+  ps = (await L.r("pedidos", { op: L.ana })).b.pedidos; assert.equal(ps[0].st, "ok");
+  assert.equal((await L.r("pedido/recusar", { op: L.ana, id: ps[0].id })).b.code, "pedido");
+  /* recusar devolve a reserva */
+  await L.r("estoque/mov", { op: L.ana, opcao: op("P"), tipo: "entrada", qtd: 3 });
+  await novoPedido(L.env, L.id, { itens: [{ id: "v1", tam: "P", n: 2 }] });
+  ps = (await L.r("pedidos", { op: L.ana })).b.pedidos; const n2 = ps.find(x => x.num === 2);
+  assert.equal((await L.r("dados", { op: L.ana })).b.produtos[0].opcoes.find(o => o.nome === "P").reservado, 2);
+  await L.r("pedido/recusar", { op: L.ana, id: n2.id });
+  assert.equal((await L.r("dados", { op: L.ana })).b.produtos[0].opcoes.find(o => o.nome === "P").reservado, 0);
+});
+
+test("vendedor unificado: WhatsApp do usuário = vendedor da loja; pedido conta para ele", async () => {
+  const L = await loja();
+  const { novoPedido, codVendedores } = await import("../src/pdv.js");
+  assert.deepEqual(codVendedores([{ nome: "Ana Souza" }, { nome: "Zé" }, { nome: "Ana Souza" }]), ["ana-souza", "ze", "ana-souza-2"]);
+  const dados = { loja: { vend: [{ nome: "Ana", tel: "81988887777" }, { nome: "Bruno", tel: "81977776666" }] }, categorias: [{ nome: "X", produtos: [{ id: "p1", nome: "Blusa", preco: 50 }] }] };
+  const d = (await pdvRota("dados", { op: L.ana }, L.id, true, L.env, { em: 1, dados, slug: "minhaloja" })).b;
+  assert.deepEqual(d.loja_online.vend.map(v => v.cod), ["ana", "bruno"]);
+  /* WhatsApp incompleto e repetido */
+  assert.equal((await L.r("usuario/salvar", { op: L.ana, aut: "1111", id: L.uBruno, nome: "Bruno", tel: "8197" })).b.code, "tel");
+  assert.equal((await L.r("usuario/salvar", { op: L.ana, aut: "1111", id: L.uBruno, nome: "Bruno", tel: "(81) 97777-6666" })).s, 200);
+  assert.equal((await L.r("usuario/salvar", { op: L.ana, aut: "1111", id: L.uAna, nome: "Ana", pap: "gerente", tel: "5581977776666" })).b.code, "tel_repetido");
+  /* pedido escolhido para o Bruno (com 55 na frente) */
+  await novoPedido(L.env, L.id, { itens: [{ id: "p1", n: 1 }], vtel: "5581977776666" });
+  await novoPedido(L.env, L.id, { itens: [{ id: "p1", n: 1 }], vtel: "11900001111" });
+  const ps = (await L.r("pedidos", { op: L.ana })).b.pedidos.sort((a, b) => a.num - b.num);
+  assert.equal(ps[0].vend, L.uBruno); assert.equal(ps[1].vend, null);
+});
+
+test("sem internet: fila não duplica, vale a hora da venda, passa estoque e fiado, cliente repetida", async () => {
+  const L = await loja();
+  const p = (await L.r("produto/salvar", { op: L.ana, nome: "Bolsa", preco_c: 5000, opcoes: [{ nome: "", controla: true }] })).b;
+  const d = (await L.r("dados", { op: L.ana })).b, o = d.produtos.find(x => x.nome === "Bolsa").opcoes[0].id;
+  const c1 = await L.r("cliente/salvar", { op: L.ana, nome: "Lia", tel: "81911112222" });
+  /* cliente repetida feita sem internet: devolve a que existe */
+  const c2 = await L.r("cliente/salvar", { op: L.ana, nome: "Lia B", tel: "81911112222", novo_id: "offcli12345", fora: 1, chave: "chavecliente0001" });
+  assert.equal(c2.b.cliente.id, c1.b.cliente.id);
+  const ontem = Date.now() - 864e5;
+  const corpo = { op: L.ana, por: L.uBruno, cli: c1.b.cliente.id, itens: [{ opcao: o, qtd: 2 }], pags: [{ forma: "pix", valor_c: 10000 }], fora: 1, quando: ontem, chave: "chavevenda000001", novo_id: "offvenda12345" };
+  const v1 = await L.r("venda/finalizar", corpo);
+  assert.equal(v1.s, 200, JSON.stringify(v1.b));
+  const v2 = await L.r("venda/finalizar", corpo);
+  assert.deepEqual(v2.b, v1.b, "reenvio devolve a mesma venda");
+  const V = (await L.r("vendas", { op: L.ana, de: ontem - 1000 })).b.vendas;
+  assert.equal(V.length, 1); assert.equal(V[0].id, "offvenda12345"); assert.equal(V[0].t, ontem); assert.equal(V[0].op, L.uBruno);
+  const op2 = (await L.r("dados", { op: L.ana })).b.produtos.find(x => x.nome === "Bolsa").opcoes[0];
+  assert.deepEqual([op2.estoque, !!op2.conferir], [0, true]);
+  /* sem "fora", estoque zerado barra */
+  assert.equal((await L.r("venda/finalizar", { ...corpo, fora: 0, chave: "" })).b.code, "estoque");
+});
+
+test("relatório por período, CPF na nota e dados fiscais", async () => {
+  const L = await loja();
+  const { docOk } = await import("../src/pdv.js");
+  assert.equal(docOk("529.982.247-25"), "52998224725"); assert.equal(docOk("111.111.111-11"), null); assert.equal(docOk("52998224724"), null);
+  assert.equal(docOk("11.222.333/0001-81"), "11222333000181"); assert.equal(docOk(""), "");
+  await L.r("produto/salvar", { op: L.ana, nome: "Saia", preco_c: 8000, opcoes: [{ nome: "", controla: false }] });
+  const o = (await L.r("dados", { op: L.ana })).b.produtos[0].opcoes[0].id;
+  await L.r("config/salvar", { op: L.ana, cfg: { formas: { credito: { on: 1, taxa_bp: 300, dias: 30 } } } });
+  assert.equal((await L.r("venda/finalizar", { op: L.ana, itens: [{ opcao: o, qtd: 1 }], pags: [{ forma: "pix", valor_c: 8000 }], doc: "123" })).b.code, "doc");
+  const v = await L.r("venda/finalizar", { op: L.ana, vend: L.uBruno, itens: [{ opcao: o, qtd: 2 }], pags: [{ forma: "credito", valor_c: 16000, parc: 2 }], doc: "529.982.247-25" });
+  assert.equal(v.s, 200); assert.equal(v.b.venda.doc, "52998224725");
+  await L.r("venda/finalizar", { op: L.ana, itens: [{ opcao: o, qtd: 1 }], pags: [{ forma: "pix", valor_c: 8000 }] });
+  const r = (await L.r("relatorio", { op: L.ana, de: Date.now() - 864e5, ate: Date.now() + 1000 })).b;
+  assert.deepEqual([r.tot.n, r.tot.f], [2, 24000]);
+  assert.equal(r.prods[0].q, 3);
+  assert.equal(r.formas.find(x => x.forma === "credito").liq, 15520);
+  assert.equal(r.vends.find(x => x.vend === L.uBruno).f, 16000);
+  assert.equal(r.dias.reduce((a, x) => a + x.f, 0), 24000);
+  /* fiscal: só gerente, CNPJ conferido */
+  assert.equal((await L.r("config/salvar", { op: L.ana, cfg: { fiscal: { cnpj: "11222333000100" } } })).b.code, "cnpj");
+  const c = (await L.r("config/salvar", { op: L.ana, cfg: { fiscal: { cnpj: "11.222.333/0001-81", regime: "simples", cfop: "5102", csosn: "102" } } })).b.cfg;
+  assert.equal(c.fiscal.cnpj, "11222333000181");
+  assert.equal((await L.r("config/salvar", { op: L.bruno, cfg: { fiscal: { cfop: "5405" } } })).b.code, "so_gerente");
 });

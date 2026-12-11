@@ -607,6 +607,8 @@ const faltaMin = () => { const m = minimoLoja(); return m && total() < m ? Math.
 const minHtml = () => { const f = faltaMin(), m = minimoLoja(); if (!f) return ""; return `<div class="bfmin" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.6 7.2a2 2 0 0 1-2 1.6H9.1a2 2 0 0 1-2-1.6L5 3H2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg><b>Faltam <em>${brl(f)}</em> para o pedido mínimo</b><small>O pedido mínimo da loja é de ${brl(m)}</small><i style="--p:${Math.min(98, Math.floor(total() / m * 100))}%"></i></div>`; };
 function zapVend(msg) {
     const V = ((T.loja && T.loja.vend) || []).map(v => ({ nome: v.nome || "Atendimento", foto: v.foto || "", tel: telOk(v.tel) })).filter(v => v.tel);
+    /* link do vendedor (?v=nome): vai direto para ele */
+    const fx = window.TEMA_VLINK && TEMA_VLINK(); if (fx) return abreZap(fx.tel, msg);
     if (V.length < 2) return abreZap(V.length ? V[0].tel : String((T.loja && T.loja.whatsapp) || "").replace(/\D/g, ""), msg);
     const old = document.getElementById("zv"); if (old) old.remove();
     const el = document.createElement("div"); el.className = "zv"; el.id = "zv";
@@ -620,7 +622,7 @@ function zapVend(msg) {
     const fim = () => { el.classList.remove("on"); document.removeEventListener("keydown", tk); setTimeout(() => el.remove(), 320); };
     const tk = e => { if (e.key == "Escape") fim(); };
     document.addEventListener("keydown", tk);
-    el.addEventListener("click", e => { const b = e.target.closest("[data-zt]"); if (b) { abreZap(V[+b.dataset.zt].tel, msg); fim(); } else if (e.target === el || e.target.closest("[data-zx]")) fim(); });
+    el.addEventListener("click", e => { const b = e.target.closest("[data-zt]"); if (b) { if (window.TEMA_ESCOLHA) TEMA_ESCOLHA(V[+b.dataset.zt].tel); abreZap(V[+b.dataset.zt].tel, msg); fim(); } else if (e.target === el || e.target.closest("[data-zx]")) fim(); });
   }
   /* crédito: desenvolvido por Cinevegas */
   const CV = `<div class="cv">Desenvolvido por<span class="cvh"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 21.5c.7-4.2.4-8-1-11.2"/><path d="M11.5 10.3C9.2 7.6 6.2 7.4 3.6 9.3"/><path d="M11.5 10.3C10.4 6.8 7.6 5.2 4.6 5.6"/><path d="M11.5 10.3c.8-3.6 3.4-5.6 7-5.3"/><path d="M11.5 10.3c2.6-2 5.8-1.8 8.4.6"/><path d="M8 21.5h9"/></svg></span><b>Cine<em>vegas</em></b></div>`;
@@ -748,7 +750,7 @@ function zapVend(msg) {
     else if (a == "jq") { J.n = Math.max(1, Math.min(99, J.n + (+v))); pintaJan(); }
     else if (a == "jpoe") { const ja = qtd(J.p.id); poe(J.p.id, J.n); atualizaCartoes(J.p.id); atualiza(); fecha(); toast(ja ? "Pedido atualizado ✓" : "Adicionado ao pedido ✓"); }
     else if (a == "cq") { const n = qtd(v) + (+b.dataset.d); poe(v, Math.max(0, n)); atualizaCartoes(v); atualiza(); if (ped.length) janCarro(); else fecha(); }
-    else if (a == "envia") { if (faltaMin()) { const m = document.querySelector(".bfmin"); if (m) { m.classList.remove("bate"); void m.offsetWidth; m.classList.add("bate"); } return; } zapVend(textoPedido()); }
+    else if (a == "envia") { if (faltaMin()) { const m = document.querySelector(".bfmin"); if (m) { m.classList.remove("bate"); void m.offsetWidth; m.classList.add("bate"); } return; } if (window.TEMA_PEDIDO) TEMA_PEDIDO({ itens: ped.map(l => ({ id: l.id, tam: l.tam || "", cor: l.cor || "", n: l.n })), nome: (($("#cn") || {}).value || "").trim(), end: (($("#ce") || {}).value || "").trim() }); zapVend(textoPedido()); }
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
   /* logo: volta para a página inicial da loja */

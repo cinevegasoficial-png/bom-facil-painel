@@ -34,8 +34,29 @@ async function cfgDe(env, loja) {
   c.formas = Object.fromEntries(FORMAS.map(f => [f, { ...z.formas[f], ...((c.formas || {})[f] || {}) }]));
   return c;
 }
+/* CPF (11) ou CNPJ (14) com dígitos verificadores certos; '' se vazio; null se inválido */
+export function docOk(v) {
+  const d = String(v || "").replace(/\D/g, ""); if (!d) return "";
+  if (/^(\d)\1+$/.test(d)) return null;
+  if (d.length === 11) { const dv = n => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = s * 10 % 11; return r === 10 ? 0 : r; }; return dv(9) === +d[9] && dv(10) === +d[10] ? d : null; }
+  if (d.length === 14) { const dv = n => { const p = n === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; const s = p.reduce((a, x, i) => a + x * +d[i], 0) % 11; return s < 2 ? 0 : 11 - s; }; return dv(12) === +d[12] && dv(13) === +d[13] ? d : null; }
+  return null;
+}
+/* dados da nota fiscal (NFC-e). O código do contribuinte (CSC) não fica aqui: vai para o emissor quando ele for escolhido. */
+const REGIMES = ["simples", "mei", "normal"];
+function limpaFiscal(x, a) {
+  a = a || {}; const r = { ...a };
+  if (x.cnpj !== undefined) { const d = String(x.cnpj).replace(/\D/g, ""); if (d && (d.length !== 14 || !docOk(d))) pare(400, "cnpj", "CNPJ inválido."); r.cnpj = d; }
+  if (x.ie !== undefined) r.ie = txt(x.ie, 20).replace(/[^0-9a-zA-Z]/g, "").toUpperCase();
+  if (x.razao !== undefined) r.razao = txt(x.razao, 80);
+  if (x.regime !== undefined) r.regime = REGIMES.includes(x.regime) ? x.regime : "simples";
+  if (x.cfop !== undefined) { if (!/^\d{4}$/.test(String(x.cfop))) pare(400, "cfop", "CFOP tem 4 números (ex.: 5102)."); r.cfop = String(x.cfop); }
+  if (x.csosn !== undefined) { if (!/^\d{3}$/.test(String(x.csosn))) pare(400, "csosn", "CSOSN/CST tem 3 números (ex.: 102)."); r.csosn = String(x.csosn); }
+  if (x.amb !== undefined) r.amb = x.amb === "producao" ? "producao" : "homologacao";
+  return r;
+}
 function limpaCfg(b, atual) {
-  const c = { ...atual };
+  const c = { ...atual }; /* sinc (versão do catálogo já copiada) passa direto */
   if (b.nome !== undefined) c.nome = txt(b.nome, 60);
   if (b.larg !== undefined) c.larg = +b.larg === 58 ? 58 : 80;
   if (b.nicho !== undefined) c.nicho = NICHOS.includes(b.nicho) ? b.nicho : "outro";
@@ -43,12 +64,21 @@ function limpaCfg(b, atual) {
   if (b.rod !== undefined) c.rod = txt(b.rod, 120);
   if (b.perm && typeof b.perm === "object") Object.keys(PERM0).forEach(k => { if (k in b.perm) c.perm[k] = b.perm[k] ? 1 : 0; });
   if (b.formas && typeof b.formas === "object") FORMAS.forEach(f => { const x = b.formas[f]; if (x && typeof x === "object") c.formas[f] = { on: x.on ? 1 : 0, taxa_bp: int(x.taxa_bp, 0, 3000), dias: int(x.dias, 0, 120) }; });
+  if (b.fiscal && typeof b.fiscal === "object") c.fiscal = limpaFiscal(b.fiscal, c.fiscal);
   if (!FORMAS.some(f => f !== "fiado" && c.formas[f].on)) c.formas.dinheiro.on = 1; /* sempre sobra uma forma */
   return c;
 }
 
 /* ---------- PIN ---------- */
-const usuarioPub = u => ({ id: u.id, nome: u.nome, pap: u.pap, com_bp: u.com_bp, meta_c: u.meta_c, ativo: !!u.ativo });
+const usuarioPub = u => ({ id: u.id, nome: u.nome, pap: u.pap, com_bp: u.com_bp, meta_c: u.meta_c, ativo: !!u.ativo, tel: u.tel || "" });
+/* telefone comparável: os 8 últimos dígitos (com ou sem 55, com ou sem o 9) */
+export const fim8 = t => String(t || "").replace(/\D/g, "").slice(-8);
+/* código do vendedor no link da loja (?v=ana): nome sem acento; nomes iguais ganham -2, -3 */
+export function codVendedores(V) {
+  const vistos = {};
+  return (V || []).map(v => { let c = String(v.nome || "vendedor").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "vendedor";
+    vistos[c] = (vistos[c] || 0) + 1; return vistos[c] > 1 ? c + "-" + vistos[c] : c; });
+}
 async function usuarios(env, loja) { return (await env.PDV.prepare("SELECT * FROM usuarios WHERE loja=? ORDER BY criado").bind(loja).all()).results; }
 async function pinEmUso(env, loja, pin, exceto) {
   for (const u of await usuarios(env, loja)) if (u.id !== exceto && u.pin_hash === await pinHash(u.pin_sal, pin)) return true;
@@ -83,7 +113,7 @@ async function itensDe(env, loja, L) {
     if (!o || !o.ativo || !o.pativo) pare(409, "produto", "Um produto do carrinho não existe mais. Tire e adicione de novo.");
     const ex = J(o.extra, {});
     if (ex.serie && !i.serie) pare(400, "serie", `Informe o número de série de ${o.pnome}.`);
-    return { ...i, prod: o.prod, nome: o.pnome + (o.nome ? " · " + o.nome : ""), preco_c: o.preco_c, estoque: o.estoque };
+    return { ...i, prod: o.prod, nome: o.pnome + (o.nome ? " · " + o.nome : ""), preco_c: o.preco_c, estoque: o.estoque, reservado: o.reservado };
   });
 }
 
@@ -115,15 +145,27 @@ async function vendasCompletas(env, loja, V) {
 
 /* ===================== rotas ===================== */
 /* p = caminho depois de /pdv/ · b = corpo · loja = id do cliente logado · lib = PDV liberado para esta loja */
-export async function pdvRota(p, b, loja, lib, env) {
-  try { return await rota(p, b || {}, loja, lib, env); }
+/* cat = { em, dados } da Minha loja (para manter o cadastro igual ao catálogo) */
+/* operações que o PDV guarda na fila quando está sem internet */
+const FILA = new Set(["venda/finalizar", "cliente/salvar", "fiado/receber", "caixa/abrir", "caixa/mov", "caixa/fechar"]);
+const chaveOk = v => typeof v === "string" && /^[a-z0-9]{12,40}$/.test(v);
+export async function pdvRota(p, b, loja, lib, env, cat) {
+  b = b || {};
+  const ch = env.PDV && lib && FILA.has(p) && chaveOk(b.chave) ? b.chave : "";
+  if (ch) { const f = await env.PDV.prepare("SELECT resp FROM feitos WHERE loja=? AND chave=?").bind(loja, ch).first(); if (f) return { s: 200, b: J(f.resp, {}) }; }
+  let r;
+  try { r = await rota(p, b, loja, lib, env, cat); }
   catch (e) { if (e instanceof Pare) return e.r; throw e; }
+  if (ch && r.s === 200) await env.PDV.prepare("INSERT OR IGNORE INTO feitos (loja,chave,t,resp) VALUES (?,?,?,?)").bind(loja, ch, Date.now(), JSON.stringify(r.b)).run();
+  return r;
 }
 
-async function rota(p, b, loja, lib, env) {
+async function rota(p, b, loja, lib, env, cat) {
   if (!env.PDV) return erro(503, "sem_pdv", "PDV ainda não está disponível.");
   if (!lib) return erro(403, "nao_liberado", "O PDV não está liberado para a sua loja. Fale com a Cinevegas.");
-  const D = env.PDV, agora = Date.now();
+  /* operação feita sem internet: vale a hora em que foi feita (até 7 dias atrás) */
+  const D = env.PDV, ja = Date.now(), fora = !!b.fora && FILA.has(p);
+  const agora = fora && +b.quando > ja - 7 * 864e5 && +b.quando <= ja ? Math.round(+b.quando) : ja;
 
   /* ----- entrada ----- */
   if (p === "inicio") {
@@ -154,17 +196,25 @@ async function rota(p, b, loja, lib, env) {
 
   /* ----- daqui para baixo: precisa do operador ----- */
   const os = typeof b.op === "string" && /^[a-z0-9]{32}$/.test(b.op) ? await env.DB.get("pdvop:" + b.op, "json") : null;
-  const op = os && os.loja === loja ? await D.prepare("SELECT * FROM usuarios WHERE id=? AND loja=?").bind(os.uid, loja).first() : null;
+  let op = os && os.loja === loja ? await D.prepare("SELECT * FROM usuarios WHERE id=? AND loja=?").bind(os.uid, loja).first() : null;
   if (!op || !op.ativo) return erro(401, "sem_operador", "Entre com o seu PIN.");
+  /* quem fez sem internet (precisa ser da loja e estar ativo) */
+  if (fora && idOk(b.por) && b.por !== op.id) { const u2 = await D.prepare("SELECT * FROM usuarios WHERE id=? AND loja=? AND ativo=1").bind(b.por, loja).first(); if (u2) op = u2; }
   if (p === "sair") { await env.DB.delete("pdvop:" + b.op); return ok({ ok: true }); }
   const cfg = await cfgDe(env, loja);
   const ehGer = () => { if (op.pap !== "gerente") pare(403, "so_gerente", "Só um gerente pode fazer isso."); };
 
   /* tudo que a tela precisa para abrir */
   if (p === "dados") {
+    /* catálogo mudou desde a última vez: atualiza o cadastro antes de abrir */
+    if (cat && cat.em && cfg.sinc !== cat.em) {
+      await sincronizaLoja(env, loja, cat.dados);
+      cfg.sinc = cat.em;
+      await D.prepare("INSERT INTO config (loja,json) VALUES (?,?) ON CONFLICT(loja) DO UPDATE SET json=excluded.json").bind(loja, JSON.stringify(cfg)).run();
+    }
     const [U, P, O, C, F, cx] = await Promise.all([
       usuarios(env, loja),
-      D.prepare("SELECT id,nome,cat,preco_c,ncm,extra,ativo FROM produtos WHERE loja=? AND ativo=1 ORDER BY nome").bind(loja).all(),
+      D.prepare("SELECT id,nome,cat,preco_c,ncm,extra,ativo,origem FROM produtos WHERE loja=? AND ativo=1 ORDER BY nome").bind(loja).all(),
       D.prepare("SELECT id,prod,nome,cod,estoque,reservado,conferir FROM opcoes WHERE loja=? AND ativo=1").bind(loja).all(),
       D.prepare("SELECT c.*, (SELECT MAX(t) FROM vendas v WHERE v.loja=c.loja AND v.cli=c.id AND v.st='ok') AS ult FROM clientes c WHERE c.loja=? ORDER BY nome").bind(loja).all(),
       D.prepare("SELECT cli, SUM(CASE WHEN tipo='compra' THEN valor_c ELSE -valor_c END) AS s FROM fiado_movs WHERE loja=? GROUP BY cli").bind(loja).all(),
@@ -172,6 +222,8 @@ async function rota(p, b, loja, lib, env) {
     const fi = Object.fromEntries(F.results.map(r => [r.cli, r.s]));
     return ok({
       eu: usuarioPub(op), cfg, usuarios: U.map(usuarioPub),
+      /* vendedores da Minha loja (nome, WhatsApp, código do link) e o link da loja */
+      loja_online: cat && cat.slug ? { slug: cat.slug, vend: (() => { const V = ((cat.dados && cat.dados.loja && cat.dados.loja.vend) || []), C = codVendedores(V); return V.map((v, i) => ({ nome: v.nome, tel: v.tel, cod: C[i] })); })() } : null,
       produtos: P.results.map(x => ({ ...x, extra: J(x.extra, {}), opcoes: O.results.filter(o => o.prod === x.id).map(({ prod, ...o }) => o) })),
       clientes: C.results.map(({ loja, ...c }) => ({ ...c, fiado_c: fi[c.id] || 0 })), caixa: cx
     });
@@ -180,6 +232,8 @@ async function rota(p, b, loja, lib, env) {
   /* ----- usuários (só gerente cria e edita, com PIN) ----- */
   if (p === "usuario/salvar") {
     const por = await gerente(env, loja, b.aut);
+    const tel = txt(b.tel, 20).replace(/\D/g, "");
+    if (tel && tel.length < 10) pare(400, "tel", "WhatsApp incompleto: use DDD + número.");
     const nome = txt(b.nome, 40), pap = b.pap === "gerente" ? "gerente" : "vendedor", com = int(b.com_bp, 0, 5000), meta = cent(b.meta_c), ativo = b.ativo === false ? 0 : 1;
     if (nome.length < 2) pare(400, "nome", "Digite o nome.");
     const U = await usuarios(env, loja), u = b.id ? U.find(x => x.id === b.id) : null;
@@ -189,10 +243,11 @@ async function rota(p, b, loja, lib, env) {
     if (b.pin && await pinEmUso(env, loja, b.pin, u && u.id)) pare(409, "pin_repetido", "Esse PIN já é de outra pessoa.");
     if (u && u.pap === "gerente" && (pap !== "gerente" || !ativo) && !U.some(x => x.id !== u.id && x.ativo && x.pap === "gerente")) pare(409, "ultimo_gerente", "A loja precisa de pelo menos um gerente ativo.");
     if (!u && U.length >= 50) pare(409, "limite", "Limite de 50 usuários.");
+    if (tel && U.some(x => x.id !== (u && u.id) && x.tel && fim8(x.tel) === fim8(tel))) pare(409, "tel_repetido", "Esse WhatsApp já é de outro usuário.");
     const id = u ? u.id : rid(10), sal = b.pin ? rid(16) : u.pin_sal, hash = b.pin ? await pinHash(sal, b.pin) : u.pin_hash;
-    if (u) await D.prepare("UPDATE usuarios SET nome=?,pap=?,pin_sal=?,pin_hash=?,com_bp=?,meta_c=?,ativo=?,erros=0,bloq_ate=0 WHERE id=? AND loja=?").bind(nome, pap, sal, hash, com, meta, ativo, id, loja).run();
-    else await D.prepare("INSERT INTO usuarios (id,loja,nome,pap,pin_sal,pin_hash,com_bp,meta_c,ativo,criado) VALUES (?,?,?,?,?,?,?,?,1,?)").bind(id, loja, nome, pap, sal, hash, com, meta, agora).run();
-    return ok({ usuario: usuarioPub({ id, nome, pap, com_bp: com, meta_c: meta, ativo }), por });
+    if (u) await D.prepare("UPDATE usuarios SET nome=?,pap=?,pin_sal=?,pin_hash=?,com_bp=?,meta_c=?,ativo=?,tel=?,erros=0,bloq_ate=0 WHERE id=? AND loja=?").bind(nome, pap, sal, hash, com, meta, ativo, tel, id, loja).run();
+    else await D.prepare("INSERT INTO usuarios (id,loja,nome,pap,pin_sal,pin_hash,com_bp,meta_c,ativo,tel,criado) VALUES (?,?,?,?,?,?,?,?,1,?,?)").bind(id, loja, nome, pap, sal, hash, com, meta, tel, agora).run();
+    return ok({ usuario: usuarioPub({ id, nome, pap, com_bp: com, meta_c: meta, ativo, tel }), por });
   }
 
   /* ----- configuração (gerente) ----- */
@@ -217,7 +272,7 @@ async function rota(p, b, loja, lib, env) {
     const cods = L.map(o => o.cod).filter(Boolean);
     if (new Set(cods).size !== cods.length) pare(400, "cod", "Código de barras repetido nas opções.");
     const pid = b.id ? (idOk(b.id) ? b.id : pare(400, "id", "Produto inválido.")) : rid(10);
-    const existe = b.id ? await D.prepare("SELECT id FROM produtos WHERE id=? AND loja=?").bind(pid, loja).first() : null;
+    const existe = b.id ? await D.prepare("SELECT id,origem FROM produtos WHERE id=? AND loja=?").bind(pid, loja).first() : null;
     if (b.id && !existe) pare(404, "produto", "Produto não encontrado.");
     if (cods.length > 80) pare(400, "cod", "Códigos demais num produto.");
     if (cods.length) {
@@ -225,6 +280,12 @@ async function rota(p, b, loja, lib, env) {
       if (R.length) pare(409, "cod", `O código ${R[0].cod} já é de ${R[0].nome}.`);
     }
     const atuais = existe ? (await D.prepare("SELECT * FROM opcoes WHERE loja=? AND prod=?").bind(loja, pid).all()).results : [];
+    if (existe && existe.origem) { /* veio da Minha loja: nome, preço e opções são editados lá */
+      const S2 = [D.prepare("UPDATE produtos SET ncm=?,extra=?,atualizado=? WHERE id=? AND loja=?").bind(txt(b.ncm, 10).replace(/\D/g, ""), extra, agora, pid, loja)];
+      L.forEach(o => { const a = atuais.find(x => x.id === o.id) || atuais.find(x => x.nome.toLowerCase() === o.nome.toLowerCase()); if (a) S2.push(D.prepare("UPDATE opcoes SET cod=? WHERE id=? AND loja=?").bind(o.cod, a.id, loja)); });
+      await D.batch(S2);
+      return ok({ id: pid, catalogo: true });
+    }
     const S = [existe
       ? D.prepare("UPDATE produtos SET nome=?,cat=?,preco_c=?,ncm=?,extra=?,atualizado=? WHERE id=? AND loja=?").bind(nome, txt(b.cat, 40), preco, txt(b.ncm, 10).replace(/\D/g, ""), extra, agora, pid, loja)
       : D.prepare("INSERT INTO produtos (id,loja,nome,cat,preco_c,ncm,extra,atualizado) VALUES (?,?,?,?,?,?,?,?)").bind(pid, loja, nome, txt(b.cat, 40), preco, txt(b.ncm, 10).replace(/\D/g, ""), extra, agora)];
@@ -249,6 +310,7 @@ async function rota(p, b, loja, lib, env) {
   }
   if (p === "produto/excluir") { /* some do PDV, mas fica no histórico das vendas */
     if (!idOk(b.id)) pare(400, "id", "Produto inválido.");
+    if (await D.prepare("SELECT 1 FROM produtos WHERE id=? AND loja=? AND origem IS NOT NULL").bind(b.id, loja).first()) pare(409, "catalogo", "Esse produto é do catálogo. Tire ele pela Minha loja.");
     await D.prepare("UPDATE produtos SET ativo=0, atualizado=? WHERE id=? AND loja=?").bind(agora, b.id, loja).run();
     return ok({ ok: true });
   }
@@ -279,12 +341,15 @@ async function rota(p, b, loja, lib, env) {
     if (nome.length < 2) pare(400, "nome", "Digite o nome da cliente.");
     const c = b.id ? await D.prepare("SELECT * FROM clientes WHERE id=? AND loja=?").bind(b.id, loja).first() : null;
     if (b.id && !c) pare(404, "cliente", "Cliente não encontrada.");
-    if (tel && await D.prepare("SELECT 1 FROM clientes WHERE loja=? AND tel=? AND id<>?").bind(loja, tel, (c && c.id) || "").first()) pare(409, "tel", "Já existe cliente com esse telefone.");
+    const dup = tel ? await D.prepare("SELECT * FROM clientes WHERE loja=? AND tel=? AND id<>?").bind(loja, tel, (c && c.id) || "").first() : null;
+    /* cadastrada sem internet, mas já existia: usa a que existe (a tela troca o id nas vendas da fila) */
+    if (dup && fora && !c) return ok({ cliente: { id: dup.id, nome: dup.nome, tel: dup.tel, vend: dup.vend, lim_c: dup.lim_c }, existia: true });
+    if (dup) pare(409, "tel", "Já existe cliente com esse telefone.");
     let vend = b.vend === undefined ? (c ? c.vend : null) : (b.vend || null), lim = b.lim_c === undefined ? (c ? c.lim_c : 0) : cent(b.lim_c);
     if (vend && !(await usuarios(env, loja)).some(u => u.id === vend && u.ativo)) pare(400, "vend", "Vendedor inválido.");
     if (c && c.vend && vend !== c.vend) await autSe(env, loja, cfg, "vend", b.aut);
     if (lim !== (c ? c.lim_c : 0)) await autSe(env, loja, cfg, "fiado", b.aut);
-    const id = c ? c.id : rid(10);
+    const id = c ? c.id : idOk(b.novo_id) && b.novo_id.length >= 10 && !(await D.prepare("SELECT 1 FROM clientes WHERE id=?").bind(b.novo_id).first()) ? b.novo_id : rid(10);
     if (c) await D.prepare("UPDATE clientes SET nome=?,tel=?,vend=?,lim_c=?,obs=? WHERE id=? AND loja=?").bind(nome, tel, vend, lim, txt(b.obs, 300), id, loja).run();
     else await D.prepare("INSERT INTO clientes (id,loja,nome,tel,vend,lim_c,obs,criado) VALUES (?,?,?,?,?,?,?,?)").bind(id, loja, nome, tel, vend, lim, txt(b.obs, 300), agora).run();
     return ok({ cliente: { id, nome, tel, vend, lim_c: lim } });
@@ -318,17 +383,22 @@ async function rota(p, b, loja, lib, env) {
       if (!cli) pare(400, "fiado", "Escolha a cliente para vender fiado.");
       if (!cli.lim_c) pare(403, "fiado", "Essa cliente não tem fiado liberado.");
       const saldo = await saldoFiado(env, loja, cli.id);
-      if (saldo + fiado > cli.lim_c) pare(403, "fiado_limite", `Passa do limite do fiado. Disponível: ${((cli.lim_c - saldo) / 100).toFixed(2).replace(".", ",")}.`);
+      if (saldo + fiado > cli.lim_c && !fora) pare(403, "fiado_limite", `Passa do limite do fiado. Disponível: ${((cli.lim_c - saldo) / 100).toFixed(2).replace(".", ",")}.`);
     }
     /* estoque: vende com aviso (a tela confirma e manda forca) */
     const falta = [], pedido = {};
     its.forEach(i => { if (i.estoque !== null) pedido[i.opcao] = (pedido[i.opcao] || 0) + i.qtd; });
-    its.forEach(i => { if (i.estoque !== null && pedido[i.opcao] > i.estoque && !falta.some(f => f.opcao === i.opcao)) falta.push({ opcao: i.opcao, nome: i.nome, tem: i.estoque, pede: pedido[i.opcao] }); });
-    if (falta.length && !b.forca) pare(409, "estoque", "Sem estoque suficiente.", { falta });
+    const meu = {}; if (b.pedido) { const px = await D.prepare("SELECT itens FROM pedidos WHERE id=? AND loja=?").bind(txt(b.pedido, 40), loja).first(); J(px && px.itens, []).forEach(i => meu[i.opcao] = (meu[i.opcao] || 0) + i.qtd); }
+    its.forEach(i => { const livre = i.estoque === null ? 0 : i.estoque - Math.max(0, i.reservado - (meu[i.opcao] || 0)); if (i.estoque !== null && pedido[i.opcao] > livre && !falta.some(f => f.opcao === i.opcao)) falta.push({ opcao: i.opcao, nome: i.nome, tem: livre, pede: pedido[i.opcao], ...(i.reservado - (meu[i.opcao] || 0) > 0 ? { reservado: i.reservado - (meu[i.opcao] || 0) } : {}) }); });
+    if (falta.length && !b.forca && !fora) pare(409, "estoque", "Sem estoque suficiente.", { falta });
+    const doc = docOk(b.doc); if (doc === null) pare(400, "doc", "CPF ou CNPJ inválido. Confira os números.");
+    const ped = b.pedido && idOk(b.pedido) ? await D.prepare("SELECT * FROM pedidos WHERE id=? AND loja=? AND st IN ('novo','separando')").bind(b.pedido, loja).first() : null;
+    if (b.pedido && !ped) pare(409, "pedido", "Esse pedido já foi fechado.");
     const orc = b.orc && idOk(b.orc) ? await D.prepare("SELECT id FROM orcamentos WHERE id=? AND loja=? AND st='aberto'").bind(b.orc, loja).first() : null;
 
-    const id = rid(12), S = [
-      D.prepare("INSERT INTO vendas (id,loja,num,t,cli,vend,op,canal,caixa,sub_c,desc_c,tot_c,aut,orc) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,?,?,'balcao',?,?,?,?,?,? FROM vendas WHERE loja=?").bind(id, loja, agora, cli ? cli.id : null, vend, op.id, cx.id, sub, desc, tot, aut || "", orc ? orc.id : null, loja)];
+    const id = fora && idOk(b.novo_id) && b.novo_id.length >= 12 && !(await D.prepare("SELECT 1 FROM vendas WHERE id=?").bind(b.novo_id).first()) ? b.novo_id : rid(12), S = [
+      D.prepare("INSERT INTO vendas (id,loja,num,t,cli,vend,op,canal,caixa,sub_c,desc_c,tot_c,aut,orc,doc) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,?,?,?,?,?,?,?,?,?,? FROM vendas WHERE loja=?").bind(id, loja, agora, cli ? cli.id : null, vend, op.id, ped ? "catalogo" : "balcao", cx.id, sub, desc, tot, aut || "", orc ? orc.id : null, doc, loja)];
+    if (ped) { S.push(...soltaReserva(D, loja, J(ped.itens, []))); S.push(D.prepare("UPDATE pedidos SET st='ok', venda=?, cli=? WHERE id=? AND loja=?").bind(id, cli ? cli.id : null, ped.id, loja)); }
     its.forEach(i => S.push(D.prepare("INSERT INTO venda_itens (venda,loja,opcao,prod,nome,qtd,preco_c,serie) VALUES (?,?,?,?,?,?,?,?)").bind(id, loja, i.opcao, i.prod, i.nome, i.qtd, i.preco_c, i.serie)));
     pags.forEach(x => S.push(D.prepare("INSERT INTO pagamentos (venda,loja,forma,valor_c,parc,rec_c) VALUES (?,?,?,?,?,?)").bind(id, loja, x.forma, x.valor_c, x.parc, x.rec_c)));
     Object.entries(pedido).forEach(([o, q]) => {
@@ -365,6 +435,27 @@ async function rota(p, b, loja, lib, env) {
     const ate = int(b.ate || agora, 0, 4e12), de = Math.max(int(b.de, 0, 4e12), ate - 62 * 864e5);
     const V = (await D.prepare("SELECT * FROM vendas WHERE loja=? AND t>=? AND t<=? ORDER BY t DESC LIMIT 3000").bind(loja, de, ate).all()).results;
     return ok({ vendas: await vendasCompletas(env, loja, V) });
+  }
+
+  /* ----- relatório de qualquer período (até 1 ano). Dias e horas no horário de Brasília. ----- */
+  if (p === "relatorio") {
+    const ate = Math.min(int(b.ate || agora, 0, 4e12), agora + 864e5), de = Math.max(int(b.de, 0, 4e12), ate - 367 * 864e5), dur = Math.max(1, ate - de);
+    const W = "v.loja=? AND v.st='ok' AND v.t>=? AND v.t<?", P = [loja, de, ate], BR = 3 * 3600e3;
+    const q = (sql, ...a) => D.prepare(sql).bind(...a).all().then(r => r.results);
+    const [tot, ant, dias, horas, formas, canais, prods, vends, canc, novos] = await Promise.all([
+      q(`SELECT COUNT(*) n, COALESCE(SUM(tot_c),0) f, COALESCE(SUM(desc_c),0) d, COUNT(DISTINCT cli) c FROM vendas v WHERE ${W}`, ...P),
+      q(`SELECT COUNT(*) n, COALESCE(SUM(tot_c),0) f, COUNT(DISTINCT cli) c FROM vendas v WHERE ${W}`, loja, de - dur, de),
+      q(`SELECT CAST((v.t-?)/86400000 AS INT) d, COUNT(*) n, SUM(tot_c) f FROM vendas v WHERE ${W} GROUP BY d ORDER BY d`, BR, ...P),
+      q(`SELECT CAST(((v.t-?)%86400000)/3600000 AS INT) h, COUNT(*) n, SUM(tot_c) f FROM vendas v WHERE ${W} GROUP BY h`, BR, ...P),
+      q(`SELECT p.forma, SUM(p.valor_c) f, COUNT(*) n FROM pagamentos p JOIN vendas v ON v.id=p.venda WHERE ${W} GROUP BY p.forma`, ...P),
+      q(`SELECT canal, COUNT(*) n, SUM(tot_c) f FROM vendas v WHERE ${W} GROUP BY canal`, ...P),
+      q(`SELECT i.prod, MAX(i.nome) nome, SUM(i.qtd) q, SUM(i.qtd*i.preco_c) f FROM venda_itens i JOIN vendas v ON v.id=i.venda WHERE ${W} GROUP BY i.prod ORDER BY f DESC LIMIT 20`, ...P),
+      q(`SELECT vend, COUNT(*) n, SUM(tot_c) f, SUM(desc_c) d FROM vendas v WHERE ${W} GROUP BY vend`, ...P),
+      q(`SELECT COUNT(*) n, COALESCE(SUM(tot_c),0) f FROM vendas v WHERE v.loja=? AND v.st='cancelada' AND v.t>=? AND v.t<?`, ...P),
+      q(`SELECT COUNT(*) n FROM clientes WHERE loja=? AND criado>=? AND criado<?`, ...P)]);
+    /* valor líquido: o que sobra depois da taxa de cada forma */
+    const F = formas.map(x => ({ ...x, liq: Math.round(x.f * (1 - ((cfg.formas[x.forma] || {}).taxa_bp || 0) / 10000)) }));
+    return ok({ de, ate, tot: tot[0], ant: ant[0], dias: dias.map(x => ({ ...x, t: x.d * 864e5 + BR })), horas, formas: F, canais, prods, vends, canc: canc[0], clientes_novos: novos[0].n });
   }
 
   /* ----- caixa ----- */
@@ -478,6 +569,20 @@ async function rota(p, b, loja, lib, env) {
     return ok({ ok: true });
   }
 
+  /* ----- pedidos do catálogo ----- */
+  if (p === "pedidos") {
+    const R = (await D.prepare("SELECT * FROM pedidos WHERE loja=? AND (st IN ('novo','separando') OR t>?) ORDER BY t DESC LIMIT 300").bind(loja, agora - 2 * 864e5).all()).results;
+    return ok({ pedidos: R.map(({ loja, itens, entrega, ...x }) => ({ ...x, itens: J(itens, []), entrega: J(entrega, {}) })) });
+  }
+  if (p === "pedido/separar" || p === "pedido/recusar") {
+    const x = idOk(b.id) && await D.prepare("SELECT * FROM pedidos WHERE id=? AND loja=?").bind(b.id, loja).first();
+    if (!x) pare(404, "pedido", "Pedido não encontrado.");
+    if (!["novo", "separando"].includes(x.st)) pare(409, "pedido", "Esse pedido já foi fechado.");
+    if (p === "pedido/separar") { await D.prepare("UPDATE pedidos SET st='separando' WHERE id=? AND loja=?").bind(x.id, loja).run(); return ok({ ok: true }); }
+    await D.batch([D.prepare("UPDATE pedidos SET st='recusado' WHERE id=? AND loja=? AND st IN ('novo','separando')").bind(x.id, loja), ...soltaReserva(D, loja, J(x.itens, []))]);
+    return ok({ ok: true });
+  }
+
   return erro(404, "rota", "Rota do PDV inexistente.");
 }
 
@@ -486,3 +591,113 @@ async function novoOp(env, loja, uid, nome, pap) {
   await env.DB.put("pdvop:" + op, JSON.stringify({ loja, uid }), { expirationTtl: OP_TTL });
   return { op, usuario: { id: uid, nome, pap } };
 }
+
+/* ===================== ligação com a Minha loja (catálogo online) ===================== */
+/* opções do produto do catálogo: tamanhos × cores ("P · Preta"), só tamanhos, só cores, ou nenhuma ('') */
+const lista = s => [...new Set(String(s || "").split(",").map(x => x.trim()).filter(Boolean))].slice(0, 30);
+export function opcoesCatalogo(p) {
+  const T = lista(p.tams), Cr = lista(p.cores);
+  if (T.length && Cr.length) return T.flatMap(t => Cr.map(c => t + " · " + c)).slice(0, 80);
+  return T.length ? T : Cr.length ? Cr : [""];
+}
+/* produtos vendáveis do catálogo (pizzaria e adicionais ficam de fora: o PDV é para lojas) */
+function produtosCatalogo(dados) {
+  const vistos = new Set(), L = [];
+  ((dados && dados.categorias) || []).forEach(c => {
+    if (c.tipo === "pizza" || c.tipo === "extras") return;
+    (c.produtos || []).forEach(p => { if (!p || !p.id || !p.nome || vistos.has(p.id)) return; vistos.add(p.id); L.push({ origem: String(p.id).slice(0, 40), nome: txt(p.nome, 120), cat: txt(c.nome, 40), preco_c: Math.round((+p.preco || 0) * 100), opcoes: opcoesCatalogo(p) }); });
+  });
+  return L;
+}
+/* deixa o cadastro do PDV igual ao catálogo. Estoque nunca é mexido aqui:
+   opção nova começa "sem controle" até a primeira entrada ou contagem. Só grava o que mudou. */
+export async function sincronizaLoja(env, loja, dados) {
+  if (!env.PDV) return { mudou: 0 };
+  const D = env.PDV, agora = Date.now(), cat = produtosCatalogo(dados);
+  const [P, O] = await Promise.all([
+    D.prepare("SELECT id,origem,nome,cat,preco_c,ativo FROM produtos WHERE loja=? AND origem IS NOT NULL").bind(loja).all(),
+    D.prepare("SELECT o.id,o.prod,o.nome,o.ativo FROM opcoes o JOIN produtos p ON p.id=o.prod AND p.loja=o.loja WHERE o.loja=? AND p.origem IS NOT NULL").bind(loja).all()]);
+  const porOrigem = new Map(P.results.map(p => [p.origem, p])), S = [], noCat = new Set();
+  for (const c of cat) {
+    noCat.add(c.origem);
+    let p = porOrigem.get(c.origem);
+    if (!p) {
+      const id = rid(10); p = { id };
+      S.push(D.prepare("INSERT INTO produtos (id,loja,nome,cat,preco_c,origem,atualizado) VALUES (?,?,?,?,?,?,?)").bind(id, loja, c.nome, c.cat, c.preco_c, c.origem, agora));
+    } else if (p.nome !== c.nome || p.cat !== c.cat || p.preco_c !== c.preco_c || !p.ativo) {
+      S.push(D.prepare("UPDATE produtos SET nome=?,cat=?,preco_c=?,ativo=1,atualizado=? WHERE id=? AND loja=?").bind(c.nome, c.cat, c.preco_c, agora, p.id, loja));
+    }
+    const atuais = O.results.filter(o => o.prod === p.id), fica = new Set();
+    for (const nome of c.opcoes) {
+      const a = atuais.find(o => o.nome.toLowerCase() === nome.toLowerCase());
+      if (a) { fica.add(a.id); if (!a.ativo || a.nome !== nome) S.push(D.prepare("UPDATE opcoes SET nome=?,ativo=1 WHERE id=? AND loja=?").bind(nome, a.id, loja)); }
+      else S.push(D.prepare("INSERT INTO opcoes (id,loja,prod,nome,estoque) VALUES (?,?,?,?,NULL)").bind(rid(10), loja, p.id, nome));
+    }
+    atuais.filter(o => o.ativo && !fica.has(o.id)).forEach(o => S.push(D.prepare("UPDATE opcoes SET ativo=0 WHERE id=? AND loja=?").bind(o.id, loja)));
+  }
+  /* saiu do catálogo: sai do PDV, mas fica no histórico das vendas */
+  P.results.filter(p => p.ativo && !noCat.has(p.origem)).forEach(p => S.push(D.prepare("UPDATE produtos SET ativo=0,atualizado=? WHERE id=? AND loja=?").bind(agora, p.id, loja)));
+  for (let i = 0; i < S.length; i += 400) await D.batch(S.slice(i, i + 400));
+  return { mudou: S.length };
+}
+
+/* estoque ao vivo na loja pública: esgota o produto e tira tamanho/cor sem estoque.
+   "disp" leva as combinações que têm estoque, para os temas que quiserem ser exatos. Guarda 15 s em cache. */
+export async function estoquePublico(env, loja) {
+  if (!env.PDV || !loja) return null;
+  const chave = "https://pdv-estoque.local/" + encodeURIComponent(loja), cache = typeof caches !== "undefined" ? caches.default : null;
+  if (cache) { const r = await cache.match(chave); if (r) return r.json(); }
+  const R = (await env.PDV.prepare("SELECT p.origem, o.nome, o.estoque, o.reservado FROM opcoes o JOIN produtos p ON p.id=o.prod AND p.loja=o.loja WHERE o.loja=? AND p.origem IS NOT NULL AND p.ativo=1 AND o.ativo=1").bind(loja).all()).results;
+  const m = {};
+  R.forEach(r => { (m[r.origem] = m[r.origem] || []).push([r.nome, r.estoque === null ? 1 : r.estoque - r.reservado > 0 ? 1 : 0]); });
+  if (cache) await cache.put(chave, new Response(JSON.stringify(m), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=15" } }));
+  return m;
+}
+export function aplicaEstoque(dados, m) {
+  if (!m || !Object.keys(m).length || !dados || !dados.categorias) return dados;
+  const prod = p => {
+    const L = m[p.id]; if (!L) return p;
+    const tem = L.filter(x => x[1]).map(x => x[0]), q = { ...p };
+    if (!tem.length) { q.esg = true; return q; }
+    if (tem.length === L.length) return q;
+    const T = lista(p.tams), Cr = lista(p.cores);
+    if (T.length) q.tams = T.filter(t => tem.some(n => n === t || n.startsWith(t + " · "))).join(", ");
+    if (Cr.length) q.cores = Cr.filter(c => tem.some(n => n === c || n.endsWith(" · " + c))).join(", ");
+    q.disp = tem;
+    return q;
+  };
+  return { ...dados, categorias: dados.categorias.map(c => ({ ...c, produtos: (c.produtos || []).map(prod) })) };
+}
+
+/* ===================== pedidos do catálogo ===================== */
+/* nome da opção como o PDV guarda: "P · Preta", "P", "Preta" ou '' */
+const nomeOpcao = (tam, cor) => [txt(tam, 30), txt(cor, 30)].filter(Boolean).join(" · ");
+/* pedido feito na loja online: fica salvo e reserva o estoque (o WhatsApp abre do mesmo jeito) */
+export async function novoPedido(env, loja, b) {
+  const D = env.PDV, agora = Date.now();
+  const L = (Array.isArray(b.itens) ? b.itens : []).slice(0, 50).map(x => ({ id: txt(x && x.id, 40), op: nomeOpcao(x && x.tam, x && x.cor).toLowerCase(), qtd: int(x && x.n, 0, 99) })).filter(x => x.id && x.qtd > 0);
+  if (!L.length) return erro(400, "vazio", "Pedido vazio.");
+  const abertos = await D.prepare("SELECT COUNT(*) AS n FROM pedidos WHERE loja=? AND st IN ('novo','separando')").bind(loja).first();
+  if (abertos && abertos.n >= 300) return erro(429, "muitos", "A loja tem pedidos demais em aberto.");
+  const ids = [...new Set(L.map(x => x.id))];
+  const R = await emLotes(ids, async Q => (await D.prepare(`SELECT p.origem, p.id AS prod, p.nome AS pnome, p.preco_c, o.id, o.nome, o.estoque, o.reservado FROM opcoes o JOIN produtos p ON p.id=o.prod AND p.loja=o.loja WHERE o.loja=? AND p.ativo=1 AND o.ativo=1 AND p.origem IN (${marcas(Q)})`).bind(loja, ...Q).all()).results);
+  const itens = [], S = [], pede = {};
+  for (const x of L) {
+    const o = R.find(r => r.origem === x.id && r.nome.toLowerCase() === x.op) || R.find(r => r.origem === x.id && R.filter(z => z.origem === x.id).length === 1);
+    if (!o) continue; /* produto que não está no PDV (ex.: oferta solta): fica só na mensagem do WhatsApp */
+    pede[o.id] = (pede[o.id] || 0) + x.qtd;
+    const livre = o.estoque === null ? Infinity : o.estoque - o.reservado - (pede[o.id] - x.qtd);
+    itens.push({ opcao: o.id, prod: o.prod, nome: o.pnome, v: o.nome, qtd: x.qtd, preco_c: o.preco_c, ...(livre < x.qtd ? { falta: 1 } : {}) });
+  }
+  if (!itens.length) return erro(400, "vazio", "Nenhum produto do pedido está no PDV.");
+  Object.entries(pede).forEach(([o, q]) => S.push(D.prepare("UPDATE opcoes SET reservado=reservado+? WHERE id=? AND loja=? AND estoque IS NOT NULL").bind(q, o, loja)));
+  const id = rid(12), tot = itens.reduce((a, i) => a + i.preco_c * i.qtd, 0);
+  const vt = fim8(b.vtel), vend = vt.length === 8 ? await D.prepare("SELECT id FROM usuarios WHERE loja=? AND ativo=1 AND substr(tel,-8)=?").bind(loja, vt).first() : null;
+  S.unshift(D.prepare("INSERT INTO pedidos (id,loja,num,t,nome,tel,itens,tot_c,entrega,vend) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,?,?,?,?,? FROM pedidos WHERE loja=?")
+    .bind(id, loja, agora, txt(b.nome, 60), txt(b.tel, 20).replace(/\D/g, ""), JSON.stringify(itens), tot, JSON.stringify({ end: txt(b.end, 160) }), vend ? vend.id : null, loja));
+  await D.batch(S);
+  const p = await D.prepare("SELECT num FROM pedidos WHERE id=?").bind(id).first();
+  return ok({ ok: true, num: p.num });
+}
+/* devolve a reserva dos itens do pedido */
+const soltaReserva = (D, loja, itens) => itens.filter(i => i.opcao).map(i => D.prepare("UPDATE opcoes SET reservado=MAX(reservado-?,0) WHERE id=? AND loja=?").bind(i.qtd, i.opcao, loja));

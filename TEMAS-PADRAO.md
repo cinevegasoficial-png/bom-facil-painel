@@ -102,3 +102,14 @@ Entregue o arquivo HTML completo. Depois eu subo no painel do adm em **Temas →
 ### Referência
 
 O tema **Mercado** (`temas/mercado/index.html`) é o modelo oficial deste padrão: use-o como exemplo de estrutura e de código. Para temas de nicho, veja também o **Pizzaria** (`temas/pizzaria/index.html`).
+
+## Pedido salvo no PDV (lojas com PDV)
+Ao enviar o pedido, antes de abrir o WhatsApp, o tema chama (sem esperar resposta):
+`if (window.TEMA_PEDIDO) TEMA_PEDIDO({ itens: [{ id, tam, cor, n }], nome, end });`
+`id` é o id do produto em `TEMA.categorias[].produtos[]`; `tam`/`cor` são os escolhidos (ou vazio). O servidor injeta `TEMA_PEDIDO`; em loja sem PDV nada acontece.
+O estoque já chega aplicado em `TEMA`: `esg` liga sozinho e `tams`/`cores` só trazem o que tem estoque (`disp` lista as combinações exatas, "P · Preta").
+
+## Link do vendedor
+`catalogos.cinevegas.com.br/<loja>?v=<código>` (código = nome do vendedor sem acento, ex.: `ana-souza`; nomes iguais ganham `-2`).
+No `zapVend`, logo depois de montar `V`: `const fx = window.TEMA_VLINK && TEMA_VLINK(); if (fx) return abreZap(fx.tel, msg);`
+Quando o cliente escolhe o vendedor: `if (window.TEMA_ESCOLHA) TEMA_ESCOLHA(tel);` antes de `abreZap` (o pedido salvo conta para quem foi escolhido).

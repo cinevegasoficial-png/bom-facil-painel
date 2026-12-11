@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PDV · Cinevegas (protótipo)</title>
+<title>PDV · Cinevegas</title>
 <link rel="icon" type="image/png" sizes="512x512" href="favicon.png?v=2">
+<link rel="manifest" href="pdv.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#111114"><meta name="apple-mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=20261209a">
 <script>document.documentElement.dataset.theme=localStorage.bf_pdv_tema||"light"</script>
@@ -512,7 +513,7 @@ function gerar(k){
 
 /* ===================== cálculos ===================== */
 const vn=id=>S.vends.find(v=>v.id==id)?.n||'—';
-const cl=id=>S.clis.find(c=>c.id==id);
+const cl=id=>S.clis.find(c=>c.id==id)||(S.pclis||[]).find(c=>c.id==id);
 const prod=id=>S.prods.find(p=>p.id==id);
 const estq=p=>p.vs?p.vs.reduce((a,b)=>a+b.e,0):p.e;
 const entre=(a,b)=>S.vendas.filter(v=>v.t>=a&&v.t<b);
@@ -520,7 +521,7 @@ const soma=V=>V.reduce((a,b)=>a+b.tot,0);
 function periodo(off){const[a,b]=mes(off);const fim=off==0?Date.now():b;const[pa,pb]=mes(off-1);return{a,b,fim,V:entre(a,fim),P:entre(pa,Math.min(pb,pa+(fim-a)))}}
 function cliInfo(){const m={};S.clis.forEach(c=>m[c.id]={n:0,tot:0,ult:0});S.vendas.forEach(v=>{if(v.cli&&m[v.cli]){const x=m[v.cli];x.n++;x.tot+=v.tot;if(v.t>x.ult)x.ult=v.t}});return m}
 function delta(a,b,txt='mês passado'){if(!b)return`<span class="pvd nt">sem comparação</span>`;const d=(a-b)/b*100;const up=d>=0;return`<span class="pvd ${Math.abs(d)<1?'nt':up?'up':'dn'}">${ic(up?'up':'down','width="13" height="13"')}${Math.abs(d).toFixed(0)}% vs ${txt}</span>`}
-const credito=()=>cl(S.cart.cli)?.vend||S.op;
+const credito=()=>(S.cart.pvend&&S.vends.some(v=>v.id==S.cart.pvend&&v.ativo!==false)?S.cart.pvend:0)||cl(S.cart.cli)?.vend||S.op;
 
 /* ===================== navegação ===================== */
 const MENU=[{k:'vender',n:'Vender',i:'cart'},{k:'pedidos',n:'Pedidos em aberto',i:'bag'},{k:'estoque',n:'Estoque',i:'box'},{k:'painel',n:'Relatórios',i:'chart'},
@@ -606,6 +607,7 @@ function modalPg(){
  if(!S.formas[S.pg.f]?.on)S.pg.f=Object.keys(FORMAS).find(k=>S.formas[k].on&&k!='fiado')||'dinheiro';
  modal(`<div class="pvpgh"><div><h3>Cobrar</h3><div class="sb">${esc(c?.n||'Consumidor final')}</div></div><div class="pvpgt"><small>Total</small><b>${brl(T.tot)}</b></div></div>
  ${c?.vend&&c.vend!=S.op?`<div class="fl" style="margin:14px 0 0">Esta venda conta para</div><div class="pvop" id="pgvd">${[[c.vend,'vendedor dela'],[S.op,'atendeu agora']].map(([id,t])=>`<button class="${S.pg.vend==id?'on':''}" data-a="pgvd" data-v="${id}"><b>${esc(pn(vn(id)))}</b><small>${t}</small></button>`).join('')}</div>`:`<div class="sb" style="margin-top:6px">Conta para ${esc(vn(S.pg.vend))}</div>`}
+ <label class="fl" style="margin:12px 0 0">CPF ou CNPJ na nota <span class="sb">(opcional)</span><input class="in" id="pgdoc" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="Só se a cliente pedir" value="${esc(S.pg.doc||'')}" oninput="S.pg.doc=this.value"></label>
  ${S.pg.list.length?`<div class="pvlst">${S.pg.list.map((p,k)=>`<div class="pvli">${ic(FORMAS[p.f].i,'width="20" style="color:var(--ya);flex:none"')}<span><b>${FORMAS[p.f].n}${p.parc>1?` em ${p.parc}x`:''}</b>${p.troco?`<small>Recebeu ${brl(p.rec)} · troco ${brl(p.troco)}</small>`:''}</span><b>${brl(p.v)}</b><button class="x" data-a="pgrm" data-k="${k}" title="Tirar">${ic('x','width="16"')}</button></div>`).join('')}</div>`:''}
  ${falta>0?`<div class="pvpm" id="pgm">${Object.entries(FORMAS).filter(([k])=>S.formas[k].on).map(([k,f])=>`<button class="${S.pg.f==k?'on':''}" data-a="pgf" data-f="${k}">${ic(f.i)}${f.n}</button>`).join('')}</div>
  <div class="f2"><label class="fl"><span id="pglab">${S.pg.f=='dinheiro'?'Valor recebido':'Valor'}</span><input class="in" id="pgv" inputmode="decimal" value="${falta.toFixed(2).replace('.',',')}" oninput="A.troco()" onkeydown="if(event.key=='Enter')A.pgok()"></label><div id="pgx">${pgX()}</div></div>
@@ -624,7 +626,7 @@ function finalizar(){
 function cupom(v){
  const c=cl(v.cli),tr=v.pag.reduce((a,b)=>a+(b.troco||0),0),nm=i=>S.cupDisc&&i.d?i.d:i.n;
  modal(`<h3>Venda concluída</h3><div class="sb">Venda nº ${v.id} · ${brl(v.tot)} · conta para ${esc(vn(v.vend))}</div>
- <div class="pvcup" style="${S.cfg.larg=='58'?'max-width:250px;margin:12px auto;font-size:11px':''}"><div class="c"><b>${esc(S.loja.toUpperCase())}</b><br><small>CUPOM NÃO FISCAL</small><br><small>${new Date(v.t).toLocaleString('pt-BR')} · Nº ${v.id}</small></div><hr>
+ <div class="pvcup" style="${S.cfg.larg=='58'?'max-width:250px;margin:12px auto;font-size:11px':''}"><div class="c"><b>${esc(S.loja.toUpperCase())}</b><br><small>CUPOM NÃO FISCAL</small><br><small>${new Date(v.t).toLocaleString('pt-BR')} · Nº ${v.id}</small>${v.doc?`<br><small>${v.doc.length==11?'CPF':'CNPJ'}: ${v.doc.length==11?v.doc.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):v.doc.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5')}</small>`:''}</div><hr>
  ${v.its.map(i=>`<div>${esc(nm(i))}${i.v&&!(S.cupDisc&&i.d)?' · '+esc(i.v):''}</div><div class="r"><small>${i.q} x ${brl(i.p)}</small><span>${brl(i.q*i.p)}</span></div>${i.serie?`<small>Série/IMEI: ${esc(i.serie)}</small><br>`:''}${i.g?`<small>Garantia: ${i.g} ${i.g==1?'mês':'meses'} (até ${new Date(v.t+i.g*30*DIA).toLocaleDateString('pt-BR')})</small>`:''}`).join('')}<hr>
  ${v.desc?`<div class="r"><span>Subtotal</span><span>${brl(v.sub)}</span></div><div class="r"><span>Desconto</span><span>− ${brl(v.desc)}</span></div>`:''}
  <div class="r"><b>TOTAL</b><b>${brl(v.tot)}</b></div>
@@ -783,15 +785,15 @@ function vPedidos(){
 }
 const tempo=h=>{const m=Math.max(1,Math.round((Date.now()-h)/6e4));return m<60?m+' min':Math.floor(m/60)+' h'};
 function modalPed(id){
- const p=S.peds.find(x=>x.id==id),c=cl(p.cli),stp={novo:1,sep:2,ok:3}[p.st],cv=c.vend||S.op;
+ const p=S.peds.find(x=>x.id==id),c=cl(p.cli),stp={novo:1,sep:2,ok:3}[p.st],cv=p.vend||c.vend||S.op;
  modal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h3>Pedido ${p.id}</h3><div class="sb">Feito há ${tempo(p.h)} no catálogo</div></div><span class="chip ${p.st=='novo'?'pe':p.st=='sep'?'info':'ok'}">${PST[p.st]}</span></div>
  <div class="pvsteps" style="margin-top:16px"><i class="on"></i><i class="${stp>1?'on':''}"></i><i class="${stp>2?'on':''}"></i></div>
  <div class="pvstl"><span>Recebido</span><span>Separando</span><span>Concluído</span></div>
  <div class="pvpi2">${p.its.map(i=>`<div><span style="color:var(--t)">${i.q}x ${esc(i.n)}${i.v?' · '+esc(i.v):''}</span><span class="mono">${brl(i.q*i.p)}</span></div>`).join('')}<div><span style="color:var(--t);font-weight:800">Total</span><span class="mono">${brl(p.tot)}</span></div></div>
- <div class="pvpi2"><div><span>Cliente</span><span>${esc(c.n)}<br><small class="sb">${fone(c.tel)}</small></span></div><div><span>Entrega</span><span>${p.ent}</span></div><div><span>Pagamento</span><span>${p.pag}</span></div><div><span>Conta para</span><span>${esc(vn(cv))}${c.vend?'':' (quem está no caixa)'}</span></div></div>
+ <div class="pvpi2"><div><span>Cliente</span><span>${esc(c.n)}${c.tel?`<br><small class="sb">${fone(c.tel)}</small>`:""}</span></div><div><span>Entrega</span><span>${p.ent}</span></div><div><span>Pagamento</span><span>${p.pag}</span></div><div><span>Conta para</span><span>${esc(vn(cv))}${p.vend?' (atendeu pelo site)':c.vend?'':' (quem está no caixa)'}</span></div></div>
  <div class="row">${p.st=='novo'?`<button class="b dg sm" data-a="pedRec" data-id="${p.id}">Recusar</button><span class="sp"></span><button class="b g" data-a="fecha">Fechar</button><button class="b" data-a="pedSep" data-id="${p.id}">Separar pedido</button>`
-  :p.st=='sep'?`<span class="sp"></span><button class="b g" data-a="fecha">Fechar</button><button class="b ok" data-a="pedOk" data-id="${p.id}">${ic('check','width="18"')} Entregue e pago</button>`
-  :`<span class="sp"></span><button class="b g" data-a="fecha">Fechar</button>`}<button class="b g" data-a="impPed" data-id="${p.id}" title="Imprimir pedido">${ic("print","width=\"18\"")}</button><a class="pvwa" style="padding:11px 12px" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}?text=${encodeURIComponent('Oi '+pn(c.n)+', sobre o seu pedido '+p.id+' na '+S.loja+':')}">${ic('wa')}</a></div>`);
+  :p.st=='sep'?`<span class="sp"></span><button class="b g" data-a="fecha">Fechar</button><button class="b ok" data-a="pedOk" data-id="${p.id}">${ic('check','width="18"')} ${MODO_DEMO?'Entregue e pago':'Cobrar pedido'}</button>`
+  :`<span class="sp"></span><button class="b g" data-a="fecha">Fechar</button>`}<button class="b g" data-a="impPed" data-id="${p.id}" title="Imprimir pedido">${ic("print","width=\"18\"")}</button>${c.tel?`<a class="pvwa" style="padding:11px 12px" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}?text=${encodeURIComponent('Oi '+pn(c.n)+', sobre o seu pedido '+p.id+' na '+S.loja+':')}">${ic('wa')}</a>`:''}</div>`);
 }
 
 /* ===================== CAIXA ===================== */
@@ -963,11 +965,12 @@ function vProdutos(){
 }
 function modalProd(id){
  const p=id?prod(id):{n:'',c:S.cats[0],p:0,cod:'',vs:null};
- modal(`<h3>${id?'Editar produto':'Novo produto'}</h3><div style="height:12px"></div>
- <label class="fl">Nome<input class="in" id="pn" value="${esc(p.n)}"></label>
- <div class="f2"><label class="fl">Preço<input class="in" id="pp" inputmode="decimal" value="${p.p?String(p.p).replace('.',','):''}"></label><label class="fl">Categoria<input class="in" id="pc" list="pcl" value="${esc(p.c||'')}" placeholder="Ex.: Vestidos" autocomplete="off"><datalist id="pcl">${S.cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label></div>
+ const tr=p.orig?' disabled':'';
+ modal(`<h3>${id?'Editar produto':'Novo produto'}</h3>${p.orig?'<div class="banner pe" style="margin:12px 0 4px"><div style="flex:1"><b>Produto do catálogo</b>Nome, preço, categoria e opções são editados na Minha loja e chegam aqui sozinhos. Aqui você cuida do estoque e dos códigos.</div></div>':'<div style="height:12px"></div>'}
+ <label class="fl">Nome<input class="in" id="pn" value="${esc(p.n)}"${tr}></label>
+ <div class="f2"><label class="fl">Preço<input class="in" id="pp" inputmode="decimal" value="${p.p?String(p.p).replace('.',','):''}"${tr}></label><label class="fl">Categoria<input class="in" id="pc" list="pcl" value="${esc(p.c||'')}"${tr} placeholder="Ex.: Vestidos" autocomplete="off"><datalist id="pcl">${S.cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label></div>
  <label class="fl">Código de barras<input class="in" id="pb" value="${esc(p.cod)}" placeholder="Bipe ou digite (vazio = gera um)"></label>
- <label class="fl">Opções (tamanho, cor, modelo), separadas por vírgula<input class="in" id="po" value="${esc(p.vs?p.vs.map(x=>x.n).join(', '):'')}" placeholder="Ex.: P, M, G"></label>
+ <label class="fl">Opções (tamanho, cor, modelo), separadas por vírgula<input class="in" id="po" value="${esc(p.vs?p.vs.map(x=>x.n).join(', '):'')}" placeholder="Ex.: P, M, G"${tr}></label>
  ${S.nicho=='eletronicos'?`<div class="f2"><label class="fl">Garantia (meses)<input class="in" id="pg" inputmode="numeric" value="${p.g||''}"></label><label class="ck" style="margin-top:28px"><input type="checkbox" id="ps" ${p.s?'checked':''}> Pedir nº de série</label></div>`:''}
  ${S.disc?`<label class="fl">Nome discreto no cupom<input class="in" id="pd" value="${esc(p.d||'')}" placeholder="Ex.: Acessório"></label>`:''}
  <label class="fl">NCM, para a nota fiscal (versão 2)<input class="in" id="pncm" value="${esc(p.ncm||'')}" placeholder="Ex.: 6109.10.00"></label>
@@ -1029,6 +1032,7 @@ function vReceber(){
 }
 
 /* ---------- Configurações ---------- */
+function cardNF(){return`<div class="card"><div class="row" style="justify-content:space-between"><h2>Nota fiscal (NFC-e)</h2><span class="chip info">Próxima versão</span></div><p class="sb">Para ativar: certificado digital A1, inscrição estadual, código CSC da Sefaz e o NCM de cada produto (o campo já está em Cadastros › Produtos).</p></div>`}
 function vConfig(){
  const P=[['desconto','Dar desconto','Na tela de venda'],['vend','Trocar o vendedor da cliente','Na tela de Clientes'],['estoque','Corrigir estoque','Contagem na tela de Estoque'],['sangria','Sangria','Tirar dinheiro do caixa'],['fiado','Liberar fiado e mudar limite','Na tela de Fiado']];
  return`<div class="pvt"><div><h1>Configurações</h1><p class="sb">Dados da loja, notinha e o que precisa do PIN da gerência.</p></div></div>
@@ -1036,7 +1040,7 @@ function vConfig(){
  <div class="card"><h2>Loja</h2><div style="height:12px"></div><label class="fl">Nome que sai na notinha<input class="in" value="${esc(S.loja)}" onchange="A.cfgMuda('nome',this.value.trim())"></label><label class="fl">Tipo de loja<select onchange="A.cfgMuda('nicho',this.value)">${[['roupas','Roupas e acessórios'],['sexshop','Sex shop (nome discreto no cupom)'],['eletronicos','Eletrônicos (garantia e nº de série)'],['outro','Outro']].map(([k,n])=>`<option value="${k}" ${S.nicho==k?'selected':''}>${n}</option>`).join('')}</select></label><label class="fl">WhatsApp da loja<input class="in" value="${esc(S.cfg.zap)}" onchange="A.cfgMuda('zap',this.value)"></label></div>
  <div class="card"><h2>Notinha</h2><div style="height:12px"></div><div class="fl">Largura da impressora<div class="pvseg" style="display:flex;margin-top:6px">${['58','80'].map(l=>`<button style="flex:1" class="${S.cfg.larg==l?'on':''}" data-a="larg" data-l="${l}">${l} mm</button>`).join('')}</div></div><label class="fl">Mensagem no fim da notinha<input class="in" value="${esc(S.cfg.rod)}" onchange="A.cfgMuda('rod',this.value)"></label></div>
  <div class="card"><h2>Precisa do PIN da gerência</h2><p class="sb" style="margin:4px 0">Ligado: o vendedor só faz com o PIN do dono ou do gerente. Mudar estas regras também pede o PIN.</p>${P.map(([k,n,s])=>`<div class="pvopt"><span><b>${n}</b><small>${s}</small></span><label class="pvsw"><input type="checkbox" ${S.perm[k]?'checked':''} onchange="A.perm('${k}',this)"><i></i></label></div>`).join('')}</div>
- <div class="card"><div class="row" style="justify-content:space-between"><h2>Nota fiscal (NFC-e)</h2><span class="chip info">Próxima versão</span></div><p class="sb">Para ativar: certificado digital A1, inscrição estadual, código CSC da Sefaz e o NCM de cada produto (o campo já está em Cadastros › Produtos).</p></div>
+ ${cardNF()}
  </div>`;
 }
 
@@ -1140,10 +1144,15 @@ function modalUser(id){
  <div class="fl">Função<div class="pvop" id="upap" style="margin-top:6px">${[['vendedor','Vendedor','Vende e atende'],['gerente','Gerente','Libera desconto, estoque e fiado']].map(([k,n,s])=>`<button class="${v.pap==k?'on':''}" data-a="upap" data-p="${k}"><b>${n}</b><small>${s}</small></button>`).join('')}</div></div>
  <div class="f2"><label class="fl">PIN (4 números)<input class="in" id="up" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${id?'Vazio = manter':'Ex.: 5678'}"></label><label class="fl">Comissão (%)<input class="in" id="uc" inputmode="decimal" value="${String(v.com).replace('.',',')}"></label></div>
  <label class="fl">Meta do mês (R$)<input class="in" id="um" inputmode="decimal" value="${String(v.meta).replace('.',',')}"></label>
+ ${S.lojaOn?`<label class="fl">WhatsApp (o mesmo do vendedor na loja online)<input class="in" id="ut" inputmode="tel" value="${esc(v.tel?fone(v.tel.replace(/^55(?=\d{10,11}$)/,'')):'')}" placeholder="DDD + número" oninput="A.utLink()"></label>
+ ${S.lojaOn.vend.length?`<div class="row" style="gap:6px;margin:-4px 0 10px">${S.lojaOn.vend.map(x=>`<button class="chip" data-a="utPoe" data-t="${esc(x.tel)}">${esc(x.nome)}</button>`).join('')}</div>`:''}<div id="utl"></div>`:''}
  ${id?`<label class="ck"><input type="checkbox" id="ua" ${v.ativo!==false?'checked':''}> Ativo (desmarque para bloquear o acesso)</label>`:''}
  <div class="row"><button class="b g" data-a="${id?'verVend':'fecha'}" data-id="${id||''}">Voltar</button><button class="b sp" data-a="salvaUser" data-id="${id||''}">Salvar</button></div>`);
- setTimeout(()=>{if(!id)$('#un')?.focus()},30);
+ setTimeout(()=>{if(!id)$('#un')?.focus();A.utLink&&A.utLink()},30);
 }
+/* link da loja de quem tem o mesmo WhatsApp de um vendedor da loja online */
+const fim8=t=>String(t||'').replace(/\D/g,'').slice(-8);
+const linkVend=t=>{const L=S.lojaOn,x=L&&fim8(t).length==8&&L.vend.find(v=>fim8(v.tel)==fim8(t));return x?{nome:x.nome,url:'https://catalogos.cinevegas.com.br/'+L.slug+'?v='+x.cod}:null};
 Object.assign(A,{
  pgf(d){if(d.f=='fiado'){const c=cl(S.cart.cli);if(!c)return toast('Escolha a cliente para vender fiado');if(!c.lim)return toast(pn(c.n)+' não tem fiado liberado')}
   S.pg.f=d.f;document.querySelectorAll('#pgm button').forEach(b=>b.classList.toggle('on',b.dataset.f==d.f));
@@ -1174,6 +1183,6 @@ document.addEventListener('keydown',e=>{const m=$('#mdl').innerHTML;if(e.key=='E
 
 if(MODO_DEMO){gerar('roupas');ir('vender')}
 </script>
-<script src="pdv-servidor.js?v=20261211a"></script>
+<script src="pdv-servidor.js?v=20261211i"></script>
 </body>
 </html>
