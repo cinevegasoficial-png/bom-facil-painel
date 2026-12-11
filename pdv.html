@@ -78,12 +78,21 @@
 .pvcart{position:sticky;top:80px;background:var(--c);border:1px solid var(--l);border-radius:20px;display:flex;flex-direction:column;max-height:calc(100dvh - 100px);overflow:hidden}
 .pvch{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px}
 .pvch .x{display:none}
-.pvcli{margin:0 12px;display:flex;align-items:center;gap:10px;border:1px dashed var(--l);background:var(--bg);border-radius:14px;padding:9px 10px;text-align:left;color:var(--t)}
-.pvcli.on{border-style:solid;border-color:rgba(255,198,0,.45)}
-.pvcli .av{width:34px;height:34px;font-size:13px}
-.pvcli .av.nv{background:var(--c2);color:var(--m)}
+.pvcli{margin:0 12px;display:flex;align-items:center;gap:10px;border:1px solid var(--l);background:var(--c2);border-radius:14px;padding:8px 10px;text-align:left;color:var(--t);transition:border-color .15s}
+@media(hover:hover){.pvcli:hover{border-color:var(--m)}}
+.pvcli .av{width:36px;height:36px;flex:none;font-size:12.5px;font-weight:800;background:var(--c);color:var(--ya);border:1px solid var(--l)}
+.pvcli .av.nv{color:var(--m)}
 .pvcli .av svg{width:18px;height:18px}
-.pvcli span{flex:1;min-width:0}.pvcli b{display:block;font-size:14px}.pvcli small{color:var(--m);font-size:12px;font-weight:600}
+.pvcli>span:not(.av){flex:1;min-width:0}.pvcli b{display:block;font-size:14px}.pvcli small{display:block;color:var(--m);font-size:12px;font-weight:600}
+.pvorc{margin:8px 12px 0;display:flex;align-items:center;gap:8px;border:1px solid var(--l);background:var(--c);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;color:var(--t);text-align:left}
+.pvorc svg{width:17px;height:17px;color:var(--ya);flex:none;animation:ring 2.4s ease-in-out infinite;transform-origin:50% 10%}
+.pvorc span{flex:1}.pvorc b{color:var(--ya)}
+.pvbell{position:relative;width:34px;height:34px;border-radius:10px;border:1px solid var(--l);background:var(--c);display:grid;place-items:center;color:var(--ya);flex:none}
+.pvbell svg{width:17px;height:17px;animation:ring 2.4s ease-in-out infinite;transform-origin:50% 10%}
+.pvbell i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--r);color:#fff;font-style:normal;font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid var(--c)}
+.pvcr .wa{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.pvli small{display:block}
+.pvmodo{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ya);background:var(--yt);border-radius:8px;padding:4px 8px;margin-left:8px}
 .pvits{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:120px}
 .pvit{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--l);border-radius:12px;padding:8px 8px 8px 10px}
 .pvit .pvin{flex:1;min-width:0}
@@ -293,7 +302,7 @@
 :root[data-theme=light] .pvcup{box-shadow:0 4px 18px rgba(16,24,40,.1);border:1px solid var(--l)}
 :root[data-theme=light] .pvdemo{border-color:#e6c46b}
 :root[data-theme=light] .pvrw.p1{border-color:#e9bf55;background:linear-gradient(135deg,#fff8e1,#fff 60%)}
-:root[data-theme=light] .pvcli.on{border-color:#e9bf55;background:#fffbef}
+
 :root[data-theme=light] .pvpd.novo,:root[data-theme=light] .pvcb{border-color:#e9bf55}
 :root[data-theme=light] .pvsw i::after{box-shadow:0 1px 2px rgba(0,0,0,.2)}
 :root[data-theme=light] .pvsw input:checked+i{background:var(--yb)}:root[data-theme=light] .pvsw input:checked+i::after{background:#fff}
@@ -301,6 +310,7 @@
 :root[data-theme=light] .pvday{background:#fafbfc}
 :root[data-theme=light] .pvgh,:root[data-theme=light] .pvth{background:#fafbfc}
 :root[data-theme=light] #toast{background:#15161a;color:#fff;box-shadow:0 8px 24px rgba(16,24,40,.2)}
+@media(max-width:520px){#nicho,.pvdemo{display:none}.pvh .pvr8{gap:6px}}
 .kbd{font:700 10.5px ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.14);margin-left:4px;letter-spacing:0}
 </style>
 </head>
@@ -515,15 +525,17 @@ const disp=(p,v)=>(p.vs?p.vs.find(x=>x.n==v).e:p.e)-noCarrinho(p.id,v);
 function totais(){const sub=r2(S.cart.its.reduce((a,b)=>a+b.q*b.p,0));const d=S.cart.desc;let desc=d.t=='p'?sub*d.v/100:d.v;desc=r2(Math.min(desc,sub));return{sub,desc,tot:r2(sub-desc)}}
 function rCart(){
  const c=cl(S.cart.cli),T=totais(),n=S.cart.its.reduce((a,b)=>a+b.q,0);
- $('#cart').innerHTML=`<div class="pvch"><h2>Venda atual</h2><button class="x" data-a="fechaCart">${ic('x','width="20"')}</button></div>
+ $('#cart').innerHTML=`<div class="pvch"><h2>${S.cart.modo=='orc'?'Orçamento<span class="pvmodo">não baixa estoque</span>':'Venda atual'}</h2><button class="x" data-a="fechaCart">${ic('x','width="20"')}</button></div>
  <button class="pvcli ${c?'on':''}" data-a="cliente">${c?`<span class="av">${ini(c.n)}</span>`:`<span class="av nv">${ic('user')}</span>`}<span><b>${c?esc(c.n):'Consumidor final'}</b><small>${c?(c.vend?'Cliente de '+esc(pn(vn(c.vend))):'Sem vendedor vinculado'):'Toque para escolher ou cadastrar o cliente'}</small></span>${ic('swap','width="18" style="color:var(--m)"')}</button>
+ ${c&&S.cart.modo!='orc'&&!S.cart.orc&&orcsAb(c.id).length?`<button class="pvorc" data-a="orcsCli" data-id="${c.id}">${ic('bell')}<span>${orcsAb(c.id).length==1?'1 orçamento em aberto':orcsAb(c.id).length+' orçamentos em aberto'}</span><b>Ver</b></button>`:''}${S.cart.orc?`<div class="pvorc" style="cursor:default">${ic('book')}<span>Do orçamento nº ${S.cart.orc}</span></div>`:''}
  <div class="pvits">${S.cart.its.length?S.cart.its.map((i,k)=>`<div class="pvit"><div class="pvin"><b>${esc(i.n)}</b><small>${[i.v,i.serie?'Série '+i.serie:''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small><strong>${brl(i.p*i.q)}</strong></div>
   ${i.serie?`<button class="x" data-a="rm" data-k="${k}" title="Tirar">${ic('trash','width="17"')}</button>`:`<div class="pvq"><button data-a="qt" data-k="${k}" data-d="-1">${ic(i.q>1?'minus':'trash')}</button><span>${i.q}</span><button data-a="qt" data-k="${k}" data-d="1">${ic('plus')}</button></div>`}</div>`).join(''):`<div class="pvemp">${ic('cart')}Toque nos produtos para adicionar.</div>`}</div>
  <div class="pvtot"><div class="row"><span>Subtotal · ${n} ${n==1?'item':'itens'}</span><b>${brl(T.sub)}</b></div>
   <div class="row"><button class="pvlink" data-a="desconto" ${n?'':'disabled'}>${ic('pct','width="14"')} ${T.desc?'Desconto':'Dar desconto'}</button><b>${T.desc?'− '+brl(T.desc):''}</b></div>
   <div class="row pvbig"><span>Total</span><b>${brl(T.tot)}</b></div></div>
  <div class="pvcred">${ic('trophy')}<span>Esta venda conta para <b>${esc(vn(credito()))}</b>${c?.vend&&c.vend!=S.op?' · dá para trocar ao cobrar':c&&!c.vend?' · ela fica vinculada a quem vender':''}</span></div>
- <div class="pvact"><button class="b lg" data-a="cobrar" ${n?'':'disabled'}>Cobrar ${brl(T.tot)}<span class="kbd">F9</span></button>${n?`<button class="b g sm" data-a="limpar">Cancelar venda</button>`:''}</div>`;
+ <div class="pvact">${S.cart.modo=='orc'?`<button class="b lg" data-a="salvaOrc" ${n?'':'disabled'}>Salvar orçamento · ${brl(T.tot)}</button><button class="b g sm" data-a="limpar">Descartar orçamento</button>`
+  :`<button class="b lg" data-a="cobrar" ${n?'':'disabled'}>Cobrar ${brl(T.tot)}<span class="kbd">F9</span></button>${n?`<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="b g sm" style="flex:1" data-a="comoOrc">Salvar como orçamento</button><button class="b g sm" style="flex:1" data-a="limpar">Cancelar venda</button></div>`:''}`}</div>`;
  const bar=$('#cbar');if(bar){bar.innerHTML=n?`<span>${n} ${n==1?'item':'itens'}<b>${brl(T.tot)}</b></span><button class="b sm" data-a="abreCart">Ver venda</button>`:'';bar.style.visibility=n?'visible':'hidden'}
 }
 function addItem(p,v,serie,forca){
@@ -562,7 +574,7 @@ function finalizar(){
  const T=totais(),c=cl(S.cart.cli);
  const v={id:++S.seq,t:Date.now(),op:S.op,vend:S.pg.vend||credito(),cli:c?.id||null,its:S.cart.its.map(i=>({...i})),sub:T.sub,desc:T.desc,tot:T.tot,pag:S.pg.list,canal:'balcao'};
  v.its.forEach(i=>{const p=prod(i.pid),x=p.vs?p.vs.find(x=>x.n==i.v):p;x.e-=i.q;if(x.e<0){x.e=0;p.conf=true}});
- S.vendas.push(v);v.pag.filter(p=>p.f=='fiado').forEach(p=>S.fiado.push({cli:v.cli,t:v.t,tipo:'compra',v:p.v,venc:v.t+S.formas.fiado.dias*DIA,desc:'Venda nº '+v.id}));const novo=c&&!c.vend;if(novo)c.vend=v.vend;S.cart={its:[],cli:null,desc:{t:'v',v:0}};S.pg=null;S.cupDisc=S.disc;
+ S.vendas.push(v);if(S.cart.orc){const o=S.orcs.find(x=>x.id==S.cart.orc);if(o){o.st='convertido';o.venda=v.id}}v.pag.filter(p=>p.f=='fiado').forEach(p=>S.fiado.push({cli:v.cli,t:v.t,tipo:'compra',v:p.v,venc:v.t+S.formas.fiado.dias*DIA,desc:'Venda nº '+v.id}));const novo=c&&!c.vend;if(novo)c.vend=v.vend;S.cart={its:[],cli:null,desc:{t:'v',v:0}};S.pg=null;S.cupDisc=S.disc;
  rCart();rGrid();nav();cupom(v);if(novo)setTimeout(()=>toast(pn(c.n)+' agora é cliente de '+pn(vn(v.vend))),400);
 }
 function cupom(v){
@@ -588,7 +600,7 @@ function modalCliVenda(q=''){
  <div class="row"><button class="b g" data-a="setcli" data-id="">Consumidor final</button><button class="b sp" data-a="novoCli" data-v="1">${ic('plus','width="18"')} Cadastrar cliente</button></div>`);
  setTimeout(()=>{const i=$('#cq');i?.focus();i?.setSelectionRange(q.length,q.length)},30);
 }
-const cliLista=L=>L.map(c=>`<button class="pvli" data-a="setcli" data-id="${c.id}"><span class="av">${ini(c.n)}</span><span><b>${esc(c.n)}</b><small>${fone(c.tel)} · ${c.vend?'Vendedor: '+esc(vn(c.vend)):'Sem vendedor'}</small></span></button>`).join('')||'<div class="empty">Ninguém encontrado.</div>';
+const cliLista=L=>L.map(c=>`<button class="pvli" data-a="setcli" data-id="${c.id}"><span class="av">${ini(c.n)}</span><span><b>${esc(c.n)}</b><small>${fone(c.tel)} · ${c.vend?'Vendedor: '+esc(vn(c.vend)):'Sem vendedor'}</small></span>${orcsAb(c.id).length?ic('bell','width="17" style="color:var(--ya);flex:none" aria-label="Tem orçamento em aberto"'):''}</button>`).join('')||'<div class="empty">Ninguém encontrado.</div>';
 const fone=t=>`(${t.slice(0,2)}) ${t.slice(2,7)}-${t.slice(7)}`;
 
 /* ===================== PAINEL ===================== */
@@ -694,12 +706,13 @@ function cliRows(ci){
   <div class="nm" data-a="verCli" data-id="${c.id}"><b>${esc(c.n)}</b><small>${fone(c.tel)}</small></div>
   <div class="ul"><b>${brl(x.tot)}</b><small>${x.n} ${x.n==1?'compra':'compras'} · ${d==null?'nunca comprou':d==0?'comprou hoje':'última há '+d+(d==1?' dia':' dias')}</small></div>
   <div class="vs"><select onchange="A.setVend('${c.id}',this.value,this)" title="Trocar vendedor (precisa do PIN da gerência)"><option value="">Sem vendedor</option>${S.vends.map(v=>`<option value="${v.id}" ${c.vend==v.id?'selected':''}>${esc(v.n)}</option>`).join('')}</select></div>
-  <div class="wa"><a class="pvwa" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}?text=${encodeURIComponent(msg)}">${ic('wa')}<span class="t">Chamar</span></a></div></div>`}).join('')||'<div class="empty">Nenhum cliente neste filtro.</div>';
+  <div class="wa">${orcsAb(c.id).length?`<button class="pvbell" data-a="orcsCli" data-id="${c.id}" title="Orçamentos em aberto">${ic('bell')}<i>${orcsAb(c.id).length}</i></button>`:''}<a class="pvwa" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}?text=${encodeURIComponent(msg)}">${ic('wa')}<span class="t">Chamar</span></a></div></div>`}).join('')||'<div class="empty">Nenhum cliente neste filtro.</div>';
 }
 function modalCli(id){
  const c=cl(id),V=S.vendas.filter(v=>v.cli==id).sort((a,b)=>b.t-a.t),tot=soma(V);
  modal(`<div class="row"><span class="av" style="width:46px;height:46px;font-size:17px">${ini(c.n)}</span><div><h3>${esc(c.n)}</h3><div class="sb">${fone(c.tel)} · ${c.vend?'cliente de '+esc(vn(c.vend)):'sem vendedor'}</div></div></div>
  <div class="stats" style="margin-top:14px;grid-template-columns:repeat(3,1fr)"><div class="stat"><span>Compras</span><b>${V.length}</b></div><div class="stat"><span>Total</span><b style="font-size:17px">${brl(tot)}</b></div><div class="stat"><span>Ticket</span><b style="font-size:17px">${brl(V.length?tot/V.length:0)}</b></div></div>
+ <div class="row" style="margin-top:12px;gap:8px;flex-wrap:nowrap"><button class="b g sm" style="flex:1" data-a="novoOrc" data-id="${c.id}">${ic('plus','width="16"')} Novo orçamento</button><button class="b g sm" style="flex:1;${orcsAb(c.id).length?'border-color:var(--yb)':''}" data-a="orcsCli" data-id="${c.id}">${orcsAb(c.id).length?ic('bell','width="16" style="color:var(--ya);animation:ring 2.4s infinite;transform-origin:50% 10%"')+' Em aberto ('+orcsAb(c.id).length+')':ic('book','width="16"')+' Orçamentos'}</button></div>
  <div class="sec" style="margin:14px 0 8px">Histórico</div>
  <div class="pvlst">${V.map(v=>`<div class="pvli"><span><b>${dt(v.t)} · ${brl(v.tot)}</b><small>${v.its.map(i=>i.q+'x '+esc(i.n)+(i.v?' ('+esc(i.v)+')':'')).join(', ')}</small><small>Vendedor: ${esc(vn(v.vend))} · ${v.canal=='catalogo'?'catálogo online':'balcão'}</small></span></div>`).join('')||'<div class="empty">Ainda não comprou.</div>'}</div>
  <button class="b g full" data-a="fecha">Fechar</button>`);
@@ -857,6 +870,9 @@ function dadosExtras(r,h0){
  S.contas=M.map(([d,fo,c,v,dd],i)=>({id:'k'+i,d,fo,c,v,venc:h0+dd*DIA,pago:dd<-5?h0+(dd+1)*DIA+10*36e5:0,rep:['Aluguel','Energia/água','Internet/telefone','Salários','Outros'].includes(c)}));
  S.formas={pix:{on:1,taxa:0,dias:0},dinheiro:{on:1,taxa:0,dias:0},debito:{on:1,taxa:1.39,dias:1},credito:{on:1,taxa:3.19,dias:30},fiado:{on:1,taxa:0,dias:30}};
  S.movs=[];
+ S.oseq=300;S.orcs=[];
+ const mo=(ci,ps,d,st)=>{const its=ps.map(([pi,vi,q])=>{const p=S.prods[pi];return{pid:p.id,n:p.n,d:p.d,v:p.vs?p.vs[vi%p.vs.length].n:'',q,p:p.p,g:p.g}});const sub=r2(its.reduce((a,b)=>a+b.q*b.p,0)),vd=S.clis[ci].vend||'v1';S.orcs.push({id:++S.oseq,cli:'c'+ci,t:Date.now()-d*DIA,its,sub,desc:0,tot:sub,val:7,st,vend:vd,por:vd})};
+ mo(0,[[1,0,1]],20,'convertido');mo(0,[[4,1,1],[8,2,1]],1,'aberto');mo(5,[[2,3,2]],3,'aberto');mo(9,[[6,0,1],[10,0,1]],10,'aberto');mo(13,[[3,1,1]],2,'aberto');
 }
 function fiadoInfo(cid){
  const M=S.fiado.filter(x=>x.cli==cid).sort((a,b)=>a.t-b.t);let pag=M.filter(x=>x.tipo=='pag').reduce((a,b)=>a+b.v,0);const abertas=[];
@@ -1031,6 +1047,43 @@ A.impPed=d=>{const p=S.peds.find(x=>x.id==d.id),c=cl(p.cli);
  ${p.its.map(i=>`<div>[ ] ${i.q}x ${esc(i.n)}${i.v?" · "+esc(i.v):""}</div><div class="r"><small>${i.q} x ${brl(i.p)}</small><span>${brl(i.q*i.p)}</span></div>`).join("")}<hr>
  <div class="r"><b>TOTAL</b><b>${brl(p.tot)}</b></div><hr><small>Vendedor: ${esc(vn(c.vend||S.op))}<br>Impresso por: ${esc(vn(S.op))} em ${new Date().toLocaleString("pt-BR")}</small><div class="c" style="margin-top:8px"><small>Documento sem valor fiscal</small></div></div>`;
  setTimeout(()=>print(),50)};
+/* ===================== ORÇAMENTOS ===================== */
+IC.bell='<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>';
+const orcsAb=cid=>S.orcs.filter(o=>o.cli==cid&&o.st=='aberto');
+const orcSt=o=>{const ven=o.st=='aberto'&&o.t+o.val*DIA<Date.now();return o.st=='aberto'?(ven?['al','Vencido']:['pe','Em aberto']):o.st=='convertido'?['ok','Virou venda']:['nv','Cancelado']};
+function modalOrcs(cid){
+ const c=cl(cid),L=S.orcs.filter(o=>o.cli==cid).sort((a,b)=>(a.st!='aberto')-(b.st!='aberto')||b.t-a.t);
+ modal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h3>Orçamentos</h3><div class="sb">${esc(c.n)}</div></div><button class="b sm" data-a="novoOrc" data-id="${cid}">${ic('plus','width="16"')} Novo</button></div>
+ <div class="pvlst" style="margin-top:14px">${L.map(o=>{const s=orcSt(o);return`<button class="pvli" data-a="verOrc" data-id="${o.id}"><span><b>Nº ${o.id} · ${brl(o.tot)}</b><small>${dt(o.t)} · ${o.its.reduce((a,b)=>a+b.q,0)} ${o.its.reduce((a,b)=>a+b.q,0)==1?'item':'itens'} · ${esc(pn(vn(o.vend)))}</small></span><span class="chip ${s[0]}">${s[1]}</span></button>`}).join('')||'<div class="empty">Nenhum orçamento ainda.</div>'}</div>
+ <button class="b g full" data-a="verCli" data-id="${cid}">Voltar para a cliente</button>`);
+}
+function modalOrc(id){
+ const o=S.orcs.find(x=>x.id==id),c=cl(o.cli),vence=o.t+o.val*DIA,s=orcSt(o);
+ const txt=`Olá ${pn(c.n)}! Segue seu orçamento nº ${o.id} da ${S.loja}:\n\n${o.its.map(i=>`${i.q}x ${i.n}${i.v?' ('+i.v+')':''}: ${brl(i.q*i.p)}`).join('\n')}${o.desc?`\nDesconto: -${brl(o.desc)}`:''}\n\nTotal: ${brl(o.tot)}\nVálido até ${new Date(vence).toLocaleDateString('pt-BR')}.`;
+ modal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h3>Orçamento nº ${o.id}</h3><div class="sb">${esc(c.n)} · feito em ${dt(o.t)} por ${esc(vn(o.por))}</div></div><span class="chip ${s[0]}">${s[1]}</span></div>
+ <div class="pvpi2">${o.its.map(i=>`<div><span style="color:var(--t)">${i.q}x ${esc(i.n)}${i.v?' · '+esc(i.v):''}</span><span class="mono">${brl(i.q*i.p)}</span></div>`).join('')}${o.desc?`<div><span>Desconto</span><span class="mono">− ${brl(o.desc)}</span></div>`:''}<div><span style="color:var(--t);font-weight:800">Total</span><span class="mono">${brl(o.tot)}</span></div></div>
+ <div class="pvpi2"><div><span>Válido até</span><span>${new Date(vence).toLocaleDateString('pt-BR')}</span></div><div><span>Conta para</span><span>${esc(vn(o.vend))}</span></div>${o.venda?`<div><span>Virou a venda</span><span>Nº ${o.venda}</span></div>`:''}</div>
+ <div class="row" style="gap:8px">${o.st=='aberto'?`<button class="b dg sm" data-a="orcCanc" data-id="${o.id}">Cancelar</button>`:''}<span class="sp"></span><button class="b g" data-a="orcsCli" data-id="${c.id}">Voltar</button><button class="b g" data-a="orcImp" data-id="${o.id}" title="Imprimir orçamento">${ic('print','width="18"')}</button><a class="pvwa" style="padding:11px 12px" title="Enviar no WhatsApp" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}?text=${encodeURIComponent(txt)}">${ic('wa')}</a>${o.st=='aberto'?`<button class="b" data-a="orcVender" data-id="${o.id}">${ic('cart','width="18"')} Vender</button>`:''}</div>`);
+}
+Object.assign(A,{
+ orcsCli(d){A.fechaCart();modalOrcs(d.id)},
+ verOrc(d){modalOrc(+d.id)},
+ novoOrc(d){fecha();if(S.cart.its.length&&!confirm('Descartar a venda atual para começar o orçamento?'))return;S.cart={its:[],cli:d.id,desc:{t:'v',v:0},modo:'orc'};ir('vender');toast('Orçamento de '+pn(cl(d.id).n)+': adicione os produtos')},
+ comoOrc(){S.cart.modo='orc';if(!S.cart.cli){rCart();toast('Escolha a cliente do orçamento');return modalCliVenda()}A.salvaOrc()},
+ salvaOrc(){const c=cl(S.cart.cli);if(!c){toast('Escolha a cliente do orçamento');return modalCliVenda()}const T=totais();
+  const o={id:++S.oseq,cli:c.id,t:Date.now(),its:S.cart.its.map(i=>({...i})),sub:T.sub,desc:T.desc,tot:T.tot,val:7,st:'aberto',vend:credito(),por:S.op};
+  S.orcs.push(o);S.cart={its:[],cli:null,desc:{t:'v',v:0}};rCart();rGrid();A.fechaCart();modalOrc(o.id);toast('Orçamento nº '+o.id+' salvo')},
+ orcVender(d){const o=S.orcs.find(x=>x.id==d.id);if(S.cart.its.length&&!confirm('Trocar a venda atual por este orçamento?'))return;
+  S.cart={its:o.its.map(i=>({...i})),cli:o.cli,desc:{t:'v',v:o.desc},orc:o.id,aut:true};fecha();ir('vender');toast('Orçamento carregado. Confira e cobre.')},
+ orcCanc(d){if(!confirm('Cancelar o orçamento nº '+d.id+'?'))return;const o=S.orcs.find(x=>x.id==d.id);o.st='cancelado';modalOrcs(o.cli);toast('Orçamento cancelado');if(S.tab=='clientes')rCli()},
+ orcImp(d){const o=S.orcs.find(x=>x.id==d.id),c=cl(o.cli);
+  $('#imp').innerHTML=`<div class="pvcup" style="${S.cfg.larg=='58'?'width:58mm;font-size:11px':''}"><div class="c"><b>${esc(S.loja.toUpperCase())}</b><br><b>ORÇAMENTO Nº ${o.id}</b><br><small>${new Date(o.t).toLocaleString('pt-BR')}</small></div><hr>
+  <div>Cliente: ${esc(c.n)}</div><div>Tel.: ${fone(c.tel)}</div><hr>
+  ${o.its.map(i=>`<div>${i.q}x ${esc(i.n)}${i.v?' · '+esc(i.v):''}</div><div class="r"><small>${i.q} x ${brl(i.p)}</small><span>${brl(i.q*i.p)}</span></div>`).join('')}<hr>
+  ${o.desc?`<div class="r"><span>Desconto</span><span>− ${brl(o.desc)}</span></div>`:''}<div class="r"><b>TOTAL</b><b>${brl(o.tot)}</b></div><hr>
+  <small>Válido até ${new Date(o.t+o.val*DIA).toLocaleDateString('pt-BR')}<br>Vendedor: ${esc(vn(o.vend))}</small><div class="c" style="margin-top:8px"><small>Orçamento sem valor fiscal</small></div></div>`;
+  setTimeout(()=>print(),50)},
+});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset,b)}});
 document.addEventListener('keydown',e=>{const m=$('#mdl').innerHTML;if(e.key=='Escape'&&m)return fecha();if(m)return;
  if(e.key=='F2'){e.preventDefault();if(S.tab!='vender')ir('vender');$('#bq')?.focus()}
