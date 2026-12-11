@@ -57,20 +57,22 @@
 .pvcat{display:flex;gap:6px;overflow-x:auto;margin:12px 0 14px;padding-bottom:2px;scrollbar-width:none}
 .pvcat button{border:1px solid var(--l);background:var(--c);color:var(--m);font-weight:800;font-size:13px;padding:8px 14px;border-radius:20px;white-space:nowrap}
 .pvcat button.on{border-color:var(--y);color:var(--y);background:rgba(255,198,0,.08)}
-.pvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
-.pvp{border:1px solid var(--l);background:var(--c);border-radius:16px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:7px;transition:border-color .15s,transform .12s;color:var(--t)}
-.pvp:active{transform:scale(.98)}
-@media(hover:hover){.pvp:hover{border-color:rgba(255,198,0,.55)}}
-.pvp:disabled{opacity:.45;cursor:not-allowed}
-.pvpi{aspect-ratio:4/3;border-radius:11px;background:var(--c2);display:grid;place-items:center;position:relative;overflow:hidden}
-.pvpi::after{content:"";position:absolute;inset:0;background:radial-gradient(120px 80px at 80% 0,rgba(255,198,0,.16),transparent 70%)}
-.pvpi span{font-family:Montserrat,system-ui;font-weight:900;font-size:26px;color:var(--m);letter-spacing:.04em}
-.pvpi em{position:absolute;left:6px;top:6px;z-index:1;font-style:normal}
-.pvp b{font-size:13.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
-.pvp .pvpp{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.pvp .pvpp strong{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
-.pvp .pvpp small{font-size:11px;color:var(--m);font-weight:700}
-.pvp .pvpp small.lo{color:var(--y)}.pvp .pvpp small.zero{color:var(--r)}
+.pvg{background:var(--c);border:1px solid var(--l);border-radius:16px;overflow:hidden}
+.pvgh,.pvp{display:grid;grid-template-columns:minmax(0,1fr) 120px 110px 34px;gap:14px;align-items:center;padding:0 14px}
+.pvgh{height:36px;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--m);border-bottom:1px solid var(--l)}
+.pvgh span:nth-child(3){text-align:right}
+.pvp{width:100%;min-height:58px;border:0;border-bottom:1px solid var(--l);background:none;text-align:left;color:var(--t);transition:background .12s}
+.pvp:last-child{border-bottom:0}
+@media(hover:hover){.pvp:hover{background:var(--c2)}.pvp:hover .pvad{background:linear-gradient(135deg,var(--y),var(--o));color:#111;border-color:transparent}}
+.pvp:active{background:var(--c2)}
+.pvp .nm{min-width:0;padding:9px 0}.pvp .nm b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvp .nm small{display:block;font-size:12px;color:var(--m);font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvp .et{font-size:12.5px;font-weight:700;color:var(--m)}.pvp .lo{color:var(--y)}.pvp .zero{color:var(--r)}
+.pvp .pr{text-align:right;font:700 14px ui-monospace,SFMono-Regular,Menlo,monospace}
+.pvad{width:32px;height:32px;border-radius:10px;border:1px solid var(--l);display:grid;place-items:center;color:var(--y);transition:.12s}
+.pvad svg{width:17px;height:17px}
+.pvetm{display:none}
+@media(max-width:600px){.pvgh{display:none}.pvgh,.pvp{grid-template-columns:minmax(0,1fr) auto 32px;gap:10px}.pvp .et{display:none}.pvetm{display:inline}}
 
 .pvcart{position:sticky;top:80px;background:var(--c);border:1px solid var(--l);border-radius:20px;display:flex;flex-direction:column;max-height:calc(100dvh - 100px);overflow:hidden}
 .pvch{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px}
@@ -197,15 +199,28 @@
 @media(max-width:760px){.pvcr{grid-template-columns:auto 1fr auto;row-gap:8px}.pvcr .ul{grid-column:2/4}.pvcr .vs{grid-column:2/3}.pvcr .wa{grid-column:3/4;justify-self:end}.pvcr .wa .t{display:none}}
 
 /* pedidos */
-.pvpd{background:var(--c);border:1px solid var(--l);border-radius:18px;padding:16px;margin-bottom:10px}
-.pvpd.novo{border-color:rgba(255,198,0,.5)}
-.pvpd .row{justify-content:space-between}
-.pvpd ul{margin:10px 0;padding:0;list-style:none;font-size:13.5px;display:flex;flex-direction:column;gap:4px}
-.pvpd li{display:flex;justify-content:space-between;gap:10px}
-.pvpd li span:last-child{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--m)}
-.pvsteps{display:flex;gap:6px;margin:4px 0 12px}
+.pvpl{background:var(--c);border:1px solid var(--l);border-radius:16px;overflow:hidden;margin-bottom:8px}
+.pvpr{display:grid;grid-template-columns:8px minmax(0,1fr) auto auto 18px;gap:14px;align-items:center;width:100%;padding:13px 14px;border:0;border-bottom:1px solid var(--l);background:none;text-align:left;color:var(--t)}
+.pvpr:last-child{border-bottom:0}
+@media(hover:hover){.pvpr:hover{background:var(--c2)}}
+.pvpr>i{width:8px;height:8px;border-radius:50%;background:var(--l)}
+.pvpr>i.novo{background:var(--y);box-shadow:0 0 0 3px rgba(255,198,0,.18)}.pvpr>i.sep{background:var(--b)}.pvpr>i.ok{background:var(--g)}
+.pvpr .nm{min-width:0}.pvpr .nm b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.pvpr .nm small{display:block;color:var(--m);font-size:12px;font-weight:600}
+.pvpr .tt{font:700 14px ui-monospace,SFMono-Regular,Menlo,monospace}
+.pvpr .st{font-size:12px;font-weight:700;color:var(--m);min-width:74px;text-align:right}
+.pvpr svg{width:16px;height:16px;color:var(--m)}
+@media(max-width:560px){.pvpr{grid-template-columns:8px minmax(0,1fr) auto 16px}.pvpr .st{display:none}}
+.pvpi2{display:flex;flex-direction:column;gap:0;margin:14px 0;border:1px solid var(--l);border-radius:14px;overflow:hidden}
+.pvpi2>div{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--l);font-size:13.5px}
+.pvpi2>div:last-child{border-bottom:0}
+.pvpi2 span:first-child{color:var(--m);font-weight:600}.pvpi2 span:last-child{text-align:right;font-weight:700}
+.pvpi2 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pvsteps{display:flex;gap:6px;margin:4px 0 6px}
 .pvsteps i{flex:1;height:4px;border-radius:2px;background:var(--l)}
 .pvsteps i.on{background:var(--y)}
+.pvstl{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--m);margin-bottom:16px}
+
 </style>
 </head>
 <body>
@@ -340,7 +355,7 @@ function gerar(k){
  for(let d=70;d>=0;d--){
   const base=h0-d*DIA,dw=new Date(base).getDay();
   if(dw==0&&r()<.7)continue;
-  const n=Math.round(2+r()*5+(dw==6?3:0)+(d<20?1:0));
+  const n=Math.round(2+r()*5+(dw==6?3:0)+(d<20?1:0)+(d?0:6));
   for(let j=0;j<n;j++){
    const t=base+(9+r()*10)*36e5;if(t>agora)continue;
    let cli=null;
@@ -348,7 +363,7 @@ function gerar(k){
    const op=S.vends[Math.floor(r()*4)].id,its=[],ni=1+Math.floor(r()*r()*3.2);
    for(let q=0;q<ni;q++){const p=S.prods[Math.floor(r()*S.prods.length)];its.push({pid:p.id,n:p.n,d:p.d,v:p.vs?p.vs[Math.floor(r()*p.vs.length)].n:'',q:r()<.82?1:2,p:p.p,g:p.g})}
    const tot=r2(its.reduce((a,b)=>a+b.q*b.p,0)),f=forma();
-   S.vendas.push({id:++S.seq,t,op,vend:cli?.vend||op,cli:cli?.id||null,its,sub:tot,desc:0,tot,pag:[{f,v:tot,parc:f=='credito'?1+Math.floor(r()*4):1}],canal:r()<.22?'catalogo':'balcao'});
+   S.vendas.push({id:++S.seq,t,op,vend:cli?.vend||op,cli:cli?.id||null,its,sub:tot,desc:0,tot,pag:[{f,v:tot,parc:f=='credito'?1+Math.floor(r()*4):1}],canal:d&&r()<.22?'catalogo':'balcao'});
   }
  }
  /* metas: ~10% acima do mês passado de cada um */
@@ -389,7 +404,7 @@ addEventListener('resize',()=>{clearTimeout(ir.r);ir.r=setTimeout(()=>{nav();if(
 function vVender(){
  return`<div class="pvv"><section>
   ${S.caixa.aberto?'':`<div class="banner pe"><div style="flex:1"><b>O caixa está fechado</b>Abra o caixa para começar a vender.</div><button class="b sm" data-a="abrirCx">Abrir caixa</button></div>`}
-  <div class="pvs">${ic('search')}<input id="bq" placeholder="Buscar produto ou bipar o código de barras" value="${esc(S.q)}" autocomplete="off" oninput="S.q=this.value;rGrid()" onkeydown="if(event.key=='Enter')A.bipar(this)"></div>
+  <div class="pvs">${ic('search')}<input id="bq" placeholder="Buscar produto ou bipar o código (Enter adiciona)" value="${esc(S.q)}" autocomplete="off" oninput="S.q=this.value;rGrid()" onkeydown="if(event.key=='Enter')A.bipar(this)"></div>
   <div class="pvcat">${['Todos',...S.cats].map(c=>`<button class="${S.cat==c?'on':''}" data-a="cat" data-c="${c}">${c}</button>`).join('')}</div>
   <div class="pvg" id="grid"></div></section>
   <aside class="pvcart" id="cart"></aside></div>
@@ -398,9 +413,11 @@ function vVender(){
 function rGrid(){
  const q=S.q.trim().toLowerCase();
  const L=S.prods.filter(p=>(S.cat=='Todos'||p.c==S.cat)&&(!q||p.n.toLowerCase().includes(q)||p.cod.startsWith(q)));
- $('#grid').innerHTML=L.map(p=>{const e=estq(p);return`<button class="pvp" data-a="prod" data-id="${p.id}">
-  <div class="pvpi"><span>${ini(p.n)}</span>${p.s?'<em class="chip info">Nº de série</em>':''}${p.conf?'<em class="chip al" style="top:auto;bottom:6px">Conferir estoque</em>':''}</div><b>${esc(p.n)}</b>
-  <div class="pvpp"><strong>${brl(p.p)}</strong><small class="${e<=0?'zero':e<=3?'lo':''}">${e>0?e+' em estoque':'Zerado'}</small></div></button>`}).join('')||`<div class="empty" style="grid-column:1/-1">Nenhum produto encontrado.</div>`;
+ S.lista=L;
+ const et=e=>`<span class="${e<=0?'zero':e<=3?'lo':''}">${e>0?e+' em estoque':'Zerado'}</span>`;
+ $('#grid').innerHTML=L.length?`<div class="pvgh"><span>Produto</span><span>Estoque</span><span>Preço</span><span></span></div>`+L.map(p=>{const e=estq(p);return`<button class="pvp" data-a="prod" data-id="${p.id}">
+  <span class="nm"><b>${esc(p.n)}</b><small>${[p.c,p.vs?p.vs.length+' opções':'',p.s?'nº de série':'',p.conf?'<span class="zero">conferir estoque</span>':''].filter(Boolean).join(' · ')}<span class="pvetm"> · ${et(e)}</span></small></span>
+  <span class="et">${et(e)}</span><span class="pr">${brl(p.p)}</span><span class="pvad">${ic('plus')}</span></button>`}).join(''):`<div class="empty" style="border:0">Nenhum produto encontrado.</div>`;
 }
 const noCarrinho=(pid,v)=>S.cart.its.filter(i=>i.pid==pid&&i.v==v).reduce((a,b)=>a+b.q,0);
 const disp=(p,v)=>(p.vs?p.vs.find(x=>x.n==v).e:p.e)-noCarrinho(p.id,v);
@@ -468,7 +485,7 @@ function cupom(v){
  <small>Cliente: ${esc(c?.n||'Consumidor final')}<br>Vendedor: ${esc(vn(v.vend))}${v.op!=v.vend?`<br>Caixa: ${esc(vn(v.op))}`:''}</small>
  <div class="c" style="margin-top:8px">Obrigado pela preferência!</div></div>
  ${S.disc?`<label class="ck"><input type="checkbox" ${S.cupDisc?'checked':''} onchange="S.cupDisc=this.checked;cupom(S.vendas.find(x=>x.id==${v.id}))"> Cupom discreto (nomes genéricos nos produtos)</label>`:''}
- <div class="row"><button class="b g" onclick="print()">${ic('print','width="18"')} Imprimir</button>${c?`<a class="b g" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}?text=${encodeURIComponent(`Oi ${pn(c.n)}! Obrigado pela compra na ${S.loja}. Total: ${brl(v.tot)}. Qualquer coisa, é só chamar.`)}">${ic('wa','width="18"')} WhatsApp</a>`:''}<button class="b sp" data-a="fecha">Nova venda</button></div>`);
+ <div class="row"><button class="b g" onclick="print()">${ic('print','width="18"')} Imprimir notinha</button><button class="b g" data-a="nfce" data-id="${v.id}">${ic('shield','width="18"')} Nota fiscal</button>${c?`<a class="b g" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}?text=${encodeURIComponent(`Oi ${pn(c.n)}! Obrigado pela compra na ${S.loja}. Total: ${brl(v.tot)}. Qualquer coisa, é só chamar.`)}">${ic('wa','width="18"')} WhatsApp</a>`:''}<button class="b sp" data-a="fecha">Nova venda</button></div>`);
 }
 
 /* cliente na venda */
@@ -585,7 +602,7 @@ function cliRows(ci){
   return`<div class="pvcr"><span class="av" data-a="verCli" data-id="${c.id}">${ini(c.n)}</span>
   <div class="nm" data-a="verCli" data-id="${c.id}"><b>${esc(c.n)}</b><small>${fone(c.tel)}</small></div>
   <div class="ul"><b>${brl(x.tot)}</b><small>${x.n} ${x.n==1?'compra':'compras'} · ${d==null?'nunca comprou':d==0?'comprou hoje':'última há '+d+(d==1?' dia':' dias')}</small></div>
-  <div class="vs"><select onchange="A.setVend('${c.id}',this.value)" title="Vendedor vinculado"><option value="">Sem vendedor</option>${S.vends.map(v=>`<option value="${v.id}" ${c.vend==v.id?'selected':''}>${esc(v.n)}</option>`).join('')}</select></div>
+  <div class="vs"><select onchange="A.setVend('${c.id}',this.value,this)" title="Trocar vendedor (precisa do PIN da gerência)"><option value="">Sem vendedor</option>${S.vends.map(v=>`<option value="${v.id}" ${c.vend==v.id?'selected':''}>${esc(v.n)}</option>`).join('')}</select></div>
   <div class="wa"><a class="pvwa" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}?text=${encodeURIComponent(msg)}">${ic('wa')}<span class="t">Chamar</span></a></div></div>`}).join('')||'<div class="empty">Nenhum cliente neste filtro.</div>';
 }
 function modalCli(id){
@@ -602,21 +619,31 @@ function modalNovoCli(daVenda){
  <label class="fl">WhatsApp<input class="in" id="nt" inputmode="tel" placeholder="(81) 99999-9999"></label>
  <label class="fl">Vendedor<select id="nv"><option value="">Sem vendedor</option>${S.vends.map(v=>`<option value="${v.id}" ${v.id==S.op?'selected':''}>${esc(v.n)}</option>`).join('')}</select></label>
  <div class="row"><button class="b g" data-a="${daVenda?'cliente':'fecha'}">Voltar</button><button class="b sp" data-a="salvaCli" data-v="${daVenda?1:''}">Salvar</button></div>`);
- setTimeout(()=>$('#nn').focus(),30);
+ setTimeout(()=>$('#nn')?.focus(),30);
 }
 
 /* ===================== PEDIDOS ONLINE ===================== */
+const PST={novo:'Novo',sep:'Separando',ok:'Concluído'};
 function vPedidos(){
  const A1=S.peds.filter(p=>p.st!='ok'),D=S.peds.filter(p=>p.st=='ok');
- const card=p=>{const c=cl(p.cli),st={novo:'Novo',sep:'Separando',ok:'Concluído'}[p.st],stp={novo:1,sep:2,ok:3}[p.st];
-  return`<div class="pvpd ${p.st=='novo'?'novo':''}"><div class="row"><div><b style="font-size:16px">${p.id} · ${esc(c.n)}</b><div class="sb">${ic('clock','width="13" style="vertical-align:-2px"')} há ${Math.max(1,Math.round((Date.now()-p.h)/6e4))} min · ${p.ent} · ${p.pag}</div></div><span class="chip ${p.st=='novo'?'pe':p.st=='sep'?'info':'ok'}">${st}</span></div>
-  <ul>${p.its.map(i=>`<li><span>${i.q}x ${esc(i.n)}${i.v?' · '+esc(i.v):''}</span><span>${brl(i.q*i.p)}</span></li>`).join('')}<li style="font-weight:800"><span>Total</span><span style="color:var(--t)">${brl(p.tot)}</span></li></ul>
-  <div class="pvsteps"><i class="on"></i><i class="${stp>1?'on':''}"></i><i class="${stp>2?'on':''}"></i></div>
-  <div class="row"><span class="sb" style="flex:1">${ic('trophy','width="14" style="vertical-align:-2px;color:var(--y)"')} Conta para ${esc(vn(c.vend||S.op))}${c.vend?' (vendedor da cliente)':' (quem está no caixa)'}</span>
-  ${p.st=='novo'?`<button class="b g sm" data-a="pedRec" data-id="${p.id}">Recusar</button><button class="b sm" data-a="pedSep" data-id="${p.id}">Separar</button>`:p.st=='sep'?`<button class="b ok sm" data-a="pedOk" data-id="${p.id}">${ic('check','width="16"')} Entregue e pago</button>`:''}</div></div>`};
- return`<div class="pvt"><div><h1>Pedidos online</h1><p class="sb">Pedidos feitos no catálogo virtual. Ao concluir, viram venda, baixam o estoque e contam para o vendedor.</p></div></div>
- ${A1.map(card).join('')||'<div class="empty">Nenhum pedido aguardando.</div>'}
- ${D.length?`<div class="sec">Concluídos hoje</div>${D.map(card).join('')}`:''}`;
+ const row=p=>{const c=cl(p.cli),n=p.its.reduce((a,b)=>a+b.q,0);return`<button class="pvpr" data-a="verPed" data-id="${p.id}"><i class="${p.st}"></i>
+  <span class="nm"><b>${esc(c.n)}</b><small>${p.id} · há ${tempo(p.h)} · ${n} ${n==1?'item':'itens'}</small></span>
+  <span class="tt">${brl(p.tot)}</span><span class="st">${PST[p.st]}</span>${ic('down','style="transform:rotate(-90deg)"')}</button>`};
+ return`<div class="pvt"><div><h1>Pedidos online</h1><p class="sb">Pedidos do catálogo virtual. Toque para ver o pedido.</p></div></div>
+ ${A1.length?`<div class="pvpl">${A1.map(row).join('')}</div>`:'<div class="empty">Nenhum pedido aguardando.</div>'}
+ ${D.length?`<div class="sec">Concluídos hoje</div><div class="pvpl">${D.map(row).join('')}</div>`:''}`;
+}
+const tempo=h=>{const m=Math.max(1,Math.round((Date.now()-h)/6e4));return m<60?m+' min':Math.floor(m/60)+' h'};
+function modalPed(id){
+ const p=S.peds.find(x=>x.id==id),c=cl(p.cli),stp={novo:1,sep:2,ok:3}[p.st],cv=c.vend||S.op;
+ modal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h3>Pedido ${p.id}</h3><div class="sb">Feito há ${tempo(p.h)} no catálogo</div></div><span class="chip ${p.st=='novo'?'pe':p.st=='sep'?'info':'ok'}">${PST[p.st]}</span></div>
+ <div class="pvsteps" style="margin-top:16px"><i class="on"></i><i class="${stp>1?'on':''}"></i><i class="${stp>2?'on':''}"></i></div>
+ <div class="pvstl"><span>Recebido</span><span>Separando</span><span>Concluído</span></div>
+ <div class="pvpi2">${p.its.map(i=>`<div><span style="color:var(--t)">${i.q}x ${esc(i.n)}${i.v?' · '+esc(i.v):''}</span><span class="mono">${brl(i.q*i.p)}</span></div>`).join('')}<div><span style="color:var(--t);font-weight:800">Total</span><span class="mono">${brl(p.tot)}</span></div></div>
+ <div class="pvpi2"><div><span>Cliente</span><span>${esc(c.n)}<br><small class="sb">${fone(c.tel)}</small></span></div><div><span>Entrega</span><span>${p.ent}</span></div><div><span>Pagamento</span><span>${p.pag}</span></div><div><span>Conta para</span><span>${esc(vn(cv))}${c.vend?'':' (quem está no caixa)'}</span></div></div>
+ <div class="row">${p.st=='novo'?`<button class="b dg sm" data-a="pedRec" data-id="${p.id}">Recusar</button><span class="sp"></span><button class="b g" data-a="fecha">Fechar</button><button class="b" data-a="pedSep" data-id="${p.id}">Separar pedido</button>`
+  :p.st=='sep'?`<span class="sp"></span><button class="b g" data-a="fecha">Fechar</button><button class="b ok" data-a="pedOk" data-id="${p.id}">${ic('check','width="18"')} Entregue e pago</button>`
+  :`<span class="sp"></span><button class="b g" data-a="fecha">Fechar</button>`}<a class="pvwa" style="padding:11px 12px" target="_blank" rel="noopener" href="https://wa.me/55${c.tel}?text=${encodeURIComponent('Oi '+pn(c.n)+', sobre o seu pedido '+p.id+' na '+S.loja+':')}">${ic('wa')}</a></div>`);
 }
 
 /* ===================== CAIXA ===================== */
@@ -638,7 +665,9 @@ function vCaixa(){
  <div class="grid g2" style="margin-top:12px"><div class="card"><h2 style="margin-bottom:14px">Entradas por forma</h2><div class="pvhb">${Object.entries(R.f).map(([k,v])=>`<div class="pvhr"><div class="row"><span>${FORMAS[k].n}</span><span>${brl(v)}</span></div><div class="pvtr"><i style="width:${tot?v/tot*100:0}%"></i></div></div>`).join('')}</div></div>
  <div class="card"><h2 style="margin-bottom:10px">Movimentos</h2><div class="pvlst" style="max-height:none">
   <div class="pvli">${ic('cash','width="20" style="color:var(--y)"')}<span><b>Abertura</b><small>${hr(c.desde)} · ${esc(vn(c.op))}</small></span><b>${brl(c.ini)}</b></div>
-  ${c.mov.map(m=>`<div class="pvli">${ic(m.t=='sangria'?'minus':'plus','width="20" style="color:var(--m)"')}<span><b>${m.t=='sangria'?'Sangria':'Reforço'}</b><small>${hr(m.h)} · ${esc(m.obs||'sem motivo')}</small></span><b>${m.t=='sangria'?'− ':''}${brl(m.v)}</b></div>`).join('')}</div></div></div>`;
+  ${c.mov.map(m=>`<div class="pvli">${ic(m.t=='sangria'?'minus':'plus','width="20" style="color:var(--m)"')}<span><b>${m.t=='sangria'?'Sangria':'Reforço'}</b><small>${hr(m.h)} · ${esc(m.obs||'sem motivo')}</small></span><b>${m.t=='sangria'?'− ':''}${brl(m.v)}</b></div>`).join('')}</div></div></div>
+ <div class="sec">Vendas deste caixa <span class="sb" style="text-transform:none;letter-spacing:0;font-weight:600">toque para ver ou reimprimir a notinha</span></div>
+ <div class="pvpl">${R.V.slice().sort((a,b)=>b.t-a.t).map(v=>`<button class="pvpr" data-a="recup" data-id="${v.id}"><i class="ok"></i><span class="nm"><b>${esc(cl(v.cli)?.n||'Consumidor final')}</b><small>Nº ${v.id} · ${hr(v.t)} · ${esc(pn(vn(v.vend)))} · ${v.pag.map(p=>FORMAS[p.f].n).join(' + ')}</small></span><span class="tt">${brl(v.tot)}</span><span class="st">${ic('print')}</span>${ic('down','style="transform:rotate(-90deg)"')}</button>`).join('')||'<div class="empty" style="border:0">Nenhuma venda ainda.</div>'}</div>`;
 }
 
 /* ===================== ações ===================== */
@@ -646,14 +675,14 @@ const A={
  fecha:fecha, ir:d=>ir(d.t), caixaTab:()=>ir('caixa'),
  tema(){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='light'?'':'light';nav()},
  cat(d){S.cat=d.c;document.querySelectorAll('.pvcat button').forEach(b=>b.classList.toggle('on',b.dataset.c==d.c));rGrid()},
- bipar(inp){const p=S.prods.find(p=>p.cod==inp.value.trim());if(p){inp.value='';S.q='';rGrid();A.prod({id:p.id})}},
+ bipar(inp){const p=S.prods.find(p=>p.cod==inp.value.trim())||(S.lista?.length==1&&S.lista[0]);if(p){inp.value='';S.q='';rGrid();A.prod({id:p.id})}},
  prod(d){const p=prod(d.id);if(!S.caixa.aberto)return toast('Abra o caixa para vender');if(p.vs||p.s)modalVar(p);else addItem(p,'')},
  selv(d){S.selv=+d.i;document.querySelectorAll('#vvar button').forEach(b=>b.classList.toggle('on',b.dataset.i==d.i))},
  addv(d){const p=prod(d.id);if(p.vs&&S.selv<0)return toast('Escolha uma opção');const s=$('#ser');if(s&&!s.value.trim()){s.focus();return toast('Informe o número de série')}
   const v=p.vs?p.vs[S.selv].n:'';if(s&&S.cart.its.some(i=>i.serie==s.value.trim()))return toast('Esse número de série já está na venda');fecha();addItem(p,v,s?.value.trim()||'')},
  forca(d){fecha();addItem(prod(d.id),d.v,d.s,1)},
  pgvd(d){S.pg.vend=d.v;modalPg()},
- autoriza(){S.pinmode='desc';S.pinx='';modal(`<div style="text-align:center"><span class="av" style="width:54px;height:54px;margin:0 auto;background:var(--c2);color:var(--y)">${ic('lock','width="24"')}</span><h3 style="margin-top:10px">Autorização para desconto</h3><div class="sb">Só o dono ou o gerente pode dar desconto. Digite o PIN (no protótipo, qualquer PIN entra).</div></div><div class="pvdots" id="pdots">${'<i></i>'.repeat(4)}</div><div class="pvk">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="pk" data-k="${k}">${k}</button>`).join('')}</div>`)},
+ autoriza(tit,txt,cb){S.pinmode=cb;S.pinx='';modal(`<div style="text-align:center"><span class="av" style="width:54px;height:54px;margin:0 auto;background:var(--c2);color:var(--y)">${ic('lock','width="24"')}</span><h3 style="margin-top:10px">${tit}</h3><div class="sb">${txt}</div><div class="sb" style="margin-top:4px">Digite o PIN da gerência (no protótipo, qualquer PIN entra).</div></div><div class="pvdots" id="pdots">${'<i></i>'.repeat(4)}</div><div class="pvk">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="pk" data-k="${k}">${k}</button>`).join('')}</div>`)},
  qt(d){const i=S.cart.its[d.k];if(+d.d>0){if(disp(prod(i.pid),i.v)<=0)return addItem(prod(i.pid),i.v,'');i.q++}else if(--i.q<=0)S.cart.its.splice(d.k,1);rCart();rGrid()},
  rm(d){S.cart.its.splice(d.k,1);rCart();rGrid()},
  limpar(){if(confirm('Cancelar esta venda?')){S.cart={its:[],cli:null,desc:{t:'v',v:0}};rCart();rGrid();A.fechaCart()}},
@@ -665,10 +694,10 @@ const A={
  novoCli(d){modalNovoCli(d.v)},
  salvaCli(d){const n=$('#nn').value.trim(),t=$('#nt').value.replace(/\D/g,'').replace(/^55/,'');if(n.length<2)return toast('Digite o nome');if(t.length<10)return toast('Digite o WhatsApp com DDD');if(S.clis.some(c=>c.tel==t))return toast('Já existe cliente com esse WhatsApp');
   const c={id:'c'+Date.now(),n,tel:t,vend:$('#nv').value||null};S.clis.push(c);toast('Cliente cadastrada');if(d.v){S.cart.cli=c.id;fecha();rCart()}else{fecha();ir('clientes')}},
- desconto(){if(!S.cart.aut)return A.autoriza();const T=totais(),d=S.cart.desc;modal(`<h3>Desconto</h3><div class="sb">Subtotal ${brl(T.sub)}</div>
+ desconto(){if(!S.cart.aut)return A.autoriza('Autorização para desconto','Só o dono ou o gerente pode dar desconto.',()=>{S.cart.aut=true;A.desconto()});const T=totais(),d=S.cart.desc;modal(`<h3>Desconto</h3><div class="sb">Subtotal ${brl(T.sub)}</div>
   <div class="pvseg" style="margin:14px 0" id="dsg"><button class="${d.t=='v'?'on':''}" onclick="S.cart.desc.t='v';A.desconto()">Em reais</button><button class="${d.t=='p'?'on':''}" onclick="S.cart.desc.t='p';A.desconto()">Em %</button></div>
   <label class="fl">${d.t=='p'?'Porcentagem':'Valor'}<input class="in" id="dv" inputmode="decimal" value="${d.v?String(d.v).replace('.',','):''}"></label>
-  <div class="row"><button class="b g" onclick="S.cart.desc.v=0;fecha();rCart()">Tirar desconto</button><button class="b sp" data-a="descOk">Aplicar</button></div>`);setTimeout(()=>$('#dv').focus(),30)},
+  <div class="row"><button class="b g" onclick="S.cart.desc.v=0;fecha();rCart()">Tirar desconto</button><button class="b sp" data-a="descOk">Aplicar</button></div>`);setTimeout(()=>$('#dv')?.focus(),30)},
  descOk(){const v=num($('#dv').value),T=totais();if(S.cart.desc.t=='p'&&v>100)return toast('Máximo 100%');if(S.cart.desc.t=='v'&&v>T.sub)return toast('Maior que o subtotal');S.cart.desc.v=v;fecha();rCart()},
  cobrar(){S.pg={list:[],f:'pix',parc:1,vend:credito()};A.fechaCart();modalPg()},
  pgf(d){S.pg.f=d.f;modalPg()},
@@ -681,31 +710,34 @@ const A={
  finaliza(){finalizar()},
  pmes(d){S.pmes=+d.m;ir('painel')}, rkmes(d){S.rkmes=+d.m;ir('vendedores')}, rkm(d){S.rkm=d.m;ir('vendedores')},
  verVend(d){modalVend(d.id)},
- novoVend(){modal(`<h3>Novo vendedor</h3><div style="height:12px"></div><label class="fl">Nome<input class="in" id="vn"></label><div class="f2"><label class="fl">PIN (4 números)<input class="in" id="vp" inputmode="numeric" maxlength="4"></label><label class="fl">Comissão (%)<input class="in" id="vc" inputmode="decimal" value="3"></label></div><label class="fl">Meta do mês (R$)<input class="in" id="vm" inputmode="decimal" value="10000"></label><div class="row"><button class="b g" data-a="fecha">Voltar</button><button class="b sp" data-a="salvaVend">Salvar</button></div>`);setTimeout(()=>$('#vn').focus(),30)},
+ novoVend(){modal(`<h3>Novo vendedor</h3><div style="height:12px"></div><label class="fl">Nome<input class="in" id="vn"></label><div class="f2"><label class="fl">PIN (4 números)<input class="in" id="vp" inputmode="numeric" maxlength="4"></label><label class="fl">Comissão (%)<input class="in" id="vc" inputmode="decimal" value="3"></label></div><label class="fl">Meta do mês (R$)<input class="in" id="vm" inputmode="decimal" value="10000"></label><div class="row"><button class="b g" data-a="fecha">Voltar</button><button class="b sp" data-a="salvaVend">Salvar</button></div>`);setTimeout(()=>$('#vn')?.focus(),30)},
  salvaVend(){const n=$('#vn').value.trim();if(n.length<2)return toast('Digite o nome');if(!/^\d{4}$/.test($('#vp').value))return toast('O PIN precisa ter 4 números');S.vends.push({id:'v'+Date.now(),n,com:num($('#vc').value),meta:num($('#vm').value)||1});fecha();ir('vendedores');toast('Vendedor cadastrado')},
  cf(d){S.cf=d.f;ir('clientes')},
- setVend(id,v){cl(id).vend=v||null;toast(v?'Agora as compras dela contam para '+pn(vn(v)):'Cliente sem vendedor')},
+ setVend(id,v,sel){const c=cl(id);if(sel)sel.value=c.vend||'';if((c.vend||'')==(v||''))return;A.autoriza('Trocar vendedor da cliente',`${esc(c.n)}: de <b>${c.vend?esc(vn(c.vend)):'sem vendedor'}</b> para <b>${v?esc(vn(v)):'sem vendedor'}</b>.`,()=>{c.vend=v||null;fecha();if(S.tab=='clientes')rCli();toast(v?'Agora as compras dela contam para '+pn(vn(v)):'Cliente sem vendedor')})},
+ nfce(d){const v=S.vendas.find(x=>x.id==d.id);modal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>Nota fiscal (NFC-e)</h3><span class="chip info">Próxima versão</span></div><p class="sb">Quando a loja ativar a nota fiscal, este botão emite a NFC-e desta venda na hora. Sai o cupom fiscal com QR Code para imprimir ou mandar no WhatsApp da cliente.</p><div class="pvpi2"><div><span>Certificado digital A1</span><span>da loja</span></div><div><span>Inscrição estadual</span><span>da loja</span></div><div><span>Código CSC</span><span>gerado na Sefaz</span></div><div><span>NCM de cada produto</span><span>no cadastro</span></div></div><p class="sb">A emissão passa por uma empresa autorizada (ex.: Focus NFe, PlugNotas, Nuvem Fiscal), que cobra por nota ou por mês.</p><div class="row"><span class="sp"></span><button class="b g" data-a="recup" data-id="${v.id}">Voltar ao cupom</button></div>`)},
+ recup(d){S.cupDisc=S.disc;cupom(S.vendas.find(x=>x.id==d.id))},
  verCli(d){modalCli(d.id)},
  operador(){modal(`<h3>Quem está no caixa?</h3><div class="sb">Cada vendedor entra com o próprio PIN.</div><div class="pvlst">${S.vends.map(v=>`<button class="pvli" data-a="pin" data-id="${v.id}"><span class="av">${ini(v.n)}</span><span><b>${esc(v.n)}</b><small>${v.id==S.op?'No caixa agora':'Toque para entrar'}</small></span></button>`).join('')}</div>`)},
  pin(d){S.pinv=d.id;S.pinx='';S.pinmode=null;const v=S.vends.find(x=>x.id==d.id);modal(`<div class="c" style="text-align:center"><span class="av" style="width:54px;height:54px;font-size:20px;margin:0 auto">${ini(v.n)}</span><h3 style="margin-top:10px">${esc(v.n)}</h3><div class="sb">Digite o PIN (no protótipo, qualquer PIN entra)</div></div><div class="pvdots" id="pdots">${'<i></i>'.repeat(4)}</div><div class="pvk">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="pk" data-k="${k}">${k}</button>`).join('')}</div>`)},
- pk(d){if(d.k=='⌫')S.pinx=S.pinx.slice(0,-1);else S.pinx+=d.k;document.querySelectorAll('#pdots i').forEach((e,i)=>e.classList.toggle('on',i<S.pinx.length));if(S.pinx.length==4&&S.pinmode=='desc'){S.pinmode=null;S.cart.aut=true;A.desconto();return}if(S.pinx.length==4){S.op=S.pinv;fecha();nav();if(S.tab=='vender')rCart();toast('Olá, '+pn(vn(S.op))+'!')}},
- pedSep(d){S.peds.find(p=>p.id==d.id).st='sep';ir('pedidos')},
- pedRec(d){if(confirm('Recusar o pedido '+d.id+'? A cliente precisa ser avisada.')){S.peds=S.peds.filter(p=>p.id!=d.id);ir('pedidos')}},
+ pk(d){if(d.k=='⌫')S.pinx=S.pinx.slice(0,-1);else S.pinx+=d.k;document.querySelectorAll('#pdots i').forEach((e,i)=>e.classList.toggle('on',i<S.pinx.length));if(S.pinx.length==4&&typeof S.pinmode=='function'){const f=S.pinmode;S.pinmode=null;f();return}if(S.pinx.length==4){S.op=S.pinv;fecha();nav();if(S.tab=='vender')rCart();toast('Olá, '+pn(vn(S.op))+'!')}},
+ verPed(d){modalPed(d.id)},
+ pedSep(d){S.peds.find(p=>p.id==d.id).st='sep';ir('pedidos');modalPed(d.id)},
+ pedRec(d){if(confirm('Recusar o pedido '+d.id+'? A cliente precisa ser avisada.')){S.peds=S.peds.filter(p=>p.id!=d.id);fecha();ir('pedidos')}},
  pedOk(d){const p=S.peds.find(x=>x.id==d.id),c=cl(p.cli);p.st='ok';if(!c.vend)c.vend=S.op;
   p.its.forEach(i=>{const pr=prod(i.pid);if(pr.vs){const x=pr.vs.find(x=>x.n==i.v);x.e=Math.max(0,x.e-i.q)}else pr.e=Math.max(0,pr.e-i.q)});
   const f=/Pix/.test(p.pag)?'pix':/Cart/.test(p.pag)?'credito':'dinheiro';
   S.vendas.push({id:++S.seq,t:Date.now(),op:S.op,vend:c.vend||S.op,cli:c.id,its:p.its,sub:p.tot,desc:0,tot:p.tot,pag:[{f,v:p.tot,parc:1}],canal:'catalogo'});
-  toast('Venda registrada para '+pn(vn(c.vend||S.op)));ir('pedidos')},
+  fecha();toast('Venda registrada para '+pn(vn(c.vend)));ir('pedidos')},
  abrirCx(){modal(`<h3>Abrir caixa</h3><div class="sb">Quem abre: ${esc(vn(S.op))}</div><div style="height:12px"></div><label class="fl">Dinheiro de troco na gaveta<input class="in" id="ci" inputmode="decimal" value="200,00"></label><div class="row"><button class="b g" data-a="fecha">Voltar</button><button class="b sp" data-a="abrirOk">Abrir caixa</button></div>`)},
  abrirOk(){S.caixa={aberto:true,ini:num($('#ci').value),desde:Date.now(),op:S.op,mov:[],ult:S.caixa.ult};fecha();nav();ir(S.tab);toast('Caixa aberto')},
- mov(d){modal(`<h3>${d.t=='sangria'?'Sangria (tirar dinheiro)':'Reforço (colocar dinheiro)'}</h3><div style="height:12px"></div><label class="fl">Valor<input class="in" id="mv" inputmode="decimal"></label><label class="fl">Motivo<input class="in" id="mo" placeholder="${d.t=='sangria'?'Ex.: depósito no banco':'Ex.: mais troco'}"></label><div class="row"><button class="b g" data-a="fecha">Voltar</button><button class="b sp" data-a="movOk" data-t="${d.t}">Salvar</button></div>`);setTimeout(()=>$('#mv').focus(),30)},
+ mov(d){modal(`<h3>${d.t=='sangria'?'Sangria (tirar dinheiro)':'Reforço (colocar dinheiro)'}</h3><div style="height:12px"></div><label class="fl">Valor<input class="in" id="mv" inputmode="decimal"></label><label class="fl">Motivo<input class="in" id="mo" placeholder="${d.t=='sangria'?'Ex.: depósito no banco':'Ex.: mais troco'}"></label><div class="row"><button class="b g" data-a="fecha">Voltar</button><button class="b sp" data-a="movOk" data-t="${d.t}">Salvar</button></div>`);setTimeout(()=>$('#mv')?.focus(),30)},
  movOk(d){const v=num($('#mv').value);if(!v)return toast('Digite o valor');if(d.t=='sangria'&&v>cxResumo().gaveta)return toast('Não há esse valor na gaveta');S.caixa.mov.push({t:d.t,v,obs:$('#mo').value.trim(),h:Date.now()});fecha();ir('caixa')},
  fecharCx(){const R=cxResumo();modal(`<h3>Fechar caixa</h3><div class="sb">Conte o dinheiro da gaveta e digite abaixo.</div>
   <div class="pvlst" style="max-height:none">${['pix','debito','credito'].map(k=>`<div class="pvli">${ic(FORMAS[k].i,'width="20" style="color:var(--m)"')}<span><b>${FORMAS[k].n}</b><small>Confira no extrato da maquininha/banco</small></span><b>${brl(R.f[k])}</b></div>`).join('')}
   <div class="pvli">${ic('money','width="20" style="color:var(--y)"')}<span><b>Dinheiro esperado</b><small>troco ${brl(S.caixa.ini)} + vendas ${brl(R.f.dinheiro)} − sangrias ${brl(R.sang)}${R.ref?' + reforços '+brl(R.ref):''}</small></span><b>${brl(R.gaveta)}</b></div></div>
   <label class="fl">Dinheiro contado<input class="in" id="cc" inputmode="decimal" oninput="const d=num(this.value)-${R.gaveta};$('#cdif').innerHTML=this.value?(Math.abs(d)<.01?'<span style=color:var(--g)>Bateu certinho</span>':'<span style=color:var(--r)>'+(d>0?'Sobrando ':'Faltando ')+brl(Math.abs(d))+'</span>'):''"></label>
   <div id="cdif" style="font-weight:800;margin:-4px 0 12px"></div>
-  <div class="row"><button class="b g" data-a="fecha">Voltar</button><button class="b sp" data-a="fecharOk">${ic('lock','width="16"')} Fechar caixa</button></div>`);setTimeout(()=>$('#cc').focus(),30)},
+  <div class="row"><button class="b g" data-a="fecha">Voltar</button><button class="b sp" data-a="fecharOk">${ic('lock','width="16"')} Fechar caixa</button></div>`);setTimeout(()=>$('#cc')?.focus(),30)},
  fecharOk(){const R=cxResumo(),v=$('#cc').value;if(!v)return toast('Digite o dinheiro contado');S.caixa={aberto:false,ult:{h:Date.now(),op:S.op,tot:soma(R.V),dif:r2(num(v)-R.gaveta)}};fecha();nav();ir('caixa');toast('Caixa fechado')},
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset,b)}});
