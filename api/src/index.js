@@ -2,6 +2,8 @@
 // Guarda clientes, pedidos de alteração, arquivos e mensalidades no KV (binding DB).
 // O painel do administrador (index.html) e a área do cliente (cliente.html) no GitHub Pages usam esta API.
 
+import { pdvRota } from "./pdv.js";
+
 const MAX_BODY = 21 * 1024 * 1024; // ~15 MB de arquivo em base64
 const MAX_FILE = 15 * 1024 * 1024;
 const DAY = 864e5;
@@ -800,6 +802,15 @@ export default {
         return json({ ok: true }, 200, h);
       }
       if (sess.r === "natal") return fail("forbidden", "Acesso negado", 403, h);
+
+      /* ===== PDV (frente de caixa): só o lojista logado, e só se o PDV estiver liberado para ele ===== */
+      if (p.startsWith("/pdv/")) {
+        if (sess.r !== "cli") return fail("forbidden", "Acesso negado", 403, h);
+        const c = await env.DB.get("cli:" + sess.id, "json");
+        if (!c) return fail("no_session", "Faça login novamente", 401, h);
+        const r = await pdvRota(p.slice(5), body, c.id, !!c.pdv, env);
+        return json(r.b, r.s, h);
+      }
 
       /* envio de arquivo (administrador ou cliente) */
       if (p === "/upload") {

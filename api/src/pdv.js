@@ -21,6 +21,9 @@ const pinOk = v => typeof v === "string" && /^\d{4}$/.test(v);
 const pinHash = (sal, pin) => sha("bf-pin|" + sal + "|" + pin);
 const J = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
 const MES = 30 * 864e5;
+/* o D1 aceita no máximo 100 valores por consulta: listas grandes vão em lotes de 90 */
+async function emLotes(ids, fn) { const R = []; for (let i = 0; i < ids.length; i += 90) R.push(...await fn(ids.slice(i, i + 90))); return R; }
+const marcas = L => L.map(() => "?").join(",");
 
 /* ---------- configuração da loja ---------- */
 async function cfgDe(env, loja) {
@@ -62,8 +65,7 @@ const autSe = async (env, loja, cfg, perm, pin) => cfg.perm[perm] ? gerente(env,
 
 /* ---------- produtos ---------- */
 async function opcoesDe(env, loja, ids) {
-  if (!ids.length) return new Map();
-  const R = (await env.PDV.prepare(`SELECT o.*, p.nome AS pnome, p.preco_c, p.extra, p.ativo AS pativo FROM opcoes o JOIN produtos p ON p.id=o.prod AND p.loja=o.loja WHERE o.loja=? AND o.id IN (${ids.map(() => "?").join(",")})`).bind(loja, ...ids).all()).results;
+  const R = await emLotes(ids, async L => (await env.PDV.prepare(`SELECT o.*, p.nome AS pnome, p.preco_c, p.extra, p.ativo AS pativo FROM opcoes o JOIN produtos p ON p.id=o.prod AND p.loja=o.loja WHERE o.loja=? AND o.id IN (${marcas(L)})`).bind(loja, ...L).all()).results);
   return new Map(R.map(r => [r.id, r]));
 }
 /* itens do carrinho conferidos no servidor: preço sempre o do cadastro */
@@ -101,11 +103,11 @@ async function resumoCaixa(env, loja, cx) {
 /* venda completa (itens e pagamentos) */
 async function vendasCompletas(env, loja, V) {
   if (!V.length) return [];
-  const ids = V.map(v => v.id), q = ids.map(() => "?").join(",");
-  const [I, P] = await Promise.all([
-    env.PDV.prepare(`SELECT * FROM venda_itens WHERE loja=? AND venda IN (${q})`).bind(loja, ...ids).all(),
-    env.PDV.prepare(`SELECT * FROM pagamentos WHERE loja=? AND venda IN (${q})`).bind(loja, ...ids).all()]);
-  return V.map(v => ({ ...v, itens: I.results.filter(i => i.venda === v.id).map(({ venda, loja, ...i }) => i), pags: P.results.filter(p => p.venda === v.id).map(({ venda, loja, ...p }) => p) }));
+  const ids = V.map(v => v.id), busca = t => emLotes(ids, async L => (await env.PDV.prepare(`SELECT * FROM ${t} WHERE loja=? AND venda IN (${marcas(L)})`).bind(loja, ...L).all()).results);
+  const [I, P] = await Promise.all([busca("venda_itens"), busca("pagamentos")]), gi = {}, gp = {};
+  I.forEach(({ venda, loja, ...i }) => (gi[venda] = gi[venda] || []).push(i));
+  P.forEach(({ venda, loja, ...x }) => (gp[venda] = gp[venda] || []).push(x));
+  return V.map(v => ({ ...v, itens: gi[v.id] || [], pags: gp[v.id] || [] }));
 }
 
 /* ===================== rotas ===================== */
@@ -213,8 +215,9 @@ async function rota(p, b, loja, lib, env) {
     const pid = b.id ? (idOk(b.id) ? b.id : pare(400, "id", "Produto inválido.")) : rid(10);
     const existe = b.id ? await D.prepare("SELECT id FROM produtos WHERE id=? AND loja=?").bind(pid, loja).first() : null;
     if (b.id && !existe) pare(404, "produto", "Produto não encontrado.");
+    if (cods.length > 80) pare(400, "cod", "Códigos demais num produto.");
     if (cods.length) {
-      const R = (await D.prepare(`SELECT o.cod, p.nome FROM opcoes o JOIN produtos p ON p.id=o.prod WHERE o.loja=? AND o.ativo=1 AND o.prod<>? AND o.cod IN (${cods.map(() => "?").join(",")})`).bind(loja, pid, ...cods).all()).results;
+      const R = (await D.prepare(`SELECT o.cod, p.nome FROM opcoes o JOIN produtos p ON p.id=o.prod WHERE o.loja=? AND o.ativo=1 AND o.prod<>? AND o.cod IN (${marcas(cods)})`).bind(loja, pid, ...cods).all()).results;
       if (R.length) pare(409, "cod", `O código ${R[0].cod} já é de ${R[0].nome}.`);
     }
     const atuais = existe ? (await D.prepare("SELECT * FROM opcoes WHERE loja=? AND prod=?").bind(loja, pid).all()).results : [];
