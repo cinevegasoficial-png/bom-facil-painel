@@ -190,7 +190,7 @@ async function migrar(env) {
 const pub = c => { const { senhaHash, ...r } = c; return r; };
 
 /* ---------- Natal: personagem de Natal (login só por e-mail liberado pelo adm) ---------- */
-const natalGet = async env => { const n = (await env.DB.get("natal", "json")) || {}; return { emails: Array.isArray(n.emails) ? n.emails : [], modelos: Array.isArray(n.modelos) ? n.modelos : [], titulo: n.titulo || "" }; };
+const natalGet = async env => { const n = (await env.DB.get("natal", "json")) || {}; return { emails: Array.isArray(n.emails) ? n.emails : [], modelos: Array.isArray(n.modelos) ? n.modelos : [], titulo: n.titulo || "", cks: Array.isArray(n.cks) ? n.cks : [] }; };
 const emailOk = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
 async function natalSalvar(env, body) {
   const n = await natalGet(env), antes = Object.fromEntries(n.emails.map(x => [x.e, x]));
@@ -205,6 +205,25 @@ async function natalSalvar(env, body) {
   for (const id of (Array.isArray(body.apagar) ? body.apagar : []).slice(0, 200).map(String)) if (/^[a-z0-9]{6,40}$/.test(id) && !usados.includes(id)) await env.DB.delete("file:" + id);
   await env.DB.put("natal", JSON.stringify(n));
   return n;
+}
+/* venda aprovada do Personagem de Natal na Cakto: o e-mail do cliente entra sozinho na lista de liberados.
+   Reconhece a venda pela oferta do checkout (pay.cakto.com.br/acihfs2_...) ou pelo nome do produto.
+   Cada pedido só é usado uma vez (cks): se o adm remover o e-mail depois, ele não volta sozinho. */
+const NATAL_OFERTA = "acihfs2";
+const ehNatal = o => { const of = String((o && o.offer && o.offer.id) || ""), u = String((o && o.checkoutUrl) || ""), nm = String((o && o.product && o.product.name) || ""); return of.startsWith(NATAL_OFERTA) || u.includes("/" + NATAL_OFERTA) || /personagem/i.test(nm) && /natal/i.test(nm); };
+async function natalLibera(env, pedidos) {
+  const L = (pedidos || []).filter(o => o && o.id && (!o.status || o.status === "paid") && ehNatal(o))
+    .map(o => ({ ck: str(o.id, 60), e: str((o.customer && o.customer.email) || o.customerEmail, 254).toLowerCase(), nome: str((o.customer && o.customer.name) || o.customerName, 80) }));
+  if (!L.length) return 0;
+  const n = await natalGet(env), cks = Array.isArray(n.cks) ? n.cks : [], feitos = new Set(cks), tem = new Set(n.emails.map(x => x.e));
+  let mudou = false, novos = 0;
+  for (const x of L) {
+    if (feitos.has(x.ck) || !emailOk(x.e)) continue;
+    feitos.add(x.ck); cks.push(x.ck); mudou = true;
+    if (!tem.has(x.e)) { tem.add(x.e); n.emails.push({ e: x.e, nome: x.nome, em: Date.now(), auto: 1 }); novos++; }
+  }
+  if (mudou) { n.cks = cks.slice(-3000); await env.DB.put("natal", JSON.stringify(n)); }
+  return novos;
 }
 
 async function session(env, req) {
@@ -578,6 +597,26 @@ async function caktoWebhook(env, rc, origem) {
   if (!r.ok) { const t = await r.text(); throw { message: r.status === 403 ? "A chave da Cakto não tem permissão de webhooks (marque o escopo de webhooks)" : "A Cakto não aceitou o webhook (" + r.status + ") " + t.slice(0, 120) }; }
   const w = await r.json(); return { id: w.id, secret: w.fields && w.fields.secret };
 }
+/* garante que o webhook avisa de todos os produtos (os criados depois de ligar a Cakto ficavam de fora) */
+async function caktoWhGarante(env, rc) {
+  if (!rc.api || !rc.api.secret || !rc.api.wh || !rc.api.wh.id) return;
+  const tk = await caktoToken(env, rc), H = { Authorization: "Bearer " + tk, "Content-Type": "application/json" };
+  const [wr, pr] = await Promise.all([fetch(CK + "webhook/" + rc.api.wh.id + "/", { headers: H }), fetch(CK + "products/?limit=500", { headers: H })]);
+  if (!wr.ok || !pr.ok) return;
+  const w = await wr.json(), prods = ((await pr.json()).results || []).map(x => String(x.id));
+  const tem = (w.products || []).map(x => String((x && x.id) || x)), falta = prods.filter(id => !tem.includes(id));
+  if (!falta.length) return;
+  const evs = [...new Set((w.events || []).map(e => String((e && e.custom_id) || e)).concat(CK_EVENTOS))];
+  await fetch(CK + "webhook/" + rc.api.wh.id + "/", { method: "PUT", headers: H, body: JSON.stringify({ name: w.name || "Cinevegas · painel ao vivo", url: w.url, products: tem.concat(falta), events: evs, status: w.status || "active" }) });
+}
+/* a cada 30 min: confere as vendas pagas dos últimos 10 dias e libera quem ficou de fora (se um aviso da Cakto se perder) */
+async function natalSync(env) {
+  const rc = (await env.DB.get("rast", "json")) || {}; if (!rc.api || !rc.api.secret) return;
+  await caktoWhGarante(env, rc).catch(() => { });
+  const de = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10), L = []; let pg = 1;
+  do { const r = await caktoGet(env, rc, "orders/?status=paid&paidAt__gte=" + de + "&ordering=-paidAt&limit=500&page=" + pg); L.push(...(r.results || [])); if (!r.next) break; pg++; } while (pg <= 4);
+  await natalLibera(env, L);
+}
 /* ===== Facebook Ads: métricas das campanhas (API de Marketing) + retorno real com as vendas da Cakto ===== */
 const FB = "https://graph.facebook.com/v27.0/"; /* versão fixa: sem ela o Facebook usa a versão antiga do app e recusa */
 const PERIODOS = { hoje: [0, 0], ontem: [-1, -1], d7: [-6, 0], d30: [-29, 0] };
@@ -705,7 +744,7 @@ const aoVivo = env => env.AOVIVO.get(env.AOVIVO.idFromName("adm"));
 
 export default {
   /* backup automático todo dia (gatilho do wrangler.toml) */
-  async scheduled(ev, env, ctx) { if (ev.cron === "0 6 * * *") ctx.waitUntil(fazBackup(env)); else ctx.waitUntil(rodarRegras(env, false).catch(() => { })); },
+  async scheduled(ev, env, ctx) { if (ev.cron === "0 6 * * *") ctx.waitUntil(fazBackup(env)); else { ctx.waitUntil(rodarRegras(env, false).catch(() => { })); ctx.waitUntil(natalSync(env).catch(() => { })); } },
   async fetch(req, env) {
     const h = cors(env, req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
@@ -734,6 +773,7 @@ export default {
         if (!sec || b.secret !== sec) return new Response("forbidden", { status: 403 });
         const L = Array.isArray(b.data) ? b.data : [b.data || {}];
         for (const o of L) await aoVivo(env).fetch("https://do/evento", { method: "POST", body: JSON.stringify({ e: { ev: str(b.event, 40), id: str(o.id, 60), prod: str(o.product && o.product.name, 80), v: ckNum(o.amount || o.baseAmount), pg: str(o.paymentMethod, 30), uf: str(o.address && o.address.state, 4), cid: str(o.address && o.address.city, 40), nome: str(((o.customer && o.customer.name) || o.customerName || "").split(" ")[0], 30) } }) });
+        if (b.event === "purchase_approved") await natalLibera(env, L).catch(() => { }); /* Personagem de Natal: libera o e-mail na hora */
         rc.cv = (rc.cv || 0) + 1; await env.DB.put("rast", JSON.stringify(rc)); /* força buscar as vendas de novo */
         return new Response("ok", { status: 200 });
       }
