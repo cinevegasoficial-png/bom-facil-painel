@@ -14,6 +14,8 @@
 /* ================== EDITAR AQUI ================== */
 window.CONFIG = {
   whatsapp: "5521965909556",   // WhatsApp comercial: DDI + DDD + número. Ex.: "5581999998888"
+  // vídeos de exemplo da faixa de motions (troque pelos 5 vídeos quando tiver)
+  motions: ["videos/motion-1.mp4", "videos/motion-1.mp4", "videos/motion-1.mp4", "videos/motion-1.mp4", "videos/motion-1.mp4"],
   msg: "Olá! Vi a página da Cinevegas e quero saber mais sobre o plano {plano}.",
   planos: [
     { nome: "Starter", preco: "89,90", desc: "Loja online, caixa e artes para começar a vender.",
@@ -437,6 +439,19 @@ body{background:transparent}
 .art [data-e].on{outline-color:rgba(255,255,255,.7)}
 @media(max-width:960px){#artes .w{grid-template-columns:1fr;gap:36px}}
 @media(max-width:600px){.ed .bd{grid-template-columns:1fr}.ed .art{order:-1}.fm .ft{display:none}}
+/* faixa de vídeos em motion */
+#motions{overflow:hidden;padding-bottom:130px}
+#motions:before{content:"";position:absolute;left:50%;top:38%;width:1100px;height:520px;margin-left:-550px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,198,0,.13),transparent);filter:blur(30px);pointer-events:none}
+.vtr{position:relative;mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);padding:10px 0 0}
+.vtr .tk{display:flex;gap:26px;width:max-content;animation:vt var(--vd,60s) linear infinite}
+@keyframes vt{to{transform:translateX(-50%)}}
+.vc{position:relative;flex:none;width:250px;aspect-ratio:9/16;border-radius:24px;overflow:hidden;background:#0d0b06 center/cover no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 30px 60px -24px #000,0 0 50px -18px rgba(255,198,0,.35);-webkit-box-reflect:below 14px linear-gradient(transparent 80%,rgba(255,255,255,.12));pointer-events:none;user-select:none}
+.vc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vc:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.1),transparent 32%);pointer-events:none}
+.vtg{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:84px}
+.vtg span{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,198,0,.05);font:600 13.5px var(--f);color:var(--t)}
+.vtg span svg{width:16px;height:16px;color:var(--y)}
+@media(max-width:760px){.vc{width:190px;border-radius:20px}.vtr .tk{gap:16px}}
 /* barra de rolagem no tema */
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:#0b0904}
@@ -714,6 +729,21 @@ body{background:transparent}
   </div>
 </section>
 
+<!-- MOTIONS -->
+<section class="sec" id="motions">
+  <div class="w">
+    <div class="sh rv"><span class="k">Vídeos em motion</span><h2>Seus produtos em <span class="grad">movimento</span></h2><p>Vídeos animados com a sua marca para Reels, stories e status. Feitos pela nossa equipe, prontos para postar.</p></div>
+  </div>
+  <div class="vtr" aria-hidden="true"><div class="tk" id="vtk"></div></div>
+  <div class="w">
+    <div class="vtg rv">
+      <span><svg class="i"><use href="#i-play"/></svg>3 vídeos por semana no Pro</span>
+      <span><svg class="i"><use href="#i-star"/></svg>30 vídeos por mês no Master</span>
+      <span><svg class="i"><use href="#i-cel"/></svg>Formato vertical para Reels e status</span>
+    </div>
+  </div>
+</section>
+
 <!-- MAIS RECURSOS -->
 <section class="sec" id="recursos" style="padding-top:20px">
   <div class="w">
@@ -721,7 +751,7 @@ body{background:transparent}
     <div class="rg">
       <div class="rc big rv"><div class="ic"><svg class="i"><use href="#i-eye"/></svg></div><h3>Atividade da loja</h3><p>Veja quantas pessoas visitaram, de onde elas vêm, os produtos mais vistos e quantos pedidos foram para o WhatsApp.</p></div>
       <div class="rc big rv"><div class="ic"><svg class="i"><use href="#i-news"/></svg></div><h3>Encartes e encarte virtual</h3><p>Seus encartes de ofertas prontos e uma versão virtual com link, para o cliente folhear e pedir pelo celular.</p></div>
-      <div class="rc rv"><div class="ic"><svg class="i"><use href="#i-play"/></svg></div><h3>Vídeos em motion</h3><p>Vídeos animados com os seus produtos para Reels, stories e status. Nos planos Pro e Master.</p></div>
+      <div class="rc rv"><div class="ic"><svg class="i"><use href="#i-pal"/></svg></div><h3>Painel com a sua marca</h3><p>No Master, o painel ganha o seu logo e as suas cores, como se o sistema fosse da sua empresa.</p></div>
       <div class="rc rv"><div class="ic"><svg class="i"><use href="#i-search"/></svg></div><h3>Banco de imagens</h3><p>Fotos de produtos já com o fundo tirado, separadas por categoria.</p></div>
       <div class="rc rv"><div class="ic"><svg class="i"><use href="#i-chat"/></svg></div><h3>Suporte pelo chat</h3><p>Fale com a nossa equipe dentro da própria área do cliente.</p></div>
     </div>
@@ -931,6 +961,20 @@ body{background:transparent}
     }
   })();
 
+  /* faixa de motions: passa sem parar; cada vídeo só toca quando está à vista */
+  const vtk = $("#vtk"), MV = C.motions || [];
+  if (MV.length) {
+    const largura = innerWidth < 760 ? 206 : 276, vezes = Math.max(1, Math.ceil(2200 / (MV.length * largura)));
+    const metade = Array.from({ length: vezes }, () => MV).flat();
+    vtk.innerHTML = metade.concat(metade).map(src => `<div class="vc" style="background-image:url(${src.replace(/\.mp4$/, ".jpg")})"><video muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-src="${src}"></video></div>`).join("");
+    vtk.style.setProperty("--vd", metade.length * (innerWidth < 760 ? 5 : 7) + "s");
+    const vio = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target.querySelector("video");
+      if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+    }), { rootMargin: "0px 200px" });
+    vtk.querySelectorAll(".vc").forEach(c => vio.observe(c));
+  }
+
   /* pausa animações das partes fora da tela */
   const vis = new Set();
   const pzo = new IntersectionObserver(es => es.forEach(e => { e.target.classList.toggle("pz", !e.isIntersecting); e.isIntersecting ? vis.add(e.target) : vis.delete(e.target); }), { rootMargin: "120px" });
@@ -942,7 +986,7 @@ body{background:transparent}
   $("#mq").innerHTML = mqh + mqh;
 
   /* divisórias de luz entre as seções */
-  ["temas", "pdv", "juntos", "artes", "planos"].forEach(id => { const d = document.createElement("div"); d.className = "lin"; document.getElementById(id).before(d); });
+  ["temas", "pdv", "juntos", "artes", "motions", "planos"].forEach(id => { const d = document.createElement("div"); d.className = "lin"; document.getElementById(id).before(d); });
 
   /* luz que segue o mouse nos cartões */
   const cards = [...document.querySelectorAll(".fc,.rc,.pa,.mini,.ib,.pc,.faq details,.fim .bx")];

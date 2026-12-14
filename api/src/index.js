@@ -623,6 +623,19 @@ async function catalogo(url, env, req) {
   const h = (await r.text()).replace(/<head[^>]*>/i, m => m + "<base href=\"" + SITE + "/t/\">");
   return html(h, 200);
 }
+/* ===== site da Cinevegas: cinevegas.com.br mostra a landing page (painel.../conheca/) ===== */
+const LP_HOSTS = ["cinevegas.com.br", "www.cinevegas.com.br"];
+async function landing(url) {
+  if (url.hostname !== LP_HOSTS[0]) return Response.redirect("https://" + LP_HOSTS[0] + url.pathname + url.search, 301);
+  const p = url.pathname === "/" ? "/index.html" : url.pathname;
+  if (!/^\/(index\.html|img\/[a-z0-9-]+\.(webp|png|jpg)|videos\/[a-z0-9-]+\.(mp4|jpg))$/.test(p)) return Response.redirect("https://" + LP_HOSTS[0] + "/", 302);
+  const r = await fetch(SITE + "/conheca" + p, { cf: { cacheTtl: 300, cacheEverything: true } });
+  if (!r.ok) return new Response("Página indisponível no momento.", { status: 502, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  if (p !== "/index.html") { const hd = new Headers(r.headers); hd.set("Cache-Control", "public, max-age=86400"); return new Response(r.body, { status: 200, headers: hd }); }
+  /* links "../" da página apontam para o painel (temas, PDV, ícone) */
+  const html = (await r.text()).replace(/(["'`(])\.\.\//g, "$1" + SITE + "/");
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+}
 /* ===== Cakto: vendas aprovadas e pendentes de hoje + avisos em tempo real (webhook) ===== */
 const CK = "https://api.cakto.com.br/public_api/";
 const CK_EVENTOS = ["purchase_approved", "purchase_refused", "pix_gerado", "boleto_gerado", "picpay_gerado", "checkout_abandonment", "pix_expirado", "refund", "chargeback"];
