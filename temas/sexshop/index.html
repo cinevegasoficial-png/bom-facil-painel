@@ -343,7 +343,9 @@ img{display:block;max-width:100%}
 .kf{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .kf label{display:block;font-size:11.5px;font-weight:800;color:var(--texto);min-width:0}.kf label.lg{grid-column:1/-1}
 .kf em{font-style:normal;font-weight:600;color:var(--sutil);font-size:10.5px;margin-left:4px}
-.kf .cp{margin:6px 0 12px}
+.kf .cp{margin:6px 0 12px;min-width:0;max-width:100%}
+.kf input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}.kf input[type=date]::-webkit-date-and-time-value{text-align:left}
+@media (max-width:520px){.kf label.lm{grid-column:1/-1}}
 .kerr{display:none;margin:-2px 0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#e5484d 14%,transparent);color:#ff8a8e;font-size:12.5px;font-weight:700}.kerr.on{display:block}
 .kp{display:flex;align-items:center;justify-content:center;gap:7px;margin:12px 0 0;font-size:11.5px;color:var(--sutil)}.kp svg{width:14px;height:14px;flex:none}
 .kd{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;border-radius:18px;background:color-mix(in srgb,var(--texto) 5%,transparent);border:1px solid color-mix(in srgb,var(--texto) 10%,transparent);margin-bottom:16px}
@@ -843,8 +845,8 @@ function zapVend(msg) {
         <label class="lg">Nome completo<input class="cp" id="k-nome" autocomplete="name" maxlength="60"></label>
         <label>CPF ou CNPJ<input class="cp" id="k-doc" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></label>
         <label>WhatsApp<input class="cp" id="k-tel" inputmode="tel" autocomplete="tel-national" placeholder="(00) 00000-0000"></label>
-        <label>Nascimento <em>opcional</em><input class="cp" id="k-nasc" type="date" max="${new Date().toISOString().slice(0, 10)}"></label>
-        <label>E-mail <em>opcional</em><input class="cp" id="k-email" type="email" autocomplete="email" maxlength="120"></label>
+        <label class="lm">Nascimento <em>opcional</em><input class="cp" id="k-nasc" type="date" max="${new Date().toISOString().slice(0, 10)}"></label>
+        <label class="lm">E-mail <em>opcional</em><input class="cp" id="k-email" type="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="email" maxlength="120"></label>
         <label class="lg">Endereço <em>opcional</em><input class="cp" id="k-rua" autocomplete="address-line1" placeholder="Rua e número" maxlength="90"></label>
         <label>Bairro <em>opcional</em><input class="cp" id="k-bai" maxlength="50"></label>
         <label>Cidade <em>opcional</em><input class="cp" id="k-cid" autocomplete="address-level2" maxlength="50"></label>
