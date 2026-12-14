@@ -288,6 +288,52 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 .mt-ft .sb{margin:0;font-size:12.5px}
 .mt-vw video{width:100%;max-height:72vh;border-radius:16px;background:#000;display:block}
 .plped{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,198,0,.08);border:1px solid rgba(255,198,0,.35);font-size:13px}
+/* ===== início: painel de métricas ===== */
+.hm{max-width:1280px;margin:0 auto}
+.hm-h{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:2px 0 18px}
+.hm-hi{display:flex;align-items:center;gap:14px;min-width:0}
+.hm-hi .av{width:52px;height:52px;font-size:20px;flex:none}
+.hm-sd{font-size:13px;color:var(--m);font-weight:600}
+.hm-h h1{font-size:clamp(21px,2.6vw,28px);margin:2px 0 0;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}
+.hm-ha{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hm-ha .atv-per{margin:0}
+.hm-at{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin:0 0 14px}
+.hm-at button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--t);padding:4px 0;background:none;border:0}
+.hm-at span{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:var(--c);border:1px solid var(--l);color:var(--y)}
+.hm-at svg{width:22px;height:22px}
+.hm-k4{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+@media(min-width:1000px){.hm-k4{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}}
+.hm-kp{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:14px 14px 12px;border-radius:20px;background:var(--c);border:1px solid var(--l);color:var(--t);min-width:0;overflow:hidden;font:inherit}
+button.hm-kp{cursor:pointer;transition:border-color .2s,transform .2s}button.hm-kp:hover{border-color:rgba(255,198,0,.45)}
+.hm-ki{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(255,198,0,.12);color:var(--y);margin-bottom:8px}.hm-ki svg{width:16px;height:16px}
+.hm-kr{font-size:12px;color:var(--m);font-weight:700}
+.hm-kp b{font-size:clamp(22px,2.4vw,28px);line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.hm-kp b em{font-style:normal;font-size:.55em;color:var(--m);font-weight:700}
+.hm-kp small{font-size:11.5px;color:var(--m)}
+.hm-sp{position:absolute;right:12px;top:14px;display:flex;align-items:flex-end;gap:2px;height:28px;width:64px}
+.hm-sp i{flex:1;border-radius:2px 2px 0 0;background:var(--y);opacity:.55}
+.hm-mb{display:block;width:100%;height:5px;border-radius:3px;background:var(--l);margin-top:8px;overflow:hidden}.hm-mb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--y),var(--o))}
+.hm-ld{display:inline-block;width:56px;height:22px;border-radius:7px;background:linear-gradient(90deg,var(--c2),var(--l),var(--c2));background-size:200% 100%;animation:hmsk 1.2s linear infinite;margin:6px 0 3px}
+.hm-sk{border-radius:14px;background:linear-gradient(90deg,var(--c2),var(--l),var(--c2));background-size:200% 100%;animation:hmsk 1.2s linear infinite;opacity:.6}
+@keyframes hmsk{to{background-position:-200% 0}}
+.hm-g,.hm-g3{display:grid;gap:12px;grid-template-columns:1fr;margin-bottom:12px}
+@media(min-width:1000px){.hm-g{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin-bottom:14px}.hm-g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}}
+.hm-c{margin:0!important;padding:16px 18px!important;border-radius:20px!important}
+.hm-ct{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}.hm-ct h2{margin:0;font-size:15.5px}.hm-ct .sb{font-size:12px;margin-top:2px}
+.hm-vz{font-size:13px;color:var(--m);padding:18px 4px;line-height:1.5}
+.hm-top{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.hm-top li{display:flex;align-items:center;gap:10px;min-width:0}
+.hm-rk{width:20px;flex:none;font-size:12px;font-weight:800;color:var(--m);text-align:center}
+.hm-top li:first-child .hm-rk{color:var(--y)}
+.hm-th{width:36px;height:36px;flex:none;border-radius:10px;background:var(--c2) center/cover no-repeat}
+.hm-tn{flex:1;min-width:0}.hm-tn b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-tb{display:block;height:4px;border-radius:2px;background:var(--l);margin-top:6px;overflow:hidden}.hm-tb i{display:block;height:100%;border-radius:2px;background:var(--y)}
+.hm-tv{text-align:right;flex:none}.hm-tv b{display:block;font-size:13.5px;font-variant-numeric:tabular-nums}.hm-tv small{font-size:11px;color:var(--m)}
+.hm-cl{display:grid;gap:8px}
+.hm-cl button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--l);color:var(--t);text-align:left;font:inherit;cursor:pointer}
+.hm-cl button:hover{border-color:rgba(255,198,0,.4)}
+.hm-cl button>span:first-child{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(255,198,0,.12);color:var(--y);flex:none}.hm-cl button>span:first-child svg{width:16px;height:16px}
+.hm-cl b{display:block;font-size:13px}.hm-cl small{display:block;font-size:11.5px;color:var(--m)}
+.hm .banner{margin:0 0 14px}
+:root[data-theme=light] .hm-sp i{background:#c99700}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
@@ -440,7 +486,7 @@ function draw() {
   if (V.ev) { const e = encs().find(x => x.id == V.ev && x.tipo == "virtual"); if (e) { app.innerHTML = evV(e); return; } V.ev = null; }
   if (!["ini", "sol", "men", "chat", "atv", "mot"].includes(V.tab)) V.tab = "ini";
   const head = (t, s) => `<div class="pgh"><button class="bk2 dkh" data-a="tab" data-t="ini" aria-label="Voltar ao início">${ICON.back}</button><div><h1>${t}</h1><div class="sb">${s}</div></div></div>`;
-  app.innerHTML = V.tab == "ini" ? (DSK.matches ? `<div class="dk-cl"><div>${iniV()}</div>${railV()}</div>` : iniV())
+  app.innerHTML = V.tab == "ini" ? iniV()
     : V.tab == "sol" ? head("Minhas solicitações", "Alterações de preço e em que etapa cada uma está") + solV()
     : V.tab == "men" ? head("Mensalidade", "Pagamento por Pix e histórico") + menV()
     : V.tab == "mot" ? head("Motions", "Vídeos animados para Reels, Stories e WhatsApp") + motV()
@@ -496,23 +542,62 @@ const podeSol = () => !!(D && D.podePedir);
 const ctaSol = () => !podeSol() ? `<button class="cta cta-lk" data-a="semsol"><span class="ci">${SVG.lock}</span><div><b>Solicitar alteração para a equipe</b><small>Disponível no plano Master. Você pode alterar sozinho quando quiser.</small></div><i class="chev"></i></button>` : `<button class="cta" data-a="pnovo"${bloq() ? " disabled" : ""}><span class="ci">${IC.up}</span><div><b>Solicitar alteração</b><small>Feed, Stories ou WhatsApp: envie a planilha de preços ou um print</small></div><i class="chev"></i></button>`;
 
 /* ===== início: só os encartes ===== */
+/* ===== início: painel de métricas (loja, encarte, mais vendidos) e atalhos só no celular ===== */
+const CAT_URL = s => "https://catalogos.cinevegas.com.br/" + s;
+const saud = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; };
+function hmKpi(ic, rot, val, sub, spark, go) {
+  return `<${go ? `button data-a="tab" data-t="${go}"` : "div"} class="hm-kp"><span class="hm-ki">${ic}</span><span class="hm-kr">${rot}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ""}${spark || ""}</${go ? "button" : "div"}>`;
+}
+function hmSpark(L, k) {
+  const mx = Math.max(1, ...L.map(x => x[k] || 0));
+  return `<span class="hm-sp" aria-hidden="true">${L.slice(-14).map(x => `<i style="height:${x[k] ? Math.max(8, x[k] / mx * 100) : 4}%"></i>`).join("")}</span>`;
+}
+function hmTop(L, vazio) {
+  if (!L.length) return `<div class="hm-vz">${vazio}</div>`;
+  const mx = Math.max(1, ...L.map(x => x.n));
+  return `<ol class="hm-top">${L.slice(0, 5).map((x, i) => `<li><span class="hm-rk">${i + 1}</span>${x.img !== undefined ? `<span class="hm-th"${x.img ? ` style="background-image:url(${furl(x.img)})"` : ""}></span>` : ""}<span class="hm-tn"><b>${esc(x.t)}</b><span class="hm-tb"><i style="width:${x.n / mx * 100}%"></i></span></span><span class="hm-tv"><b>${nfmt(x.n)}</b>${x.s ? `<small>${x.s}</small>` : ""}</span></li>`).join("")}</ol>`;
+}
 function iniV() {
   const c = cli(), L = encs(), virt = L.filter(e => e.tipo == "virtual"), redes = L.filter(e => e.tipo != "virtual");
-  const noAr = virt.filter(e => e.ev && e.ev.ativo && e.ev.pub).length, nArq = redes.reduce((a, e) => a + (e.arquivos || []).length, 0);
-  const s = sit(), alerta = s.bloqueado || (s.atrasados && s.atrasados.length);
-  return `<section class="hero2${c.banner ? " img" : ""}"${c.banner ? ` style="--bn:url(${furl(c.banner)})"` : ""}><div class="h2t">
-    <span class="eyb">Área do cliente</span><h1>Olá, ${esc(c.nome || "cliente")}</h1>
-    <p>Seus encartes prontos para baixar e o encarte virtual que você mesmo atualiza.</p>
-    <div class="h2c">${virt.length ? `<span class="pill${noAr ? " ok" : ""}"><i></i>${noAr ? `${noAr} virtual no ar` : "Virtual fora do ar"}</span>` : ""}${redes.length ? `<span class="pill">${redes.length} encarte${redes.length > 1 ? "s" : ""} para redes</span>` : ""}${nArq ? `<span class="pill">${nArq} arquivo${nArq > 1 ? "s" : ""} para baixar</span>` : ""}</div></div></section>
-  ${alerta ? avisoMens() : ""}${DSK.matches ? "" : resumoV()}
-  ${!L.length ? `<div class="empty2"><span class="ci g">${IC.layers}</span><b>Nenhum encarte ainda</b><span>Assim que a nossa equipe cadastrar seus encartes, eles aparecem aqui.</span></div>` : ""}
-  <button class="lojac" data-a="temas"><span class="ci g">${IC.layers}</span><span class="sp"><b>Minha loja · Temas</b><small>Escolha o visual, as cores, os banners e os textos da sua loja</small></span><span class="go">${ICON.back}</span></button>
-  <button class="lojac" data-a="produtos"><span class="ci g">${IC.tag}</span><span class="sp"><b>Produtos</b><small>Adicione, edite e marque esgotado, com busca e categorias</small></span><span class="go">${ICON.back}</span></button>
-  <button class="lojac" data-a="tab" data-t="mot"><span class="ci g">${IC.film}</span><span class="sp"><b>Motions</b><small>${motK().q ? `Vídeos animados · ${motK().resta} de ${motK().q} disponíveis nesta semana` : "Vídeos animados para Reels, Stories e WhatsApp"}</small></span><span class="go">${ICON.back}</span></button>
-  <button class="lojac" data-a="tab" data-t="atv"><span class="ci g">${IC.pulse}</span><span class="sp"><b>Atividade da loja</b><small>Visitas, de onde vêm, mais vistos e pedidos pelo WhatsApp</small></span><span class="go">${ICON.back}</span></button>
-  ${D && D.pdv ? `<button class="lojac" data-a="pdv"><span class="ci g">${IC.caixa}</span><span class="sp"><b>PDV · Frente de caixa</b><small>Vendas no balcão, estoque, vendedores, caixa e fiado</small></span><span class="go">${ICON.back}</span></button>` : ""}
+  const s = sit(), alerta = s.bloqueado || (s.atrasados && s.atrasados.length), lj = D && D.loja, R = ATV.d;
+  if (!R && !ATV.carregando && !ATV.erro) setTimeout(atvCarregar);
+  const T = (R && R.tot) || {}, dias = (R && R.porDia) || [], per = ATV.dias;
+  const f = s.fatura || {}, st = FST[f.status] || ["—", "nv"], k = motK(), nSol = peds().filter(p => p.status != "concluido" && p.tipo != "motion").length;
+  /* mais vendidos: PDV (vendas reais) quando houver; senão os pedidos do WhatsApp */
+  const usaPdv = R && R.pdv && R.pdv.length, vend = !R ? [] : usaPdv ? R.pdv.map(x => ({ t: x.nome, n: x.n, s: R$(x.v / 100) })) : R.pedidos.map(x => ({ t: x.nome, n: x.n, img: x.img, s: R$(x.v / 100) }));
+  const passo = per <= 7 ? 1 : per <= 30 ? 5 : 15;
+  const barras = dias.map((x, i) => ({ n: x.v + (x.e || 0), r: i % passo == 0 || i == dias.length - 1 ? dCurto(x.dia) : "", tip: `${dCurto(x.dia)}: ${nfmt(x.v)} na loja${virt.length ? ` · ${nfmt(x.e || 0)} no encarte` : ""} · ${nfmt(x.o)} pedido${x.o == 1 ? "" : "s"}` }));
+  const carregando = !R ? `<span class="hm-ld"></span>` : "";
+  const atalhos = `<nav class="hm-at" aria-label="Atalhos">${[["temas", IC.layers, "Minha loja", "a"], ["produtos", IC.tag, "Produtos", "a"], ["mot", IC.film, "Motions", "t"], ...(D && D.pdv ? [["pdv", IC.caixa, "PDV", "a"]] : []), ["atv", IC.pulse, "Atividade", "t"]].map(([x, ic, t, m]) => `<button ${m == "t" ? `data-a="tab" data-t="${x}"` : `data-a="${x}"`}><span>${ic}</span>${t}</button>`).join("")}</nav>`;
+  return `<div class="hm">
+  <header class="hm-h"><div class="hm-hi">${avatarC()}<div><span class="hm-sd">${saud()},</span><h1>${esc(c.nome || "cliente")}</h1></div></div>
+    <div class="hm-ha">${atvPer(per).replace('data-t="90"', 'data-t="90" hidden')}${lj && lj.ativo && lj.slug ? `<a class="b g sm" href="${esc(CAT_URL(lj.slug))}" target="_blank" rel="noopener">${ICON.globe}Ver minha loja</a>` : ""}</div></header>
+  ${alerta ? avisoMens() : ""}
+  ${DSK.matches ? "" : atalhos}
+  <div class="hm-k4">
+    ${hmKpi(ICON.globe, "Visitas na loja", R ? nfmt(T.visitas) : carregando, `últimos ${per} dias`, R ? hmSpark(dias, "v") : "", "atv")}
+    ${virt.length ? hmKpi(ICON.image, "Visitas no encarte", R ? nfmt(T.encarte) : carregando, "encarte virtual", R ? hmSpark(dias, "e") : "") : hmKpi(IC.pulse, "Conversão", R ? (T.visitas ? pct(T.pedidos || 0, T.visitas).toLocaleString("pt-BR") + "%" : "—") : carregando, "visitas que viraram pedido", "", "atv")}
+    ${hmKpi(IC.wpp, "Pedidos no WhatsApp", R ? nfmt(T.pedidos) : carregando, R ? R$((T.valor || 0) / 100) + " em pedidos" : "", R ? hmSpark(dias, "o") : "", "atv")}
+    ${k.q ? `<button class="hm-kp hm-mt" data-a="tab" data-t="mot"><span class="hm-ki">${IC.film}</span><span class="hm-kr">Motions da semana</span><b>${k.resta}<em>/${k.q}</em></b><small>${k.resta ? "disponíveis · pedir agora" : "voltam " + (k.renova ? new Date(k.renova).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "em breve")}</small><span class="hm-mb"><i style="width:${k.resta / k.q * 100}%"></i></span></button>` : hmKpi(ICON.pix, "Mensalidade", R$(f.valor || 0), st[0], "", "men")}
+  </div>
+  <div class="hm-g">
+    <section class="card hm-c"><div class="hm-ct"><div><h2>Visitas por dia</h2><div class="sb">Loja${virt.length ? " e encarte virtual" : ""} · passe o dedo nas barras</div></div><button class="lk" data-a="tab" data-t="atv">Ver tudo</button></div>
+      ${R ? (T.visitas || T.encarte ? atvBarras(barras, 150) : `<div class="hm-vz">Ainda sem visitas neste período. Compartilhe o link da sua loja${virt.length ? " e do encarte" : ""} e acompanhe por aqui.</div>`) : `<div class="hm-sk" style="height:170px"></div>`}</section>
+    <section class="card hm-c"><div class="hm-ct"><div><h2>Mais vendidos</h2><div class="sb">${usaPdv ? "Vendas no PDV (balcão e catálogo)" : "Pedidos pelo WhatsApp"}</div></div></div>
+      ${R ? hmTop(vend, "Quando chegarem pedidos, os campeões aparecem aqui.") : `<div class="hm-sk" style="height:170px"></div>`}</section>
+  </div>
+  <div class="hm-g3">
+    <section class="card hm-c"><div class="hm-ct"><div><h2>Mais vistos</h2><div class="sb">Produtos mais abertos na loja</div></div></div>${R ? hmTop(R.vistos.map(x => ({ t: x.nome, n: x.n, img: x.img })), "Ainda ninguém abriu um produto neste período.") : `<div class="hm-sk" style="height:140px"></div>`}</section>
+    <section class="card hm-c"><div class="hm-ct"><div><h2>De onde vêm</h2><div class="sb">Cidades das visitas</div></div></div>${R ? hmTop(R.cid.map(x => ({ t: x.cid + (x.uf ? " · " + x.uf : ""), n: x.n })), "As cidades aparecem com as primeiras visitas.") : `<div class="hm-sk" style="height:140px"></div>`}</section>
+    <section class="card hm-c hm-ct2"><div class="hm-ct"><div><h2>Sua conta</h2><div class="sb">Tudo em dia por aqui?</div></div></div>
+      <div class="hm-cl">${c.valor > 0 ? `<button data-a="tab" data-t="men"><span>${ICON.pix}</span><span class="sp"><b>Mensalidade</b><small>${R$(f.valor)} · vence ${dataBR(f.vence)}</small></span><span class="chip ${st[1]}">${st[0]}</span></button>` : ""}
+      <button data-a="tab" data-t="sol"><span>${IC.list}</span><span class="sp"><b>Solicitações</b><small>${nSol ? nSol + " em andamento" : "Nenhuma em andamento"}</small></span>${nSol ? `<span class="chip pe">${nSol}</span>` : ""}</button>
+      <button data-a="tab" data-t="chat"><span>${IC.chat}</span><span class="sp"><b>Falar com a equipe</b><small>Respondemos por aqui</small></span></button></div></section>
+  </div>
+  ${ATV.erro ? `<div class="sb" style="margin:8px 2px">${esc(ATV.erro)}</div>` : ""}
+  ${!L.length ? "" : ""}
   ${virt.length ? `<div id="s-ev" class="dk-anc"></div>` + secHead(ICON.globe, "Encarte virtual", "Você edita os preços e publica quando quiser") + virt.map(evCard).join("") : ""}
-  ${redes.length ? `<div id="s-red" class="dk-anc"></div>` : ""}${redesHtml(redes)}`;
+  ${redes.length ? `<div id="s-red" class="dk-anc"></div>` : ""}${redesHtml(redes)}</div>`;
 }
 
 /* ===== encartes ===== */
@@ -623,9 +708,9 @@ function solV() {
 /* ===== atividade da loja online (visitas, de onde vêm, mais vistos, pedidos pelo WhatsApp, campeões) ===== */
 let ATV = { dias: 30, d: null, carregando: false, erro: "" };
 async function atvCarregar() {
-  ATV.carregando = true; ATV.erro = ""; if (V.tab == "atv") draw();
+  ATV.carregando = true; ATV.erro = ""; if (V.tab == "atv" || V.tab == "ini") draw();
   try { ATV.d = await call("/cliente/atividade", { dias: ATV.dias }); } catch (x) { ATV.erro = x.message || "Não deu para carregar"; }
-  ATV.carregando = false; if (V.tab == "atv") draw();
+  ATV.carregando = false; if ((V.tab == "atv" || V.tab == "ini") && !V.ev) draw();
 }
 function atvV() {
   const per = atvPer(ATV.dias);
