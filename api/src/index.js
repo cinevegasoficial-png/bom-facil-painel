@@ -100,11 +100,12 @@ async function recebePedido(req, env, slug) {
     let salvo = false;
     if (c.pdv) { const r = await novoPedido(env, c.id, b); salvo = !!(r && r.s === 200); }
     if (!salvo) await pedidoCatalogo(env, c.id, b, pv.dados);
-    const t8 = fim8(b.vtel), u = t8.length === 8 && c.vacc && c.vacc[t8];
-    if (u) {
+    /* aviso para todos os vendedores com acesso (todos veem todos os pedidos) */
+    const T8 = Object.keys(c.vacc || {});
+    if (T8.length) {
       const P = new Map(); (pv.dados.categorias || []).forEach(k => (k.produtos || []).forEach(x => P.set(String(x.id), x)));
       const nm = (Array.isArray(b.itens) ? b.itens : []).slice(0, 50).map(x => { const pr = P.get(String(x && x.id)); return pr ? ((+x.n > 1 ? Math.round(+x.n) + "x " : "") + pr.nome) : null; }).filter(Boolean);
-      if (nm.length) await avisa(env, "push:" + c.id + ":" + t8, { t: "Novo pedido para você", b: (b.nome ? String(b.nome).slice(0, 40) + " · " : "") + (nm.length > 2 ? nm.slice(0, 2).join(", ") + " e mais " + (nm.length - 2) : nm.join(" e ")), u: "cliente.html?aba=ped", tag: "pv" + Date.now() }).catch(() => { });
+      if (nm.length) await Promise.all(T8.map(t8 => avisa(env, "push:" + c.id + ":" + t8, { t: "Novo pedido no catálogo", b: (b.nome ? String(b.nome).slice(0, 40) + " · " : "") + (nm.length > 2 ? nm.slice(0, 2).join(", ") + " e mais " + (nm.length - 2) : nm.join(" e ")), u: "cliente.html?aba=ped", tag: "pv" + Date.now() }).catch(() => { })));
     }
   } catch (e) { }
   return nada;
@@ -1062,15 +1063,15 @@ export default {
       }
 
       /* ===== área do cliente ===== */
-      /* ===== vendedor: só os pedidos que chegaram no WhatsApp dele ===== */
+      /* ===== vendedor: pedidos do catálogo (todos), separação e avisos ===== */
       if (sess.r === "ven") {
         const va = await env.DB.get("vacc:" + sess.u, "json");
         if (!va || va.cid !== sess.id || va.t8 !== sess.t8) return fail("no_session", "Seu acesso foi removido. Fale com a loja", 401, h);
         const c = await env.DB.get("cli:" + sess.id, "json");
         if (!c || c.ativo === false) return fail("no_session", "Loja indisponível", 401, h);
         if (p === "/vend/me") return json({ vendedor: { nome: va.nome, usuario: sess.u }, cliente: { id: c.id, nome: c.nome, foto: c.foto || "" }, loja: c.loja && c.loja.slug ? { slug: c.loja.slug, ativo: !!c.loja.ativo } : null, pdv: !!c.pdv }, 200, h);
-        if (p === "/vend/vendas") return json({ pedidos: env.PDV ? await pedidosCliente(env, c.id, c.loja && c.loja.dados, va.t8) : [] }, 200, h);
-        if (p === "/vend/venda/etapa") { if (!env.PDV) return fail("bad_request", "Indisponível", 400, h); const r = await etapaPedido(env, c.id, body, va.t8); return json(r.b, r.s, h); }
+        if (p === "/vend/vendas") return json({ pedidos: env.PDV ? await pedidosCliente(env, c.id, c.loja && c.loja.dados) : [] }, 200, h);
+        if (p === "/vend/venda/etapa") { if (!env.PDV) return fail("bad_request", "Indisponível", 400, h); const r = await etapaPedido(env, c.id, body); return json(r.b, r.s, h); }
         if (/^\/vend\/push\/(chave|inscrever|sair|teste)$/.test(p)) return rotaPush(env, h, p.split("/")[3], "push:" + c.id + ":" + va.t8, body);
         return fail("forbidden", "Acesso negado", 403, h);
       }
@@ -1103,7 +1104,7 @@ export default {
 
         /* avisos no celular: o aparelho se inscreve, sai ou pede um teste */
         if (/^\/cliente\/push\/(chave|inscrever|sair|teste)$/.test(p)) return rotaPush(env, h, p.split("/")[3], "push:" + c.id, body);
-        /* vendedores: os mesmos do catálogo (WhatsApp de cada um); o dono cria o usuário e a senha de cada um */
+        /* vendedores: os mesmos do catálogo; o dono cria o usuário e a senha de cada um (todos veem todos os pedidos) */
         if (p === "/cliente/vendedores") {
           const V = (c.loja && c.loja.dados && c.loja.dados.loja && c.loja.dados.loja.vend) || [], A = c.vacc || {};
           return json({ vendedores: V.filter(v => fim8(v.tel).length === 8).map(v => ({ nome: v.nome || "Atendimento", tel: String(v.tel || ""), foto: v.foto || "", usuario: A[fim8(v.tel)] || "" })), endereco: "https://painel.cinevegas.com.br/cliente.html" }, 200, h);

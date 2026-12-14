@@ -586,7 +586,7 @@ function draw() {
   const head = (t, s) => `<div class="pgh"><button class="bk2 dkh" data-a="tab" data-t="ini" aria-label="Voltar ao início">${ICON.back}</button><div><h1>${t}</h1><div class="sb">${s}</div></div></div>`;
   app.innerHTML = V.tab == "ini" ? iniV()
     : V.tab == "ped" ? head("Pedidos", "O que os seus clientes pediram pelo catálogo") + vdV()
-    : V.tab == "ven" ? head("Vendedores", "Cada vendedor com o seu login, vendo só os pedidos dele") + vnV()
+    : V.tab == "ven" ? head("Vendedores", "Cada vendedor com o seu login para conferir e separar os pedidos") + vnV()
     : V.tab == "sol" ? head("Solicitações à equipe", "Peça ajustes de preço, motions e ofertas temáticas") + solV()
     : V.tab == "men" ? head("Mensalidade", "Pagamento por Pix e histórico") + menV()
     : V.tab == "mot" ? head("Motions", "Vídeos animados para Reels, Stories e WhatsApp") + motV()
@@ -824,7 +824,7 @@ function vdV() {
   const L = VD.L, n = e => L.filter(p => p.etp == e).length, ab = L.filter(p => p.etp >= 0 && p.etp < 3);
   const F = [["ab", "Em aberto", ab.length], ...ETV.map((l, i) => [String(i), l, n(i)]), ["all", "Todos", L.length]];
   const f = VD.f, Vv = f == "ab" ? ab : f == "all" ? L : L.filter(p => p.etp == +f);
-  return `<div class="vd-top"><div class="sb">${D.vendedor ? "Pedidos que chegaram no seu WhatsApp" : "Pedidos feitos pelo seu catálogo"} nos últimos 60 dias. Toque para ver e separar.</div>${ab.length ? `<button class="b g sm" data-a="vdprt" data-t="ab">${IC_PRT}Imprimir ${ab.length == 1 ? "o pedido em aberto" : "os " + ab.length + " em aberto"}</button>` : ""}</div>
+  return `<div class="vd-top"><div class="sb">Pedidos feitos pelo catálogo nos últimos 60 dias. Toque para ver e separar.</div>${ab.length ? `<button class="b g sm" data-a="vdprt" data-t="ab">${IC_PRT}Imprimir ${ab.length == 1 ? "o pedido em aberto" : "os " + ab.length + " em aberto"}</button>` : ""}</div>
   <div class="flt" role="tablist">${F.map(([k, l, c]) => `<button role="tab" aria-selected="${f == k}" class="${f == k ? "on" : ""}" data-a="vdflt" data-t="${k}">${l}<em>${c}</em></button>`).join("")}</div>
   ${Vv.length ? `<div class="vd-ls">${Vv.map(vdCard).join("")}</div>` : `<div class="empty">${L.length ? "Nenhum pedido nesta etapa." : "Quando alguém fizer um pedido pelo catálogo, ele aparece aqui com as fotos dos produtos, pronto para conferir e separar."}</div>`}`;
 }
@@ -838,7 +838,7 @@ const SEP = { k: id => "bf_sep_" + id, get(id) { try { return JSON.parse(localSt
 function vdDet(p) {
   const e = p.etp, sep = SEP.get(p.id), nq = p.itens.reduce((a, i) => a + i.qtd, 0), nOk = p.itens.filter((i, k) => sep.includes(k)).length, tudo = nOk == p.itens.length;
   const dt = new Date(p.t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-  return `<div class="vd-d1"><div class="vd-dh"><span class="vd-n">#${p.num}</span><div class="sp"><h3>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</h3><small>${dt}${p.vend && !D.vendedor ? " · Atendido por " + esc(p.vend) : ""}</small></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
+  return `<div class="vd-d1"><div class="vd-dh"><span class="vd-n">#${p.num}</span><div class="sp"><h3>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</h3><small>${dt}</small></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
   <div class="vd-sum"><span>${nq} ${nq == 1 ? "item" : "itens"}</span><b>${R$(p.tot_c / 100)}</b></div>
   ${e < 0 ? `<div><span class="chip al">Pedido cancelado</span></div>` : `<div class="vd-st">${ETV.map((l, i) => `<span class="${i <= e ? "on" : ""}${i == e ? " at" : ""}"><i></i>${l}</span>`).join("")}</div>`}
   ${e >= 0 && e < 3 ? `<div class="vd-hint${tudo ? " ok" : ""}">${tudo ? `${IC.chk}Tudo separado` : `Toque em cada produto quando pegar · <b>${nOk} de ${p.itens.length}</b>`}</div>` : ""}
@@ -853,7 +853,7 @@ async function vdImprimir(L) {
   const loja = esc(cli().nome || ""), dt = t => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const pg = L.map(p => { const nq = p.itens.reduce((a, i) => a + i.qtd, 0); return `<section class="pz-p">
   <header><div><b>${loja}</b><span>Folha de conferência e separação</span></div><div class="pz-n">Pedido #${p.num}<small>${dt(p.t)}</small></div></header>
-  <div class="pz-c"><span>Cliente: <b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b></span>${p.end ? `<span>Entrega: <b>${esc(p.end)}</b></span>` : ""}${p.vend ? `<span>Atendido por: <b>${esc(p.vend)}</b></span>` : ""}</div>
+  <div class="pz-c"><span>Cliente: <b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b></span>${p.end ? `<span>Entrega: <b>${esc(p.end)}</b></span>` : ""}</div>
   <table><thead><tr><th>Conf.</th><th>Sep.</th><th>Foto</th><th>Produto</th><th>Qtd</th><th>Valor</th></tr></thead><tbody>${p.itens.map(i => `<tr><td><i class="bx"></i></td><td><i class="bx"></i></td><td class="ft">${i.img ? `<img src="${esc(i.img)}" alt="">` : ""}</td><td><b>${esc(i.nome)}</b>${vdVar(i) ? `<small>${esc(vdVar(i))}</small>` : ""}</td><td class="q">${i.qtd}</td><td class="v">${R$(i.preco_c * i.qtd / 100)}</td></tr>`).join("")}</tbody></table>
   <div class="pz-t"><span>${nq} ${nq == 1 ? "item" : "itens"}</span><b>Total ${R$(p.tot_c / 100)}</b></div>
   <footer><span>Conferido por</span><span>Separado por</span><span>Data</span></footer></section>`; }).join("");
@@ -894,7 +894,7 @@ async function vnCarregar() {
 const telFmt = t => { const d = String(t || "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, ""); return d.length == 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length == 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : t; };
 function vnV() {
   if (!VN.L) { if (!VN.c) setTimeout(vnCarregar); return `<div class="card" style="text-align:center;padding:30px">${VN.erro ? esc(VN.erro) : "Carregando…"}</div>`; }
-  const pas = [[IC_BAG, "Pedidos dele", "Vê só os pedidos que chegaram no WhatsApp dele"], [IC.chk, "Separação pelo celular", "Fotos, quantidades e o que já pegou"], [ICON.bell, "Aviso a cada pedido", "O celular dele toca quando chega pedido"]];
+  const pas = [[IC_BAG, "Todos os pedidos", "Vê os pedidos do catálogo, como você"], [IC.chk, "Separação pelo celular", "Fotos, quantidades e o que já pegou"], [ICON.bell, "Aviso a cada pedido", "O celular dele toca quando chega pedido"]];
   return `<div class="card vn-in"><div class="vn-pa">${pas.map(([ic, t, s]) => `<div><span class="so-ic">${ic}</span><b>${t}</b><small>${s}</small></div>`).join("")}</div><div class="sb">Cada vendedor entra em <b>${esc(VN.end.replace(/^https:\/\//, ""))}</b> com o usuário e a senha que você criar. Mensalidade, planos e configurações da loja continuam só com você.</div></div>
   ${VN.L.length ? `<div class="vn-ls">${VN.L.map(v => `<div class="card vn-c"><span class="vn-av">${v.foto ? `<img src="${esc(v.foto)}" alt="">` : esc((v.nome || "V").trim()[0].toUpperCase())}</span><div class="sp"><b>${esc(v.nome)}</b><small>${esc(telFmt(v.tel))}</small>${v.usuario ? `<span class="chip ok">Acesso: ${esc(v.usuario)}</span>` : `<span class="chip nv">Sem acesso</span>`}</div><div class="vn-bt">${v.usuario ? `<button class="b g sm" data-a="vnacesso" data-t="${esc(v.tel)}">Trocar senha</button><button class="vd-l red" data-a="vnrem" data-t="${esc(v.tel)}">Remover acesso</button>` : `<button class="b sm" data-a="vnacesso" data-t="${esc(v.tel)}">${ICON.plus}Criar acesso</button>`}</div></div>`).join("")}</div>`
     : `<div class="empty">Você ainda não tem vendedores no catálogo.</div>`}
@@ -934,7 +934,7 @@ function vendDraw() {
   $("#sd").innerHTML = ""; $("#bn").innerHTML = "";
   $("#hdr").innerHTML = `<div class="aw">${brandHtml("Área do vendedor")}<div class="hdb"><button class="pfb" data-a="menu" aria-haspopup="true">${avatarC()}<span class="pn">${esc(String(vn.nome || "").split(" ")[0])}</span></button></div></div>`;
   V.tab = "ped"; V.ev = null;
-  app.innerHTML = `<div class="pgh"><div><h1>Olá, ${esc(String(vn.nome || "").split(" ")[0])}</h1><div class="sb">${esc(c.nome || "")} · seus pedidos do catálogo</div></div></div>${pushConvite()}${vdV()}`;
+  app.innerHTML = `<div class="pgh"><div><h1>Olá, ${esc(String(vn.nome || "").split(" ")[0])}</h1><div class="sb">${esc(c.nome || "")} · pedidos do catálogo</div></div></div>${pushConvite()}${vdV()}`;
 }
 
 /* ===== mensalidade ===== */
