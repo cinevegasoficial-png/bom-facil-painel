@@ -350,6 +350,7 @@ button.hm-kp{cursor:pointer;transition:border-color .2s,transform .2s}button.hm-
 .so-h{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--m);margin:2px 0 10px}
 .of-ch{display:flex;flex-wrap:wrap;gap:7px}
 .of-ch button{padding:8px 13px;border-radius:99px;border:1px solid var(--l);background:var(--bg);color:var(--t);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .2s}
+.of-sg{margin-top:10px;align-items:center}.of-sg span{font-size:11.5px;color:var(--m);font-weight:700;margin-right:2px}.of-sg button{padding:6px 11px;font-size:11.5px}
 .of-ch button.on{border-color:var(--y);background:rgba(255,198,0,.1);color:var(--y)}
 .pc3 .mtp{margin-top:12px}
 .pc3 .mtp{display:flex;flex-wrap:wrap;gap:6px}.pc3 .mtp span{font-size:12px;padding:5px 9px;border-radius:9px;background:var(--bg);border:1px solid var(--l)}
@@ -1364,9 +1365,9 @@ function solOpcoes() {
 }
 function ofModal() {
   modal(`<div class="mtf"><div class="row" style="align-items:flex-start"><span class="so-ic" style="margin-right:4px">${IC_SPK}</span><div class="sp"><h3 style="margin:0">Oferta temática</h3><div class="sb" style="margin-top:3px">A equipe cria as artes da sua oferta para a data escolhida</div></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
-  <div class="lb">Tema</div>
-  <div class="of-ch">${[...TEMAS_OF, "Outro"].map(t => `<button type="button" class="${MT.tema == t ? "on" : ""}" data-a="oftema" data-t="${t}">${t}</button>`).join("")}</div>
-  <input class="in" id="oftx" placeholder="Qual data ou tema?" maxlength="60" style="margin:8px 0 0${MT.tema == "Outro" ? "" : ";display:none"}" value="${esc(MT.outro || "")}">
+  <div class="lb">Tema da oferta <em>escreva o que quiser</em></div>
+  <input class="in" id="oftx" placeholder="Ex.: Natal, aniversário da loja, semana do cliente…" maxlength="60" autocomplete="off" style="margin:0" value="${esc(MT.tema)}">
+  <div class="of-ch of-sg"><span>Ideias:</span>${TEMAS_OF.map(t => `<button type="button" class="${MT.tema == t ? "on" : ""}" data-a="oftema" data-t="${t}">${t}</button>`).join("")}</div>
   <div class="lb">Onde vai usar <em>pode escolher mais de um</em></div>
   <div class="of-ch">${[["feed", "Feed"], ["stories", "Stories"], ["whatsapp", "WhatsApp"]].map(([k, t]) => `<button type="button" class="${MT.onde.includes(k) ? "on" : ""}" data-a="ofonde" data-t="${k}">${t}</button>`).join("")}</div>
   <div class="lb">Produtos em oferta <em id="mtn">${motN()}</em></div>
@@ -1383,14 +1384,14 @@ const ACT_SOL = {
   solup() { fechar(); act.tab({ t: "men" }); setTimeout(() => { const p = document.querySelector(".plcli"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); toast("Escolha um plano com mais recursos e toque em Quero"); },
   async ofnovo() {
     if (bloq()) return toast("Pedidos bloqueados por mensalidade em atraso");
-    MT = { kind: "oferta", tema: "", outro: "", onde: ["feed", "stories"], sel: [], obs: "", arqs: [], q: "" }; ofModal();
+    MT = { kind: "oferta", tema: "", onde: ["feed", "stories"], sel: [], obs: "", arqs: [], q: "" }; ofModal();
     if (!MTP) { try { MTP = (await call("/cliente/motion/produtos", {})).produtos || []; } catch (x) { MTP = []; } if (MT && $("#mtpg")) $("#mtpg").innerHTML = motPg(); }
   },
-  oftema(b) { MT.tema = b.t; document.querySelectorAll('[data-a="oftema"]').forEach(x => x.classList.toggle("on", x.dataset.t == b.t)); const t = $("#oftx"); if (t) { t.style.display = b.t == "Outro" ? "" : "none"; if (b.t == "Outro") t.focus(); } },
+  oftema(b) { MT.tema = b.t; const t = $("#oftx"); if (t) t.value = b.t; ofMarca(); },
   ofonde(b) { const i = MT.onde.indexOf(b.t); if (i >= 0) MT.onde.splice(i, 1); else MT.onde.push(b.t); document.querySelector(`[data-a="ofonde"][data-t="${b.t}"]`).classList.toggle("on", i < 0); },
   async ofenv(b) {
-    const tema = MT.tema == "Outro" ? (MT.outro || "").trim() : MT.tema;
-    if (!tema) return toast(MT.tema == "Outro" ? "Escreva o tema da oferta" : "Escolha o tema da oferta");
+    const tema = (MT.tema || "").trim();
+    if (!tema) { const t = $("#oftx"); if (t) t.focus(); return toast("Escreva o tema da oferta"); }
     if (MT.arqs.some(a => !a.id)) return toast("Espere terminar de enviar os arquivos");
     b.disabled = true; b.textContent = "Enviando…";
     try {
@@ -1400,7 +1401,8 @@ const ACT_SOL = {
     } catch (x) { b.disabled = false; b.textContent = "Enviar pedido"; toast(x.message || "Não consegui enviar agora"); }
   }
 };
-document.addEventListener("input", ev => { if (MT && ev.target.id == "oftx") MT.outro = ev.target.value; });
+const ofMarca = () => document.querySelectorAll('[data-a="oftema"]').forEach(x => x.classList.toggle("on", x.dataset.t.toLowerCase() == (MT.tema || "").trim().toLowerCase()));
+document.addEventListener("input", ev => { if (MT && ev.target.id == "oftx") { MT.tema = ev.target.value; ofMarca(); } });
 
 const act = {
   /* PDV abre em outra aba, já com o mesmo login */
