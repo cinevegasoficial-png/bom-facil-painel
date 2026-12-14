@@ -452,6 +452,10 @@ body{background:transparent}
 .vtg span{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,198,0,.05);font:600 13.5px var(--f);color:var(--t)}
 .vtg span svg{width:16px;height:16px;color:var(--y)}
 @media(max-width:760px){.vc{width:190px;border-radius:20px}.vtr .tk{gap:16px}}
+/* nada passa para os lados (celular) */
+html,body{overflow-x:clip;max-width:100%}
+@supports not (overflow-x:clip){html{overflow-x:hidden}}
+#pdv,#artes,#juntos,#recursos,#planos,.fim,footer{overflow-x:clip}
 /* barra de rolagem no tema */
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:#0b0904}
