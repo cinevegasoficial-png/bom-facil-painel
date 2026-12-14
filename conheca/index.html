@@ -674,7 +674,7 @@ body{background:transparent}
 
   /* planos */
   $("#pl").innerHTML = C.planos.map(p => `
-    <div class="pc rv${p.destaque ? " d" : ""}">${p.destaque ? `<span class="sel">Mais escolhido</span>` : ""}
+    <div class="pc rv${p.destaque ? " d" : ""}">${p.destaque ? `<span class="bmx"></span><span class="sel">Mais escolhido</span>` : ""}
       <h3>${p.nome}</h3><p class="ds">${p.desc}</p>
       <div class="pr"><small>R$</small>${p.preco}<em>/mês</em></div>
       <ul class="lst">${p.itens.map(s => `<li><i>${ico("chk")}</i>${s}</li>`).join("")}</ul>
