@@ -384,3 +384,23 @@ test("pedido de loja com PDV aparece na área do cliente com foto; separar no cl
   await etapaPedido(L.env, L.id, { id: P[0].id, cancelar: 1 });
   assert.equal((await L.r("pedidos", { op: L.ana })).b.pedidos[0].st, "recusado");
 });
+
+test("pedidos: marcar como pago, lista de pagos de qualquer data e busca pelo nome", async () => {
+  const env = { PDV: d1(), DB: kv() };
+  const dados = { categorias: [{ produtos: [{ id: "g1", nome: "Gel", preco: 10 }] }] };
+  await pedidoCatalogo(env, "l", { nome: "Maria Souza", itens: [{ id: "g1", n: 1 }] }, dados);
+  await pedidoCatalogo(env, "l", { nome: "Ana Lima", itens: [{ id: "g1", n: 2 }] }, dados);
+  await pedidoCatalogo(env, "l", { nome: "maria antiga", itens: [{ id: "g1", n: 1 }] }, dados);
+  env.PDV._db.prepare("UPDATE pedidos SET t=? WHERE nome='maria antiga'").run(Date.now() - 200 * 864e5);
+  let L = await pedidosCliente(env, "l", dados); assert.equal(L.length, 2);
+  const busca = await pedidosCliente(env, "l", dados, { q: "MARIA" });
+  assert.deepEqual(busca.map(x => x.nome).sort(), ["Maria Souza", "maria antiga"]);
+  assert.equal((await pedidosCliente(env, "outra", dados, { q: "maria" })).length, 0);
+  const antiga = busca.find(x => x.nome == "maria antiga");
+  assert.ok((await etapaPedido(env, "l", { id: antiga.id, pago: 1 })).b.pago > 0);
+  assert.equal((await etapaPedido(env, "l", { id: antiga.id, cancelar: 1 })).s, 400);
+  const P = await pedidosCliente(env, "l", dados, { pagos: true });
+  assert.equal(P.length, 1); assert.equal(P[0].nome, "maria antiga"); assert.ok(P[0].pago > 0); assert.equal(P[0].etp, 0);
+  await etapaPedido(env, "l", { id: antiga.id, pago: 0 });
+  assert.equal((await pedidosCliente(env, "l", dados, { pagos: true })).length, 0);
+});

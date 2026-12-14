@@ -752,20 +752,24 @@ export async function pedidoCatalogo(env, loja, b, dados) {
 }
 /* etapa vista pelo cliente: o PDV também move o pedido (separando / vendido) */
 const etapaDe = x => x.st === "recusado" ? -1 : Math.max(x.etp || 0, x.st === "separando" ? 2 : 0, x.st === "ok" ? 3 : 0);
-/* t8: só os pedidos que chegaram no WhatsApp desse vendedor */
-export async function pedidosCliente(env, loja, dados, t8) {
+/* lista: últimos 60 dias; op.pagos: todos os pagos (de qualquer data); op.q: busca pelo nome da cliente em todo o histórico */
+export async function pedidosCliente(env, loja, dados, op = {}) {
   const { M, N } = mapaProds(dados), VN = new Map((((dados && dados.loja && dados.loja.vend) || [])).map(v => [fim8(v.tel), v.nome || ""]));
-  const R = (await env.PDV.prepare("SELECT p.id,p.num,p.t,p.nome,p.itens,p.tot_c,p.entrega,p.st,p.etp,p.vtel,u.nome AS vnome FROM pedidos p LEFT JOIN usuarios u ON u.id=p.vend AND u.loja=p.loja WHERE p.loja=? AND p.t>?" + (t8 ? " AND (p.vtel=? OR u.tel LIKE ?)" : "") + " ORDER BY p.t DESC LIMIT 300").bind(...(t8 ? [loja, Date.now() - 60 * 864e5, t8, "%" + t8] : [loja, Date.now() - 60 * 864e5])).all()).results;
+  const q = txt(op.q, 60).replace(/[%_]/g, "");
+  const [onde, args, lim] = q.length >= 2 ? [" AND p.nome LIKE ?", ["%" + q + "%"], 100] : op.pagos ? [" AND p.pago>0", [], 500] : [" AND p.t>?", [Date.now() - 60 * 864e5], 300];
+  const R = (await env.PDV.prepare("SELECT p.id,p.num,p.t,p.nome,p.itens,p.tot_c,p.entrega,p.st,p.etp,p.vtel,p.pago,u.nome AS vnome FROM pedidos p LEFT JOIN usuarios u ON u.id=p.vend AND u.loja=p.loja WHERE p.loja=?" + onde + " ORDER BY " + (op.pagos && !q ? "p.pago" : "p.t") + " DESC LIMIT " + lim).bind(loja, ...args).all()).results;
   return R.map(x => ({
-    id: x.id, num: x.num, t: x.t, nome: x.nome || "", tot_c: x.tot_c, end: (J(x.entrega, {}) || {}).end || "", vend: x.vnome || VN.get(x.vtel) || "", etp: etapaDe(x), pdv: x.st === "ok",
+    id: x.id, num: x.num, t: x.t, nome: x.nome || "", tot_c: x.tot_c, end: (J(x.entrega, {}) || {}).end || "", vend: x.vnome || VN.get(x.vtel) || "", etp: etapaDe(x), pago: x.pago || 0, pdv: x.st === "ok",
     itens: J(x.itens, []).map(i => { const p = (i.orig && M.get(String(i.orig))) || N.get(String(i.nome || "").toLowerCase()) || {}; return { nome: i.nome || p.nome || "Produto", v: i.v || "", d: i.d || "", qtd: i.qtd || 1, preco_c: i.preco_c || 0, img: p.img || "", ...(i.falta ? { falta: 1 } : {}) }; }),
   }));
 }
 export async function etapaPedido(env, loja, b, t8) {
+  if (b && "pago" in b) return pagoPedido(env, loja, b);
   const D = env.PDV;
   const x = idOk(b.id) && await D.prepare("SELECT p.*, u.tel AS utel FROM pedidos p LEFT JOIN usuarios u ON u.id=p.vend AND u.loja=p.loja WHERE p.id=? AND p.loja=?").bind(b.id, loja).first();
   if (!x || (t8 && x.vtel !== t8 && fim8(x.utel) !== t8)) return erro(404, "pedido", "Pedido não encontrado.");
   if (b.cancelar) {
+    if (x.pago) return erro(400, "pedido", "Esse pedido está marcado como pago. Desmarque antes de cancelar.");
     if (x.st === "ok") return erro(400, "pedido", "Esse pedido já foi vendido no PDV.");
     if (x.st !== "recusado") await D.batch([D.prepare("UPDATE pedidos SET st='recusado' WHERE id=? AND loja=? AND st IN ('novo','separando')").bind(x.id, loja), ...soltaReserva(D, loja, J(x.itens, []))]);
     return ok({ ok: true, etp: -1 });
@@ -774,4 +778,14 @@ export async function etapaPedido(env, loja, b, t8) {
   const e = int(b.etp, 0, 3);
   await D.prepare("UPDATE pedidos SET etp=?, st=CASE WHEN st='novo' AND ?>=2 THEN 'separando' ELSE st END WHERE id=? AND loja=?").bind(e, e, x.id, loja).run();
   return ok({ ok: true, etp: etapaDe({ ...x, etp: e, st: x.st === "novo" && e >= 2 ? "separando" : x.st }) });
+}
+
+/* marcar ou desmarcar como pago (não mexe na etapa) */
+async function pagoPedido(env, loja, b) {
+  const D = env.PDV, x = idOk(b.id) && await D.prepare("SELECT id,st FROM pedidos WHERE id=? AND loja=?").bind(b.id, loja).first();
+  if (!x) return erro(404, "pedido", "Pedido não encontrado.");
+  if (b.pago && x.st === "recusado") return erro(400, "pedido", "Esse pedido foi cancelado.");
+  const v = b.pago ? Date.now() : 0;
+  await D.prepare("UPDATE pedidos SET pago=? WHERE id=? AND loja=?").bind(v, x.id, loja).run();
+  return ok({ ok: true, pago: v });
 }

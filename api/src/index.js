@@ -1070,7 +1070,7 @@ export default {
         const c = await env.DB.get("cli:" + sess.id, "json");
         if (!c || c.ativo === false) return fail("no_session", "Loja indisponível", 401, h);
         if (p === "/vend/me") return json({ vendedor: { nome: va.nome, usuario: sess.u }, cliente: { id: c.id, nome: c.nome, foto: c.foto || "" }, loja: c.loja && c.loja.slug ? { slug: c.loja.slug, ativo: !!c.loja.ativo } : null, pdv: !!c.pdv }, 200, h);
-        if (p === "/vend/vendas") return json({ pedidos: env.PDV ? await pedidosCliente(env, c.id, c.loja && c.loja.dados) : [] }, 200, h);
+        if (p === "/vend/vendas") return json({ pedidos: env.PDV ? await pedidosCliente(env, c.id, c.loja && c.loja.dados, { q: body.q, pagos: !!body.pagos }) : [] }, 200, h);
         if (p === "/vend/venda/etapa") { if (!env.PDV) return fail("bad_request", "Indisponível", 400, h); const r = await etapaPedido(env, c.id, body); return json(r.b, r.s, h); }
         if (/^\/vend\/push\/(chave|inscrever|sair|teste)$/.test(p)) return rotaPush(env, h, p.split("/")[3], "push:" + c.id + ":" + va.t8, body);
         return fail("forbidden", "Acesso negado", 403, h);
@@ -1133,7 +1133,7 @@ export default {
         /* pedidos que os compradores fizeram pelo catálogo: conferência e separação */
         if (p === "/cliente/vendas") {
           if (!env.PDV) return json({ pedidos: [] }, 200, h);
-          return json({ pedidos: await pedidosCliente(env, c.id, c.loja && c.loja.dados) }, 200, h);
+          return json({ pedidos: await pedidosCliente(env, c.id, c.loja && c.loja.dados, { q: body.q, pagos: !!body.pagos }) }, 200, h);
         }
         if (p === "/cliente/venda/etapa") {
           if (!env.PDV) return fail("bad_request", "Indisponível", 400, h);

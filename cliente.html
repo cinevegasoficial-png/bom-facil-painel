@@ -408,6 +408,13 @@ body.imprimindo{overflow:hidden}
   .pz-bar{display:none!important}.pz-pg{max-width:none;padding:0}
   .pz-p{break-after:page;page-break-after:always;border:0!important;padding:0!important}.pz-p:last-child{break-after:auto;page-break-after:auto}
 }
+/* busca e pago */
+.vd-bu{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:14px;border:1px solid var(--l);background:var(--c);margin-bottom:12px;color:var(--m)}.vd-bu svg{width:18px;height:18px;flex:none}
+.vd-bu input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--t);font:inherit;font-size:15px;outline:none}.vd-bu:focus-within{border-color:var(--y)}
+.vd-t{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.vd-pg{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--g);border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.1);border-radius:6px;padding:1px 6px}
+.vd-pgb{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1px dashed var(--l);background:none;color:var(--t);font:inherit;text-align:left;cursor:pointer}.vd-pgb .sp{flex:1;min-width:0}.vd-pgb b{display:block;font-size:14px}.vd-pgb small{display:block;font-size:12px;color:var(--m);margin-top:1px}
+.vd-pgb.on{border-style:solid;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.08)}.vd-pgb.on b{color:var(--g)}.vd-pgb.on .vd-ck{background:var(--g);border-color:var(--g);color:#04281c}
+.pz-pg{color:#0a7a4f;letter-spacing:.06em}
 /* lista compacta e pedido completo */
 .vd-ls{display:grid;gap:8px}@media(min-width:900px){.vd-ls{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px}}
 .vd-r{display:flex;align-items:center;gap:12px;width:100%;padding:12px 12px 12px 12px;border-radius:16px;border:1px solid var(--l);background:var(--c);color:var(--t);font:inherit;text-align:left;cursor:pointer}.vd-r.cx{opacity:.6}
@@ -814,6 +821,7 @@ function solV() {
 /* ===== pedidos do catálogo: o que os compradores pediram · conferência, separação e folha para imprimir ===== */
 const ETV = ["Novo", "Conferência", "Separação", "Pronto"];
 const IC_BAG = _s('<path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/>');
+const IC_LUPA = _s('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>');
 const IC_CHV = _s('<path d="m9 6 6 6-6 6"/>');
 const IC_PRT = _s('<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/>');
 let VD = { L: null, f: "ab", carregando: false, erro: "" };
@@ -828,16 +836,39 @@ const vdVar = i => [i.v, i.d].filter(Boolean).join(" · ");
 function vdV() {
   if (!VD.L) { if (!VD.carregando) setTimeout(vdCarregar); return `<div class="card" style="text-align:center;padding:30px">${VD.erro ? esc(VD.erro) : "Carregando os pedidos…"}</div>`; }
   const L = VD.L, n = e => L.filter(p => p.etp == e).length, ab = L.filter(p => p.etp >= 0 && p.etp < 3);
-  const F = [["ab", "Em aberto", ab.length], ...ETV.map((l, i) => [String(i), l, n(i)]), ["all", "Todos", L.length]];
-  const f = VD.f, Vv = f == "ab" ? ab : f == "all" ? L : L.filter(p => p.etp == +f);
-  return `<div class="vd-top"><div class="sb">Pedidos feitos pelo catálogo nos últimos 60 dias. Toque para ver e separar.</div>${ab.length ? `<button class="b g sm" data-a="vdprt" data-t="ab">${IC_PRT}Imprimir ${ab.length == 1 ? "o pedido em aberto" : "os " + ab.length + " em aberto"}</button>` : ""}</div>
-  <div class="flt" role="tablist">${F.map(([k, l, c]) => `<button role="tab" aria-selected="${f == k}" class="${f == k ? "on" : ""}" data-a="vdflt" data-t="${k}">${l}<em>${c}</em></button>`).join("")}</div>
-  ${Vv.length ? `<div class="vd-ls">${Vv.map(vdCard).join("")}</div>` : `<div class="empty">${L.length ? "Nenhum pedido nesta etapa." : "Quando alguém fizer um pedido pelo catálogo, ele aparece aqui com as fotos dos produtos, pronto para conferir e separar."}</div>`}`;
+  const F = [["ab", "Em aberto", ab.length], ...ETV.map((l, i) => [String(i), l, n(i)]), ["pg", "Pagos", VD.P ? VD.P.length : ""], ["all", "Últimos 60 dias", L.length]];
+  return `<div class="vd-bu">${IC_LUPA}<input id="vdq" type="search" placeholder="Buscar pelo nome da cliente" value="${esc(VD.q || "")}" autocomplete="off" enterkeyhint="search"></div>
+  <div class="vd-top"><div class="sb">Toque no pedido para ver e separar. Os pagos ficam sempre guardados.</div>${ab.length ? `<button class="b g sm" data-a="vdprt" data-t="ab">${IC_PRT}Imprimir ${ab.length == 1 ? "o pedido em aberto" : "os " + ab.length + " em aberto"}</button>` : ""}</div>
+  <div class="flt" role="tablist">${F.map(([k, l, c]) => `<button role="tab" aria-selected="${VD.f == k}" class="${VD.f == k ? "on" : ""}" data-a="vdflt" data-t="${k}">${l}${c === "" ? "" : `<em>${c}</em>`}</button>`).join("")}</div>
+  <div id="vdlista">${vdLista()}</div>`;
 }
+function vdLista() {
+  const ls = A => `<div class="vd-ls">${A.map(vdCard).join("")}</div>`, carr = t => `<div class="card" style="text-align:center;padding:24px">${t}</div>`;
+  if ((VD.q || "").trim().length >= 2) {
+    if (!VD.R) return carr("Buscando…");
+    return `<div class="so-h">Pedidos de “${esc(VD.q.trim())}”, de qualquer data</div>` + (VD.R.length ? ls(VD.R) : `<div class="empty">Nenhum pedido com esse nome.</div>`);
+  }
+  const L = VD.L, f = VD.f;
+  if (f == "pg") { if (!VD.P) { if (!VD.pc) setTimeout(vdPagos); return carr("Carregando os pagos…"); } return VD.P.length ? ls(VD.P) : `<div class="empty">Nenhum pedido marcado como pago ainda. Abra um pedido e toque em “Marcar como pago”.</div>`; }
+  const Vv = f == "ab" ? L.filter(p => p.etp >= 0 && p.etp < 3) : f == "all" ? L : L.filter(p => p.etp == +f);
+  return Vv.length ? ls(Vv) : `<div class="empty">${L.length ? "Nenhum pedido nesta etapa." : "Quando alguém fizer um pedido pelo catálogo, ele aparece aqui com as fotos dos produtos, pronto para conferir e separar."}</div>`;
+}
+const vdPinta = () => { const el = $("#vdlista"); if (el) el.innerHTML = vdLista(); };
+async function vdPagos() { VD.pc = true; try { VD.P = (await call("/cliente/vendas", { pagos: 1 })).pedidos || []; } catch (x) { VD.P = []; toast(x.message); } VD.pc = false; if (V.tab == "ped" && !$("#mdl").innerHTML) draw(); }
+let VDT = null;
+async function vdBusca() {
+  const q = (VD.q || "").trim(); VD.R = null; vdPinta(); if (q.length < 2) return;
+  try { const r = await call("/cliente/vendas", { q }); if ((VD.q || "").trim() == q) { VD.R = r.pedidos || []; vdPinta(); } } catch (x) { toast(x.message); }
+}
+document.addEventListener("input", ev => { if (ev.target.id != "vdq") return; VD.q = ev.target.value; clearTimeout(VDT); VDT = setTimeout(vdBusca, 350); });
+/* o mesmo pedido pode estar na lista, nos pagos e na busca: muda em todos */
+const vdAch = id => [VD.L, VD.P, VD.R].flatMap(x => x || []).find(x => x.id == id);
+const vdMuda = (id, o) => [VD.L, VD.P, VD.R].forEach(A => (A || []).forEach(x => { if (x.id == id) Object.assign(x, o); }));
+const vdAbre = id => { const p = vdAch(id); if (p) modal(vdDet(p)); };
 /* lista: só número, nome e valor (a etapa aparece como um ponto colorido) */
 function vdCard(p) {
   const e = p.etp;
-  return `<button class="vd-r${e < 0 ? " cx" : ""}" data-a="vdabre" data-t="${p.id}"><span class="vd-n">#${p.num}</span><span class="sp"><b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b><small><i class="vd-d e${e}"></i>${e < 0 ? "Cancelado" : ETV[e]} · ${rel(p.t)}${p.vend ? " · " + esc(p.vend) : ""}</small></span><span class="vd-t">${R$(p.tot_c / 100)}</span><span class="vd-cv">${IC_CHV}</span></button>`;
+  return `<button class="vd-r${e < 0 ? " cx" : ""}" data-a="vdabre" data-t="${p.id}"><span class="vd-n">#${p.num}</span><span class="sp"><b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b><small><i class="vd-d e${e}"></i>${e < 0 ? "Cancelado" : ETV[e]} · ${rel(p.t)}${p.vend ? " · " + esc(p.vend) : ""}</small></span><span class="vd-t">${R$(p.tot_c / 100)}${p.pago ? `<em class="vd-pg">Pago</em>` : ""}</span><span class="vd-cv">${IC_CHV}</span></button>`;
 }
 /* pedido completo: produtos com foto, marcar o que já pegou, imprimir e mudar a etapa */
 const SEP = { k: id => "bf_sep_" + id, get(id) { try { return JSON.parse(localStorage.getItem(this.k(id)) || "[]"); } catch (e) { return []; } }, set(id, L) { try { localStorage.setItem(this.k(id), JSON.stringify(L)); } catch (e) { } } };
@@ -846,6 +877,7 @@ function vdDet(p) {
   const dt = new Date(p.t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   return `<div class="vd-d1"><div class="vd-dh"><span class="vd-n">#${p.num}</span><div class="sp"><h3>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</h3><small>${dt}${p.vend ? " · Vendedor: " + esc(p.vend) : ""}</small></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
   <div class="vd-sum"><span>${nq} ${nq == 1 ? "item" : "itens"}</span><b>${R$(p.tot_c / 100)}</b></div>
+  ${e >= 0 || p.pago ? `<button class="vd-pgb${p.pago ? " on" : ""}" data-a="vdpago" data-t="${p.id}"><span class="vd-ck">${IC.chk}</span><span class="sp"><b>${p.pago ? "Pago" : "Marcar como pago"}</b><small>${p.pago ? "Marcado em " + new Date(p.pago).toLocaleDateString("pt-BR") + " · toque para desmarcar" : "O pedido fica sempre guardado na lista Pagos"}</small></span></button>` : ""}
   ${e < 0 ? `<div><span class="chip al">Pedido cancelado</span></div>` : `<div class="vd-st">${ETV.map((l, i) => `<span class="${i <= e ? "on" : ""}${i == e ? " at" : ""}"><i></i>${l}</span>`).join("")}</div>`}
   ${e >= 0 && e < 3 ? `<div class="vd-hint${tudo ? " ok" : ""}">${tudo ? `${IC.chk}Tudo separado` : `Toque em cada produto quando pegar · <b>${nOk} de ${p.itens.length}</b>`}</div>` : ""}
   <div class="vd-it2">${p.itens.map((i, k) => { const ok = sep.includes(k); return `<button class="vd-i2${ok ? " ok" : ""}" data-a="vdsep" data-t="${p.id}" data-i="${k}"${e < 0 || e == 3 ? " disabled" : ""} aria-pressed="${ok}"><span class="vd-f${i.img ? "" : " sem"}">${i.img ? `<img src="${esc(i.img)}" alt="">` : IC_BAG}</span><span class="sp"><b>${esc(i.nome)}</b>${vdVar(i) ? `<small>${esc(vdVar(i))}</small>` : ""}${i.falta ? `<small class="vd-fl">Estoque insuficiente no PDV</small>` : ""}<small>${R$(i.preco_c / 100)} cada · ${R$(i.preco_c * i.qtd / 100)}</small></span><span class="vd-q2">${i.qtd}x</span><span class="vd-ck">${IC.chk}</span></button>`; }).join("")}</div>
@@ -853,7 +885,6 @@ function vdDet(p) {
   ${e >= 0 && e < 3 ? `<button class="b full" data-a="vdet" data-t="${p.id}" data-e="${e + 1}">${["Começar a conferência", "Ir para a separação", "Marcar como pronto"][e]}</button>` : ""}
   <div class="vd-a"><button class="b g sm" data-a="vdprt" data-t="${p.id}">${IC_PRT}Imprimir</button><span class="sp"></span>${e > 0 && !p.pdv ? `<button class="vd-l" data-a="vdet" data-t="${p.id}" data-e="${e - 1}">Voltar etapa</button>` : ""}${e >= 0 && e < 3 && !p.pdv ? `<button class="vd-l red" data-a="vdcx" data-t="${p.id}">Cancelar</button>` : ""}</div></div>`;
 }
-const vdAbre = id => { const p = (VD.L || []).find(x => x.id == id); if (p) modal(vdDet(p)); };
 /* folha de separação: uma página por pedido, com foto, quantidade e caixas para marcar */
 async function vdImprimir(L) {
   const c = cli(), loja = esc(c.nome || ""), dt = t => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -862,7 +893,7 @@ async function vdImprimir(L) {
   <header><div class="pz-lg">${logo}<b>${loja}</b></div><div class="pz-n">Pedido #${p.num}<small>${dt(p.t)}</small></div></header>
   <div class="pz-c"><span>Cliente: <b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b></span>${p.vend ? `<span>Vendedor: <b>${esc(p.vend)}</b></span>` : ""}${p.end ? `<span>Entrega: <b>${esc(p.end)}</b></span>` : ""}</div>
   <table><thead><tr><th></th><th>Produto</th><th>Qtd</th><th>Valor</th></tr></thead><tbody>${p.itens.map(i => `<tr><td class="ft">${i.img ? `<img src="${esc(i.img)}" alt="">` : ""}</td><td><b>${esc(i.nome)}</b>${vdVar(i) ? `<small>${esc(vdVar(i))}</small>` : ""}<small>${R$(i.preco_c / 100)} cada</small></td><td class="q">${i.qtd}</td><td class="v">${R$(i.preco_c * i.qtd / 100)}</td></tr>`).join("")}</tbody></table>
-  <div class="pz-t"><span>${nq} ${nq == 1 ? "item" : "itens"}</span><b>Total ${R$(p.tot_c / 100)}</b></div></section>`; }).join("");
+  <div class="pz-t"><span>${nq} ${nq == 1 ? "item" : "itens"}${p.pago ? " · <b class=\"pz-pg\">PAGO</b>" : ""}</span><b>Total ${R$(p.tot_c / 100)}</b></div></section>`; }).join("");
   let z = $("#pz"); if (!z) { z = document.createElement("div"); z.id = "pz"; document.body.appendChild(z); }
   z.innerHTML = `<div class="pz-bar"><span>${L.length == 1 ? "Pedido #" + L[0].num : L.length + " pedidos"}</span><button data-a="pzfecha">Fechar</button><button class="pr" data-a="pzprint">${IC_PRT}Imprimir</button></div><div class="pz-pg">${pg}</div>`;
   fechar(); document.body.classList.add("imprimindo"); z.scrollTop = 0;
@@ -874,18 +905,26 @@ const ACT_VD = {
   pzprint() { window.print(); },
   pzfecha() { document.body.classList.remove("imprimindo"); const z = $("#pz"); if (z) z.innerHTML = ""; },
   vdsep(b) { const L = SEP.get(b.t), i = +b.i, k = L.indexOf(i); if (k < 0) L.push(i); else L.splice(k, 1); SEP.set(b.t, L); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { } vdAbre(b.t); },
-  vdprt(b) { const L = b.t == "ab" ? (VD.L || []).filter(p => p.etp >= 0 && p.etp < 3) : (VD.L || []).filter(p => p.id == b.t); if (L.length) vdImprimir(L); },
+  vdprt(b) { const L = b.t == "ab" ? (VD.L || []).filter(p => p.etp >= 0 && p.etp < 3) : [vdAch(b.t)].filter(Boolean); if (L.length) vdImprimir(L); },
   async vdet(b) {
-    const p = (VD.L || []).find(x => x.id == b.t); if (!p) return; const e = +b.e;
-    try { const r = await call("/cliente/venda/etapa", { id: p.id, etp: e }); p.etp = r.etp; draw(); vdRe(p.id); toast(e == 3 ? "Pedido pronto ✓" : "Pedido em " + ETV[p.etp].toLowerCase()); } catch (x) { toast(x.message); }
+    const p = vdAch(b.t); if (!p) return; const e = +b.e;
+    try { const r = await call("/cliente/venda/etapa", { id: p.id, etp: e }); vdMuda(p.id, { etp: r.etp }); draw(); vdRe(p.id); toast(e == 3 ? "Pedido pronto ✓" : "Pedido em " + ETV[r.etp].toLowerCase()); } catch (x) { toast(x.message); }
+  },
+  async vdpago(b) {
+    const p = vdAch(b.t); if (!p) return; const pago = p.pago ? 0 : 1;
+    try {
+      const r = await call("/cliente/venda/etapa", { id: p.id, pago }); vdMuda(p.id, { pago: r.pago });
+      if (VD.P) { VD.P = VD.P.filter(x => x.id != p.id); if (r.pago) VD.P.unshift({ ...p, pago: r.pago }); }
+      draw(); vdRe(p.id); toast(r.pago ? "Marcado como pago ✓ Fica sempre guardado" : "Pago desmarcado");
+    } catch (x) { toast(x.message); }
   },
   vdcx(b) {
-    const p = (VD.L || []).find(x => x.id == b.t); if (!p) return;
-    modal(`<h3 style="margin:0 0 6px">Cancelar o pedido #${p.num}?</h3><div class="sb" style="margin-bottom:16px">Ele sai da lista em aberto${D && D.pdv ? " e a reserva de estoque no PDV é liberada" : ""}. Isso não avisa o comprador.</div><div class="row" style="gap:8px;justify-content:flex-end"><button class="b g sm" data-a="mclose2">Voltar</button><button class="b dg sm" data-a="vdcxok" data-t="${p.id}">Cancelar pedido</button></div>`);
+    const p = vdAch(b.t); if (!p) return;
+    modal(`<h3 style="margin:0 0 6px">Cancelar o pedido #${p.num}?</h3><div class="sb" style="margin-bottom:16px">Ele sai da lista em aberto${D && D.pdv ? " e a reserva de estoque no PDV é liberada" : ""}. Isso não avisa o comprador.</div><div class="row" style="gap:8px;justify-content:flex-end"><button class="b g sm" data-a="vdabre" data-t="${p.id}">Voltar</button><button class="b dg sm" data-a="vdcxok" data-t="${p.id}">Cancelar pedido</button></div>`);
   },
   async vdcxok(b) {
-    const p = (VD.L || []).find(x => x.id == b.t); if (!p) return;
-    try { await call("/cliente/venda/etapa", { id: p.id, cancelar: 1 }); p.etp = -1; draw(); vdAbre(p.id); toast("Pedido cancelado"); } catch (x) { toast(x.message); }
+    const p = vdAch(b.t); if (!p) return;
+    try { await call("/cliente/venda/etapa", { id: p.id, cancelar: 1 }); vdMuda(p.id, { etp: -1 }); draw(); vdAbre(p.id); toast("Pedido cancelado"); } catch (x) { toast(x.message); }
   },
 };
 
