@@ -402,6 +402,35 @@ button.hm-kp{cursor:pointer;transition:border-color .2s,transform .2s}button.hm-
   .pz-p footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:34px;font-size:11px;color:#555}
   .pz-p footer span{border-top:1px solid #111;padding-top:5px}
 }
+/* lista compacta e pedido completo */
+.vd-ls{display:grid;gap:8px}@media(min-width:900px){.vd-ls{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px}}
+.vd-r{display:flex;align-items:center;gap:12px;width:100%;padding:12px 12px 12px 12px;border-radius:16px;border:1px solid var(--l);background:var(--c);color:var(--t);font:inherit;text-align:left;cursor:pointer}.vd-r.cx{opacity:.6}
+.vd-r .sp{min-width:0;flex:1}.vd-r b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vd-r small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--m);margin-top:3px}
+.vd-d{width:8px;height:8px;border-radius:50%;flex:none;background:var(--m)}.vd-d.e0{background:var(--y)}.vd-d.e1{background:var(--o)}.vd-d.e2{background:var(--b)}.vd-d.e3{background:var(--g)}.vd-d.e-1{background:var(--r)}
+.vd-cv{color:var(--m);display:grid}.vd-cv svg{width:16px;height:16px}
+@media(hover:hover){.vd-r:hover{border-color:rgba(255,198,0,.55)}}
+.vd-d1{display:flex;flex-direction:column;gap:14px}
+.vd-dh{display:flex;align-items:center;gap:12px}.vd-dh .sp{min-width:0;flex:1}.vd-dh h3{margin:0;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vd-dh small{display:block;color:var(--m);font-size:12.5px;margin-top:2px}
+.vd-sum{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-radius:14px;background:var(--bg);font-size:13px;color:var(--m)}.vd-sum b{font-size:20px;color:var(--t)}
+.vd-hint{font-size:12.5px;color:var(--m);display:flex;align-items:center;gap:6px}.vd-hint b{color:var(--t)}.vd-hint.ok{color:var(--g);font-weight:700}.vd-hint svg{width:16px;height:16px}
+.vd-it2{display:grid;gap:8px}
+.vd-i2{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:16px;border:1px solid var(--l);background:var(--c);color:var(--t);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.vd-i2:disabled{cursor:default}.vd-i2 .sp{min-width:0;flex:1}.vd-i2 b{display:block;font-size:14px;line-height:1.3}.vd-i2 small{display:block;font-size:11.5px;color:var(--m);margin-top:2px}.vd-i2 small.vd-fl{color:var(--r)}
+.vd-i2 .vd-f{width:68px;height:68px;border-radius:12px}
+.vd-q2{flex:none;font-weight:900;font-size:20px;color:var(--y)}
+.vd-ck{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--l);display:grid;place-items:center;color:transparent}.vd-ck svg{width:16px;height:16px}
+.vd-i2.ok{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.07)}.vd-i2.ok .vd-ck{background:var(--g);border-color:var(--g);color:#04281c}.vd-i2.ok .vd-f{opacity:.55}.vd-i2.ok b{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
+.vd-d1 .vd-a{border-top:0;padding-top:0}
+/* vendedores */
+.vn-in{display:grid;gap:14px;margin-bottom:14px}
+.vn-pa{display:grid;gap:12px}@media(min-width:700px){.vn-pa{grid-template-columns:repeat(3,1fr)}}
+.vn-pa>div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}.vn-pa .so-ic{grid-row:span 2}.vn-pa b{font-size:13.5px}.vn-pa small{font-size:12px;color:var(--m)}
+.vn-ls{display:grid;gap:10px}@media(min-width:900px){.vn-ls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vn-c{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.vn-c .sp{min-width:0;flex:1}.vn-c b{display:block;font-size:14.5px}.vn-c small{display:block;font-size:12px;color:var(--m);margin:2px 0 6px}
+.vn-av{width:46px;height:46px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--y),var(--o));color:#111}.vn-av img{width:100%;height:100%;object-fit:cover}
+.vn-bt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-basis:100%;border-top:1px solid var(--l);padding-top:10px}
+.vn-ft{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-top:16px}
+.vn-tx{white-space:pre-wrap;font:inherit;font-size:13.5px;line-height:1.6;background:var(--bg);border:1px solid var(--l);border-radius:14px;padding:12px 14px;margin:0 0 14px}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
@@ -434,7 +463,7 @@ const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 const CAPI = (LOCAL && (() => { try { return localStorage.getItem("bf_api_cli"); } catch (e) { return ""; } })()) || API_URL;
 const furl = (id, dl) => CAPI + "/f/" + id + (dl ? "?dl=1" : "");
 async function call(path, body) {
-  let r;
+  let r; if (D && D.vendedor && path.startsWith("/cliente/")) path = path.replace("/cliente/", "/vend/");
   try { r = await fetch(CAPI + path, { method: "POST", headers: { "Content-Type": "application/json", ...(TK ? { Authorization: "Bearer " + TK } : {}) }, body: JSON.stringify(body || {}) }); }
   catch (e) { throw { code: "offline", message: "Sem conexão com o servidor. Verifique a internet" }; }
   const d = await r.json().catch(() => ({}));
@@ -516,14 +545,14 @@ async function iniciar(t) {
 /* tempo de uso: conta os minutos com a tela aberta e avisa o servidor a cada 5 min (o adm vê quem está online, as horas do dia e a cidade) */
 const USO = { min: 0 };
 function uso() {
-  if (!TK) return; const min = USO.min; USO.min = 0;
+  if (!TK || (D && D.vendedor)) return; const min = USO.min; USO.min = 0;
   fetch(CAPI + "/cliente/ping", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: "Bearer " + TK }, body: JSON.stringify({ min, disp: matchMedia("(pointer:coarse)").matches ? "celular" : "computador" }) }).catch(() => { });
 }
 setInterval(() => { if (TK && !document.hidden) USO.min++; }, 60000);
 setInterval(() => { if (TK && !document.hidden) uso(); }, 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (!TK) return; if (document.hidden) uso(); else { USO.min = USO.min || 0; uso(); } });
 function sair(expirou) { const t = TK; TK = null; SES.set(null); if (t && !expirou) fetch(CAPI + "/logout", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: "{}" }).catch(() => { }); D = null; $("#hdr").hidden = true; app.hidden = true; fecharPop(); fechar(); LG.mostrar(); if (expirou) LG.erro("Sua sessão expirou. Entre de novo."); }
-async function carregar() { D = await call("/cliente/me", {}); }
+async function carregar() { try { D = await call("/cliente/me", {}); } catch (x) { if (x.status != 403) throw x; D = await call("/vend/me", {}); } }
 function tema(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem("bf_tema", t); } catch (e) { } const m = document.querySelector("meta[name=theme-color]"); if (m) m.content = t == "light" ? "#f4f4f6" : "#121214"; }
 const temaAtual = () => document.documentElement.dataset.theme == "light" ? "light" : "dark";
 
@@ -544,6 +573,7 @@ const nChat = () => CH.m.filter(x => x.de == "adm" && x.t > (CH.lidoCli || 0)).l
 /* ===== estrutura: a tela inicial mostra só os encartes; solicitações, mensalidade e chat ficam no menu do perfil ===== */
 function draw() {
   if (!D) return;
+  if (D && D.vendedor) return vendDraw();
   const c = cli(), na = nAvisos(), nc = nChat();
   $("#sd").innerHTML = DSK.matches ? sideV(nc) : "";
   $("#bn").innerHTML = !DSK.matches && !V.ev ? navV(nc) : "";
@@ -552,10 +582,11 @@ function draw() {
    <button class="ib2" data-a="bell" aria-label="Notificações">${ICON.bell}${na ? `<i>${na}</i>` : ""}</button>
    <button class="pfb" data-a="menu" aria-haspopup="true">${avatarC()}<span class="pn">${esc(String(c.nome || "").split(" ")[0])}</span></button></div></div>`;
   if (V.ev) { const e = encs().find(x => x.id == V.ev && x.tipo == "virtual"); if (e) { app.innerHTML = evV(e); return; } V.ev = null; }
-  if (!["ini", "ped", "sol", "men", "atv", "mot"].includes(V.tab)) V.tab = "ini";
+  if (!["ini", "ped", "ven", "sol", "men", "atv", "mot"].includes(V.tab)) V.tab = "ini";
   const head = (t, s) => `<div class="pgh"><button class="bk2 dkh" data-a="tab" data-t="ini" aria-label="Voltar ao início">${ICON.back}</button><div><h1>${t}</h1><div class="sb">${s}</div></div></div>`;
   app.innerHTML = V.tab == "ini" ? iniV()
     : V.tab == "ped" ? head("Pedidos", "O que os seus clientes pediram pelo catálogo") + vdV()
+    : V.tab == "ven" ? head("Vendedores", "Cada vendedor com o seu login, vendo só os pedidos dele") + vnV()
     : V.tab == "sol" ? head("Solicitações à equipe", "Peça ajustes de preço, motions e ofertas temáticas") + solV()
     : V.tab == "men" ? head("Mensalidade", "Pagamento por Pix e histórico") + menV()
     : V.tab == "mot" ? head("Motions", "Vídeos animados para Reels, Stories e WhatsApp") + motV()
@@ -572,7 +603,7 @@ function sideV(nc) {
   return `${brandHtml("Área do cliente")}${it("ini", IC.home, "Início")}${it("ped", IC_BAG, "Pedidos", vdNovos())}
   <div class="sdl">Meus encartes</div>${L.some(e => e.tipo == "virtual") ? it("s-ev", ICON.globe, "Encarte virtual", 0, "ir") : ""}${L.some(e => e.tipo != "virtual") ? it("s-red", ICON.image, "Artes para redes", 0, "ir") : ""}${it("", IC.layers, "Minha loja · Temas", 0, "temas")}${it("", IC.tag, "Produtos", 0, "produtos")}${D && D.pdv ? it("", IC.caixa, "PDV · Frente de caixa", 0, "pdv") : ""}
   <div class="sdl">Divulgação</div>${it("mot", IC.film, "Motions", motPeds().filter(p => p.status != "concluido").length)}
-  <div class="sdl">Minha conta</div>${it("men", ICON.pix, "Mensalidade")}
+  <div class="sdl">Minha conta</div>${it("ven", ICON.users, "Vendedores")}${it("men", ICON.pix, "Mensalidade")}
   <div class="sdf"><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
 }
 const railMsgs = () => CH.m.length ? CH.m.slice(-3).map(m => `<div class="dk-msg${m.de == "cli" ? " eu" : ""}">${esc(m.txt.length > 160 ? m.txt.slice(0, 160) + "…" : m.txt)}</div>`).join("") : `<div class="sb" style="margin-bottom:6px">Fale com a nossa equipe por aqui.</div>`;
@@ -777,6 +808,7 @@ function solV() {
 /* ===== pedidos do catálogo: o que os compradores pediram · conferência, separação e folha para imprimir ===== */
 const ETV = ["Novo", "Conferência", "Separação", "Pronto"];
 const IC_BAG = _s('<path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/>');
+const IC_CHV = _s('<path d="m9 6 6 6-6 6"/>');
 const IC_PRT = _s('<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/>');
 let VD = { L: null, f: "ab", carregando: false, erro: "" };
 const vdNovos = () => (VD.L || []).filter(p => p.etp == 0).length;
@@ -792,20 +824,30 @@ function vdV() {
   const L = VD.L, n = e => L.filter(p => p.etp == e).length, ab = L.filter(p => p.etp >= 0 && p.etp < 3);
   const F = [["ab", "Em aberto", ab.length], ...ETV.map((l, i) => [String(i), l, n(i)]), ["all", "Todos", L.length]];
   const f = VD.f, Vv = f == "ab" ? ab : f == "all" ? L : L.filter(p => p.etp == +f);
-  return `<div class="vd-top"><div class="sb">Pedidos dos últimos 60 dias feitos pelo seu catálogo.</div>${ab.length ? `<button class="b g sm" data-a="vdprt" data-t="ab">${IC_PRT}Imprimir ${ab.length == 1 ? "o pedido em aberto" : "os " + ab.length + " em aberto"}</button>` : ""}</div>
+  return `<div class="vd-top"><div class="sb">${D.vendedor ? "Pedidos que chegaram no seu WhatsApp" : "Pedidos feitos pelo seu catálogo"} nos últimos 60 dias. Toque para ver e separar.</div>${ab.length ? `<button class="b g sm" data-a="vdprt" data-t="ab">${IC_PRT}Imprimir ${ab.length == 1 ? "o pedido em aberto" : "os " + ab.length + " em aberto"}</button>` : ""}</div>
   <div class="flt" role="tablist">${F.map(([k, l, c]) => `<button role="tab" aria-selected="${f == k}" class="${f == k ? "on" : ""}" data-a="vdflt" data-t="${k}">${l}<em>${c}</em></button>`).join("")}</div>
-  ${Vv.length ? `<div class="grid g2">${Vv.map(vdCard).join("")}</div>` : `<div class="empty">${L.length ? "Nenhum pedido nesta etapa." : "Quando alguém fizer um pedido pelo seu catálogo, ele aparece aqui com as fotos dos produtos, pronto para conferir e separar."}</div>`}`;
+  ${Vv.length ? `<div class="vd-ls">${Vv.map(vdCard).join("")}</div>` : `<div class="empty">${L.length ? "Nenhum pedido nesta etapa." : "Quando alguém fizer um pedido pelo catálogo, ele aparece aqui com as fotos dos produtos, pronto para conferir e separar."}</div>`}`;
 }
+/* lista: só número, nome e valor (a etapa aparece como um ponto colorido) */
 function vdCard(p) {
-  const e = p.etp, nq = p.itens.reduce((a, i) => a + i.qtd, 0);
-  return `<div class="card vd-c${e < 0 ? " cx" : ""}">
-  <div class="vd-h"><span class="vd-n">#${p.num}</span><div class="sp"><b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b><small>${rel(p.t)} · ${nq} ${nq == 1 ? "item" : "itens"}</small></div><div class="vd-t">${R$(p.tot_c / 100)}</div></div>
-  ${e < 0 ? `<div><span class="chip al">Cancelado</span></div>` : `<div class="vd-st" aria-label="Etapa: ${ETV[e]}">${ETV.map((l, i) => `<span class="${i <= e ? "on" : ""}${i == e ? " at" : ""}"><i></i>${l}</span>`).join("")}</div>`}
-  <div class="vd-it">${p.itens.map(i => `<div class="vd-i"><span class="vd-f${i.img ? "" : " sem"}">${i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy">` : IC_BAG}</span><div class="sp"><b>${esc(i.nome)}</b>${vdVar(i) ? `<small>${esc(vdVar(i))}</small>` : ""}${i.falta ? `<small class="vd-fl">Estoque insuficiente no PDV</small>` : ""}</div><span class="vd-q">${i.qtd}x</span><span class="vd-p">${R$(i.preco_c * i.qtd / 100)}</span></div>`).join("")}</div>
-  ${p.end ? `<div class="vd-x"><b>Entrega:</b> ${esc(p.end)}</div>` : ""}${p.vend ? `<div class="vd-x"><b>Atendido por:</b> ${esc(p.vend)}</div>` : ""}${p.pdv ? `<div class="vd-x">Venda registrada no PDV</div>` : ""}
-  <div class="vd-a"><button class="b g sm" data-a="vdprt" data-t="${p.id}">${IC_PRT}Imprimir</button>${e >= 0 && e < 3 ? `<button class="b sm" data-a="vdet" data-t="${p.id}" data-e="${e + 1}">${["Conferir", "Separar", "Marcar pronto"][e]}</button>` : ""}<span class="sp"></span>${e > 0 && !p.pdv ? `<button class="vd-l" data-a="vdet" data-t="${p.id}" data-e="${e - 1}">Voltar etapa</button>` : ""}${e >= 0 && e < 3 && !p.pdv ? `<button class="vd-l red" data-a="vdcx" data-t="${p.id}">Cancelar</button>` : ""}</div>
-</div>`;
+  const e = p.etp;
+  return `<button class="vd-r${e < 0 ? " cx" : ""}" data-a="vdabre" data-t="${p.id}"><span class="vd-n">#${p.num}</span><span class="sp"><b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b><small><i class="vd-d e${e}"></i>${e < 0 ? "Cancelado" : ETV[e]} · ${rel(p.t)}</small></span><span class="vd-t">${R$(p.tot_c / 100)}</span><span class="vd-cv">${IC_CHV}</span></button>`;
 }
+/* pedido completo: produtos com foto, marcar o que já pegou, imprimir e mudar a etapa */
+const SEP = { k: id => "bf_sep_" + id, get(id) { try { return JSON.parse(localStorage.getItem(this.k(id)) || "[]"); } catch (e) { return []; } }, set(id, L) { try { localStorage.setItem(this.k(id), JSON.stringify(L)); } catch (e) { } } };
+function vdDet(p) {
+  const e = p.etp, sep = SEP.get(p.id), nq = p.itens.reduce((a, i) => a + i.qtd, 0), nOk = p.itens.filter((i, k) => sep.includes(k)).length, tudo = nOk == p.itens.length;
+  const dt = new Date(p.t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  return `<div class="vd-d1"><div class="vd-dh"><span class="vd-n">#${p.num}</span><div class="sp"><h3>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</h3><small>${dt}${p.vend && !D.vendedor ? " · Atendido por " + esc(p.vend) : ""}</small></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
+  <div class="vd-sum"><span>${nq} ${nq == 1 ? "item" : "itens"}</span><b>${R$(p.tot_c / 100)}</b></div>
+  ${e < 0 ? `<div><span class="chip al">Pedido cancelado</span></div>` : `<div class="vd-st">${ETV.map((l, i) => `<span class="${i <= e ? "on" : ""}${i == e ? " at" : ""}"><i></i>${l}</span>`).join("")}</div>`}
+  ${e >= 0 && e < 3 ? `<div class="vd-hint${tudo ? " ok" : ""}">${tudo ? `${IC.chk}Tudo separado` : `Toque em cada produto quando pegar · <b>${nOk} de ${p.itens.length}</b>`}</div>` : ""}
+  <div class="vd-it2">${p.itens.map((i, k) => { const ok = sep.includes(k); return `<button class="vd-i2${ok ? " ok" : ""}" data-a="vdsep" data-t="${p.id}" data-i="${k}"${e < 0 || e == 3 ? " disabled" : ""} aria-pressed="${ok}"><span class="vd-f${i.img ? "" : " sem"}">${i.img ? `<img src="${esc(i.img)}" alt="">` : IC_BAG}</span><span class="sp"><b>${esc(i.nome)}</b>${vdVar(i) ? `<small>${esc(vdVar(i))}</small>` : ""}${i.falta ? `<small class="vd-fl">Estoque insuficiente no PDV</small>` : ""}<small>${R$(i.preco_c / 100)} cada · ${R$(i.preco_c * i.qtd / 100)}</small></span><span class="vd-q2">${i.qtd}x</span><span class="vd-ck">${IC.chk}</span></button>`; }).join("")}</div>
+  ${p.end ? `<div class="vd-x"><b>Entrega:</b> ${esc(p.end)}</div>` : ""}${p.pdv ? `<div class="vd-x">Venda registrada no PDV</div>` : ""}
+  ${e >= 0 && e < 3 ? `<button class="b full" data-a="vdet" data-t="${p.id}" data-e="${e + 1}">${["Começar a conferência", "Ir para a separação", "Marcar como pronto"][e]}</button>` : ""}
+  <div class="vd-a"><button class="b g sm" data-a="vdprt" data-t="${p.id}">${IC_PRT}Imprimir</button><span class="sp"></span>${e > 0 && !p.pdv ? `<button class="vd-l" data-a="vdet" data-t="${p.id}" data-e="${e - 1}">Voltar etapa</button>` : ""}${e >= 0 && e < 3 && !p.pdv ? `<button class="vd-l red" data-a="vdcx" data-t="${p.id}">Cancelar</button>` : ""}</div></div>`;
+}
+const vdAbre = id => { const p = (VD.L || []).find(x => x.id == id); if (p) modal(vdDet(p)); };
 /* folha de separação: uma página por pedido, com foto, quantidade e caixas para marcar */
 async function vdImprimir(L) {
   const loja = esc(cli().nome || ""), dt = t => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -822,12 +864,15 @@ async function vdImprimir(L) {
   document.body.classList.add("imprimindo"); addEventListener("afterprint", fim, { once: true });
   window.print(); setTimeout(() => { if (!matchMedia("print").matches) { removeEventListener("afterprint", fim); fim(); } }, 1500);
 }
+const vdRe = id => { if ($("#mdl .vd-d1")) vdAbre(id); };
 const ACT_VD = {
   vdflt(b) { VD.f = b.t; draw(); },
+  vdabre(b) { vdAbre(b.t); },
+  vdsep(b) { const L = SEP.get(b.t), i = +b.i, k = L.indexOf(i); if (k < 0) L.push(i); else L.splice(k, 1); SEP.set(b.t, L); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { } vdAbre(b.t); },
   vdprt(b) { const L = b.t == "ab" ? (VD.L || []).filter(p => p.etp >= 0 && p.etp < 3) : (VD.L || []).filter(p => p.id == b.t); if (L.length) vdImprimir(L); },
   async vdet(b) {
     const p = (VD.L || []).find(x => x.id == b.t); if (!p) return; const e = +b.e;
-    try { const r = await call("/cliente/venda/etapa", { id: p.id, etp: e }); p.etp = r.etp; draw(); toast(e == 3 ? "Pedido pronto ✓" : "Pedido em " + ETV[p.etp].toLowerCase()); } catch (x) { toast(x.message); }
+    try { const r = await call("/cliente/venda/etapa", { id: p.id, etp: e }); p.etp = r.etp; draw(); vdRe(p.id); toast(e == 3 ? "Pedido pronto ✓" : "Pedido em " + ETV[p.etp].toLowerCase()); } catch (x) { toast(x.message); }
   },
   vdcx(b) {
     const p = (VD.L || []).find(x => x.id == b.t); if (!p) return;
@@ -835,9 +880,62 @@ const ACT_VD = {
   },
   async vdcxok(b) {
     const p = (VD.L || []).find(x => x.id == b.t); if (!p) return;
-    try { await call("/cliente/venda/etapa", { id: p.id, cancelar: 1 }); p.etp = -1; fechar(); draw(); toast("Pedido cancelado"); } catch (x) { toast(x.message); }
+    try { await call("/cliente/venda/etapa", { id: p.id, cancelar: 1 }); p.etp = -1; draw(); vdAbre(p.id); toast("Pedido cancelado"); } catch (x) { toast(x.message); }
   },
 };
+
+/* ===== vendedores: os mesmos do catálogo; o dono cria o usuário e a senha de cada um ===== */
+let VN = { L: null, end: "", erro: "", c: false };
+async function vnCarregar() {
+  VN.c = true; VN.erro = "";
+  try { const r = await call("/cliente/vendedores", {}); VN.L = r.vendedores || []; VN.end = r.endereco || ""; } catch (x) { VN.erro = x.message || "Não deu para carregar"; }
+  VN.c = false; if (V.tab == "ven" && !ocupado()) draw();
+}
+const telFmt = t => { const d = String(t || "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, ""); return d.length == 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length == 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : t; };
+function vnV() {
+  if (!VN.L) { if (!VN.c) setTimeout(vnCarregar); return `<div class="card" style="text-align:center;padding:30px">${VN.erro ? esc(VN.erro) : "Carregando…"}</div>`; }
+  const pas = [[IC_BAG, "Pedidos dele", "Vê só os pedidos que chegaram no WhatsApp dele"], [IC.chk, "Separação pelo celular", "Fotos, quantidades e o que já pegou"], [ICON.bell, "Aviso a cada pedido", "O celular dele toca quando chega pedido"]];
+  return `<div class="card vn-in"><div class="vn-pa">${pas.map(([ic, t, s]) => `<div><span class="so-ic">${ic}</span><b>${t}</b><small>${s}</small></div>`).join("")}</div><div class="sb">Cada vendedor entra em <b>${esc(VN.end.replace(/^https:\/\//, ""))}</b> com o usuário e a senha que você criar. Mensalidade, planos e configurações da loja continuam só com você.</div></div>
+  ${VN.L.length ? `<div class="vn-ls">${VN.L.map(v => `<div class="card vn-c"><span class="vn-av">${v.foto ? `<img src="${esc(v.foto)}" alt="">` : esc((v.nome || "V").trim()[0].toUpperCase())}</span><div class="sp"><b>${esc(v.nome)}</b><small>${esc(telFmt(v.tel))}</small>${v.usuario ? `<span class="chip ok">Acesso: ${esc(v.usuario)}</span>` : `<span class="chip nv">Sem acesso</span>`}</div><div class="vn-bt">${v.usuario ? `<button class="b g sm" data-a="vnacesso" data-t="${esc(v.tel)}">Trocar senha</button><button class="vd-l red" data-a="vnrem" data-t="${esc(v.tel)}">Remover acesso</button>` : `<button class="b sm" data-a="vnacesso" data-t="${esc(v.tel)}">${ICON.plus}Criar acesso</button>`}</div></div>`).join("")}</div>`
+    : `<div class="empty">Você ainda não tem vendedores no catálogo.</div>`}
+  <div class="vn-ft"><span class="sb">Para incluir ou tirar vendedores, edite o Atendimento da sua loja (nome e WhatsApp de cada um).</span><button class="b g sm" data-a="temas">${IC.layers}Minha loja</button></div>`;
+}
+const usuSug = n => String(n || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "").slice(0, 20) + "." + String((cli().nome || "loja").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "")).slice(0, 12);
+const senhaNova = () => { const a = "abcdefghjkmnpqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint8Array(8)); return [...r].map(x => a[x % a.length]).join(""); };
+const ACT_VN = {
+  vnacesso(b) {
+    const v = (VN.L || []).find(x => x.tel == b.t); if (!v) return;
+    modal(`<div class="row" style="align-items:flex-start;margin-bottom:14px"><span class="so-ic">${ICON.users}</span><div class="sp" style="margin-left:8px"><h3 style="margin:0">${v.usuario ? "Trocar a senha de" : "Acesso para"} ${esc(v.nome)}</h3><div class="sb" style="margin-top:3px">${esc(telFmt(v.tel))}</div></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
+    <label class="lb">Usuário</label><input class="in" id="vnu" value="${esc(v.usuario || usuSug(v.nome))}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40">
+    <label class="lb" style="margin-top:12px">Senha <em>mínimo 6 caracteres</em></label><div class="row" style="gap:8px"><input class="in" id="vns" value="${senhaNova()}" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="100" style="margin:0;flex:1"><button class="b g sm" data-a="vngera" type="button">Gerar outra</button></div>
+    <button class="b full" style="margin-top:16px" data-a="vnsalva" data-t="${esc(v.tel)}">${v.usuario ? "Salvar a nova senha" : "Criar acesso"}</button>`);
+  },
+  vngera() { const s = $("#vns"); if (s) s.value = senhaNova(); },
+  async vnsalva(b) {
+    const v = (VN.L || []).find(x => x.tel == b.t), u = ($("#vnu").value || "").trim().toLowerCase(), s = $("#vns").value || ""; if (!v) return;
+    try {
+      const r = await call("/cliente/vendedor/acesso", { tel: v.tel, usuario: u, senha: s }); v.usuario = r.usuario;
+      const txt = `Seu acesso aos pedidos da ${cli().nome || "loja"}:\n${VN.end}\nUsuário: ${r.usuario}\nSenha: ${s}`;
+      modal(`<div class="row" style="align-items:flex-start;margin-bottom:12px"><span class="so-ic">${IC.chk}</span><div class="sp" style="margin-left:8px"><h3 style="margin:0">Acesso pronto</h3><div class="sb" style="margin-top:3px">Envie para ${esc(v.nome)}. A senha não aparece de novo depois que fechar.</div></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
+      <pre class="vn-tx">${esc(txt)}</pre><div class="row" style="gap:8px"><button class="b g sm" data-a="vncopia" style="flex:1">Copiar</button><a class="b sm" style="flex:1;justify-content:center" target="_blank" rel="noopener" href="https://wa.me/${String(v.tel).replace(/\D/g, "").replace(/^(?!55)/, "55")}?text=${encodeURIComponent(txt)}">Enviar no WhatsApp</a></div>`);
+      VN.tx = txt; draw();
+    } catch (x) { toast(x.message); }
+  },
+  async vncopia() { try { await navigator.clipboard.writeText(VN.tx || ""); toast("Copiado ✓"); } catch (e) { toast("Não deu para copiar"); } },
+  vnrem(b) {
+    const v = (VN.L || []).find(x => x.tel == b.t); if (!v) return;
+    modal(`<h3 style="margin:0 0 6px">Remover o acesso de ${esc(v.nome)}?</h3><div class="sb" style="margin-bottom:16px">Ele sai do painel na hora e para de receber avisos. Continua como vendedor no catálogo.</div><div class="row" style="gap:8px;justify-content:flex-end"><button class="b g sm" data-a="mclose2">Voltar</button><button class="b dg sm" data-a="vnremok" data-t="${esc(v.tel)}">Remover acesso</button></div>`);
+  },
+  async vnremok(b) { try { await call("/cliente/vendedor/remover", { tel: b.t }); const v = (VN.L || []).find(x => x.tel == b.t); if (v) v.usuario = ""; fechar(); draw(); toast("Acesso removido"); } catch (x) { toast(x.message); } },
+};
+/* ===== painel na versão do vendedor: só os pedidos dele ===== */
+function vendDraw() {
+  const vn = D.vendedor, c = cli();
+  $("#sd").innerHTML = ""; $("#bn").innerHTML = "";
+  $("#hdr").innerHTML = `<div class="aw">${brandHtml("Área do vendedor")}<div class="hdb"><button class="pfb" data-a="menu" aria-haspopup="true">${avatarC()}<span class="pn">${esc(String(vn.nome || "").split(" ")[0])}</span></button></div></div>`;
+  V.tab = "ped"; V.ev = null;
+  app.innerHTML = `<div class="pgh"><div><h1>Olá, ${esc(String(vn.nome || "").split(" ")[0])}</h1><div class="sb">${esc(c.nome || "")} · seus pedidos do catálogo</div></div></div>${pushConvite()}${vdV()}`;
+}
 
 /* ===== mensalidade ===== */
 /* ===== atividade da loja online (visitas, de onde vêm, mais vistos, pedidos pelo WhatsApp, campeões) ===== */
@@ -927,6 +1025,17 @@ function bell() {
 function menu() {
   const m = $("#menu"), c = cli(), l = temaAtual() == "light";
   MK = "perfil";
+  if (D && D.vendedor) {
+    m.innerHTML = `<div class="bk" data-a="mclose"></div><div class="pm" role="menu">
+    <div class="mpc" style="cursor:default">${avatarC()}<div><b>${esc(D.vendedor.nome || "")}</b><small>Vendedor · ${esc(c.nome || "")}</small></div></div>
+    <div class="ms"></div>
+    <div class="mth">${l ? ICON.sun : ICON.moon}<span>Tema</span><div class="sg"><button class="${l ? "" : "on"}" data-a="ptema" data-t="dark">Escuro</button><button class="${l ? "on" : ""}" data-a="ptema" data-t="light">Claro</button></div></div>
+    <div class="ms"></div>
+    <button class="mi" data-a="${PUSH.on ? "pushteste" : "pushon"}">${ICON.bell}${PUSH.on ? "Avisos ligados · testar" : "Ativar avisos de pedido"}</button>
+    <div class="ms"></div>
+    <button class="mi out" data-a="sair">${ICON.logout}Sair</button></div>`;
+    m.hidden = false; return;
+  }
   m.innerHTML = `<div class="bk" data-a="mclose"></div><div class="pm" role="menu">
   <div class="mpc" style="cursor:default">${avatarC()}<div><b>${esc(c.nome || "")}</b><small>${c.plano ? "Plano " + esc(c.plano) : "Área do cliente"}</small></div></div>
   <div class="ms"></div>
@@ -934,6 +1043,7 @@ function menu() {
   <div class="ms"></div>
   <button class="mi" data-a="mgo" data-t="ini">${IC.home}Meus encartes</button>
   <button class="mi" data-a="mgo" data-t="ped">${IC_BAG}Pedidos do catálogo${vdNovos() ? `<span class="mtg">${vdNovos()}</span>` : ""}</button>
+  <button class="mi" data-a="mgo" data-t="ven">${ICON.users}Vendedores</button>
   <button class="mi" data-a="mgo" data-t="sol">${IC.list}Solicitações à equipe${peds().filter(p => p.status != "concluido" && p.tipo != "motion").length ? `<span class="mtg">${peds().filter(p => p.status != "concluido" && p.tipo != "motion").length}</span>` : ""}</button>
   <button class="mi" data-a="mgo" data-t="mot">${IC.film}Motions</button>
   <button class="mi" data-a="mgo" data-t="men">${ICON.pix}Mensalidade</button>
@@ -1720,7 +1830,7 @@ const act = {
   async evrest(b) { if (bloq() || !confirma("er" + b.v, "Toque de novo para colocar esta versão no ar")) return; const eid = EVS.eid; EVS.sujo = false; clearTimeout(EVS.t); try { await evCall("/cliente/ev/restaurar", { v: +b.v }); fechar(); EVS.eid = null; V.ev = eid; draw(); toast("Versão restaurada ✓ Já está no ar"); } catch (x) { toast(x.message); } },
   async evdesc() { if (!confirma("evd", "Toque de novo para descartar o rascunho e voltar ao que está publicado")) return; EVS.sujo = false; clearTimeout(EVS.t); const eid = EVS.eid; try { await evCall("/cliente/ev/descartar", {}); EVS.eid = null; V.ev = eid; draw(); toast("Rascunho descartado"); } catch (x) { toast(x.message); } },
 };
-Object.assign(act, ACT_MOT, ACT_SOL, ACT_PUSH, ACT_VD);
+Object.assign(act, ACT_MOT, ACT_SOL, ACT_PUSH, ACT_VD, ACT_VN);
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const f = act[b.dataset.a]; if (f) { if (b.tagName == "INPUT" && b.type == "checkbox") e.preventDefault(); f(b.dataset); } });
 document.addEventListener("keydown", e => { if (GL && GL.i != null && (e.key == "ArrowRight" || e.key == "ArrowLeft")) { act.gnav({ d: e.key == "ArrowRight" ? 1 : -1 }); return; } if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env) && !RVW && !(PGM && PGM.salv)) fechar(); else fecharPop(); } });
 $("#mtpick").onchange = ev => { if (ev.target.files.length && MT) motUp([...ev.target.files]); ev.target.value = ""; };

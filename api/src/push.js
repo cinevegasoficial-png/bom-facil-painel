@@ -59,12 +59,13 @@ export function inscricaoOk(s) {
     return { endpoint: s.endpoint, keys: { p256dh: p, auth: a } };
   } catch (e) { return null; }
 }
-/* avisa todos os aparelhos do cliente; apaga os que não existem mais */
-export async function avisaCliente(env, cid, dados) {
+/* avisa todos os aparelhos de uma chave (push:<cliente> ou push:<cliente>:<vendedor>); apaga os que não existem mais */
+export const avisaCliente = (env, cid, dados) => avisa(env, "push:" + cid, dados);
+export async function avisa(env, chave, dados) {
   if (!env.VAPID_JWK) return 0;
-  const L = (await env.DB.get("push:" + cid, "json")) || []; if (!L.length) return 0;
+  const L = (await env.DB.get(chave, "json")) || []; if (!L.length) return 0;
   const vivos = [];
   await Promise.all(L.map(async s => { try { if (await enviaPush(env, s, dados)) vivos.push(s); } catch (e) { vivos.push(s); } }));
-  if (vivos.length !== L.length) await env.DB.put("push:" + cid, JSON.stringify(vivos));
+  if (vivos.length !== L.length) await env.DB.put(chave, JSON.stringify(vivos));
   return vivos.length;
 }

@@ -2,7 +2,7 @@
 // Guarda clientes, pedidos de alteração, arquivos e mensalidades no KV (binding DB).
 // O painel do administrador (index.html) e a área do cliente (cliente.html) no GitHub Pages usam esta API.
 
-import { VAPID_PUB, inscricaoOk, avisaCliente } from "./push.js";
+import { VAPID_PUB, inscricaoOk, avisaCliente, avisa } from "./push.js";
 import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque, novoPedido, cadastroSite, pedidoCatalogo, pedidosCliente, etapaPedido } from "./pdv.js";
 /* pedido da loja online: a página manda em segundo plano (o WhatsApp abre do mesmo jeito).
    Só lojas com PDV guardam. Proteções: 6 pedidos por conexão a cada 10 min, pedido repetido em 2 min é ignorado,
@@ -97,8 +97,15 @@ async function recebePedido(req, env, slug) {
     if (rl.n >= 6 || (rl.m === marca && Date.now() - rl.t < 120000)) return nada;
     await env.DB.put(ch, JSON.stringify({ n: rl.n + 1, m: marca, t: Date.now() }), { expirationTtl: 600 });
     /* loja com PDV: reserva o estoque; sem PDV (ou produto fora do PDV): guarda o pedido do catálogo */
-    if (c.pdv) { const r = await novoPedido(env, c.id, b); if (r && r.s === 200) return nada; }
-    await pedidoCatalogo(env, c.id, b, pv.dados);
+    let salvo = false;
+    if (c.pdv) { const r = await novoPedido(env, c.id, b); salvo = !!(r && r.s === 200); }
+    if (!salvo) await pedidoCatalogo(env, c.id, b, pv.dados);
+    const t8 = fim8(b.vtel), u = t8.length === 8 && c.vacc && c.vacc[t8];
+    if (u) {
+      const P = new Map(); (pv.dados.categorias || []).forEach(k => (k.produtos || []).forEach(x => P.set(String(x.id), x)));
+      const nm = (Array.isArray(b.itens) ? b.itens : []).slice(0, 50).map(x => { const pr = P.get(String(x && x.id)); return pr ? ((+x.n > 1 ? Math.round(+x.n) + "x " : "") + pr.nome) : null; }).filter(Boolean);
+      if (nm.length) await avisa(env, "push:" + c.id + ":" + t8, { t: "Novo pedido para você", b: (b.nome ? String(b.nome).slice(0, 40) + " · " : "") + (nm.length > 2 ? nm.slice(0, 2).join(", ") + " e mais " + (nm.length - 2) : nm.join(" e ")), u: "cliente.html?aba=ped", tag: "pv" + Date.now() }).catch(() => { });
+    }
   } catch (e) { }
   return nada;
 }
@@ -126,6 +133,18 @@ const MAX_BODY = 21 * 1024 * 1024; // ~15 MB de arquivo em base64
 const MAX_FILE = 15 * 1024 * 1024;
 const DAY = 864e5;
 const SESSION_TTL = 30 * 24 * 3600;
+/* avisos no celular para uma chave (push:<cliente> ou push:<cliente>:<vendedor>): chave pública, inscrever, sair e teste */
+async function rotaPush(env, h, acao, chave, body) {
+  if (acao === "chave") return json({ chave: VAPID_PUB, ativo: !!env.VAPID_JWK }, 200, h);
+  if (acao === "teste") return json({ ok: true, enviados: await avisa(env, chave, { t: "Avisos ligados ✓", b: "Assim vai chegar cada pedido novo do seu catálogo.", u: "cliente.html?aba=ped", tag: "teste" }) }, 200, h);
+  const sub = inscricaoOk(body.sub); if (!sub) return fail("bad_request", "Aparelho inválido", 400, h);
+  const L = ((await env.DB.get(chave, "json")) || []).filter(x => x.endpoint !== sub.endpoint);
+  if (acao === "inscrever") L.unshift({ ...sub, em: Date.now() });
+  await env.DB.put(chave, JSON.stringify(L.slice(0, 10)));
+  return json({ ok: true, aparelhos: Math.min(L.length, 10) }, 200, h);
+}
+const fim8 = t => String(t || "").replace(/\D/g, "").slice(-8);
+const USU_OK = /^[a-z0-9][a-z0-9._-]{2,39}$/;
 
 // Administradores: sha256("bf-admin|<usuario>|<senha>") -> nome
 const ADMINS = {
@@ -956,6 +975,15 @@ export default {
         if (!u || !s) return fail("bad_login", "Informe usuário e senha", 400, h);
         if (await tentBloqueado(env, req, u)) return fail("too_many", TENT_MSG, 429, h);
         const db = await getDB(env), c = db.clientes.find(x => x.usuario === u);
+        if (!c) {
+          const va = await env.DB.get("vacc:" + u, "json");
+          if (va && va.h === await sha("bf-ven|" + va.cid + "|" + u + "|" + s)) {
+            await tentLimpa(env, req, u);
+            const token = rid(32);
+            await env.DB.put("sess:" + token, JSON.stringify({ r: "ven", id: va.cid, u, t8: va.t8, nome: va.nome }), { expirationTtl: SESSION_TTL });
+            return json({ token, role: "ven", nome: va.nome }, 200, h);
+          }
+        }
         if (!(c && c.senhaHash && c.senhaHash === await sha("bf-cli|" + c.id + "|" + s))) { await tentErro(env, req, u); await new Promise(r => setTimeout(r, 700)); return fail("bad_login", "Usuário ou senha incorretos", 401, h); }
         await tentLimpa(env, req, u);
         const token = rid(32);
@@ -1034,6 +1062,18 @@ export default {
       }
 
       /* ===== área do cliente ===== */
+      /* ===== vendedor: só os pedidos que chegaram no WhatsApp dele ===== */
+      if (sess.r === "ven") {
+        const va = await env.DB.get("vacc:" + sess.u, "json");
+        if (!va || va.cid !== sess.id || va.t8 !== sess.t8) return fail("no_session", "Seu acesso foi removido. Fale com a loja", 401, h);
+        const c = await env.DB.get("cli:" + sess.id, "json");
+        if (!c || c.ativo === false) return fail("no_session", "Loja indisponível", 401, h);
+        if (p === "/vend/me") return json({ vendedor: { nome: va.nome, usuario: sess.u }, cliente: { id: c.id, nome: c.nome, foto: c.foto || "" }, loja: c.loja && c.loja.slug ? { slug: c.loja.slug, ativo: !!c.loja.ativo } : null, pdv: !!c.pdv }, 200, h);
+        if (p === "/vend/vendas") return json({ pedidos: env.PDV ? await pedidosCliente(env, c.id, c.loja && c.loja.dados, va.t8) : [] }, 200, h);
+        if (p === "/vend/venda/etapa") { if (!env.PDV) return fail("bad_request", "Indisponível", 400, h); const r = await etapaPedido(env, c.id, body, va.t8); return json(r.b, r.s, h); }
+        if (/^\/vend\/push\/(chave|inscrever|sair|teste)$/.test(p)) return rotaPush(env, h, p.split("/")[3], "push:" + c.id + ":" + va.t8, body);
+        return fail("forbidden", "Acesso negado", 403, h);
+      }
       if (p.startsWith("/cliente/")) {
         if (sess.r !== "cli") return fail("forbidden", "Acesso negado", 403, h);
         /* sinal de uso da área do cliente (a cada 5 min com a tela aberta): tempo de uso do dia e cidade aproximada (a Cloudflare informa pela conexão; o IP não é guardado) */
@@ -1062,17 +1102,32 @@ export default {
         if (!c) return fail("no_session", "Cliente não encontrado", 401, h);
 
         /* avisos no celular: o aparelho se inscreve, sai ou pede um teste */
-        if (p === "/cliente/push/chave") return json({ chave: VAPID_PUB, ativo: !!env.VAPID_JWK }, 200, h);
-        if (p === "/cliente/push/inscrever" || p === "/cliente/push/sair") {
-          const sub = inscricaoOk(body.sub); if (!sub) return fail("bad_request", "Aparelho inválido", 400, h);
-          const L = ((await env.DB.get("push:" + c.id, "json")) || []).filter(x => x.endpoint !== sub.endpoint);
-          if (p === "/cliente/push/inscrever") L.unshift({ ...sub, em: Date.now() });
-          await env.DB.put("push:" + c.id, JSON.stringify(L.slice(0, 10)));
-          return json({ ok: true, aparelhos: Math.min(L.length, 10) }, 200, h);
+        if (/^\/cliente\/push\/(chave|inscrever|sair|teste)$/.test(p)) return rotaPush(env, h, p.split("/")[3], "push:" + c.id, body);
+        /* vendedores: os mesmos do catálogo (WhatsApp de cada um); o dono cria o usuário e a senha de cada um */
+        if (p === "/cliente/vendedores") {
+          const V = (c.loja && c.loja.dados && c.loja.dados.loja && c.loja.dados.loja.vend) || [], A = c.vacc || {};
+          return json({ vendedores: V.filter(v => fim8(v.tel).length === 8).map(v => ({ nome: v.nome || "Atendimento", tel: String(v.tel || ""), foto: v.foto || "", usuario: A[fim8(v.tel)] || "" })), endereco: "https://painel.cinevegas.com.br/cliente.html" }, 200, h);
         }
-        if (p === "/cliente/push/teste") {
-          const n = await avisaCliente(env, c.id, { t: "Avisos ligados ✓", b: "Assim vai chegar cada pedido novo do seu catálogo.", u: "cliente.html", tag: "teste" });
-          return json({ ok: true, enviados: n }, 200, h);
+        if (p === "/cliente/vendedor/acesso" || p === "/cliente/vendedor/remover") {
+          const t8 = fim8(body.tel), V = (c.loja && c.loja.dados && c.loja.dados.loja && c.loja.dados.loja.vend) || [], v = V.find(x => fim8(x.tel) === t8);
+          c.vacc = c.vacc || {};
+          const antigo = c.vacc[t8];
+          if (p === "/cliente/vendedor/remover") {
+            if (antigo) { await env.DB.delete("vacc:" + antigo); delete c.vacc[t8]; await putDB(env, db); }
+            return json({ ok: true }, 200, h);
+          }
+          if (!v || t8.length !== 8) return fail("bad_request", "Vendedor não encontrado no catálogo", 400, h);
+          const u = str(body.usuario, 40).toLowerCase(), senha = String(body.senha || "");
+          if (!USU_OK.test(u)) return fail("bad_request", "Usuário: de 3 a 40 letras minúsculas, números, ponto, hífen ou _", 400, h);
+          if (senha.length < 6 || senha.length > 100) return fail("bad_request", "A senha precisa ter pelo menos 6 caracteres", 400, h);
+          if (u !== antigo) {
+            const ja = await env.DB.get("vacc:" + u, "json"), todos = await getDB(env);
+            if (ja || todos.clientes.some(x => x.usuario === u)) return fail("bad_request", "Esse usuário já existe. Escolha outro", 400, h);
+            if (antigo) await env.DB.delete("vacc:" + antigo);
+          }
+          await env.DB.put("vacc:" + u, JSON.stringify({ cid: c.id, t8, nome: str(v.nome, 60) || "Vendedor", h: await sha("bf-ven|" + c.id + "|" + u + "|" + senha), em: Date.now() }));
+          c.vacc[t8] = u; await putDB(env, db);
+          return json({ ok: true, usuario: u }, 200, h);
         }
         /* pedidos que os compradores fizeram pelo catálogo: conferência e separação */
         if (p === "/cliente/vendas") {

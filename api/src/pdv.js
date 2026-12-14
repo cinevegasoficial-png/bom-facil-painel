@@ -721,8 +721,8 @@ export async function novoPedido(env, loja, b) {
   const id = rid(12), tot = itens.reduce((a, i) => a + i.preco_c * i.qtd, 0);
   const vt = fim8(b.vtel), vend = vt.length === 8 ? await D.prepare("SELECT id FROM usuarios WHERE loja=? AND ativo=1 AND substr(tel,-8)=?").bind(loja, vt).first() : null;
   const dc = docOk(b.doc), cl = dc ? await D.prepare("SELECT id, nome, tel FROM clientes WHERE loja=? AND doc=?").bind(loja, dc).first() : null;
-  S.unshift(D.prepare("INSERT INTO pedidos (id,loja,num,t,nome,tel,cli,itens,tot_c,entrega,vend) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,?,?,?,?,?,? FROM pedidos WHERE loja=?")
-    .bind(id, loja, agora, txt(b.nome, 60) || (cl ? cl.nome : ""), txt(b.tel, 20).replace(/\D/g, "") || (cl ? cl.tel : ""), cl ? cl.id : null, JSON.stringify(itens), tot, JSON.stringify({ end: txt(b.end, 160) }), vend ? vend.id : null, loja));
+  S.unshift(D.prepare("INSERT INTO pedidos (id,loja,num,t,nome,tel,cli,itens,tot_c,entrega,vend,vtel) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,?,?,?,?,?,?,? FROM pedidos WHERE loja=?")
+    .bind(id, loja, agora, txt(b.nome, 60) || (cl ? cl.nome : ""), txt(b.tel, 20).replace(/\D/g, "") || (cl ? cl.tel : ""), cl ? cl.id : null, JSON.stringify(itens), tot, JSON.stringify({ end: txt(b.end, 160) }), vend ? vend.id : null, vt, loja));
   await D.batch(S);
   const p = await D.prepare("SELECT num FROM pedidos WHERE id=?").bind(id).first();
   return ok({ ok: true, num: p.num });
@@ -745,24 +745,26 @@ export async function pedidoCatalogo(env, loja, b, dados) {
   const ab = await D.prepare("SELECT COUNT(*) AS n FROM pedidos WHERE loja=? AND st IN ('novo','separando') AND etp<3").bind(loja).first();
   if (ab && ab.n >= 300) return null;
   const id = rid(12), tot = itens.reduce((a, i) => a + i.preco_c * i.qtd, 0);
-  await D.prepare("INSERT INTO pedidos (id,loja,num,t,nome,tel,cli,itens,tot_c,entrega,vend) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,'',NULL,?,?,?,NULL FROM pedidos WHERE loja=?")
-    .bind(id, loja, Date.now(), txt(b.nome, 60), JSON.stringify(itens), tot, JSON.stringify({ end: txt(b.end, 160) }), loja).run();
+  const vt = fim8(b.vtel);
+  await D.prepare("INSERT INTO pedidos (id,loja,num,t,nome,tel,cli,itens,tot_c,entrega,vend,vtel) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,'',NULL,?,?,?,NULL,? FROM pedidos WHERE loja=?")
+    .bind(id, loja, Date.now(), txt(b.nome, 60), JSON.stringify(itens), tot, JSON.stringify({ end: txt(b.end, 160) }), vt.length === 8 ? vt : "", loja).run();
   return { id };
 }
 /* etapa vista pelo cliente: o PDV também move o pedido (separando / vendido) */
 const etapaDe = x => x.st === "recusado" ? -1 : Math.max(x.etp || 0, x.st === "separando" ? 2 : 0, x.st === "ok" ? 3 : 0);
-export async function pedidosCliente(env, loja, dados) {
-  const { M, N } = mapaProds(dados);
-  const R = (await env.PDV.prepare("SELECT p.id,p.num,p.t,p.nome,p.itens,p.tot_c,p.entrega,p.st,p.etp,u.nome AS vnome FROM pedidos p LEFT JOIN usuarios u ON u.id=p.vend AND u.loja=p.loja WHERE p.loja=? AND p.t>? ORDER BY p.t DESC LIMIT 300").bind(loja, Date.now() - 60 * 864e5).all()).results;
+/* t8: só os pedidos que chegaram no WhatsApp desse vendedor */
+export async function pedidosCliente(env, loja, dados, t8) {
+  const { M, N } = mapaProds(dados), VN = new Map((((dados && dados.loja && dados.loja.vend) || [])).map(v => [fim8(v.tel), v.nome || ""]));
+  const R = (await env.PDV.prepare("SELECT p.id,p.num,p.t,p.nome,p.itens,p.tot_c,p.entrega,p.st,p.etp,p.vtel,u.nome AS vnome FROM pedidos p LEFT JOIN usuarios u ON u.id=p.vend AND u.loja=p.loja WHERE p.loja=? AND p.t>?" + (t8 ? " AND (p.vtel=? OR u.tel LIKE ?)" : "") + " ORDER BY p.t DESC LIMIT 300").bind(...(t8 ? [loja, Date.now() - 60 * 864e5, t8, "%" + t8] : [loja, Date.now() - 60 * 864e5])).all()).results;
   return R.map(x => ({
-    id: x.id, num: x.num, t: x.t, nome: x.nome || "", tot_c: x.tot_c, end: (J(x.entrega, {}) || {}).end || "", vend: x.vnome || "", etp: etapaDe(x), pdv: x.st === "ok",
+    id: x.id, num: x.num, t: x.t, nome: x.nome || "", tot_c: x.tot_c, end: (J(x.entrega, {}) || {}).end || "", vend: x.vnome || VN.get(x.vtel) || "", etp: etapaDe(x), pdv: x.st === "ok",
     itens: J(x.itens, []).map(i => { const p = (i.orig && M.get(String(i.orig))) || N.get(String(i.nome || "").toLowerCase()) || {}; return { nome: i.nome || p.nome || "Produto", v: i.v || "", d: i.d || "", qtd: i.qtd || 1, preco_c: i.preco_c || 0, img: p.img || "", ...(i.falta ? { falta: 1 } : {}) }; }),
   }));
 }
-export async function etapaPedido(env, loja, b) {
+export async function etapaPedido(env, loja, b, t8) {
   const D = env.PDV;
-  const x = idOk(b.id) && await D.prepare("SELECT * FROM pedidos WHERE id=? AND loja=?").bind(b.id, loja).first();
-  if (!x) return erro(404, "pedido", "Pedido não encontrado.");
+  const x = idOk(b.id) && await D.prepare("SELECT p.*, u.tel AS utel FROM pedidos p LEFT JOIN usuarios u ON u.id=p.vend AND u.loja=p.loja WHERE p.id=? AND p.loja=?").bind(b.id, loja).first();
+  if (!x || (t8 && x.vtel !== t8 && fim8(x.utel) !== t8)) return erro(404, "pedido", "Pedido não encontrado.");
   if (b.cancelar) {
     if (x.st === "ok") return erro(400, "pedido", "Esse pedido já foi vendido no PDV.");
     if (x.st !== "recusado") await D.batch([D.prepare("UPDATE pedidos SET st='recusado' WHERE id=? AND loja=? AND st IN ('novo','separando')").bind(x.id, loja), ...soltaReserva(D, loja, J(x.itens, []))]);
