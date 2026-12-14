@@ -834,6 +834,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     const url = new URL(req.url), p = url.pathname;
     if (url.hostname === CAT_HOST) return catalogo(url, env, req);
+    if (LP_HOSTS.includes(url.hostname)) return landing(url);
     if (req.method === "POST" && /^\/tl\/[^/]+\/pedido$/.test(p)) return recebePedido(req, env, decodeURIComponent(p.split("/")[2]).toLowerCase());
 
     try {
