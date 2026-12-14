@@ -18,12 +18,20 @@ window.CONFIG = {
   motions: ["videos/motion-1.mp4", "videos/motion-1.mp4", "videos/motion-1.mp4", "videos/motion-1.mp4", "videos/motion-1.mp4"],
   msg: "Olá! Vi a página da Cinevegas e quero saber mais sobre o plano {plano}.",
   planos: [
-    { nome: "Starter", preco: "89,90", desc: "Loja online, caixa e artes para começar a vender.",
-      itens: ["Tema de loja online do seu nicho", "PDV · frente de caixa completo", "Artes de promoções que você edita pelo painel"] },
-    { nome: "Pro", preco: "149,90", desc: "Para quem quer presença forte nas redes.", destaque: true,
-      itens: ["Tudo do Starter", "3 vídeos em motion por semana", "Implementação gratuita", "1 pedido de alteração de preços por semana", "Artes comemorativas: São João, Natal, Ano Novo e outras datas"] },
-    { nome: "Master", preco: "259,90", desc: "A plataforma com a cara da sua empresa.",
-      itens: ["Tudo do Starter e do Pro", "30 vídeos em motion por mês no total (em vez dos 3 por semana do Pro)", "Painel personalizado com a sua marca, como se o sistema fosse da sua empresa"] }
+    { nome: "Starter", preco: "69,90", desc: "Sua loja online e conteúdo para as redes." },
+    { nome: "Pro", preco: "99,90", desc: "Loja, caixa e presença forte nas redes.", destaque: true },
+    { nome: "Master", preco: "189,90", desc: "A plataforma com a cara da sua empresa." }
+  ],
+  // comparativo: [item, Starter, Pro, Master] · true = tem · false = não tem · texto = o que vem no plano
+  recursos: [
+    ["Tema de loja online do seu nicho", true, true, true],
+    ["Artes de promoções que você edita pelo painel", true, true, true],
+    ["Vídeos em motion", "<b>1 vídeo</b> em motion por semana", "<b>6 vídeos</b> em motion por semana", "<b>50 vídeos</b> em motion por mês"],
+    ["Opção de ativar o PDV · frente de caixa", false, true, true],
+    ["Criamos a sua loja com a sua cara: logo, cores e produtos, sem custo", false, true, true],
+    ["1 pedido de alteração de preços por semana", false, true, true],
+    ["Artes comemorativas: São João, Natal, Ano Novo e outras datas", false, true, true],
+    ["Painel personalizado com a sua marca", false, false, true]
   ]
 };
 /* ================================================= */
@@ -263,7 +271,7 @@ sec,section{display:block}
 .pc .pr{display:flex;align-items:flex-start;gap:4px;font:800 50px var(--h);letter-spacing:-.04em;line-height:1}
 .pc .pr small{font-size:17px;margin-top:8px;color:var(--m)}
 .pc .pr em{font-style:normal;font-size:15px;font-weight:600;color:var(--m);align-self:flex-end;margin-bottom:6px;letter-spacing:0}
-.pc .lst{margin:26px 0 30px;padding-top:24px;border-top:1px solid var(--line2);flex:1}
+.pc .lst{margin:26px 0 30px;padding-top:24px;border-top:1px solid var(--line2);flex:1;align-content:start}
 .pc .lst li{font-size:15px}
 .pc .btn{width:100%}
 .pl-n{text-align:center;color:var(--m2);font-size:14px;margin-top:30px}
@@ -456,6 +464,12 @@ body{background:transparent}
 html,body{overflow-x:clip;max-width:100%}
 @supports not (overflow-x:clip){html{overflow-x:hidden}}
 #pdv,#artes,#juntos,#recursos,#planos,.fim,footer{overflow-x:clip}
+.disp{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,198,0,.06);font:700 12.5px var(--h);color:var(--y2)}
+.disp svg{width:15px;height:15px}
+.pc .lst li.no{color:var(--m2)}
+.pc .lst li.no i{background:rgba(255,255,255,.04);color:#5d574a}
+.pc .lst li.no i svg{transform:rotate(45deg)}
+.pc .lst li b{color:var(--y2);font-weight:700}
 /* barra de rolagem no tema */
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:#0b0904}
@@ -549,7 +563,7 @@ html,body{overflow-x:clip;max-width:100%}
     <div class="rv">
       <span class="tag"><b>NOVO</b> Loja online + PDV no mesmo sistema</span>
       <h1>Sua loja online e o seu caixa, <span class="grad">vendendo juntos.</span></h1>
-      <p class="l">Temas profissionais feitos para o seu nicho e um PDV completo, com estoque único, vendedores, caixa e relatórios. O pedido do site chega pronto no WhatsApp e direto no seu caixa.</p>
+      <p class="l">Temas profissionais feitos para o seu nicho, artes e vídeos para as redes e, se quiser, um PDV completo com estoque único, vendedores, caixa e relatórios. O pedido do site chega pronto no WhatsApp.</p>
       <div class="cta">
         <a class="btn p" href="#planos">Ver planos e preços <svg class="i"><use href="#i-arr"/></svg></a>
         <a class="btn g" href="#temas"><svg class="i"><use href="#i-play"/></svg> Ver os temas ao vivo</a>
@@ -589,7 +603,7 @@ html,body{overflow-x:clip;max-width:100%}
     <div class="pas">
       <div class="pa rv"><div class="ic"><svg class="i"><use href="#i-pal"/></svg></div><h3>Escolha o tema do seu nicho</h3><p>Moda, pizzaria, hamburgueria, joias ou sex shop. Cada tema já vem com o jeito certo de vender aquele produto.</p></div>
       <div class="pa rv"><div class="ic"><svg class="i"><use href="#i-box"/></svg></div><h3>Cadastre produtos e a sua marca</h3><p>Logo, cores, fotos, preços, tamanhos e cores. Tudo pelo painel, do celular, e a loja já sai com o seu link próprio.</p></div>
-      <div class="pa rv"><div class="ic"><svg class="i"><use href="#i-cart"/></svg></div><h3>Venda no site e no balcão</h3><p>O cliente compra pelo link e o pedido cai no WhatsApp e no PDV. No balcão, você vende pelo caixa com o mesmo estoque.</p></div>
+      <div class="pa rv"><div class="ic"><svg class="i"><use href="#i-cart"/></svg></div><h3>Venda no site e no balcão</h3><p>O cliente compra pelo link e o pedido cai no WhatsApp. Nos planos Pro e Master, ative o PDV e venda também no balcão com o mesmo estoque.</p></div>
     </div>
   </div>
 </section>
@@ -621,7 +635,7 @@ html,body{overflow-x:clip;max-width:100%}
 <!-- PDV -->
 <section class="sec" id="pdv">
   <div class="w">
-    <div class="sh rv"><span class="k">PDV · Frente de caixa</span><h2>Um caixa simples de usar e <span class="grad">completo de verdade</span></h2><p>Feito para lojas de roupas, sex shop, joias e varejo. Rápido no balcão, com controle de gerente e relatórios que mostram para onde o dinheiro vai.</p></div>
+    <div class="sh rv"><span class="k">PDV · Frente de caixa</span><h2>Um caixa simples de usar e <span class="grad">completo de verdade</span></h2><span class="disp"><svg class="i"><use href="#i-lock"/></svg>Opcional nos planos Pro e Master</span><p>Feito para lojas de roupas, sex shop, joias e varejo. Rápido no balcão, com controle de gerente e relatórios que mostram para onde o dinheiro vai.</p></div>
     <div class="pdvw rv">
       <div class="nb">
         <div class="sc"><div class="vp" data-w="1280" data-h="800" id="pdvvp"><img src="img/pdv.webp" alt="Tela do PDV" width="1920" height="1200" loading="lazy"><button class="play" id="pdvplay"><span><svg class="i"><use href="#i-play"/></svg> Testar o PDV ao vivo</span></button></div></div>
@@ -667,7 +681,7 @@ html,body{overflow-x:clip;max-width:100%}
 <!-- INTEGRAÇÃO -->
 <section class="sec" id="juntos">
   <div class="w">
-    <div class="sh rv"><span class="k">Tudo conectado</span><h2>O site e o caixa <span class="grad">falam a mesma língua</span></h2><p>Sem planilha paralela e sem vender o que já acabou. Um cadastro, um estoque, um time de vendedores.</p></div>
+    <div class="sh rv"><span class="k">Tudo conectado</span><h2>O site e o caixa <span class="grad">falam a mesma língua</span></h2><p>Sem planilha paralela e sem vender o que já acabou. Um cadastro, um estoque, um time de vendedores. Com o PDV ativo nos planos Pro e Master.</p></div>
     <div class="int rv">
       <div class="ib">
         <div class="hd"><div class="ic"><svg class="i"><use href="#i-cel"/></svg></div><div><b>Loja online</b><span>o tema do seu nicho</span></div></div>
@@ -707,7 +721,7 @@ html,body{overflow-x:clip;max-width:100%}
         <li><i><svg class="i"><use href="#i-chk"/></svg></i>Até 10 artes de uma vez e baixa tudo junto</li>
         <li><i><svg class="i"><use href="#i-chk"/></svg></i>Compartilha no WhatsApp e no Instagram em um toque</li>
       </ul>
-      <div class="nota"><svg class="i"><use href="#i-star"/></svg><div>Nos planos <b>Pro</b> e <b>Master</b>, você também recebe artes comemorativas prontas (São João, Natal, Ano Novo) e vídeos em motion com os seus produtos.</div></div>
+      <div class="nota"><svg class="i"><use href="#i-star"/></svg><div>Nos planos <b>Pro</b> e <b>Master</b>, você também recebe artes comemorativas prontas (São João, Natal, Ano Novo).</div></div>
     </div>
     <div class="ed rv" id="ed" aria-hidden="true">
       <div class="bar"><i></i><i></i><i></i><b>Editor de artes</b><span class="sv">Salvo · prévia ao vivo</span></div>
@@ -740,8 +754,9 @@ html,body{overflow-x:clip;max-width:100%}
   <div class="vtr" aria-hidden="true"><div class="tk" id="vtk"></div></div>
   <div class="w">
     <div class="vtg rv">
-      <span><svg class="i"><use href="#i-play"/></svg>3 vídeos por semana no Pro</span>
-      <span><svg class="i"><use href="#i-star"/></svg>30 vídeos por mês no Master</span>
+      <span><svg class="i"><use href="#i-play"/></svg>1 vídeo por semana no Starter</span>
+      <span><svg class="i"><use href="#i-play"/></svg>6 vídeos por semana no Pro</span>
+      <span><svg class="i"><use href="#i-star"/></svg>50 vídeos por mês no Master</span>
       <span><svg class="i"><use href="#i-cel"/></svg>Formato vertical para Reels e status</span>
     </div>
   </div>
@@ -777,6 +792,7 @@ html,body{overflow-x:clip;max-width:100%}
     <div class="faq rv">
       <details><summary>Preciso entender de site ou de tecnologia?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Não. A loja já vem pronta no tema do seu nicho e tudo é feito por um painel simples, pelo celular. Se travar em algo, o suporte ajuda pelo chat.</div></details>
       <details><summary>O meu cliente precisa baixar aplicativo?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Não. A loja abre direto no navegador pelo link que você manda no WhatsApp, coloca no Instagram ou em anúncios.</div></details>
+      <details><summary>O PDV está em todos os planos?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Não. O Starter traz a loja online, as artes de promoção e os vídeos em motion. Nos planos Pro e Master você tem a opção de ativar o PDV, a frente de caixa, quando quiser.</div></details>
       <details><summary>O PDV funciona em qualquer computador?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Sim. Funciona no navegador do computador, tablet ou celular e pode ser instalado como aplicativo. Se a internet cair, continua vendendo e sincroniza depois.</div></details>
       <details><summary>O PDV emite nota fiscal?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Não. O PDV cuida das vendas, do estoque, do caixa e dos vendedores. O cupom impresso é sem valor fiscal; a nota é emitida pelo sistema que você já usa.</div></details>
       <details><summary>Consigo controlar o que cada vendedor faz?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Sim. Cada pessoa entra com o próprio PIN. Desconto, cancelamento e troca de vendedor da cliente só acontecem com o PIN do gerente.</div></details>
@@ -908,11 +924,11 @@ html,body{overflow-x:clip;max-width:100%}
   addEventListener("keydown", e => { if (e.key == "Escape" && !mdl.hidden) fecha(); });
 
   /* planos */
-  $("#pl").innerHTML = C.planos.map(p => `
+  $("#pl").innerHTML = C.planos.map((p, n) => `
     <div class="pc rv${p.destaque ? " d" : ""}">${p.destaque ? `<span class="bmx"></span><span class="sel">Mais escolhido</span>` : ""}
       <h3>${p.nome}</h3><p class="ds">${p.desc}</p>
       <div class="pr"><small>R$</small>${p.preco}<em>/mês</em></div>
-      <ul class="lst">${p.itens.map(s => `<li><i>${ico("chk")}</i>${s}</li>`).join("")}</ul>
+      <ul class="lst">${C.recursos.map(x => { const v = x[1 + n]; return v === false ? `<li class="no"><i>${ico("plus")}</i>${x[0]}</li>` : `<li><i>${ico("chk")}</i><span>${v === true ? x[0] : v}</span></li>`; }).join("")}</ul>
       <a class="btn ${p.destaque ? "p" : "g"}" data-zap="${p.nome}" href="#">Quero o ${p.nome} ${ico("arr")}</a>
     </div>`).join("");
   document.querySelectorAll("[data-zap]").forEach(a => {
