@@ -708,20 +708,55 @@ body{background:transparent}
     { k: "sexshop", n: "Sex shop", i: "mask", t: "Sex shop", d: "Vitrine discreta com busca, categorias e cadastro da cliente.",
       l: ["Busca e filtros para catálogos grandes", "Cadastro da cliente ligado ao PDV", "Compra discreta direto no WhatsApp"] }
   ];
-  const tabs = $("#tabs"), tif = $("#tif"), tph = $("#tph");
-  tabs.innerHTML = T.map((x, n) => `<button data-n="${n}">${ico(x.i)}${x.n}</button>`).join("");
-  let tCarregado = false;
-  function tema(n, carregar) {
-    const x = T[n];
-    tabs.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i == n));
-    $("#tinfo").innerHTML = `<h3>${x.t}</h3><p>${x.d}</p><ul class="lst">${x.l.map(s => `<li><i>${ico("chk")}</i>${s}</li>`).join("")}</ul><div class="tip">${ico("tap")}Toque no celular e navegue pela loja</div>`;
-    tif.dataset.k = x.k;
-    if (carregar || tCarregado) { tph.classList.add("ld"); tif.src = `../temas/${x.k}/index.html`; tCarregado = true; }
+  const COR = { roupas: "#c08a4c", pizzaria: "#e0452a", hamburgueria: "#ffb400", joias: "#d8b36a", sexshop: "#e0245e" };
+  const car = $("#car"), stg = $("#stg"), N = T.length;
+  stg.innerHTML = T.map((x, n) => `<div class="cv" data-n="${n}"><span class="nm">${x.n}</span><div class="ph"><div class="vp"><img src="img/tema-${x.k}.webp" alt="Tema ${x.t}" width="780" height="1688" loading="lazy"></div></div></div>`).join("");
+  $("#dots").innerHTML = T.map((x, n) => `<button data-n="${n}" aria-label="${x.n}"></button>`).join("");
+  const cvs = [...stg.children];
+  let cur = 2, auto;
+  function pos() {
+    const m = innerWidth < 760, dx = m ? 150 : 250;
+    cvs.forEach((el, i) => {
+      let d = i - cur; if (d > N / 2) d -= N; if (d < -N / 2) d += N;
+      const a = Math.abs(d);
+      el.classList.toggle("on", d == 0);
+      el.style.transform = `translateX(${d * dx}px) translateZ(${-a * 220}px) rotateY(${-d * 24}deg)`;
+      el.style.opacity = a > 2 ? 0 : a == 2 ? .28 : a == 1 ? .7 : 1;
+      el.style.filter = a ? `brightness(${a == 1 ? .55 : .35}) saturate(.8)` : "none";
+      el.style.zIndex = 10 - a; el.style.pointerEvents = a > 2 ? "none" : "";
+    });
+    const x = T[cur];
+    car.style.setProperty("--tc", COR[x.k]); document.documentElement.style.setProperty("--tc", COR[x.k]);
+    $("#cinfo").innerHTML = `<div class="in2"><span class="tg">${ico(x.i)}Tema ${x.n}</span><h3>${x.t}</h3><p>${x.d}</p><div class="chips">${x.l.map(s => `<span>${s}</span>`).join("")}</div></div>`;
+    $("#dots").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i == cur));
   }
-  tif.onload = () => tph.classList.remove("ld");
-  tabs.onclick = e => { const b = e.target.closest("button"); if (b) tema(+b.dataset.n, true); };
-  tema(0, false);
-  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { tema(T.findIndex(x => x.k == tif.dataset.k), true); o.disconnect(); } }, { rootMargin: "300px" }).observe(tph);
+  const vai = n => { cur = (n + N) % N; pos(); };
+  const roda = () => { clearInterval(auto); auto = setInterval(() => { if (!document.hidden && $("#mdl").hidden) vai(cur + 1); }, 5200); };
+  $("#cprev").onclick = () => { vai(cur - 1); roda(); };
+  $("#cnext").onclick = () => { vai(cur + 1); roda(); };
+  $("#dots").onclick = e => { const b = e.target.closest("button"); if (b) { vai(+b.dataset.n); roda(); } };
+  stg.onclick = e => { const c = e.target.closest(".cv"); if (!c) return; const n = +c.dataset.n; n == cur ? abre(n) : (vai(n), roda()); };
+  car.onmouseenter = () => clearInterval(auto); car.onmouseleave = roda;
+  let tx = null;
+  car.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
+  car.addEventListener("touchend", e => { if (tx == null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 40) { vai(cur + (d < 0 ? 1 : -1)); roda(); } tx = null; });
+  addEventListener("resize", pos);
+  pos(); roda();
+
+  /* janela de prévia */
+  const mdl = $("#mdl"), mif = $("#mif");
+  function abre(n) {
+    const x = T[n];
+    mdl.style.setProperty("--tc", COR[x.k]);
+    $("#minfo").innerHTML = `<span class="tg" style="display:inline-flex;align-items:center;gap:8px;font:800 11.5px var(--h);letter-spacing:.18em;text-transform:uppercase;color:${COR[x.k]}">${ico(x.i)}Prévia ao vivo</span><h3>${x.t}</h3><p>${x.d}</p><ul class="lst">${x.l.map(s => `<li><i>${ico("chk")}</i>${s}</li>`).join("")}</ul><a class="btn p" href="#planos" data-fecha>Quero este tema ${ico("arr")}</a>`;
+    mif.src = `../temas/${x.k}/index.html`;
+    mdl.hidden = false; document.body.style.overflow = "hidden";
+    encaixa(mif.parentNode);
+  }
+  function fecha() { mdl.hidden = true; mif.src = "about:blank"; document.body.style.overflow = ""; }
+  $("#cver").onclick = () => abre(cur);
+  mdl.addEventListener("click", e => { if (e.target.closest("[data-fecha]")) fecha(); });
+  addEventListener("keydown", e => { if (e.key == "Escape" && !mdl.hidden) fecha(); });
 
   /* planos */
   $("#pl").innerHTML = C.planos.map(p => `
