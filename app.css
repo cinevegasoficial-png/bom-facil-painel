@@ -498,3 +498,9 @@ textarea.in,.fl textarea{min-height:90px;resize:vertical}
 .plcli .pl.meu{border-color:var(--y);box-shadow:0 0 0 1px var(--y) inset}
 .tgm{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.06em;padding:3px 8px;border-radius:99px;background:var(--y);color:#111}
 :root[data-theme=light] .prl li b{color:var(--t)}:root[data-theme=light] .prl li i{color:#b07d00}
+/* pedido de motion no painel do adm: produtos escolhidos */
+.mtp{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,96px));gap:8px;margin-top:12px}
+.mtp div{background:var(--bg);border:1px solid var(--l);border-radius:12px;padding:6px;min-width:0}
+.mtp img,.mtp span{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--c2)}
+.mtp b{display:block;font-size:11px;line-height:1.25;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtp small{font-size:10.5px;color:var(--m)}

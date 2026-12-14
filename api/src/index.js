@@ -194,7 +194,27 @@ const PL0 = () => [
   { id: "rede", nome: "Master", para: "Para dominar a internet, divulgar sem parar e crescer muito mais rápido.", preco: 189.9, lay: 4, mot: 50, motp: "mês", pdv: true, cat: true, com: true, pai: true },
 ];
 const PLV = 2; /* versão dos planos: abaixo disso, troca pelos planos da landing (o antigo Atacado vira Master) */
-const planoPub = p => ({ id: p.id, nome: p.nome, para: p.para, preco: p.preco, lay: p.lay, mot: p.mot, motp: p.motp, pdv: !!p.pdv, cat: !!p.cat, com: !!p.com, pai: !!p.pai, dest: !!p.dest });
+/* motions: cota por semana (o plano "por mês" vira semana: 50/mês ≈ 12/semana); volta ao total 7 dias depois do 1º pedido do ciclo */
+const motSemana = p => !p ? 0 : p.motp === "mês" ? Math.round((+p.mot || 0) * 12 / 52) : (+p.mot || 0);
+function motCota(c, cfg) {
+  const q = motSemana(planoDe(c, cfg)), m = c.motc || {}, ativo = m.ini && Date.now() - m.ini < 7 * DAY;
+  const usados = ativo ? Math.min(q, m.n || 0) : 0;
+  return { q, usados, resta: Math.max(0, q - usados), renova: ativo ? m.ini + 7 * DAY : 0 };
+}
+/* prazo de entrega: horas úteis, segunda a sexta, das 8h às 18h (horário de Brasília) */
+const HU_INI = 8, HU_FIM = 18;
+function prazoUtil(ts, horas) {
+  const F = 3 * 36e5; let t = ts - F, falta = horas * 36e5;
+  for (let i = 0; i < 60 && falta > 0; i++) {
+    const d = new Date(t), dia = d.getUTCDay(), h = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+    const ini = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), HU_INI), fim = ini + (HU_FIM - HU_INI) * 36e5;
+    if (dia === 0 || dia === 6 || h >= HU_FIM) { t = ini + DAY; continue; }
+    if (h < HU_INI) { t = ini; continue; }
+    const usa = Math.min(falta, fim - t); t += usa; falta -= usa;
+  }
+  return t + F;
+}
+const planoPub = p => ({ id: p.id, nome: p.nome, para: p.para, preco: p.preco, lay: p.lay, mot: p.mot, motp: p.motp, motSem: motSemana(p), pdv: !!p.pdv, cat: !!p.cat, com: !!p.com, pai: !!p.pai, dest: !!p.dest });
 const DB0 = () => ({ clientes: [], pedidos: [], config: { pix: { tipo: "cpf", chave: "", nome: "", cidade: "" }, diasBloqueio: 15, planos: PL0(), perfis: {} } });
 /* ---------- dados do painel: cada cliente num registro próprio ----------
    cli:<id> = um cliente · clis = lista dos ids · cfg = ajustes · peds = pedidos · pubv:<link> = encarte virtual público (pronto, leve)
@@ -1038,6 +1058,7 @@ export default {
             sit: situacao(c, db.config),
             podePedir: podePedir(c, db.config),
             planos: (db.config.planos || []).map(planoPub),
+            motion: motCota(c, db.config),
             pdv: !!c.pdv,
             pedidos: db.pedidos.filter(x => x.clienteId === c.id).slice(0, 50),
             pix: db.config.pix,
@@ -1050,6 +1071,40 @@ export default {
           if (!arquivos.length && !obs) return fail("bad_request", "Anexe a planilha ou escreva uma observação", 400, h);
           const e = (c.encartes || []).find(x => x.id === body.encarteId);
           const ped = { id: rid(8), tipo: body.tipo === "banco" ? "banco" : "", clienteId: c.id, clienteNome: c.nome, encarteId: e ? e.id : "", encarteNome: e ? e.nome : "Todos os encartes", obs, arquivos, status: "novo", criado: Date.now() };
+          db.pedidos.unshift(ped); db.pedidos = db.pedidos.slice(0, 1000);
+          await putDB(env, db);
+          return json({ ok: true, pedido: ped }, 200, h);
+        }
+        /* pedir um motion: formato, produtos do catálogo, ideia e anexos; desconta da cota da semana */
+        if (p === "/cliente/motion") {
+          if (situacao(c, db.config).bloqueado) return fail("bloqueado", "Pedidos bloqueados por mensalidade em atraso. Pague para liberar.", 403, h);
+          const k = motCota(c, db.config);
+          if (!k.q) return fail("sem_plano", "Seu plano não inclui motions. Fale com a gente para mudar de plano.", 403, h);
+          if (!k.resta) return fail("sem_cota", "Você já usou os motions desta semana. Eles voltam em " + new Date(k.renova - 3 * 36e5).toISOString().slice(8, 10) + "/" + new Date(k.renova - 3 * 36e5).toISOString().slice(5, 7) + ".", 403, h);
+          const arquivos = cleanFiles(body.arquivos), obs = str(body.obs, 2000), formato = body.formato === "feed" ? "feed" : "story";
+          const prods = (Array.isArray(body.prods) ? body.prods : []).slice(0, 12).map(x => ({ id: str(x && x.id, 40), nome: str(x && x.nome, 120), preco: num(x && x.preco), img: /^[a-z0-9]{6,40}$/.test(x && x.img || "") ? x.img : "" })).filter(x => x.nome);
+          if (!prods.length && !obs && !arquivos.length) return fail("bad_request", "Escolha um produto ou conte a ideia do vídeo", 400, h);
+          const agora = Date.now();
+          if (!c.motc || !c.motc.ini || agora - c.motc.ini >= 7 * DAY) c.motc = { ini: agora, n: 0 };
+          c.motc.n = (c.motc.n || 0) + 1;
+          const ped = { id: rid(8), tipo: "motion", formato, prods, clienteId: c.id, clienteNome: c.nome, encarteId: "", encarteNome: "Motion · " + (formato === "feed" ? "Feed" : "Story/Reels"), obs, arquivos, status: "novo", criado: agora, prazo: prazoUtil(agora, 5) };
+          db.pedidos.unshift(ped); db.pedidos = db.pedidos.slice(0, 1000);
+          await putDB(env, db);
+          return json({ ok: true, pedido: ped, motion: motCota(c, db.config) }, 200, h);
+        }
+        /* produtos da loja para escolher no pedido de motion (leve: só nome, preço e foto) */
+        if (p === "/cliente/motion/produtos") {
+          const L = [];
+          ((c.loja && c.loja.dados && c.loja.dados.categorias) || []).forEach(cat => (cat.produtos || []).forEach(x => { if (x && x.nome && L.length < 800) L.push({ id: String(x.id || ""), nome: String(x.nome).slice(0, 120), preco: +x.preco || 0, img: x.img || "", cat: String(cat.nome || "").slice(0, 60) }); }));
+          return json({ produtos: L }, 200, h);
+        }
+        /* pedir para mudar de plano: chega para o adm, que aplica */
+        if (p === "/cliente/plano") {
+          const pl = (db.config.planos || []).find(x => x.id === body.plano);
+          if (!pl) return fail("bad_request", "Plano não encontrado", 400, h);
+          if ((planoDe(c, db.config) || {}).id === pl.id) return fail("bad_request", "Você já está nesse plano", 400, h);
+          if (db.pedidos.some(x => x.clienteId === c.id && x.tipo === "plano" && x.status !== "concluido")) return fail("bad_request", "Você já tem um pedido de mudança de plano em análise", 400, h);
+          const ped = { id: rid(8), tipo: "plano", planoNovo: pl.id, clienteId: c.id, clienteNome: c.nome, encarteId: "", encarteNome: "Mudar para o plano " + pl.nome, obs: "Plano atual: " + ((planoDe(c, db.config) || {}).nome || "personalizado") + " · Novo: " + pl.nome + " (R$ " + (+pl.preco || 0).toFixed(2).replace(".", ",") + "/mês)", arquivos: [], status: "novo", criado: Date.now() };
           db.pedidos.unshift(ped); db.pedidos = db.pedidos.slice(0, 1000);
           await putDB(env, db);
           return json({ ok: true, pedido: ped }, 200, h);
@@ -1265,6 +1320,12 @@ export default {
           if (!x) return fail("not_found", "Pedido não encontrado", 404, h);
           if (["novo", "andamento", "concluido"].includes(body.status)) x.status = body.status;
           if (body.resposta !== undefined) x.resposta = str(body.resposta, 1000);
+          if (Array.isArray(body.entrega)) { x.entrega = cleanFiles(body.entrega); if (x.entrega.length) x.status = "concluido"; }
+          if (body.aplicaPlano && x.tipo === "plano") {
+            const c = cli(x.clienteId), pl = (db.config.planos || []).find(q => q.id === x.planoNovo);
+            if (!c || !pl) return fail("bad_request", "Cliente ou plano não encontrado", 400, h);
+            c.plano = pl.id; c.valor = 0; x.status = "concluido"; x.resposta = "Pronto! Seu plano agora é o " + pl.nome + ".";
+          }
           x.atualizado = Date.now();
           await putDB(env, db);
           return out();

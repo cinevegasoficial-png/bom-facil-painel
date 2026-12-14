@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261214b">
+<link rel="stylesheet" href="app.css?v=20261214c">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
@@ -21,6 +21,7 @@
 <div id="mdl"></div>
 <div id="toast" role="status"></div>
 <input type="file" id="fpick" multiple hidden>
+<input type="file" id="mpick" accept="video/*,image/*" hidden>
 <input type="file" id="ipick" accept="image/*" hidden>
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
 <script src="comum.js?v=20261214b"></script>
@@ -160,7 +161,7 @@ function notif(abrir) {
   if (!abrir) return fecharPop();
   MK = "notif";
   const L = [];
-  D.pedidos.filter(p => p.status == "novo").forEach(p => L.push({ t: p.criado, html: `<button class="nt" data-a="vcli" data-i="${p.clienteId}" data-s="${p.tipo == "fotos" ? "fot" : "ped"}"><span class="nti pe">${ICON.edit}</span><span class="ntx"><b>${esc(p.clienteNome)}</b><small>${p.tipo == "banco" ? "Pedido de produto novo para o banco" : p.tipo == "modelo" ? "Quer um modelo exclusivo de redes sociais" : p.tipo == "fotos" ? "Produtos novos na loja aguardando foto" : "Novo pedido de alteração"}${p.arquivos && p.arquivos.length ? ` · ${p.arquivos.length} arquivo(s)` : ""}</small></span><span class="ntt">${quando(p.criado)}</span></button>` }));
+  D.pedidos.filter(p => p.status == "novo").forEach(p => L.push({ t: p.criado, html: `<button class="nt" data-a="vcli" data-i="${p.clienteId}" data-s="${p.tipo == "fotos" ? "fot" : "ped"}"><span class="nti pe">${ICON.edit}</span><span class="ntx"><b>${esc(p.clienteNome)}</b><small>${p.tipo == "banco" ? "Pedido de produto novo para o banco" : p.tipo == "modelo" ? "Quer um modelo exclusivo de redes sociais" : p.tipo == "fotos" ? "Produtos novos na loja aguardando foto" : p.tipo == "motion" ? "Pediu um motion" + (p.prazo ? " · entregar até " + prazoAdm(p.prazo) : "") : p.tipo == "plano" ? esc(p.encarteNome) : "Novo pedido de alteração"}${p.arquivos && p.arquivos.length ? ` · ${p.arquivos.length} arquivo(s)` : ""}</small></span><span class="ntt">${quando(p.criado)}</span></button>` }));
   D.clientes.forEach(c => Object.entries(c.pagamentos || {}).forEach(([mes, p]) => { if (p.status == "comprovante") L.push({ t: p.em, html: `<button class="nt" data-a="vcli" data-i="${c.id}" data-s="men"><span class="nti info">${ICON.pix}</span><span class="ntx"><b>${esc(c.nome)}</b><small>Comprovante de Pix · ${mesNome(mes)}</small></span><span class="ntt">${quando(p.em)}</span></button>` }); }));
   L.sort((a, b) => b.t - a.t);
   m.innerHTML = `<div class="bk" data-a="mclose"></div><div class="pm nf" role="dialog" aria-label="Notificações">
@@ -189,8 +190,27 @@ function atvaCarregar(cid) {
   ATVA.cid = cid; ATVA.d = null; ATVA.erro = "";
   api("/cliente/atividade", { comoCli: cid, dias: ATVA.dias }, TK).then(d => { if (ATVA.cid == cid) ATVA.d = d; if (V.sub == "atv") draw(); }).catch(x => { ATVA.erro = x.message || "Não deu para carregar"; if (V.sub == "atv") draw(); });
 }
+/* prazo do motion (5 horas úteis, calculado no servidor) */
+function prazoAdm(t) { const d = new Date(t), hj = new Date(), h = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); return (d.toDateString() == hj.toDateString() ? "hoje" : d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", "")) + " às " + h; }
+function pedEspecial(p, s) {
+  const fim = p.status != "concluido", del = `<span class="sp"></span><button class="b dg sm" data-a="pdel" data-i="${p.id}">Excluir</button>`;
+  if (p.tipo == "plano") {
+    const pl = (D.config.planos || []).find(x => x.id == p.planoNovo);
+    return `<div class="card"><div class="row"><div class="sp" style="min-width:0"><h2>${esc(p.encarteNome)}</h2><div class="sb">${quando(p.criado)}</div></div><span class="chip ${s[1]}">${s[0]}</span></div>
+    <p style="margin:12px 0 0">${esc(p.obs)}</p>${pl ? planoLista(pl) : ""}
+    <div class="row" style="margin-top:12px">${fim && pl ? `<button class="b ok sm" data-a="plapl" data-i="${p.id}">Aplicar o plano ${esc(pl.nome)}</button>` : ""}${fim ? `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="concluido">Recusar / fechar</button>` : ""}${del}</div></div>`;
+  }
+  const at = fim && p.prazo && Date.now() > p.prazo, ent = p.entrega || [];
+  return `<div class="card"><div class="row"><div class="sp" style="min-width:0"><h2>${esc(p.encarteNome)}</h2><div class="sb">${quando(p.criado)}${p.prazo && fim ? ` · <b style="color:${at ? "var(--r)" : "var(--y)"}">${at ? "Atrasado · " : ""}entregar até ${prazoAdm(p.prazo)}</b>` : ""}</div></div><span class="chip ${s[1]}">${s[0]}</span></div>
+  ${(p.prods || []).length ? `<div class="mtp">${p.prods.map(x => `<div>${x.img ? `<img src="${fileUrl(x.img)}" alt="" loading="lazy">` : `<span></span>`}<b>${esc(x.nome)}</b>${x.preco ? `<small>${R$(x.preco)}</small>` : ""}</div>`).join("")}</div>` : ""}
+  ${p.obs ? `<p style="white-space:pre-wrap;margin:12px 0 0">${esc(p.obs)}</p>` : ""}
+  ${p.arquivos && p.arquivos.length ? `<div class="files">${p.arquivos.map(f => fileRow(f)).join("")}</div>` : ""}
+  ${ent.length ? `<div class="sb" style="margin-top:12px;font-weight:800">Entregue</div><div class="files">${ent.map(f => fileRow(f)).join("")}</div>` : ""}
+  <div class="row" style="margin-top:12px">${p.status == "novo" ? `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="andamento">Começar</button>` : ""}<button class="b ${fim ? "ok" : "g"} sm" data-a="motent" data-i="${p.id}">${ICON.up || ""}${ent.length ? "Trocar o vídeo" : "Enviar o motion"}</button>${fim ? "" : `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="novo">Reabrir</button>`}${del}</div></div>`;
+}
 function pedCard(p) {
   const s = PST[p.status] || PST.novo;
+  if (p.tipo == "motion" || p.tipo == "plano") return pedEspecial(p, s);
   return `<div class="card"><div class="row"><div class="sp" style="min-width:0"><h2>${esc(p.encarteNome)}</h2><div class="sb">${quando(p.criado)}</div></div><span class="chip ${s[1]}">${s[0]}</span></div>
   ${p.obs ? `<p style="white-space:pre-wrap;margin:12px 0 0">${esc(p.obs)}</p>` : ""}
   ${p.arquivos && p.arquivos.length ? `<div class="files">${p.arquivos.map(f => fileRow(f)).join("")}</div>` : ""}
@@ -598,6 +618,8 @@ const ACT = {
   lojacli(b) { if (!window.BFTemas) return toast("Carregando… tente de novo em instantes"); const c = cliOf(b.i); if (!c) return; const extra = { comoCli: c.id, ...(b.p ? { pedidoId: b.p } : {}) };
     BFTemas.cliente({ equipe: c.nome, editar: b.s != "prod", produtos: b.s == "prod", api: (p, x) => api(p, { ...x, ...extra }, TK), subir: f => enviarArquivo(f, TK), furl: id => fileUrl(id), toast, banco: () => api("/cliente/banco", extra, TK), nomeLoja: c.nome || "",
       aoFechar: () => { api("/admin/db", {}, TK).then(d => { if (d && d.clientes) { D = d; draw(); } }).catch(() => { }); } }); },
+  motent(b) { MPED = b.i; $("#mpick").click(); },
+  async plapl(b) { try { await chamar("/admin/pedido", { id: b.i, aplicaPlano: 1 }); toast("Plano trocado ✓ O cliente já vê o novo plano"); } catch (x) { } },
   async pst(b) { try { await chamar("/admin/pedido", { id: b.i, status: b.s }); toast(b.s == "concluido" ? "Pedido concluído ✓" : "Pedido atualizado"); } catch (x) { } },
   async pdel(b) { if (!confirma("pd" + b.i, "Toque de novo para excluir o pedido")) return; try { await chamar("/admin/pedido/excluir", { id: b.i }); } catch (x) { } },
   async pay(b) { if (b.x == "limpar" && !confirma("pl" + b.i + b.m, "Toque de novo para desfazer o pagamento")) return; try { await chamar("/admin/pagamento", { clienteId: b.i, mes: b.m, acao: b.x }); toast(b.x == "confirmar" ? "Pagamento confirmado ✓" : b.x == "rejeitar" ? "Comprovante recusado" : "Pagamento desfeito"); } catch (x) { } },
@@ -682,6 +704,13 @@ const dadosCli = c => ({ foto: c.foto || "", id: c.id, nome: c.nome, usuario: c.
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || !ACT[b.dataset.a]) return; if (b.tagName != "A") e.preventDefault(); ACT[b.dataset.a](b.dataset); });
 document.addEventListener("keydown", e => { if (e.key == "Escape") { if (!$("#menu").hidden) menu(false); else if ($("#mdl").innerHTML) fechar(); } });
 app.addEventListener("input", e => { const t = e.target, i = t.dataset.pe; if (i === undefined || !PE) return; const k = t.dataset.k, p = PE[+i]; p[k] = t.type == "checkbox" ? t.checked : (k == "nome" || k == "para" || k == "motp") ? t.value : parseFloat(String(t.value).replace(",", ".")) || 0; const s = app.querySelector("[data-a=spla]"); if (s) s.disabled = false; });
+let MPED = null;
+$("#mpick").onchange = async ev => {
+  const f = ev.target.files[0], id = MPED; ev.target.value = ""; if (!f || !id) return;
+  if (f.size > 15 * 1048576) return toast("O vídeo passa de 15 MB. Exporte menor (720p ou 1080p com menos qualidade)");
+  toast("Enviando o motion…");
+  try { const a = await enviarArquivo(f, TK); await chamar("/admin/pedido", { id, entrega: [{ id: a.id, nome: f.name, tipo: f.type, tam: f.size }] }); toast("Motion entregue ✓ O cliente já pode baixar"); } catch (x) { toast(x.message || "Não consegui enviar"); }
+};
 app.addEventListener("change", e => { if (e.target.dataset.pe !== undefined && e.target.type == "checkbox") draw(); });
 app.addEventListener("change", e => { if (e.target.dataset.cmpord) { CMP.s = e.target.value; draw(); } });
 /* artes do encarte: imagens viram WebP antes de subir (o cliente baixa em JPG); se o navegador não converter, sobe o original */
