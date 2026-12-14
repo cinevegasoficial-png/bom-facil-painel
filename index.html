@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261209a">
+<link rel="stylesheet" href="app.css?v=20261214a">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
@@ -23,7 +23,7 @@
 <input type="file" id="fpick" multiple hidden>
 <input type="file" id="ipick" accept="image/*" hidden>
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
-<script src="comum.js?v=20261207a"></script>
+<script src="comum.js?v=20261214a"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
 <script src="temas.js?v=20261214b" defer></script>
@@ -183,6 +183,12 @@ function clientesV() {
 }
 
 function mesesDe(c) { const L = [], cur = curYm(); let m = c.inicio || cur; if (m > cur) return [m]; for (let i = 0; m <= cur && i < 120; i++) { L.push(m); m = addYm(m, 1); } return L.reverse(); }
+/* atividade da loja do cliente (mesma tela que ele vê) */
+let ATVA = { cid: null, dias: 30, d: null, erro: "" };
+function atvaCarregar(cid) {
+  ATVA.cid = cid; ATVA.d = null; ATVA.erro = "";
+  api("/cliente/atividade", { comoCli: cid, dias: ATVA.dias }, TK).then(d => { if (ATVA.cid == cid) ATVA.d = d; if (V.sub == "atv") draw(); }).catch(x => { ATVA.erro = x.message || "Não deu para carregar"; if (V.sub == "atv") draw(); });
+}
 function pedCard(p) {
   const s = PST[p.status] || PST.novo;
   return `<div class="card"><div class="row"><div class="sp" style="min-width:0"><h2>${esc(p.encarteNome)}</h2><div class="sb">${quando(p.criado)}</div></div><span class="chip ${s[1]}">${s[0]}</span></div>
@@ -215,6 +221,9 @@ function clienteV(c) {
         <div class="fpn"><b>${esc(p.nome)}</b><small>${esc(cat)} · ${R$(p.preco || 0)}${p.img ? "" : " · sem foto"}</small>
         <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="b g sm" data-a="fban" data-i="${c.id}" data-p="${esc(p.id)}">Do banco</button><button class="b g sm" data-a="fimg" data-i="${c.id}" data-p="${esc(p.id)}">Enviar foto</button><button class="b ok sm" data-a="fpub" data-i="${c.id}" data-p="${esc(p.id)}">Publicar</button></div></div></div>`).join("")}</div>`
       : `<div class="empty">Nenhum produto aguardando foto. Quando o cliente adicionar produtos pela planilha, eles aparecem aqui.</div>`;
+  } else if (V.sub == "atv") {
+    corpo = atvPer(ATVA.dias) + (ATVA.cid == c.id && ATVA.d ? atvCorpo(ATVA.d, id => fileUrl(id)) : `<div class="card" style="text-align:center;padding:30px">${ATVA.cid == c.id && ATVA.erro ? esc(ATVA.erro) : "Carregando…"}</div>`);
+    if (ATVA.cid != c.id) atvaCarregar(c.id);
   } else if (V.sub == "ped") {
     corpo = peds.length ? `<div class="grid g2">${peds.map(pedCard).join("")}</div>` : `<div class="empty">Nenhum pedido ainda. Quando o cliente enviar uma planilha, ela aparece aqui.</div>`;
   } else if (V.sub == "enc") {
@@ -242,7 +251,7 @@ function clienteV(c) {
   <div class="phd"><button class="phav" data-a="cfoto" data-i="${c.id}" title="${c.foto ? "Trocar a foto" : "Adicionar uma foto"}" aria-label="Foto de perfil">${avatarCli(c, "big")}<i class="pcam">${ICON.camera}</i></button><div class="sp" style="min-width:0"><h1>${esc(c.nome)}</h1><div class="sb">@${esc(c.usuario)}${pl ? ` · plano ${esc(pl.nome)}` : ""}${c.tel ? ` · WhatsApp ${esc(c.tel)}` : ""}</div></div>${chipF(c)}<button class="b g sm" data-a="lojacli" data-i="${c.id}" data-s="prod">${ICON.edit}Produtos</button><button class="b g sm" data-a="lojacli" data-i="${c.id}">${ICON.globe}Loja</button>${c.pdv ? `<button class="b g sm" data-a="pdvcli" data-i="${c.id}" title="Abre o PDV deste cliente como Suporte Cinevegas, sem PIN">${ICON.pix}PDV</button>` : ""}<button class="b g sm" data-a="ecli" data-i="${c.id}">Editar</button></div>
   ${s.bloqueado ? `<div class="banner al" style="margin-top:14px"><div><b>Cliente bloqueado</b>${s.manual ? "Bloqueio manual ativado nos dados do cliente." : `Mensalidade com mais de ${D.config.diasBloqueio} dias de atraso. Ele não consegue enviar pedidos até pagar.`}</div></div>` : s.atrasados && s.atrasados.length ? `<div class="banner pe" style="margin-top:14px"><div><b>Mensalidade atrasada</b>Se não pagar, será bloqueado em ${dataBR(s.bloqueioEm)}.</div></div>` : ""}
   <div class="st2"><div class="stat"><b>${c.valorAtual > 0 ? R$(c.valorAtual) : "—"}</b><span>${pl ? esc(pl.nome) : "mensalidade"}</span></div><div class="stat"><b>${c.valorAtual > 0 ? "dia " + c.dia : "—"}</b><span>vencimento</span></div><div class="stat${abertos ? " pe" : ""}"><b>${abertos}</b><span>pedidos em aberto</span></div><div class="stat"><b>${(c.encartes || []).length}</b><span>encartes</span></div></div>
-  <div class="stb">${sub("geral", "Visão geral")}${sub("ped", "Pedidos", nNovo)}${sub("enc", "Encartes")}${pend.length || V.sub == "fot" ? sub("fot", "Fotos", pend.length) : ""}${sub("men", "Mensalidades", nComp)}</div>
+  <div class="stb">${sub("geral", "Visão geral")}${sub("ped", "Pedidos", nNovo)}${sub("enc", "Encartes")}${pend.length || V.sub == "fot" ? sub("fot", "Fotos", pend.length) : ""}${sub("men", "Mensalidades", nComp)}${c.loja && c.loja.tema ? sub("atv", "Atividade da loja") : ""}</div>
   ${corpo}
   <div style="margin-top:28px"><button class="b dg sm" data-a="dcli" data-i="${c.id}">Excluir cliente</button></div>`;
 }
@@ -533,6 +542,7 @@ const ACT = {
   back: () => { V.cli = null; draw(); },
   vcli: b => { $("#menu").hidden = true; MK = ""; V.tab = "cli"; V.cli = b.i; V.sub = b.s || "geral"; draw(); scrollTo(0, 0); },
   sub: b => { V.sub = b.s; draw(); },
+  atvd: b => { ATVA.dias = +b.t; atvaCarregar(ATVA.cid); draw(); },
   fimg: b => escolherImagem(async f => { toast("Enviando foto…"); try { const r = await enviarArquivo(await paraWebp(f), TK); await fotoProd(b.i, b.p, r.id); toast("Foto colocada ✓"); } catch (x) { toast(x.message || "Falha ao enviar"); } }),
   async fpub(b) { const it = pendL(cliOf(b.i)).find(x => x.p.id == b.p); if (it && !it.p.img && !confirma("fp" + b.p, "Está sem foto. Toque de novo para publicar assim mesmo")) return; await fotoProd(b.i, b.p, null, 1); toast("Publicado na loja ✓"); },
   async fpubt(b) { const L = pendL(cliOf(b.i)), sem = L.filter(x => !x.p.img).length; if (!confirma("fpt" + b.i, `Toque de novo para publicar ${L.length} produto${L.length == 1 ? "" : "s"}${sem ? ` (${sem} sem foto)` : ""}`)) return; await chamar("/admin/loja/fotos", { clienteId: b.i, todos: 1 }); toast("Produtos publicados ✓"); },

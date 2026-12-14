@@ -469,3 +469,19 @@ textarea.in,.fl textarea{min-height:90px;resize:vertical}
 .rsf{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rsf #rsap{grid-column:1/-1}.rsf .b{grid-column:1/-1;justify-self:end}
 #mdl .sh{max-height:92vh;overflow:auto}
 .sb.evpend{color:#d97706;font-weight:700}
+
+/* atividade da loja (área do cliente e painel do adm) */
+.atv-per{display:flex;gap:6px;margin-bottom:12px}.atv-per button{padding:8px 14px;border-radius:999px;border:1px solid var(--l);background:var(--c);color:var(--t);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.atv-per button.on{background:var(--y);border-color:var(--y);color:#111}
+.atv-k .stat span{font-size:12px;color:var(--m)}
+.atv-cv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.atv-cv b{display:block;font-size:20px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.atv-cv span{font-size:11.5px;color:var(--m)}
+.atv-ch{position:relative;border-bottom:1px solid var(--l)}.atv-b{position:absolute;bottom:0;top:0;display:flex;align-items:flex-end;cursor:default}.atv-b i{display:block;flex:1;background:var(--y);border-radius:4px 4px 0 0;min-height:0}.atv-b:hover i{filter:brightness(1.15)}
+.atv-b:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--t);color:var(--bg);font-size:11.5px;font-weight:700;padding:5px 8px;border-radius:8px;z-index:3;pointer-events:none}
+.atv-b:first-child:hover::after{left:0;transform:none}.atv-b:last-child:hover::after{left:auto;right:0;transform:none}
+.atv-ax{position:relative;height:18px;font-size:10.5px;color:var(--m)}.atv-ax span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+.atv-2{display:grid;gap:0 12px}@media(min-width:900px){.atv-2{grid-template-columns:1fr 1fr;align-items:start}}
+.atv-ls{display:grid;gap:9px}.atv-li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
+.atv-rk{width:26px;height:26px;border-radius:8px;background:var(--c2,rgba(255,255,255,.06));display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--m)}
+.atv-th{width:34px;height:34px;border-radius:9px;background:var(--c2,rgba(255,255,255,.06)) center/cover}
+.atv-nm{min-width:0}.atv-nm b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atv-tr{display:block;height:5px;border-radius:3px;background:var(--l);margin-top:5px;overflow:hidden}.atv-tr i{display:block;height:100%;background:var(--y);border-radius:3px}
+.atv-vl{text-align:right}.atv-vl b{display:block;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.atv-vl small{font-size:11px;color:var(--m)}

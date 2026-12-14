@@ -167,3 +167,50 @@ function evHistHtml(d, quem, acao, fecha = "mclose") {
     <div class="files">${d.atual ? `<div class="file"><span class="ic">${ICON.globe}</span><span class="nm" style="white-space:normal"><b>No ar agora</b> · publicada ${quando(d.atual.v)} · ${esc(por(d.atual.por))}${d.atual.rest ? ` (voltou à versão de ${quando(d.atual.rest)})` : ""}</span><span class="chip ok">No ar</span></div>` : ""}${L || `<div class="sb" style="padding:10px 0">Ainda não há versões anteriores. Elas aparecem aqui a partir da próxima publicação.</div>`}</div>
     <div class="row" style="margin-top:14px"><span class="sp"></span><button class="b g" data-a="${fecha}">Fechar</button></div>`;
 }
+
+/* ===== atividade da loja online (área do cliente e painel do adm) ===== */
+const atvPer = d => `<div class="atv-per">${[7, 30, 90].map(x => `<button class="${d == x ? "on" : ""}" data-a="atvd" data-t="${x}">${x} dias</button>`).join("")}</div>`;
+let ATV_FURL = id => id;
+const nfmt = n => (+n || 0).toLocaleString("pt-BR");
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const dCurto = s => s.slice(8, 10) + "/" + s.slice(5, 7);
+/* barras verticais de uma série (uma cor: a da marca); dica ao passar o dedo/mouse */
+function atvBarras(L, alt = 120) {
+  const mx = Math.max(1, ...L.map(x => x.n)), w = 100 / L.length, gap = L.length > 40 ? .25 : .5;
+  return `<div class="atv-ch" style="height:${alt}px">${L.map((x, i) => `<div class="atv-b" style="left:${i * w}%;width:${w}%" data-tip="${esc(x.tip)}"><i style="height:${x.n ? Math.max(3, x.n / mx * 100) : 0}%;margin:0 ${gap}px"></i></div>`).join("")}</div>
+  <div class="atv-ax">${L.map((x, i) => `<span style="left:${(i + .5) * w}%">${x.r || ""}</span>`).join("")}</div>`;
+}
+function atvLista(L, tot, rot) {
+  if (!L.length) return `<div class="sb" style="padding:6px 0">Ainda sem dados neste período.</div>`;
+  const mx = Math.max(1, ...L.map(x => x.n));
+  return `<div class="atv-ls">${L.map((x, i) => `<div class="atv-li">${x.img !== undefined ? `<span class="atv-th"${x.img ? ` style="background-image:url(${ATV_FURL(x.img)})"` : ""}></span>` : `<span class="atv-rk">${i + 1}</span>`}<span class="atv-nm"><b>${esc(x.t)}</b><span class="atv-tr"><i style="width:${x.n / mx * 100}%"></i></span></span><span class="atv-vl"><b>${nfmt(x.n)}</b>${rot(x, tot)}</span></div>`).join("")}</div>`;
+}
+function atvCorpo(R, furl) {
+  if (furl) ATV_FURL = furl;
+  const T = R.tot, vis = T.visitas || 0, ped = T.pedidos || 0, val = (T.valor || 0) / 100;
+  const passo = R.dias <= 7 ? 1 : R.dias <= 30 ? 5 : 15;
+  const dias = R.porDia.map((x, i) => ({ n: x.v, r: i % passo == 0 || i == R.porDia.length - 1 ? dCurto(x.dia) : "", tip: `${dCurto(x.dia)}: ${nfmt(x.v)} visita${x.v == 1 ? "" : "s"} · ${nfmt(x.o)} pedido${x.o == 1 ? "" : "s"}${x.ov ? " · " + R$(x.ov / 100) : ""}` }));
+  const horas = R.h.map((n, h) => ({ n, r: h % 3 == 0 ? h + "h" : "", tip: `${h}h às ${h + 1}h: ${nfmt(n)} visita${n == 1 ? "" : "s"}` }));
+  const pico = R.h.indexOf(Math.max(...R.h)), dv = (R.dev.m || 0) + (R.dev.d || 0);
+  const vazio = !vis && !ped;
+  return `${vazio ? `<div class="banner pe" style="margin-bottom:12px"><div><b>Os números começam a contar agora</b>A loja passou a registrar visitas, produtos vistos e pedidos em 14/12/2026. Compartilhe o link da sua loja e acompanhe por aqui.</div></div>` : ""}
+  <div class="st2 atv-k" style="margin-top:0">
+    <div class="stat"><b>${nfmt(vis)}</b><span>visitas na loja</span></div>
+    <div class="stat"><b>${nfmt(ped)}</b><span>pedidos enviados no WhatsApp</span></div>
+    <div class="stat"><b>${R$(val)}</b><span>valor dos pedidos</span></div>
+    <div class="stat"><b>${ped ? R$(val / ped) : "—"}</b><span>valor médio por pedido</span></div>
+  </div>
+  <div class="card atv-cv"><div><b>${vis ? pct(ped, vis).toLocaleString("pt-BR") + "%" : "—"}</b><span>das visitas viraram pedido</span></div><div><b>${dv ? pct(R.dev.m || 0, dv).toLocaleString("pt-BR") + "%" : "—"}</b><span>pelo celular</span></div><div><b>${vis ? pico + "h" : "—"}</b><span>horário de mais movimento</span></div></div>
+  <div class="card"><h2>Visitas por dia</h2><div class="sb" style="margin:2px 0 12px">Passe o dedo ou o mouse nas barras para ver o dia</div>${atvBarras(dias)}</div>
+  <div class="atv-2">
+    <div class="card"><h2>De onde vêm</h2><div class="sb" style="margin:2px 0 10px">Estados</div>${atvLista(R.uf.map(x => ({ t: x.uf, n: x.n })), vis, (x, t) => `<small>${pct(x.n, t).toLocaleString("pt-BR")}%</small>`)}
+      <div class="sb" style="margin:14px 0 10px">Cidades</div>${atvLista(R.cid.map(x => ({ t: x.cid + (x.uf ? " · " + x.uf : ""), n: x.n })), vis, (x, t) => `<small>${pct(x.n, t).toLocaleString("pt-BR")}%</small>`)}</div>
+    <div class="card"><h2>Horários das visitas</h2><div class="sb" style="margin:2px 0 12px">Hora de Brasília</div>${atvBarras(horas, 110)}</div>
+  </div>
+  <div class="atv-2">
+    <div class="card"><h2>Produtos mais vistos</h2><div class="sb" style="margin:2px 0 10px">Quantas vezes cada produto foi aberto</div>${atvLista(R.vistos.map(x => ({ t: x.nome, n: x.n, img: x.img })), 0, () => `<small>vezes</small>`)}</div>
+    <div class="card"><h2>Campeões de pedidos</h2><div class="sb" style="margin:2px 0 10px">Mais pedidos pelo WhatsApp (unidades)</div>${atvLista(R.pedidos.map(x => ({ t: x.nome, n: x.n, img: x.img, v: x.v })), 0, x => `<small>${R$(x.v / 100)}</small>`)}</div>
+  </div>
+  ${R.pdv ? `<div class="card"><h2>Campeões de vendas no PDV</h2><div class="sb" style="margin:2px 0 10px">Vendas confirmadas no caixa (balcão e catálogo)</div>${atvLista(R.pdv.map(x => ({ t: x.nome, n: x.n, v: x.v })), 0, x => `<small>${R$(x.v / 100)}</small>`)}</div>` : ""}
+  <div class="sb" style="margin:4px 2px 20px">Pedido enviado no WhatsApp é contado quando o cliente toca em enviar; a venda é fechada na conversa. Cada visita conta uma vez por aparelho a cada abertura da loja. Nenhum dado pessoal é guardado.</div>`;
+}
