@@ -247,7 +247,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <script src="comum.js?v=20261207a"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
-<script src="temas.js?v=20261211a" defer></script>
+<script src="temas.js?v=20261214a" defer></script>
 <script src="banco.js?v=20261209c" defer></script>
 <script src="artes.js?v=20261210c" defer></script>
 <script>
@@ -286,6 +286,7 @@ const IC = {
   chk: _s('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   down: _s('<path d="M12 4v11.5M7.5 11 12 15.5 16.5 11"/><path d="M4 17.5v1A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-1"/>'),
   home: _s('<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/>'),
+  tag: _s('<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
   layers: _s('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'),
   list: _s('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>'),
   insta: _s('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/>'),
@@ -385,7 +386,7 @@ function sideV(nc) {
   const L = encs(), nSol = peds().filter(p => p.status != "concluido").length;
   const it = (k, ic, t, n, a = "tab") => `<button class="sdi${a == "tab" && V.tab == k && !V.ev ? " on" : ""}" data-a="${a}" data-t="${k}">${ic}<span>${t}</span>${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
   return `${brandHtml("Área do cliente")}${it("ini", IC.home, "Início")}
-  <div class="sdl">Meus encartes</div>${L.some(e => e.tipo == "virtual") ? it("s-ev", ICON.globe, "Encarte virtual", 0, "ir") : ""}${L.some(e => e.tipo != "virtual") ? it("s-red", ICON.image, "Artes para redes", 0, "ir") : ""}${it("", IC.layers, "Minha loja · Temas", 0, "temas")}${D && D.pdv ? it("", IC.caixa, "PDV · Frente de caixa", 0, "pdv") : ""}
+  <div class="sdl">Meus encartes</div>${L.some(e => e.tipo == "virtual") ? it("s-ev", ICON.globe, "Encarte virtual", 0, "ir") : ""}${L.some(e => e.tipo != "virtual") ? it("s-red", ICON.image, "Artes para redes", 0, "ir") : ""}${it("", IC.layers, "Minha loja · Temas", 0, "temas")}${it("", IC.tag, "Produtos", 0, "produtos")}${D && D.pdv ? it("", IC.caixa, "PDV · Frente de caixa", 0, "pdv") : ""}
   <div class="sdl">Minha conta</div>${it("sol", IC.list, "Solicitações", nSol)}${it("men", ICON.pix, "Mensalidade")}${it("chat", IC.chat, "Conversar", nc)}
   <div class="sdf"><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
 }
@@ -435,7 +436,8 @@ function iniV() {
     <div class="h2c">${virt.length ? `<span class="pill${noAr ? " ok" : ""}"><i></i>${noAr ? `${noAr} virtual no ar` : "Virtual fora do ar"}</span>` : ""}${redes.length ? `<span class="pill">${redes.length} encarte${redes.length > 1 ? "s" : ""} para redes</span>` : ""}${nArq ? `<span class="pill">${nArq} arquivo${nArq > 1 ? "s" : ""} para baixar</span>` : ""}</div></div></section>
   ${alerta ? avisoMens() : ""}${DSK.matches ? "" : resumoV()}
   ${!L.length ? `<div class="empty2"><span class="ci g">${IC.layers}</span><b>Nenhum encarte ainda</b><span>Assim que a nossa equipe cadastrar seus encartes, eles aparecem aqui.</span></div>` : ""}
-  <button class="lojac" data-a="temas"><span class="ci g">${IC.layers}</span><span class="sp"><b>Minha loja · Temas</b><small>Escolha o visual, troque as cores e monte suas categorias e produtos</small></span><span class="go">${ICON.back}</span></button>
+  <button class="lojac" data-a="temas"><span class="ci g">${IC.layers}</span><span class="sp"><b>Minha loja · Temas</b><small>Escolha o visual, as cores, os banners e os textos da sua loja</small></span><span class="go">${ICON.back}</span></button>
+  <button class="lojac" data-a="produtos"><span class="ci g">${IC.tag}</span><span class="sp"><b>Produtos</b><small>Adicione, edite e marque esgotado, com busca e categorias</small></span><span class="go">${ICON.back}</span></button>
   ${D && D.pdv ? `<button class="lojac" data-a="pdv"><span class="ci g">${IC.caixa}</span><span class="sp"><b>PDV · Frente de caixa</b><small>Vendas no balcão, estoque, vendedores, caixa e fiado</small></span><span class="go">${ICON.back}</span></button>` : ""}
   ${virt.length ? `<div id="s-ev" class="dk-anc"></div>` + secHead(ICON.globe, "Encarte virtual", "Você edita os preços e publica quando quiser") + virt.map(evCard).join("") : ""}
   ${redes.length ? `<div id="s-red" class="dk-anc"></div>` : ""}${redesHtml(redes)}`;
@@ -1043,7 +1045,8 @@ const act = {
   pdv() { window.open("pdv.html", "_blank"); },
   gal(b) { GL = { eid: b.i, i: null }; galDraw(); },
   /* minha loja: temas (galeria + editor) */
-  temas(b) { if (!window.BFTemas) return toast("Carregando… tente de novo em instantes"); BFTemas.cliente({ editar: !!(b && b.editar), api: (p, b) => call(p, b), subir, furl, toast, banco: () => call("/cliente/banco", {}), nomeLoja: cli().nome || "", aoFechar: () => draw(),
+  produtos() { act.temas({ produtos: true }); },
+  temas(b) { if (!window.BFTemas) return toast("Carregando… tente de novo em instantes"); BFTemas.cliente({ editar: !!(b && b.editar), produtos: !!(b && b.produtos), api: (p, b) => call(p, b), subir, furl, toast, banco: () => call("/cliente/banco", {}), nomeLoja: cli().nome || "", aoFechar: () => draw(),
     usarModelo: r => { D.cliente.encartes = r.encartes; D.sit = r.sit; BFTemas.fecha(true); draw(); act.arte({ i: r.encarteId }); } }); },
   arte(b) {
     const e = encs().find(x => x.id == b.i); if (!e || !window.BFArte) return toast("Carregando o editor… tente de novo em instantes");
