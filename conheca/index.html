@@ -685,8 +685,71 @@ body{background:transparent}
     if (C.whatsapp) { a.target = "_blank"; a.rel = "noopener"; }
   });
 
+  /* faixa rolando */
+  const MQ = [["shirt","Moda"],["pizza","Pizzaria"],["burg","Hamburgueria"],["gem","Joias"],["mask","Sex shop"],["bar","Código de barras"],["box","Estoque único"],["lock","PIN por vendedor"],["trophy","Ranking"],["wal","Caixa e fiado"],["chart","Relatórios"],["wifi","Funciona offline"],["wa","Pedido no WhatsApp"],["link","Link do vendedor"]];
+  const mqh = MQ.map(([i, t]) => `<span>${ico(i)}${t}</span>`).join("");
+  $("#mq").innerHTML = mqh + mqh;
+
+  /* divisórias de luz entre as seções */
+  ["temas", "pdv", "juntos", "planos"].forEach(id => { const d = document.createElement("div"); d.className = "lin"; document.getElementById(id).before(d); });
+
+  /* luz que segue o mouse nos cartões */
+  const cards = [...document.querySelectorAll(".fc,.rc,.pa,.mini,.ib,.pc,.faq details,.fim .bx")];
+  cards.forEach(c => { c.classList.add("sp"); c.insertAdjacentHTML("afterbegin", '<span class="gl"></span><span class="ed"></span>'); });
+  if (matchMedia("(hover:hover)").matches) {
+    let mx = 0, my = 0, pend = false;
+    addEventListener("pointermove", e => {
+      mx = e.clientX; my = e.clientY; document.body.classList.add("luz");
+      if (pend) return; pend = true;
+      requestAnimationFrame(() => {
+        pend = false;
+        for (const c of cards) {
+          const r = c.getBoundingClientRect();
+          if (r.bottom < -200 || r.top > innerHeight + 200) continue;
+          c.style.setProperty("--mx", mx - r.left + "px"); c.style.setProperty("--my", my - r.top + "px");
+        }
+      });
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => document.body.classList.remove("luz"));
+  }
+
+  /* fundo vivo: rede de pontos e linhas, bem suave */
+  const cv = $("#fx"), cx = cv.getContext("2d"), calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let W, H, P = [], DPR = Math.min(devicePixelRatio || 1, 2), ms = { x: -999, y: -999 };
+  function monta() {
+    W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const n = Math.round(Math.min(90, W * H / 17000));
+    P = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22, r: Math.random() * 1.3 + .4, f: Math.random() * 6.28 }));
+  }
+  addEventListener("resize", monta); monta();
+  addEventListener("pointermove", e => { ms.x = e.clientX; ms.y = e.clientY; }, { passive: true });
+  const LIG = 130;
+  function quadro(t) {
+    cx.clearRect(0, 0, W, H);
+    const sy = scrollY * .04;
+    for (const p of P) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20; if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20;
+    }
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i], ay = (a.y - sy % H + H) % H;
+      for (let j = i + 1; j < P.length; j++) {
+        const b = P[j], by = (b.y - sy % H + H) % H, dx = a.x - b.x, dy = ay - by, d = dx * dx + dy * dy;
+        if (d > LIG * LIG) continue;
+        const mxd = Math.hypot((a.x + b.x) / 2 - ms.x, (ay + by) / 2 - ms.y), perto = Math.max(0, 1 - mxd / 260);
+        cx.strokeStyle = `rgba(255,198,0,${(1 - Math.sqrt(d) / LIG) * (.07 + perto * .28)})`;
+        cx.lineWidth = .7; cx.beginPath(); cx.moveTo(a.x, ay); cx.lineTo(b.x, by); cx.stroke();
+      }
+      const brilho = .25 + .25 * Math.sin(t / 900 + a.f) + Math.max(0, 1 - Math.hypot(a.x - ms.x, ay - ms.y) / 200) * .6;
+      cx.fillStyle = `rgba(255,214,90,${brilho})`; cx.beginPath(); cx.arc(a.x, ay, a.r, 0, 6.283); cx.fill();
+    }
+    if (!calmo && !document.hidden) requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !calmo) requestAnimationFrame(quadro); });
+
   /* aparecer ao rolar */
-  const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target); } }), { threshold: .12 });
+  const rv =new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll(".rv").forEach(el => rv.observe(el));
 })();
 </script>
