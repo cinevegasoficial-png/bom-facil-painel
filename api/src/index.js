@@ -55,13 +55,13 @@ async function atividadeLoja(env, c, dias) {
   const nomes = new Map(); ((c.loja && c.loja.dados && c.loja.dados.categorias) || []).forEach(k => (k.produtos || []).forEach(p => nomes.set(String(p.id), { nome: p.nome, img: p.img || "" })));
   const [ag, pd] = await Promise.all([
     env.PDV.prepare("SELECT k, SUM(n) AS n, SUM(v) AS v FROM ativ WHERE loja=? AND dia>=? GROUP BY k").bind(c.id, de).all(),
-    env.PDV.prepare("SELECT dia, k, n, v FROM ativ WHERE loja=? AND dia>=? AND k IN ('v','o','e') ORDER BY dia").bind(c.id, de).all()]);
-  const dm = {}; for (let i = dias - 1; i >= 0; i--) dm[diaBR(-i)] = { dia: diaBR(-i), v: 0, o: 0, ov: 0, e: 0 };
-  pd.results.forEach(r => { const x = dm[r.dia]; if (!x) return; if (r.k === "v") x.v = r.n; else if (r.k === "e") x.e = r.n; else { x.o = r.n; x.ov = r.v; } });
+    env.PDV.prepare("SELECT dia, k, n, v FROM ativ WHERE loja=? AND dia>=? AND k IN ('v','o') ORDER BY dia").bind(c.id, de).all()]);
+  const dm = {}; for (let i = dias - 1; i >= 0; i--) dm[diaBR(-i)] = { dia: diaBR(-i), v: 0, o: 0, ov: 0 };
+  pd.results.forEach(r => { const x = dm[r.dia]; if (!x) return; if (r.k === "v") x.v = r.n; else { x.o = r.n; x.ov = r.v; } });
   R.porDia = Object.values(dm);
   const vis = [], ped = [];
   ag.results.forEach(({ k, n, v }) => {
-    if (k === "v") R.tot.visitas = n; else if (k === "e") R.tot.encarte = n; else if (k === "o") { R.tot.pedidos = n; R.tot.valor = v; }
+    if (k === "v") R.tot.visitas = n; else if (k === "o") { R.tot.pedidos = n; R.tot.valor = v; }
     else if (k.startsWith("dev:")) R.dev[k.slice(4)] = n; else if (k.startsWith("h:")) R.h[+k.slice(2)] = n;
     else if (k.startsWith("uf:")) R.uf.push({ uf: k.slice(3), n }); else if (k.startsWith("cid:")) { const [cid, uf] = k.slice(4).split("|"); R.cid.push({ cid, uf, n }); }
     else if (k.startsWith("p:")) vis.push({ id: k.slice(2), n }); else if (k.startsWith("i:")) ped.push({ id: k.slice(2), n, v });
@@ -851,7 +851,7 @@ const aoVivo = env => env.AOVIVO.get(env.AOVIVO.idFromName("adm"));
 export default {
   /* backup automático todo dia (gatilho do wrangler.toml) */
   async scheduled(ev, env, ctx) { if (ev.cron === "0 6 * * *") { ctx.waitUntil(fazBackup(env)); if (env.PDV) ctx.waitUntil(env.PDV.prepare("DELETE FROM ativ WHERE dia < ?").bind(diaBR(-120)).run().catch(() => { })); } else { ctx.waitUntil(rodarRegras(env, false).catch(() => { })); ctx.waitUntil(natalSync(env).catch(() => { })); } },
-  async fetch(req, env, ctx) {
+  async fetch(req, env) {
     const h = cors(env, req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     const url = new URL(req.url), p = url.pathname;
@@ -914,11 +914,6 @@ export default {
         const pv = /^[a-z0-9-]{1,60}$/.test(slug) ? await env.DB.get("pubv:" + slug, "json") : null;
         if (!pv) return json({ ativo: false, motivo: "nao_existe" }, 404, H);
         const { _c, _e, ...pr } = pv;
-        /* visita ao encarte virtual: conta 1 por aparelho a cada 30 min (para o painel do cliente) */
-        if (pv.ativo && _c && env.PDV) {
-          const ck = "e|" + slug + "|" + (req.headers.get("CF-Connecting-IP") || "?"), ja = EVM.get(ck), ag = Date.now();
-          if (!ja || ag - ja > 30 * 6e4) { EVM.set(ck, ag); if (EVM.size > 5000) EVM.delete(EVM.keys().next().value); const w = contaAtiv(env, _c, [["e", 1]]).catch(() => { }); if (ctx && ctx.waitUntil) ctx.waitUntil(w); else await w; }
-        }
         return json(pr, 200, H);
       }
 

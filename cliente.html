@@ -566,23 +566,23 @@ function iniV() {
   /* mais vendidos: PDV (vendas reais) quando houver; senão os pedidos do WhatsApp */
   const usaPdv = R && R.pdv && R.pdv.length, vend = !R ? [] : usaPdv ? R.pdv.map(x => ({ t: x.nome, n: x.n, s: R$(x.v / 100) })) : R.pedidos.map(x => ({ t: x.nome, n: x.n, img: x.img, s: R$(x.v / 100) }));
   const passo = per <= 7 ? 1 : per <= 30 ? 5 : 15;
-  const barras = dias.map((x, i) => ({ n: x.v + (x.e || 0), r: i % passo == 0 || i == dias.length - 1 ? dCurto(x.dia) : "", tip: `${dCurto(x.dia)}: ${nfmt(x.v)} na loja${virt.length ? ` · ${nfmt(x.e || 0)} no encarte` : ""} · ${nfmt(x.o)} pedido${x.o == 1 ? "" : "s"}` }));
+  const barras = dias.map((x, i) => ({ n: x.v, r: i % passo == 0 || i == dias.length - 1 ? dCurto(x.dia) : "", tip: `${dCurto(x.dia)}: ${nfmt(x.v)} visita${x.v == 1 ? "" : "s"} · ${nfmt(x.o)} pedido${x.o == 1 ? "" : "s"}` }));
   const carregando = !R ? `<span class="hm-ld"></span>` : "";
   const atalhos = `<nav class="hm-at" aria-label="Atalhos">${[["temas", IC.layers, "Minha loja", "a"], ["produtos", IC.tag, "Produtos", "a"], ["mot", IC.film, "Motions", "t"], ...(D && D.pdv ? [["pdv", IC.caixa, "PDV", "a"]] : []), ["atv", IC.pulse, "Atividade", "t"]].map(([x, ic, t, m]) => `<button ${m == "t" ? `data-a="tab" data-t="${x}"` : `data-a="${x}"`}><span>${ic}</span>${t}</button>`).join("")}</nav>`;
   return `<div class="hm">
   <header class="hm-h"><div class="hm-hi">${avatarC()}<div><span class="hm-sd">${saud()},</span><h1>${esc(c.nome || "cliente")}</h1></div></div>
-    <div class="hm-ha">${atvPer(per).replace('data-t="90"', 'data-t="90" hidden')}${lj && lj.ativo && lj.slug ? `<a class="b g sm" href="${esc(CAT_URL(lj.slug))}" target="_blank" rel="noopener">${ICON.globe}Ver minha loja</a>` : ""}</div></header>
+    <div class="hm-ha">${atvPer(per).replace('data-t="90"', 'data-t="90" hidden')}${lj && lj.ativo && lj.slug ? `<a class="b g sm" href="${esc(CAT_URL(lj.slug))}" target="_blank" rel="noopener">${ICON.globe}Ver meu catálogo</a>` : ""}</div></header>
   ${alerta ? avisoMens() : ""}
   ${DSK.matches ? "" : atalhos}
   <div class="hm-k4">
-    ${hmKpi(ICON.globe, "Visitas na loja", R ? nfmt(T.visitas) : carregando, `últimos ${per} dias`, R ? hmSpark(dias, "v") : "", "atv")}
-    ${virt.length ? hmKpi(ICON.image, "Visitas no encarte", R ? nfmt(T.encarte) : carregando, "encarte virtual", R ? hmSpark(dias, "e") : "") : hmKpi(IC.pulse, "Conversão", R ? (T.visitas ? pct(T.pedidos || 0, T.visitas).toLocaleString("pt-BR") + "%" : "—") : carregando, "visitas que viraram pedido", "", "atv")}
+    ${hmKpi(ICON.globe, "Visitas no catálogo", R ? nfmt(T.visitas) : carregando, `últimos ${per} dias`, R ? hmSpark(dias, "v") : "", "atv")}
+    ${hmKpi(IC.pulse, "Conversão", R ? (T.visitas ? pct(T.pedidos || 0, T.visitas).toLocaleString("pt-BR") + "%" : "—") : carregando, "visitas que viraram pedido", "", "atv")}
     ${hmKpi(IC.wpp, "Pedidos no WhatsApp", R ? nfmt(T.pedidos) : carregando, R ? R$((T.valor || 0) / 100) + " em pedidos" : "", R ? hmSpark(dias, "o") : "", "atv")}
     ${k.q ? `<button class="hm-kp hm-mt" data-a="tab" data-t="mot"><span class="hm-ki">${IC.film}</span><span class="hm-kr">Motions da semana</span><b>${k.resta}<em>/${k.q}</em></b><small>${k.resta ? "disponíveis · pedir agora" : "voltam " + (k.renova ? new Date(k.renova).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "em breve")}</small><span class="hm-mb"><i style="width:${k.resta / k.q * 100}%"></i></span></button>` : hmKpi(ICON.pix, "Mensalidade", R$(f.valor || 0), st[0], "", "men")}
   </div>
   <div class="hm-g">
-    <section class="card hm-c"><div class="hm-ct"><div><h2>Visitas por dia</h2><div class="sb">Loja${virt.length ? " e encarte virtual" : ""} · passe o dedo nas barras</div></div><button class="lk" data-a="tab" data-t="atv">Ver tudo</button></div>
-      ${R ? (T.visitas || T.encarte ? atvBarras(barras, 150) : `<div class="hm-vz">Ainda sem visitas neste período. Compartilhe o link da sua loja${virt.length ? " e do encarte" : ""} e acompanhe por aqui.</div>`) : `<div class="hm-sk" style="height:170px"></div>`}</section>
+    <section class="card hm-c"><div class="hm-ct"><div><h2>Visitas por dia</h2><div class="sb">Visitas no catálogo · passe o dedo nas barras</div></div><button class="lk" data-a="tab" data-t="atv">Ver tudo</button></div>
+      ${R ? (T.visitas ? atvBarras(barras, 150) : `<div class="hm-vz">Ainda sem visitas neste período. Compartilhe o link do seu catálogo e acompanhe por aqui.</div>`) : `<div class="hm-sk" style="height:170px"></div>`}</section>
     <section class="card hm-c"><div class="hm-ct"><div><h2>Mais vendidos</h2><div class="sb">${usaPdv ? "Vendas no PDV (balcão e catálogo)" : "Pedidos pelo WhatsApp"}</div></div></div>
       ${R ? hmTop(vend, "Quando chegarem pedidos, os campeões aparecem aqui.") : `<div class="hm-sk" style="height:170px"></div>`}</section>
   </div>
