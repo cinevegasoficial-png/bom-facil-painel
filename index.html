@@ -26,7 +26,7 @@
 <script src="comum.js?v=20261207a"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
-<script src="temas.js?v=20261214a" defer></script>
+<script src="temas.js?v=20261214b" defer></script>
 <script src="brasil.js?v=20261202a" defer></script>
 <script src="atividade.js?v=20261207j" defer></script>
 <script src="banco.js?v=20261209c" defer></script>
@@ -188,7 +188,7 @@ function pedCard(p) {
   return `<div class="card"><div class="row"><div class="sp" style="min-width:0"><h2>${esc(p.encarteNome)}</h2><div class="sb">${quando(p.criado)}</div></div><span class="chip ${s[1]}">${s[0]}</span></div>
   ${p.obs ? `<p style="white-space:pre-wrap;margin:12px 0 0">${esc(p.obs)}</p>` : ""}
   ${p.arquivos && p.arquivos.length ? `<div class="files">${p.arquivos.map(f => fileRow(f)).join("")}</div>` : ""}
-  <div class="row" style="margin-top:12px">${p.status == "novo" ? `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="andamento">Começar</button>` : ""}${p.status != "concluido" ? `<button class="b ok sm" data-a="pst" data-i="${p.id}" data-s="concluido">Marcar como concluído</button>` : `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="novo">Reabrir</button>`}<span class="sp"></span><button class="b dg sm" data-a="pdel" data-i="${p.id}">Excluir</button></div></div>`;
+  <div class="row" style="margin-top:12px">${p.status == "novo" ? `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="andamento">Começar</button>` : ""}${p.status != "concluido" ? `<button class="b g sm" data-a="lojacli" data-i="${p.clienteId}" data-p="${p.id}">${ICON.globe}Atender na loja</button>` : ""}${p.status != "concluido" ? `<button class="b ok sm" data-a="pst" data-i="${p.id}" data-s="concluido">Marcar como concluído</button>` : `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="novo">Reabrir</button>`}<span class="sp"></span><button class="b dg sm" data-a="pdel" data-i="${p.id}">Excluir</button></div></div>`;
 }
 /* produtos da loja que o cliente mandou pela planilha e esperam foto */
 const pendL = c => { const L = []; ((c.loja && c.loja.dados && c.loja.dados.categorias) || []).forEach(cat => (cat.produtos || []).forEach(p => { if (p.pend) L.push({ p, cat: cat.nome }); })); return L; };
@@ -239,7 +239,7 @@ function clienteV(c) {
       : `<div class="empty">Sem mensalidade. Edite o cliente e escolha um plano.</div>`;
   }
   return `<div class="row dkh"><button class="b g sm" data-a="back">← Clientes</button></div>
-  <div class="phd"><button class="phav" data-a="cfoto" data-i="${c.id}" title="${c.foto ? "Trocar a foto" : "Adicionar uma foto"}" aria-label="Foto de perfil">${avatarCli(c, "big")}<i class="pcam">${ICON.camera}</i></button><div class="sp" style="min-width:0"><h1>${esc(c.nome)}</h1><div class="sb">@${esc(c.usuario)}${pl ? ` · plano ${esc(pl.nome)}` : ""}${c.tel ? ` · WhatsApp ${esc(c.tel)}` : ""}</div></div>${chipF(c)}<button class="b g sm" data-a="ecli" data-i="${c.id}">Editar</button></div>
+  <div class="phd"><button class="phav" data-a="cfoto" data-i="${c.id}" title="${c.foto ? "Trocar a foto" : "Adicionar uma foto"}" aria-label="Foto de perfil">${avatarCli(c, "big")}<i class="pcam">${ICON.camera}</i></button><div class="sp" style="min-width:0"><h1>${esc(c.nome)}</h1><div class="sb">@${esc(c.usuario)}${pl ? ` · plano ${esc(pl.nome)}` : ""}${c.tel ? ` · WhatsApp ${esc(c.tel)}` : ""}</div></div>${chipF(c)}<button class="b g sm" data-a="lojacli" data-i="${c.id}" data-s="prod">${ICON.edit}Produtos</button><button class="b g sm" data-a="lojacli" data-i="${c.id}">${ICON.globe}Loja</button><button class="b g sm" data-a="ecli" data-i="${c.id}">Editar</button></div>
   ${s.bloqueado ? `<div class="banner al" style="margin-top:14px"><div><b>Cliente bloqueado</b>${s.manual ? "Bloqueio manual ativado nos dados do cliente." : `Mensalidade com mais de ${D.config.diasBloqueio} dias de atraso. Ele não consegue enviar pedidos até pagar.`}</div></div>` : s.atrasados && s.atrasados.length ? `<div class="banner pe" style="margin-top:14px"><div><b>Mensalidade atrasada</b>Se não pagar, será bloqueado em ${dataBR(s.bloqueioEm)}.</div></div>` : ""}
   <div class="st2"><div class="stat"><b>${c.valorAtual > 0 ? R$(c.valorAtual) : "—"}</b><span>${pl ? esc(pl.nome) : "mensalidade"}</span></div><div class="stat"><b>${c.valorAtual > 0 ? "dia " + c.dia : "—"}</b><span>vencimento</span></div><div class="stat${abertos ? " pe" : ""}"><b>${abertos}</b><span>pedidos em aberto</span></div><div class="stat"><b>${(c.encartes || []).length}</b><span>encartes</span></div></div>
   <div class="stb">${sub("geral", "Visão geral")}${sub("ped", "Pedidos", nNovo)}${sub("enc", "Encartes")}${pend.length || V.sub == "fot" ? sub("fot", "Fotos", pend.length) : ""}${sub("men", "Mensalidades", nComp)}</div>
@@ -580,6 +580,10 @@ const ACT = {
   erm: b => { ED.arquivos = ED.arquivos.filter(f => f.id != b.f); ED._lst(); },
   async senc() { try { await chamar("/admin/encarte", { clienteId: V.cli, encarte: { id: ED.id, nome: $("#en").value, tipo: $("#et").value, link: $("#el").value, arquivos: ED.arquivos } }); fechar(); toast("Encarte salvo ✓"); } catch (x) { } },
   async denc() { if (!confirma("de", "Toque de novo para excluir o encarte")) return; try { await chamar("/admin/encarte/excluir", { clienteId: V.cli, id: ED.id }); fechar(); toast("Encarte excluído"); } catch (x) { } },
+  /* abre a loja do cliente no mesmo editor que ele usa; salvar avisa o cliente e conclui a solicitação (data-p) */
+  lojacli(b) { if (!window.BFTemas) return toast("Carregando… tente de novo em instantes"); const c = cliOf(b.i); if (!c) return; const extra = { comoCli: c.id, ...(b.p ? { pedidoId: b.p } : {}) };
+    BFTemas.cliente({ equipe: c.nome, editar: b.s != "prod", produtos: b.s == "prod", api: (p, x) => api(p, { ...x, ...extra }, TK), subir: f => enviarArquivo(f, TK), furl: id => fileUrl(id), toast, banco: () => api("/cliente/banco", extra, TK), nomeLoja: c.nome || "",
+      aoFechar: () => { api("/admin/db", {}, TK).then(d => { if (d && d.clientes) { D = d; draw(); } }).catch(() => { }); } }); },
   async pst(b) { try { await chamar("/admin/pedido", { id: b.i, status: b.s }); toast(b.s == "concluido" ? "Pedido concluído ✓" : "Pedido atualizado"); } catch (x) { } },
   async pdel(b) { if (!confirma("pd" + b.i, "Toque de novo para excluir o pedido")) return; try { await chamar("/admin/pedido/excluir", { id: b.i }); } catch (x) { } },
   async pay(b) { if (b.x == "limpar" && !confirma("pl" + b.i + b.m, "Toque de novo para desfazer o pagamento")) return; try { await chamar("/admin/pagamento", { clienteId: b.i, mes: b.m, acao: b.x }); toast(b.x == "confirmar" ? "Pagamento confirmado ✓" : b.x == "rejeitar" ? "Comprovante recusado" : "Pagamento desfeito"); } catch (x) { } },

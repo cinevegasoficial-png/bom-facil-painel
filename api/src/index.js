@@ -861,8 +861,11 @@ export default {
         return json({ token, role: "natal", nome: x.nome || "", email: e }, 200, h);
       }
 
-      const sess = await session(env, req);
+      let sess = await session(env, req);
       if (!sess) return fail("no_session", "Faça login novamente", 401, h);
+      /* adm abre a loja de um cliente (atender solicitação): usa as mesmas rotas da área do cliente, só da loja */
+      let comoAdm = null;
+      if (sess.r === "adm" && body.comoCli && ["/cliente/loja", "/cliente/loja/salvar", "/cliente/banco"].includes(p)) { comoAdm = sess.nome || sess.id; sess = { r: "cli", id: str(body.comoCli, 40), nome: "" }; }
 
       if (p === "/logout") {
         const t = (req.headers.get("Authorization") || "").split(" ")[1];
@@ -942,7 +945,7 @@ export default {
 
         if (p === "/cliente/me") {
           return json({
-            cliente: { id: c.id, nome: c.nome, valor: valorDe(c, db.config), plano: (planoDe(c, db.config) || {}).nome || "", dia: c.dia, banner: c.banner || "", foto: c.foto || "", encartes: c.encartes || [], pagamentos: c.pagamentos || {} },
+            cliente: { id: c.id, nome: c.nome, valor: valorDe(c, db.config), plano: (planoDe(c, db.config) || {}).nome || "", dia: c.dia, banner: c.banner || "", foto: c.foto || "", encartes: c.encartes || [], pagamentos: c.pagamentos || {}, lojaAviso: c.lojaAviso || null },
             sit: situacao(c, db.config),
             podePedir: podePedir(c, db.config),
             pdv: !!c.pdv,
@@ -1019,15 +1022,21 @@ export default {
           return json({ ok: true, pedido: ped }, 200, h);
         }
         if (p === "/cliente/loja/salvar") {
-          if (situacao(c, db.config).bloqueado) return fail("bloqueado", "Edição bloqueada por mensalidade em atraso. Pague para liberar.", 403, h);
+          if (!comoAdm && situacao(c, db.config).bloqueado) return fail("bloqueado", "Edição bloqueada por mensalidade em atraso. Pague para liberar.", 403, h);
           const T = await temasGet(env), b = body.loja || {}, t = T.itens.find(x => x.id === b.tema);
           if (!t) return fail("bad_request", "Escolha um tema", 400, h);
-          if (!temaLiberado(t, c)) return fail("forbidden", "Este tema não está liberado no seu plano", 403, h);
+          if (!comoAdm && !temaLiberado(t, c)) return fail("forbidden", "Este tema não está liberado no seu plano", 403, h);
           const slug = str(b.slug, 60).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
           if (slug && slug.length < 3) return fail("bad_request", "O link precisa de pelo menos 3 letras ou números", 400, h);
           if (slug) { const o = await env.DB.get("pubt:" + slug, "json"); if (o && o._c !== c.id) return fail("bad_request", "Esse link já é usado por outra loja", 400, h); }
           const antes = c.loja || {}, pend0 = pendDe(antes.dados); c.loja = { tema: t.id, slug, ativo: !!b.ativo && !!slug, dados: limpaLoja(b.dados), em: Date.now() };
           if (pendDe(c.loja.dados) !== pend0) avisoFotos(db, c);
+          /* feito pela equipe: aviso no início da área do cliente e a solicitação atendida fica concluída */
+          if (comoAdm) {
+            c.lojaAviso = { t: Date.now(), txt: str(body.aviso, 200) || "A equipe atualizou a sua loja" };
+            const ped = body.pedidoId && db.pedidos.find(x => x.id === body.pedidoId && x.clienteId === c.id);
+            if (ped) { ped.status = "concluido"; ped.atualizado = Date.now(); }
+          }
           if (antes.slug && antes.slug !== slug) await env.DB.delete("pubt:" + antes.slug);
           if (slug) { if (c.loja.ativo) await env.DB.put("pubt:" + slug, JSON.stringify(lojaPublica(c, t, new URL(req.url).origin))); else await env.DB.put("pubt:" + slug, JSON.stringify({ ativo: false, motivo: "desligado", nome: c.nome, _c: c.id })); }
           await putDB(env, db);

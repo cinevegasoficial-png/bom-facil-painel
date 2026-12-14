@@ -247,7 +247,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <script src="comum.js?v=20261207a"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
-<script src="temas.js?v=20261214a" defer></script>
+<script src="temas.js?v=20261214b" defer></script>
 <script src="banco.js?v=20261209c" defer></script>
 <script src="artes.js?v=20261210c" defer></script>
 <script>
@@ -353,6 +353,7 @@ function avisos() {
   const L = [], c = cli();
   peds().forEach(p => { if (p.status != "novo" && p.atualizado) L.push({ t: p.atualizado, tipo: p.status, txt: p.status == "concluido" ? `Sua solicitação de ${p.encarteNome} foi entregue` : `Sua solicitação de ${p.encarteNome} está em produção`, go: "sol" }); if (p.resposta && p.atualizado) L.push({ t: p.atualizado + 1, tipo: "resp", txt: `Resposta sobre ${p.encarteNome}: ${p.resposta.slice(0, 80)}`, go: "sol" }); });
   Object.entries(c.pagamentos || {}).forEach(([m, p]) => { if (p.status == "pago" && p.em) L.push({ t: p.confirmado || p.em, tipo: "pago", txt: `Mensalidade de ${mesNome(m)} confirmada ✓`, go: "men" }); if (p.status == "rejeitado") L.push({ t: p.em || 0, tipo: "rej", txt: `Comprovante de ${mesNome(m)} recusado. Envie de novo`, go: "men" }); });
+  if (c.lojaAviso && c.lojaAviso.t) L.push({ t: c.lojaAviso.t, tipo: "loja", txt: c.lojaAviso.txt || "A equipe atualizou a sua loja", go: "ini" });
   CH.m.filter(x => x.de == "adm").slice(-20).forEach(x => L.push({ t: x.t, tipo: "chat", txt: `${x.nome || "Equipe"}: ${x.txt.slice(0, 80)}`, go: "chat" }));
   return L.sort((a, b) => b.t - a.t).slice(0, 40);
 }
@@ -602,7 +603,7 @@ function fecharPop() { const m = $("#menu"); m.hidden = true; m.innerHTML = ""; 
 function bell() {
   const m = $("#menu"), L = avisos(), v = visto();
   MK = "notif";
-  const ic = { andamento: [ICON.gear, "pe"], concluido: [IC.chk, "info"], resp: [IC.chat, "pe"], pago: [IC.chk, "info"], rej: [ICON.close, "pe"], chat: [IC.chat, "pe"] };
+  const ic = { andamento: [ICON.gear, "pe"], concluido: [IC.chk, "info"], resp: [IC.chat, "pe"], pago: [IC.chk, "info"], rej: [ICON.close, "pe"], chat: [IC.chat, "pe"], loja: [IC.tag, "info"] };
   m.innerHTML = `<div class="bk" data-a="mclose"></div><div class="pm nf" role="dialog" aria-label="Notificações">
   <div class="nfh"><b>Notificações</b>${L.filter(a => a.t > v).length ? `<span class="chip pe">${L.filter(a => a.t > v).length} nova(s)</span>` : ""}<span class="sp"></span><button class="x" data-a="mclose" aria-label="Fechar">${ICON.close}</button></div>
   ${L.length ? `<div class="nfl">${L.map(a => { const k = ic[a.tipo] || [ICON.bell, "pe"]; return `<button class="nt" data-a="ngo" data-t="${a.go}"${a.t > v ? ' style="background:rgba(255,198,0,.06)"' : ""}><span class="nti ${k[1]}">${k[0]}</span><span class="ntx"><b>${esc(a.txt)}</b><small>${rel(a.t)}</small></span></button>`; }).join("")}</div>` : `<div class="nfe"><span class="nfi">${ICON.bell}</span><b>Tudo em dia</b><small>Avisos das suas solicitações, da mensalidade e respostas da equipe aparecem aqui.</small></div>`}

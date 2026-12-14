@@ -108,6 +108,7 @@
 .bft-pr .th{width:44px;height:44px;border-radius:10px;background:#000 center/contain no-repeat;display:grid;place-items:center;color:#777}.bft-pr .th svg{width:18px;height:18px}
 .bft-pr b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bft-pr small{color:var(--m);font-size:12px}.bft-pr .vl{font-weight:900;font-size:13px;text-align:right}.bft-pr .es{font-size:10px;font-weight:800;color:#f87171}
 .bft-esg{display:block;margin:5px 0 0 auto;padding:3px 9px;border-radius:999px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.1);color:#4ade80;font:inherit;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap}.bft-esg.on{border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.12);color:#f87171}
+.bft-eq{color:var(--y);font-weight:800}
 .bft-ptb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.bft-ptb .b{flex:1;justify-content:center;min-width:140px}
 .bft-pch{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.bft-pch::-webkit-scrollbar{display:none}.bft-pch button{flex:none;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--l);background:var(--c2);color:var(--t);font:inherit;font-size:12px;font-weight:700;cursor:pointer}.bft-pch button em{font-style:normal;font-size:11px;color:var(--m)}.bft-pch button.on{background:var(--y);border-color:var(--y);color:#111}.bft-pch button.on em{color:#111;opacity:.7}
 .bft-irp{margin:10px 0}.bft-irp>svg:last-child{margin-left:auto;width:18px;height:18px;opacity:.6}
@@ -312,7 +313,7 @@ const ONDE = { zap: ".cta.zap", cartaoFundo: ".cd", cartaoTexto: ".cd h3,.cd h4"
   function desenhaCli() {
     if (ST.ed) return desenhaEditor();
     const D = ST.D, el = ST.el;
-    const head = `<div class="bft-hd"><button class="bft-x" data-k="fechar" aria-label="Voltar">${IC.back}</button><div style="flex:1;min-width:0"><h2>Temas</h2><small>Escolha o visual da sua loja e edite tudo por aqui</small></div></div>`;
+    const head = `<div class="bft-hd"><button class="bft-x" data-k="fechar" aria-label="Voltar">${IC.back}</button><div style="flex:1;min-width:0"><h2>Temas</h2><small>${ST.cfg.equipe ? `<b class="bft-eq">Loja de ${esc(ST.cfg.equipe)}</b> · escolha o tema` : "Escolha o visual da sua loja e edite tudo por aqui"}</small></div></div>`;
     if (!D) { el.innerHTML = head + `<div class="bft-w"><div class="bft-vz"><div class="bfa-spin" style="margin:0 auto"></div></div></div>`; return; }
     const L = D.temas.filter(t => !ST.cat || t.cat == ST.cat), lj = D.loja, ta = lj && D.temas.find(t => t.id == lj.tema);
     el.innerHTML = head + `<div class="bft-w">
@@ -433,7 +434,7 @@ const ONDE = { zap: ".cta.zap", cartaoFundo: ".cd", cartaoTexto: ".cd h3,.cd h4"
     const pub = `<div class="bft-f"><label>Link da sua loja</label><div class="bft-row" style="gap:6px"><span class="bft-hint" style="margin:0">${esc(urlLoja(""))}</span><input class="in" data-e="slug" value="${esc(E.slug)}" placeholder="nome-da-loja" style="flex:1;min-width:140px"></div></div>
       <label class="bft-sw" style="margin-top:14px"><input type="checkbox" data-e="ativo"${E.ativo ? " checked" : ""}>Loja no ar (o link funciona para os clientes)</label>
       ${E.slug && ST.D.loja && ST.D.loja.ativo ? `<div class="bft-row" style="margin-top:12px"><a class="b g sm" href="${esc(urlLoja(ST.D.loja.slug))}" target="_blank" rel="noopener">${IC.link}Abrir a loja</a><button class="b g sm" data-k="ccopia">Copiar o link</button></div>` : ""}`;
-    el.innerHTML = `<div class="bft-hd"><button class="bft-x" data-k="cvolta" aria-label="Voltar">${IC.back}</button><div style="flex:1;min-width:0"><h2>${E.modo == "prod" ? (NICHO_FIXO.includes(E.nicho) ? "Cardápio" : "Produtos") : "Minha loja"}</h2><small>${E.modo == "prod" ? `${d.categorias.length} categoria${d.categorias.length == 1 ? "" : "s"} · ${nP} produto${nP == 1 ? "" : "s"}` : `Tema ${esc(E.t.nome)} · ${nP} produto${nP == 1 ? "" : "s"}`}</small></div><div class="bft-tg"><button class="${E.ver ? "" : "on"}" data-k="cver" data-v="0">Editar</button><button class="${E.ver ? "on" : ""}" data-k="cver" data-v="1">Prévia</button></div></div>
+    el.innerHTML = `<div class="bft-hd"><button class="bft-x" data-k="cvolta" aria-label="Voltar">${IC.back}</button><div style="flex:1;min-width:0"><h2>${E.modo == "prod" ? (NICHO_FIXO.includes(E.nicho) ? "Cardápio" : "Produtos") : "Minha loja"}</h2><small>${ST.cfg.equipe ? `<b class="bft-eq">Loja de ${esc(ST.cfg.equipe)}</b> · ` : ""}${E.modo == "prod" ? `${d.categorias.length} categoria${d.categorias.length == 1 ? "" : "s"} · ${nP} produto${nP == 1 ? "" : "s"}` : `Tema ${esc(E.t.nome)} · ${nP} produto${nP == 1 ? "" : "s"}`}</small></div><div class="bft-tg"><button class="${E.ver ? "" : "on"}" data-k="cver" data-v="0">Editar</button><button class="${E.ver ? "on" : ""}" data-k="cver" data-v="1">Prévia</button></div></div>
       <div class="bft-w"><div class="bft-ed${E.ver ? " prev" : ""}"><div class="bft-form">
         ${E.modo == "prod" ? prodHtml(d, cats, pzOn, exOn) : `${sec("loja", IC.loja, "Loja", "Logo, nome, WhatsApp e endereço", loja)}
         ${sec("cores", IC.pal, "Cores", "Estilo " + ESTILOS[ea].n + " · cor da sua marca", cores)}
@@ -792,7 +793,7 @@ function dadosComUrl(d) { const u = id => id ? ST.cfg.furl(id) : "", p = x => ({
         if (E.ativo && !E.slug) { E.sec = "pub"; desenhaEditor(); return toast("Escolha o link da loja para colocar no ar"); }
         if (E.slug && E.slug.length < 3) { E.sec = "pub"; desenhaEditor(); return toast("O link da loja precisa de pelo menos 3 letras ou números"); }
         if ((d.loja.vend || []).some(v => v.tel && String(v.tel).replace(/\D/g, "").length < 10)) { desenhaEditor(); return toast("Algum número de vendedor está incompleto. Use DDD + número (ex.: 81 98888-8888)"); }
-        try { ocupado("Salvando a loja…"); const r = await ST.cfg.api("/cliente/loja/salvar", { loja: { tema: E.t.id, slug: E.slug, ativo: E.ativo, dados: d } }); ST.D.loja = r.loja; E.slug = r.loja.slug; E.ativo = r.loja.ativo; ST.sujo = false; desenhaEditor(); toast(r.loja.ativo ? "Loja salva e no ar ✓" : "Loja salva ✓"); } catch (x) { const msg = "Não salvou: " + (x.message || "erro inesperado"); toast(msg); const s = $("#bftst"); if (s) { s.textContent = msg; s.className = "erro"; } }
+        try { ocupado("Salvando a loja…"); const r = await ST.cfg.api("/cliente/loja/salvar", { loja: { tema: E.t.id, slug: E.slug, ativo: E.ativo, dados: d } }); ST.D.loja = r.loja; E.slug = r.loja.slug; E.ativo = r.loja.ativo; ST.sujo = false; desenhaEditor(); toast(ST.cfg.equipe ? "Salvo. O cliente recebeu o aviso ✓" : r.loja.ativo ? "Loja salva e no ar ✓" : "Loja salva ✓"); } catch (x) { const msg = "Não salvou: " + (x.message || "erro inesperado"); toast(msg); const s = $("#bftst"); if (s) { s.textContent = msg; s.className = "erro"; } }
         ocupado(null);
       },
       /* produto */
