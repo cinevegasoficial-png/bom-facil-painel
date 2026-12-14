@@ -2,6 +2,7 @@
 // Guarda clientes, pedidos de alteração, arquivos e mensalidades no KV (binding DB).
 // O painel do administrador (index.html) e a área do cliente (cliente.html) no GitHub Pages usam esta API.
 
+import { VAPID_PUB, inscricaoOk, avisaCliente } from "./push.js";
 import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque, novoPedido, cadastroSite } from "./pdv.js";
 /* pedido da loja online: a página manda em segundo plano (o WhatsApp abre do mesmo jeito).
    Só lojas com PDV guardam. Proteções: 6 pedidos por conexão a cada 10 min, pedido repetido em 2 min é ignorado,
@@ -42,6 +43,12 @@ async function recebeEvento(req, env, slug) {
       const its = (Array.isArray(b.itens) ? b.itens : []).slice(0, 60).map(x => { const p = prods.get(String(x && x.id)), n = Math.max(1, Math.min(999, Math.round(+x.n || 1))); if (!p) return null; const v = +x.v > 0 ? Math.min(1e7, Math.round(+x.v)) * n : Math.round((+p.preco || 0) * 100) * n; return [String(p.id), n, v]; }).filter(Boolean);
       if (!its.length) return nada;
       L.push(["o", 1, its.reduce((a, x) => a + x[2], 0)], ...its.map(([id, n, v]) => ["i:" + id, n, v]));
+      /* aviso no celular do lojista: pedido novo no catálogo */
+      const tot = its.reduce((a, x) => a + x[2], 0) / 100, nm = its.map(([id, n]) => (n > 1 ? n + "x " : "") + ((prods.get(String(id)) || {}).nome || "produto"));
+      const corpo = (nm.length > 2 ? nm.slice(0, 2).join(", ") + " e mais " + (nm.length - 2) : nm.join(" e ")) + (tot ? " · R$ " + tot.toFixed(2).replace(".", ",") : "");
+      await contaAtiv(env, pv._c, L);
+      await avisaCliente(env, pv._c, { t: "Novo pedido no catálogo", b: corpo, u: "cliente.html", tag: "ped" + Date.now() }).catch(() => { });
+      return nada;
     }
     await contaAtiv(env, pv._c, L);
   } catch (e) { }
@@ -1052,6 +1059,19 @@ export default {
         const db = await getDB(env, sess.id), c = db.clientes.find(x => x.id === sess.id);
         if (!c) return fail("no_session", "Cliente não encontrado", 401, h);
 
+        /* avisos no celular: o aparelho se inscreve, sai ou pede um teste */
+        if (p === "/cliente/push/chave") return json({ chave: VAPID_PUB, ativo: !!env.VAPID_JWK }, 200, h);
+        if (p === "/cliente/push/inscrever" || p === "/cliente/push/sair") {
+          const sub = inscricaoOk(body.sub); if (!sub) return fail("bad_request", "Aparelho inválido", 400, h);
+          const L = ((await env.DB.get("push:" + c.id, "json")) || []).filter(x => x.endpoint !== sub.endpoint);
+          if (p === "/cliente/push/inscrever") L.unshift({ ...sub, em: Date.now() });
+          await env.DB.put("push:" + c.id, JSON.stringify(L.slice(0, 10)));
+          return json({ ok: true, aparelhos: Math.min(L.length, 10) }, 200, h);
+        }
+        if (p === "/cliente/push/teste") {
+          const n = await avisaCliente(env, c.id, { t: "Avisos ligados ✓", b: "Assim vai chegar cada pedido novo do seu catálogo.", u: "cliente.html", tag: "teste" });
+          return json({ ok: true, enviados: n }, 200, h);
+        }
         if (p === "/cliente/me") {
           return json({
             cliente: { id: c.id, nome: c.nome, valor: valorDe(c, db.config), plano: (planoDe(c, db.config) || {}).nome || "", planoId: (planoDe(c, db.config) || {}).id || "", dia: c.dia, banner: c.banner || "", foto: c.foto || "", encartes: c.encartes || [], pagamentos: c.pagamentos || {}, lojaAviso: c.lojaAviso || null },

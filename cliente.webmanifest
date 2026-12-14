@@ -1,0 +1,15 @@
+{
+  "name": "Cinevegas · Área do cliente",
+  "short_name": "Cinevegas",
+  "description": "Seu catálogo, pedidos, motions e mensalidade.",
+  "start_url": "cliente.html",
+  "scope": "cliente",
+  "display": "standalone",
+  "background_color": "#121214",
+  "theme_color": "#121214",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "favicon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

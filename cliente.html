@@ -7,6 +7,7 @@
 <title>Cinevegas · Área do cliente</title>
 <link rel="icon" type="image/png" sizes="512x512" href="favicon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="cliente.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cinevegas">
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=20261214c">
@@ -354,6 +355,12 @@ button.hm-kp{cursor:pointer;transition:border-color .2s,transform .2s}button.hm-
 .of-ch button.on{border-color:var(--y);background:rgba(255,198,0,.1);color:var(--y)}
 .pc3 .mtp{margin-top:12px}
 .pc3 .mtp{display:flex;flex-wrap:wrap;gap:6px}.pc3 .mtp span{font-size:12px;padding:5px 9px;border-radius:9px;background:var(--bg);border:1px solid var(--l)}
+/* avisos de pedido */
+.pu-cv{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;margin:0 0 14px;background:linear-gradient(135deg,rgba(255,198,0,.12),rgba(245,138,0,.06));border:1px solid rgba(255,198,0,.3)}
+.pu-cv .sp{min-width:0}.pu-cv b{display:block;font-size:13.5px}.pu-cv small{display:block;font-size:12px;color:var(--m);line-height:1.4;margin-top:2px}
+.pu-ic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(255,198,0,.16);color:var(--y)}.pu-ic svg{width:19px;height:19px}
+.pu-cv .x{flex:none}
+.pu-ios{margin:6px 0 4px;padding-left:20px;display:grid;gap:10px;font-size:14px;line-height:1.5}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
@@ -462,7 +469,7 @@ const LG = montarLoginCliente();
 async function iniciar(t) {
   TK = t;
   try { await carregar(); } catch (x) { if (x.status == 401) return; toast(x.message); return; }
-  LG.esconder(); $("#hdr").hidden = false; app.hidden = false; draw(); chatSync(true); uso();
+  LG.esconder(); $("#hdr").hidden = false; app.hidden = false; draw(); chatSync(true); uso(); pushIni();
 }
 /* tempo de uso: conta os minutos com a tela aberta e avisa o servidor a cada 5 min (o adm vê quem está online, as horas do dia e a cidade) */
 const USO = { min: 0 };
@@ -593,6 +600,7 @@ function iniV() {
   <header class="hm-h"><div class="hm-hi">${avatarC()}<div><span class="hm-sd">${saud()},</span><h1>${esc(c.nome || "cliente")}</h1></div></div>
     <div class="hm-ha">${atvPer(per).replace('data-t="90"', 'data-t="90" hidden')}${lj && lj.ativo && lj.slug ? `<a class="b g sm" href="${esc(CAT_URL(lj.slug))}" target="_blank" rel="noopener">${ICON.globe}Ver meu catálogo</a>` : ""}</div></header>
   ${alerta ? avisoMens() : ""}
+  ${pushConvite()}
   ${DSK.matches ? "" : atalhos}
   <div class="hm-k4">
     ${hmKpi(ICON.globe, "Visitas no catálogo", R ? nfmt(T.visitas) : carregando, `últimos ${per} dias`, R ? hmSpark(dias, "v") : "", "atv")}
@@ -608,6 +616,7 @@ function iniV() {
     <section class="card hm-c hm-ct2"><div class="hm-ct"><div><h2>Sua conta</h2><div class="sb">Tudo em dia por aqui?</div></div></div>
       <div class="hm-cl">${c.valor > 0 ? `<button data-a="tab" data-t="men"><span>${ICON.pix}</span><span class="sp"><b>Mensalidade</b><small>${R$(f.valor)} · vence ${dataBR(f.vence).slice(0, 5)}</small></span><span class="chip ${st[1]}">${st[0]}</span></button>` : ""}
       <button data-a="tab" data-t="sol"><span>${IC.list}</span><span class="sp"><b>Pedidos</b><small>${nSol ? nSol + " em andamento" : "Nenhum em andamento"}</small></span>${nSol ? `<span class="chip pe">${nSol}</span>` : ""}</button>
+      ${pushItem()}
       <button data-a="novasol"><span>${ICON.plus}</span><span class="sp"><b>Nova solicitação</b><small>Preços, motion ou oferta temática</small></span></button></div></section>
   </div>
   ${ATV.erro ? `<div class="sb" style="margin:8px 2px">${esc(ATV.erro)}</div>` : ""}
@@ -1405,6 +1414,63 @@ const ACT_SOL = {
 const ofMarca = () => document.querySelectorAll('[data-a="oftema"]').forEach(x => x.classList.toggle("on", x.dataset.t.toLowerCase() == (MT.tema || "").trim().toLowerCase()));
 document.addEventListener("input", ev => { if (MT && ev.target.id == "oftx") { MT.tema = ev.target.value; ofMarca(); } });
 
+/* ===== avisos no celular: pedido novo no catálogo (com som quando o painel está aberto) ===== */
+const PUSH = { ok: "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && /^https:$|^http:$/.test(location.protocol), reg: null, on: false };
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent), APP = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const u8 = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+async function pushIni() {
+  if (!PUSH.ok) return;
+  try {
+    PUSH.reg = await navigator.serviceWorker.register("sw-cliente.js", { scope: "cliente" });
+    const s = await PUSH.reg.pushManager.getSubscription();
+    PUSH.on = !!s && Notification.permission == "granted";
+    if (PUSH.on && TK) call("/cliente/push/inscrever", { sub: s.toJSON() }).catch(() => { }); /* mantém o aparelho em dia */
+    if (V.tab == "ini" && !ocupado()) draw();
+  } catch (e) { }
+}
+navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", ev => {
+  if (!ev.data || ev.data.tipo != "aviso") return;
+  plim(); toast((ev.data.d.t || "Novo pedido") + (ev.data.d.b ? " · " + ev.data.d.b : ""));
+  ATV.d = null; if (V.tab == "ini" && !ocupado()) atvCarregar();
+});
+/* som de caixa: dois toques curtos e suaves */
+function plim() {
+  try {
+    const A = plim.a = plim.a || new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime;
+    [[1318.5, 0], [1760, .12]].forEach(([f, d]) => { const o = A.createOscillator(), g = A.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.22, t + d + .015); g.gain.exponentialRampToValueAtTime(.001, t + d + .55); o.connect(g).connect(A.destination); o.start(t + d); o.stop(t + d + .6); });
+  } catch (e) { }
+}
+function pushItem() {
+  const tx = PUSH.on ? "Ligado neste aparelho · toque para testar" : !PUSH.ok && !(IOS && !APP) ? "Este navegador não recebe avisos" : "Receba um aviso com som a cada pedido";
+  return `<button data-a="${PUSH.on ? "pushteste" : "pushon"}"><span>${ICON.bell}</span><span class="sp"><b>Avisos de pedido</b><small>${tx}</small></span>${PUSH.on ? `<span class="chip ok">Ligado</span>` : `<span class="chip pe">Ativar</span>`}</button>`;
+}
+function pushConvite() {
+  if (PUSH.on || (!PUSH.ok && !(IOS && !APP)) || DSK.matches) return "";
+  try { if (localStorage.getItem("bf_push_nao")) return ""; } catch (e) { }
+  return `<div class="pu-cv"><span class="pu-ic">${ICON.bell}</span><div class="sp"><b>Saiba na hora quando vender</b><small>Ative os avisos e o celular toca a cada pedido do seu catálogo.</small></div><button class="b sm" data-a="pushon">Ativar</button><button class="x" data-a="pushnao" aria-label="Agora não">${ICON.close}</button></div>`;
+}
+const ACT_PUSH = {
+  async pushon() {
+    if (IOS && !APP) return modal(`<div class="row" style="align-items:flex-start;margin-bottom:12px"><span class="so-ic">${ICON.bell}</span><div class="sp" style="margin-left:6px"><h3 style="margin:0">Avisos no iPhone</h3><div class="sb" style="margin-top:3px">O iPhone só envia avisos para o painel instalado na tela de início</div></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
+      <ol class="pu-ios"><li>Toque em <b>Compartilhar</b> (o quadrado com a seta, embaixo no Safari)</li><li>Escolha <b>Adicionar à Tela de Início</b></li><li>Abra o painel pelo ícone novo e toque em <b>Ativar avisos</b></li></ol>`);
+    if (!PUSH.ok) return toast("Este navegador não recebe avisos. Use o Chrome no celular.");
+    try {
+      const p = await Notification.requestPermission();
+      if (p != "granted") return toast("Os avisos foram bloqueados. Libere nas configurações do navegador.");
+      if (!PUSH.reg) PUSH.reg = await navigator.serviceWorker.register("sw-cliente.js", { scope: "cliente" });
+      await navigator.serviceWorker.ready;
+      const { chave, ativo } = await call("/cliente/push/chave", {});
+      if (!ativo) return toast("Os avisos ainda não estão prontos. Tente mais tarde.");
+      const s = (await PUSH.reg.pushManager.getSubscription()) || await PUSH.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(chave) });
+      await call("/cliente/push/inscrever", { sub: s.toJSON() });
+      PUSH.on = true; plim(); draw(); toast("Avisos ligados ✓ Enviamos um teste");
+      call("/cliente/push/teste", {}).catch(() => { });
+    } catch (x) { toast(x.message || "Não consegui ligar os avisos"); }
+  },
+  async pushteste() { plim(); try { const r = await call("/cliente/push/teste", {}); if (!r.enviados) { PUSH.on = false; draw(); toast("Este aparelho saiu dos avisos. Ative de novo."); } else toast("Teste enviado ✓"); } catch (x) { toast(x.message); } },
+  pushnao() { try { localStorage.setItem("bf_push_nao", "1"); } catch (e) { } const c = document.querySelector(".pu-cv"); if (c) c.remove(); }
+};
+
 const act = {
   /* PDV abre em outra aba, já com o mesmo login */
   pdv() { window.open("pdv.html", "_blank"); },
@@ -1544,7 +1610,7 @@ const act = {
   async evrest(b) { if (bloq() || !confirma("er" + b.v, "Toque de novo para colocar esta versão no ar")) return; const eid = EVS.eid; EVS.sujo = false; clearTimeout(EVS.t); try { await evCall("/cliente/ev/restaurar", { v: +b.v }); fechar(); EVS.eid = null; V.ev = eid; draw(); toast("Versão restaurada ✓ Já está no ar"); } catch (x) { toast(x.message); } },
   async evdesc() { if (!confirma("evd", "Toque de novo para descartar o rascunho e voltar ao que está publicado")) return; EVS.sujo = false; clearTimeout(EVS.t); const eid = EVS.eid; try { await evCall("/cliente/ev/descartar", {}); EVS.eid = null; V.ev = eid; draw(); toast("Rascunho descartado"); } catch (x) { toast(x.message); } },
 };
-Object.assign(act, ACT_MOT, ACT_SOL);
+Object.assign(act, ACT_MOT, ACT_SOL, ACT_PUSH);
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const f = act[b.dataset.a]; if (f) { if (b.tagName == "INPUT" && b.type == "checkbox") e.preventDefault(); f(b.dataset); } });
 document.addEventListener("keydown", e => { if (GL && GL.i != null && (e.key == "ArrowRight" || e.key == "ArrowLeft")) { act.gnav({ d: e.key == "ArrowRight" ? 1 : -1 }); return; } if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env) && !RVW && !(PGM && PGM.salv)) fechar(); else fecharPop(); } });
 $("#mtpick").onchange = ev => { if (ev.target.files.length && MT) motUp([...ev.target.files]); ev.target.value = ""; };

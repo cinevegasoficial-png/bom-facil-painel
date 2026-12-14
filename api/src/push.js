@@ -1,7 +1,7 @@
 /* Avisos no celular (Web Push) para a área do cliente: pedido novo no catálogo.
    A chave privada (VAPID) fica só no segredo VAPID_JWK do servidor; a pública vai no painel.
    Mensagem cifrada como pede o padrão (RFC 8291, aes128gcm) e assinada (RFC 8292, ES256). */
-export const VAPID_PUB = "BHyX2YdPgpdLOV9Yn45Nd5Swe7ShABQhZ6uhPF3EHgHC8U6_EqoJMugD5WOfCmd8HZKrxdjtIiwQrs0Tw11BMdY";
+export const VAPID_PUB = "BEGvcwEgcKsKadVmp6mtm5GTB5nG7GrG3fk0yT1nes4ZFG6vK_bnJfWXW3H_sUp2AcFtqrUX_-x7qWTj6yrnIPI";
 
 const enc = new TextEncoder();
 const b64u = a => { let s = ""; const u = new Uint8Array(a); for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
