@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261214a">
+<link rel="stylesheet" href="app.css?v=20261214b">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* ===== só da área do cliente (o visual base vem de app.css, o mesmo do painel do administrador) ===== */
@@ -244,7 +244,7 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 <input type="file" id="gmpick" accept="image/*" hidden>
 <input type="file" id="gvpick" accept="image/*" multiple hidden>
 <input type="file" id="ppick" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf" hidden>
-<script src="comum.js?v=20261214a"></script>
+<script src="comum.js?v=20261214b"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
 <script src="temas.js?v=20261214b" defer></script>
@@ -426,7 +426,7 @@ function avisoMens() {
   return "";
 }
 const podeSol = () => !!(D && D.podePedir);
-const ctaSol = () => !podeSol() ? `<button class="cta cta-lk" data-a="semsol"><span class="ci">${SVG.lock}</span><div><b>Solicitar alteração para a equipe</b><small>Disponível nos planos Atacado e Rede. Você pode alterar sozinho quando quiser.</small></div><i class="chev"></i></button>` : `<button class="cta" data-a="pnovo"${bloq() ? " disabled" : ""}><span class="ci">${IC.up}</span><div><b>Solicitar alteração</b><small>Feed, Stories ou WhatsApp: envie a planilha de preços ou um print</small></div><i class="chev"></i></button>`;
+const ctaSol = () => !podeSol() ? `<button class="cta cta-lk" data-a="semsol"><span class="ci">${SVG.lock}</span><div><b>Solicitar alteração para a equipe</b><small>Disponível no plano Master. Você pode alterar sozinho quando quiser.</small></div><i class="chev"></i></button>` : `<button class="cta" data-a="pnovo"${bloq() ? " disabled" : ""}><span class="ci">${IC.up}</span><div><b>Solicitar alteração</b><small>Feed, Stories ou WhatsApp: envie a planilha de preços ou um print</small></div><i class="chev"></i></button>`;
 
 /* ===== início: só os encartes ===== */
 function iniV() {
@@ -566,14 +566,22 @@ function atvV() {
 }
 function menV() {
   const c = cli(), s = sit(), f = s.fatura || {}, px = (D && D.pix) || {}, pg = c.pagamentos || {};
-  if (!(c.valor > 0)) return `<div class="empty">Você não tem mensalidade cadastrada.</div>`;
+  if (!(c.valor > 0)) return `<div class="empty">Você não tem mensalidade cadastrada.</div>` + planosCli();
   const st = FST[f.status] || ["—", "nv"], paga = f.status == "pago" || f.status == "comprovante";
   const hist = Object.entries(pg).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12);
   return `${avisoMens()}<div class="fat"><div class="card"><div class="row"><div class="sp"><div class="sb">Mensalidade de ${mesNome(f.mes)}${c.plano ? ` · plano ${esc(c.plano)}` : ""}</div><div class="fv">${R$(f.valor)}</div><div class="sb">Vence em ${dataBR(f.vence)}</div></div><span class="chip ${st[1]}">${st[0]}</span></div>
    ${paga ? `<div class="banner ${f.status == "pago" ? "" : "pe"}" style="margin:14px 0 0;${f.status == "pago" ? "background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.4)" : ""}"><div><b>${f.status == "pago" ? "Tudo certo ✓" : "Comprovante recebido"}</b>${f.status == "pago" ? "Esta mensalidade já está paga." : "Agora é só aguardar a confirmação da equipe."}</div></div>`
    : px.chave ? `<div class="qr" id="qr"></div><div class="cc" id="pcc"></div><div class="row" style="margin-top:10px"><button class="b g sm" data-a="pixcp">Copiar código Pix</button><span class="sp"></span><button class="b sm" data-a="comp" data-m="${esc(f.mes)}">${ICON.clip}Enviar comprovante</button></div><div class="sb" style="margin-top:8px">Depois de pagar, envie o comprovante. A equipe confirma e a mensalidade fica em dia.</div>`
    : `<div class="sb" style="margin-top:14px">A chave Pix ainda não foi configurada. Fale com a gente pelo chat.</div><button class="b sm" style="margin-top:10px" data-a="comp" data-m="${esc(f.mes)}">${ICON.clip}Enviar comprovante</button>`}</div>
-   <div class="card"><h2>Histórico</h2><div class="files">${hist.length ? hist.map(([m, p]) => { const k = MST[p.status] || ["—", "nv"]; return `<div class="file"><span class="ic">${ICON.pix}</span><span class="nm">${mesNome(m)}${p.valor ? ` · ${R$(p.valor)}` : ""}</span>${p.arquivo ? `<a class="b g sm" href="${furl(p.arquivo.id)}" target="_blank" rel="noopener">Comprovante</a>` : ""}<span class="chip ${k[1]}">${k[0]}</span></div>`; }).join("") : `<div class="sb">Nenhum pagamento registrado ainda.</div>`}</div></div></div>`;
+   <div class="card"><h2>Histórico</h2><div class="files">${hist.length ? hist.map(([m, p]) => { const k = MST[p.status] || ["—", "nv"]; return `<div class="file"><span class="ic">${ICON.pix}</span><span class="nm">${mesNome(m)}${p.valor ? ` · ${R$(p.valor)}` : ""}</span>${p.arquivo ? `<a class="b g sm" href="${furl(p.arquivo.id)}" target="_blank" rel="noopener">Comprovante</a>` : ""}<span class="chip ${k[1]}">${k[0]}</span></div>`; }).join("") : `<div class="sb">Nenhum pagamento registrado ainda.</div>`}</div></div></div>${planosCli()}`;
+}
+/* planos (os mesmos da landing): o do cliente em destaque; para mudar, fala com a equipe */
+function planosCli() {
+  const L = (D && D.planos) || [], meu = cli().planoId;
+  if (!L.length) return "";
+  return `<div class="card" style="margin-top:14px"><h2>Planos</h2><div class="sb">Para mudar de plano, fale com a gente pelo chat.</div>
+  <div class="plcli" style="margin-top:14px">${L.map(p => `<div class="pl${p.id == meu ? " meu" : ""}"><div class="row" style="gap:6px;flex-wrap:wrap"><b style="font-size:17px">${esc(p.nome)}</b>${p.id == meu ? `<span class="tgm">SEU PLANO</span>` : p.dest ? `<span class="tg2">MAIS ESCOLHIDO</span>` : ""}</div><div class="pv" style="margin:6px 0 4px"><b>${R$(p.preco).replace(",00", "")}</b><span>/mês</span></div><div class="sb">${esc(p.para || "")}</div>
+    ${planoLista(p)}${p.id == meu ? "" : `<button class="b g sm" style="margin-top:12px" data-a="mgo" data-t="chat">Quero o ${esc(p.nome)}</button>`}</div>`).join("")}</div></div>`;
 }
 function pixDesenhar() {
   const c = cli(), f = sit().fatura || {}, px = (D && D.pix) || {}, el = $("#qr");
@@ -1101,11 +1109,11 @@ const act = {
     <div class="alt-l"><button class="alt-i" data-a="altx" data-x="site"><span class="ic">${IC.layers}</span><span class="sp"><b>Site</b><small>Minha loja · produtos e preços</small></span><i class="chev"></i></button>${L.map(e => `<button class="alt-i" data-a="altx" data-x="${e.tipo == "virtual" ? "vev" : "arte"}" data-i="${e.id}"><span class="ic">${e.tipo == "virtual" ? ICON.globe : ICON.image}</span><span class="sp"><b>${esc(e.nome)}</b><small>${TIPOS[e.tipo] || "Outro"}</small></span><i class="chev"></i></button>`).join("")}</div>
     <div class="alt-or"><span>ou</span></div>
     ${podeSol() ? `<button class="b g full" data-a="altx" data-x="pnovo">${IC.up}Pedir solicitação de alteração</button><div class="sb" style="text-align:center;margin-top:6px">A nossa equipe faz a alteração por você</div>`
-      : `<button class="b g full alt-lk" data-a="semsol">${SVG.lock}Pedir solicitação de alteração</button><div class="sb" style="text-align:center;margin-top:6px">Disponível nos planos Atacado e Rede</div>`}`);
+      : `<button class="b g full alt-lk" data-a="semsol">${SVG.lock}Pedir solicitação de alteração</button><div class="sb" style="text-align:center;margin-top:6px">Disponível no plano Master</div>`}`);
   },
   altx(b) { fechar(); act[b.x](b); },
   site() { act.temas({ editar: 1 }); },
-  semsol() { toast("Pedir para a equipe alterar está disponível nos planos Atacado e Rede. Fale com a gente pelo chat para mudar de plano."); },
+  semsol() { toast("Pedir para a equipe alterar está disponível no plano Master. Fale com a gente pelo chat para mudar de plano."); },
   pnovo(b) { if (!podeSol()) return act.semsol(); if (bloq()) return toast("Solicitações bloqueadas por mensalidade em atraso"); const o = encs().filter(e => e.tipo != "virtual"); PD = { enc: b.i || (o[0] && o[0].id) || "", arqs: [], obs: "", nt: false, env: false }; pedModal(); },
   pfile() { const i = $("#fpick"); i.value = ""; i.click(); },
   prm(b) { PD.arqs.splice(+b.i, 1); pedModal(); },

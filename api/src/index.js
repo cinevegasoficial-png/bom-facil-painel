@@ -160,9 +160,9 @@ const dueMs = (ym, dia) => Date.UTC(+ym.slice(0, 4), +ym.slice(5) - 1, Math.min(
 const okPay = p => !!p && (p.status === "pago" || p.status === "comprovante");
 
 // Valor mensal: o preço do plano escolhido ou um valor personalizado
-const planoDe = (c, cfg) => (c.plano && (cfg.planos || []).find(x => x.id === c.plano)) || null;
-/* quem pode pedir para a equipe alterar: planos Atacado e Rede por padrão; o adm libera ("sim") ou bloqueia ("nao") cliente por cliente */
-const PLANOS_PEDIR = ["atacado", "rede"];
+const planoDe = (c, cfg) => { const id = c.plano === "atacado" ? "rede" : c.plano; return (id && (cfg.planos || []).find(x => x.id === id)) || null; };
+/* quem pode pedir para a equipe alterar: plano Master (antigos Atacado e Rede) por padrão; o adm libera ("sim") ou bloqueia ("nao") cliente por cliente */
+const PLANOS_PEDIR = ["atacado", "rede", "master"];
 const podePedir = (c, cfg) => c.pedir === "sim" ? true : c.pedir === "nao" ? false : PLANOS_PEDIR.some(k => c.plano === k || ((planoDe(c, cfg) || {}).nome || "").toLowerCase() === k);
 const valorDe = (c, cfg) => { const p = planoDe(c, cfg); return p ? +p.preco || 0 : +c.valor || 0; };
 
@@ -187,18 +187,20 @@ function situacao(c0, cfg) {
 }
 
 /* ---------- banco ---------- */
+/* planos iguais aos da landing (conheca/): lay = layouts de artes · mot/motp = vídeos em motion por semana/mês · pdv, cat (criamos o catálogo), com (artes comemorativas), pai (painel com a marca) */
 const PL0 = () => [
-  { id: "essencial", nome: "Essencial", para: "Mercadinhos e lojas pequenas", preco: 49, cred: 60, mem: 2 },
-  { id: "pro", nome: "Pro", para: "Mercados e lojas de eletrônicos", preco: 99, cred: 200, mem: 5, dest: true },
-  { id: "atacado", nome: "Atacado", para: "Distribuidoras e atacadistas", preco: 199, cred: 600, mem: 10 },
-  { id: "rede", nome: "Rede", para: "Redes e grandes distribuidoras", preco: 349, cred: 1500, mem: 20 },
+  { id: "essencial", nome: "Starter", para: "Para dar o primeiro passo: seu catálogo no ar e suas promoções circulando.", preco: 69.9, lay: 1, mot: 1, motp: "semana", pdv: false, cat: false, com: false, pai: false },
+  { id: "pro", nome: "Pro", para: "Para marcar presença toda semana e ser lembrado nas redes sociais.", preco: 99.9, lay: 2, mot: 6, motp: "semana", pdv: true, cat: true, com: true, pai: false, dest: true },
+  { id: "rede", nome: "Master", para: "Para dominar a internet, divulgar sem parar e crescer muito mais rápido.", preco: 189.9, lay: 4, mot: 50, motp: "mês", pdv: true, cat: true, com: true, pai: true },
 ];
+const PLV = 2; /* versão dos planos: abaixo disso, troca pelos planos da landing (o antigo Atacado vira Master) */
+const planoPub = p => ({ id: p.id, nome: p.nome, para: p.para, preco: p.preco, lay: p.lay, mot: p.mot, motp: p.motp, pdv: !!p.pdv, cat: !!p.cat, com: !!p.com, pai: !!p.pai, dest: !!p.dest });
 const DB0 = () => ({ clientes: [], pedidos: [], config: { pix: { tipo: "cpf", chave: "", nome: "", cidade: "" }, diasBloqueio: 15, planos: PL0(), perfis: {} } });
 /* ---------- dados do painel: cada cliente num registro próprio ----------
    cli:<id> = um cliente · clis = lista dos ids · cfg = ajustes · peds = pedidos · pubv:<link> = encarte virtual público (pronto, leve)
    Só o que mudou é gravado: o salvamento de um cliente nunca apaga o de outro. As rotas continuam usando { clientes, pedidos, config }. */
 const SNAP = new WeakMap();
-const cfgOk = c => { const config = { ...DB0().config, ...(c || {}) }; if (!Array.isArray(config.planos)) config.planos = PL0(); if (!config.perfis) config.perfis = {}; return config; };
+const cfgOk = c => { const config = { ...DB0().config, ...(c || {}) }; if (!Array.isArray(config.planos) || config.plv !== PLV) { config.planos = PL0(); config.plv = PLV; } if (!config.perfis) config.perfis = {}; return config; };
 function fotoDe(db, idx) { return { idx: idx.slice(), cfg: JSON.stringify(db.config), peds: JSON.stringify(db.pedidos), cli: Object.fromEntries(db.clientes.map(c => [c.id, JSON.stringify(c)])) }; }
 /* so = id do cliente: carrega só ele (rotas da área do cliente) */
 async function getDB(env, so) {
@@ -1032,9 +1034,10 @@ export default {
 
         if (p === "/cliente/me") {
           return json({
-            cliente: { id: c.id, nome: c.nome, valor: valorDe(c, db.config), plano: (planoDe(c, db.config) || {}).nome || "", dia: c.dia, banner: c.banner || "", foto: c.foto || "", encartes: c.encartes || [], pagamentos: c.pagamentos || {}, lojaAviso: c.lojaAviso || null },
+            cliente: { id: c.id, nome: c.nome, valor: valorDe(c, db.config), plano: (planoDe(c, db.config) || {}).nome || "", planoId: (planoDe(c, db.config) || {}).id || "", dia: c.dia, banner: c.banner || "", foto: c.foto || "", encartes: c.encartes || [], pagamentos: c.pagamentos || {}, lojaAviso: c.lojaAviso || null },
             sit: situacao(c, db.config),
             podePedir: podePedir(c, db.config),
+            planos: (db.config.planos || []).map(planoPub),
             pdv: !!c.pdv,
             pedidos: db.pedidos.filter(x => x.clienteId === c.id).slice(0, 50),
             pix: db.config.pix,
@@ -1042,7 +1045,7 @@ export default {
         }
         if (p === "/cliente/pedido") {
           if (situacao(c, db.config).bloqueado) return fail("bloqueado", "Envio bloqueado por mensalidade em atraso. Pague para liberar.", 403, h);
-          if (body.tipo !== "banco" && !podePedir(c, db.config)) return fail("sem_plano", "Pedir alteração para a equipe está disponível nos planos Atacado e Rede.", 403, h);
+          if (body.tipo !== "banco" && !podePedir(c, db.config)) return fail("sem_plano", "Pedir alteração para a equipe está disponível no plano Master.", 403, h);
           const arquivos = cleanFiles(body.arquivos), obs = str(body.obs, 3000);
           if (!arquivos.length && !obs) return fail("bad_request", "Anexe a planilha ou escreva uma observação", 400, h);
           const e = (c.encartes || []).find(x => x.id === body.encarteId);
@@ -1293,7 +1296,8 @@ export default {
         if (p === "/admin/planos") {
           const L = (Array.isArray(body.planos) ? body.planos : []).slice(0, 12).map(x => ({
             id: /^[a-z0-9]{3,24}$/.test(x && x.id || "") ? x.id : rid(8), nome: str(x && x.nome, 40), para: str(x && x.para, 80),
-            preco: num(x && x.preco), cred: Math.max(0, parseInt(x && x.cred) || 0), mem: Math.max(0, parseInt(x && x.mem) || 0), dest: !!(x && x.dest),
+            preco: num(x && x.preco), lay: Math.min(20, Math.max(0, parseInt(x && x.lay) || 0)), mot: Math.min(999, Math.max(0, parseInt(x && x.mot) || 0)), motp: x && x.motp === "mês" ? "mês" : "semana",
+            pdv: !!(x && x.pdv), cat: !!(x && x.cat), com: !!(x && x.com), pai: !!(x && x.pai), dest: !!(x && x.dest),
           })).filter(x => x.nome);
           if (!L.length) return fail("bad_request", "Mantenha pelo menos um plano", 400, h);
           const usados = new Set(db.clientes.map(c => c.plano).filter(Boolean));

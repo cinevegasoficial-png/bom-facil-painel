@@ -214,3 +214,20 @@ function atvCorpo(R, furl) {
   ${R.pdv ? `<div class="card"><h2>Campeões de vendas no PDV</h2><div class="sb" style="margin:2px 0 10px">Vendas confirmadas no caixa (balcão e catálogo)</div>${atvLista(R.pdv.map(x => ({ t: x.nome, n: x.n, v: x.v })), 0, x => `<small>${R$(x.v / 100)}</small>`)}</div>` : ""}
   <div class="sb" style="margin:4px 2px 20px">Pedido enviado no WhatsApp é contado quando o cliente toca em enviar; a venda é fechada na conversa. Cada visita conta uma vez por aparelho a cada abertura da loja. Nenhum dado pessoal é guardado.</div>`;
 }
+
+/* ===== planos: os mesmos recursos da landing (conheca/), no painel do adm e na área do cliente ===== */
+function planoRec(p) {
+  const L = +p.lay || 0, M = +p.mot || 0;
+  return [
+    ["Tema de catálogo virtual do seu nicho", true],
+    [L ? `Artes de promoções com a cara da sua empresa em <b>${L} ${L == 1 ? "layout" : "layouts"}</b>${L > 1 ? " diferentes, editáveis" : ", editável"} pelo painel` : "Artes de promoções", L > 0],
+    [M ? `<b>${M} ${M == 1 ? "vídeo" : "vídeos"}</b> em motion por ${p.motp == "mês" ? "mês" : "semana"}` : "Vídeos em motion", M > 0],
+    ["Opção de ativar o PDV · frente de caixa", !!p.pdv],
+    ["Criamos o seu catálogo com a sua cara: logo, cores e produtos, sem custo", !!p.cat],
+    ["Artes comemorativas: São João, Natal, Ano Novo e outras datas", !!p.com],
+    ["Painel personalizado com a sua marca", !!p.pai]
+  ];
+}
+const PL_OK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const PL_NAO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>`;
+function planoLista(p) { return `<ul class="prl">${planoRec(p).map(([t, ok]) => `<li class="${ok ? "" : "no"}"><i>${ok ? PL_OK : PL_NAO}</i><span>${t}</span></li>`).join("")}</ul>`; }

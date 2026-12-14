@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261214a">
+<link rel="stylesheet" href="app.css?v=20261214b">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
@@ -23,7 +23,7 @@
 <input type="file" id="fpick" multiple hidden>
 <input type="file" id="ipick" accept="image/*" hidden>
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
-<script src="comum.js?v=20261214a"></script>
+<script src="comum.js?v=20261214b"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
 <script src="temas.js?v=20261214b" defer></script>
@@ -411,10 +411,12 @@ function planosV() {
   const inp = (i, k, v, l, m) => `<label class="fl" style="margin:0">${l}<input class="in" inputmode="${m || "decimal"}" data-pe="${i}" data-k="${k}" value="${esc(v)}"></label>`;
   return `<div class="row" style="justify-content:space-between"><div><h1>Planos</h1><div class="sb">Preços que você escolhe ao cadastrar cada cliente</div></div><div class="row"><button class="b g" data-a="npla">${ICON.plus}Novo plano</button><button class="b" data-a="spla"${sujo ? "" : " disabled"}>Salvar planos</button></div></div>
   <div class="plg" style="margin-top:16px">${PE.map((p, i) => { const n = D.clientes.filter(c => c.plano == p.id).length;
-    return `<div class="pl${p.dest ? " dst" : ""}"><div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><div class="row" style="gap:6px"><b style="font-size:17px">${esc(p.nome || "Sem nome")}</b>${p.dest ? `<span class="tg2">MAIS ESCOLHIDO</span>` : ""}</div><div class="sb">${esc(p.para)}</div></div><div class="pv"><b>${R$(p.preco).replace(",00", "")}</b><span>/mês</span></div></div>
-    <div class="pst"><div><b>${p.cred}</b><span>créditos</span></div><div><b>${p.mem}</b><span>membros</span></div><div><b>${n}</b><span>clientes</span></div></div>
-    <details><summary class="sb" style="cursor:pointer;font-weight:800">Ajustar plano</summary><div style="display:grid;gap:8px;margin-top:10px">${inp(i, "nome", p.nome, "Nome", "text")}${inp(i, "para", p.para, "Para quem", "text")}
-    <div class="f2" style="grid-template-columns:repeat(3,1fr)">${inp(i, "preco", p.preco, "R$/mês")}${inp(i, "cred", p.cred, "Créditos", "numeric")}${inp(i, "mem", p.mem, "Membros", "numeric")}</div>
+    return `<div class="pl${p.dest ? " dst" : ""}"><div class="row" style="align-items:flex-start"><div class="sp" style="min-width:0"><div class="row" style="gap:6px"><b style="font-size:17px">${esc(p.nome || "Sem nome")}</b>${p.dest ? `<span class="tg2">MAIS ESCOLHIDO</span>` : ""}</div><div class="sb" style="font-size:11.5px;margin-top:2px">${n} ${n == 1 ? "cliente" : "clientes"}</div><div class="sb">${esc(p.para)}</div></div><div class="pv"><b>${R$(p.preco).replace(",00", "")}</b><span>/mês</span></div></div>
+    ${planoLista(p)}
+    <details><summary class="sb" style="cursor:pointer;font-weight:800">Ajustar plano</summary><div style="display:grid;gap:8px;margin-top:10px">${inp(i, "nome", p.nome, "Nome", "text")}${inp(i, "para", p.para, "Descrição", "text")}
+    <div class="f2" style="grid-template-columns:repeat(3,1fr)">${inp(i, "preco", p.preco, "R$/mês")}${inp(i, "lay", p.lay, "Layouts de artes", "numeric")}${inp(i, "mot", p.mot, "Vídeos motion", "numeric")}</div>
+    <label class="fl" style="margin:0">Vídeos motion por<select data-pe="${i}" data-k="motp"><option value="semana"${p.motp != "mês" ? " selected" : ""}>semana</option><option value="mês"${p.motp == "mês" ? " selected" : ""}>mês</option></select></label>
+    ${[["pdv", "Opção de ativar o PDV"], ["cat", "Criamos o catálogo do cliente"], ["com", "Artes comemorativas"], ["pai", "Painel personalizado com a marca"]].map(([k, t]) => `<label class="ck" style="margin:0"><input type="checkbox" data-pe="${i}" data-k="${k}"${p[k] ? " checked" : ""}>${t}</label>`).join("")}
     <label class="ck" style="margin:2px 0"><input type="checkbox" data-pe="${i}" data-k="dest"${p.dest ? " checked" : ""}>Destacar como mais escolhido</label>${n ? "" : `<button class="b dg sm" data-a="dpla" data-i="${i}">Excluir plano</button>`}</div></details>
     <div class="pc">${n ? `Receita: ${R$(n * p.preco)}/mês` : "Nenhum cliente neste plano"}</div></div>`; }).join("")}</div>
   ${sujo ? `<div class="banner pe" style="margin-top:14px"><div><b>Alterações não salvas</b>Toque em “Salvar planos”. Mudar o preço atualiza a mensalidade de todos os clientes do plano.</div></div>` : ""}`;
@@ -490,7 +492,7 @@ function cliForm(c) {
   <div class="fl" style="margin-bottom:8px">Plano</div><div id="cfp">${planPick()}</div>
   <div id="cfv"${CF.plano == "custom" ? "" : " hidden"}><label class="fl">Valor personalizado (R$/mês)<input class="in" id="cv" value="${!c.plano && c.valorAtual ? c.valorAtual : ""}" inputmode="decimal"></label></div>
   <div class="f2"><label class="fl">Dia do vencimento<input class="in" id="cd" type="number" min="1" max="28" value="${c.dia || 10}"></label><label class="fl">Cobrar a partir de<input class="in" id="ci" type="month" value="${esc(c.inicio || curYm())}"></label></div>
-  <label class="fl">Pode pedir alteração para a equipe<select id="cpd"><option value="">Pelo plano (Atacado e Rede podem)</option><option value="sim"${c.pedir == "sim" ? " selected" : ""}>Sim, liberado</option><option value="nao"${c.pedir == "nao" ? " selected" : ""}>Não, só altera sozinho</option></select></label>
+  <label class="fl">Pode pedir alteração para a equipe<select id="cpd"><option value="">Pelo plano (Master pode)</option><option value="sim"${c.pedir == "sim" ? " selected" : ""}>Sim, liberado</option><option value="nao"${c.pedir == "nao" ? " selected" : ""}>Não, só altera sozinho</option></select></label>
   <label class="ck"><input type="checkbox" id="cpv"${c.pdv ? " checked" : ""}>PDV liberado (frente de caixa ligada ao catálogo)</label>
   <label class="fl">Observações<textarea class="in" id="co" placeholder="Anotações internas">${esc(c.obs)}</textarea></label>
   <label class="ck"><input type="checkbox" id="cb"${c.bloqueioManual ? " checked" : ""}>Bloquear manualmente (impede novos pedidos)</label>
@@ -630,7 +632,7 @@ const ACT = {
   async evhist() { try { const d = await api("/admin/ev/historico", { clienteId: EVS.cid, encarteId: EVS.eid }, TK); modal(evHistHtml(d, { adm: "por você", cliente: "pelo cliente" }, "evrest")); } catch (x) { toast(x.message || "Não consegui abrir o histórico"); } },
   async evrest(b) { if (!confirma("er" + b.v, "Toque de novo para colocar esta versão no ar")) return; const cid = EVS.cid, eid = EVS.eid; EVS.sujo = false; clearTimeout(EVS.t); try { EVS.eid = null; await chamar("/admin/ev/restaurar", { clienteId: cid, encarteId: eid, v: +b.v }); fechar(); toast("Versão restaurada ✓ Já está no ar"); } catch (x) { } },
   async evdesc() { if (!confirma("evd", "Toque de novo para descartar o rascunho e voltar ao que está publicado")) return; EVS.sujo = false; clearTimeout(EVS.t); const cid = EVS.cid, eid = EVS.eid; EVS.eid = null; try { await chamar("/admin/ev/descartar", { clienteId: cid, encarteId: eid }); toast("Rascunho descartado"); } catch (x) { } },
-  npla: () => { PE.push({ id: "", nome: "Novo plano", para: "", preco: 0, cred: 0, mem: 1 }); draw(); const d = app.querySelectorAll(".pl details"); if (d.length) d[d.length - 1].open = true; },
+  npla: () => { PE.push({ id: "", nome: "Novo plano", para: "", preco: 0, lay: 1, mot: 1, motp: "semana", pdv: false, cat: false, com: false, pai: false }); draw(); const d = app.querySelectorAll(".pl details"); if (d.length) d[d.length - 1].open = true; },
   dpla: b => { PE.splice(+b.i, 1); draw(); },
   async spla() { try { await chamar("/admin/planos", { planos: PE }); PE = null; draw(); toast("Planos salvos ✓"); } catch (x) { } },
   async saju() { try { await chamar("/admin/config", cfgForm()); toast("Ajustes salvos ✓"); } catch (x) { } },
@@ -679,7 +681,7 @@ function baixarJson(o, nome) { const a = document.createElement("a"); a.href = U
 const dadosCli = c => ({ foto: c.foto || "", id: c.id, nome: c.nome, usuario: c.usuario, tel: c.tel, plano: c.plano || "", valor: c.plano ? 0 : c.valor, dia: c.dia, inicio: c.inicio, obs: c.obs, bloqueioManual: c.bloqueioManual, banner: c.banner || "", pedir: c.pedir || "", pdv: !!c.pdv });
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || !ACT[b.dataset.a]) return; if (b.tagName != "A") e.preventDefault(); ACT[b.dataset.a](b.dataset); });
 document.addEventListener("keydown", e => { if (e.key == "Escape") { if (!$("#menu").hidden) menu(false); else if ($("#mdl").innerHTML) fechar(); } });
-app.addEventListener("input", e => { const t = e.target, i = t.dataset.pe; if (i === undefined || !PE) return; const k = t.dataset.k, p = PE[+i]; p[k] = k == "dest" ? t.checked : (k == "nome" || k == "para") ? t.value : parseFloat(String(t.value).replace(",", ".")) || 0; const s = app.querySelector("[data-a=spla]"); if (s) s.disabled = false; });
+app.addEventListener("input", e => { const t = e.target, i = t.dataset.pe; if (i === undefined || !PE) return; const k = t.dataset.k, p = PE[+i]; p[k] = t.type == "checkbox" ? t.checked : (k == "nome" || k == "para" || k == "motp") ? t.value : parseFloat(String(t.value).replace(",", ".")) || 0; const s = app.querySelector("[data-a=spla]"); if (s) s.disabled = false; });
 app.addEventListener("change", e => { if (e.target.dataset.pe !== undefined && e.target.type == "checkbox") draw(); });
 app.addEventListener("change", e => { if (e.target.dataset.cmpord) { CMP.s = e.target.value; draw(); } });
 /* artes do encarte: imagens viram WebP antes de subir (o cliente baixa em JPG); se o navegador não converter, sobe o original */
