@@ -490,7 +490,7 @@ footer img{height:24px;width:auto;opacity:.85}
 <script>
 (() => {
   const C = window.CONFIG, $ = s => document.querySelector(s);
-  const ico = (i, c) => `<svg class="i"${c ? ` class="${c}"` : ""}><use href="#i-${i}"/></svg>`;
+  const ico = i => `<svg class="i"><use href="#i-${i}"/></svg>`;
   const zap = plano => C.whatsapp ? "https://wa.me/" + C.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent(C.msg.replace("{plano}", plano || "ideal para a minha loja")) : "#planos";
   $("#ano").textContent = new Date().getFullYear();
 
