@@ -890,10 +890,12 @@ export default {
 
       /* ===== PDV (frente de caixa): só o lojista logado, e só se o PDV estiver liberado para ele ===== */
       if (p.startsWith("/pdv/")) {
-        if (sess.r !== "cli") return fail("forbidden", "Acesso negado", 403, h);
-        const c = await env.DB.get("cli:" + sess.id, "json");
+        /* adm abre o PDV de um cliente como "Suporte Cinevegas" (body.comoCli) */
+        const sup = sess.r === "adm" && !!body.comoCli;
+        if (sess.r !== "cli" && !sup) return fail("forbidden", "Acesso negado", 403, h);
+        const c = await env.DB.get("cli:" + (sup ? str(body.comoCli, 40) : sess.id), "json");
         if (!c) return fail("no_session", "Faça login novamente", 401, h);
-        const r = await pdvRota(p.slice(5), body, c.id, !!c.pdv, env, c.loja ? { em: c.loja.em, dados: c.loja.dados, slug: c.loja.ativo ? c.loja.slug : "" } : null);
+        const r = await pdvRota(p.slice(5), body, c.id, !!c.pdv, env, c.loja ? { em: c.loja.em, dados: c.loja.dados, slug: c.loja.ativo ? c.loja.slug : "" } : null, sup);
         return json(r.b, r.s, h);
       }
 

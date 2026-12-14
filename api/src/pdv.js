@@ -17,6 +17,7 @@ function rid(n = 12) { const a = new Uint8Array(n); crypto.getRandomValues(a); r
 const txt = (v, max = 200) => String(v ?? "").trim().slice(0, max);
 const int = (v, min = 0, max = 1e9) => { const n = Math.round(+v); return isFinite(n) ? Math.min(max, Math.max(min, n)) : min; };
 const cent = v => int(v, 0, 1e10);
+const SUP_ID = loja => ("cvsup" + String(loja).toLowerCase().replace(/[^a-z0-9]/g, "")).slice(0, 40);
 const idOk = v => typeof v === "string" && /^[a-z0-9]{4,40}$/.test(v);
 const pinOk = v => typeof v === "string" && /^\d{4}$/.test(v);
 const pinHash = (sal, pin) => sha("bf-pin|" + sal + "|" + pin);
@@ -48,7 +49,7 @@ function limpaCfg(b, atual) {
 }
 
 /* ---------- PIN ---------- */
-const usuarioPub = u => ({ id: u.id, nome: u.nome, pap: u.pap, com_bp: u.com_bp, meta_c: u.meta_c, ativo: !!u.ativo, tel: u.tel || "" });
+const usuarioPub = u => ({ ...(String(u.id).startsWith("cvsup") ? { sup: 1 } : {}), id: u.id, nome: u.nome, pap: u.pap, com_bp: u.com_bp, meta_c: u.meta_c, ativo: !!u.ativo, tel: u.tel || "" });
 /* telefone comparável: os 8 últimos dígitos (com ou sem 55, com ou sem o 9) */
 export const fim8 = t => String(t || "").replace(/\D/g, "").slice(-8);
 /* código do vendedor no link da loja (?v=ana): nome sem acento; nomes iguais ganham -2, -3 */
@@ -127,18 +128,18 @@ async function vendasCompletas(env, loja, V) {
 /* operações que o PDV guarda na fila quando está sem internet */
 const FILA = new Set(["venda/finalizar", "cliente/salvar", "fiado/receber", "caixa/abrir", "caixa/mov", "caixa/fechar"]);
 const chaveOk = v => typeof v === "string" && /^[a-z0-9]{12,40}$/.test(v);
-export async function pdvRota(p, b, loja, lib, env, cat) {
+export async function pdvRota(p, b, loja, lib, env, cat, sup) {
   b = b || {};
   const ch = env.PDV && lib && FILA.has(p) && chaveOk(b.chave) ? b.chave : "";
   if (ch) { const f = await env.PDV.prepare("SELECT resp FROM feitos WHERE loja=? AND chave=?").bind(loja, ch).first(); if (f) return { s: 200, b: J(f.resp, {}) }; }
   let r;
-  try { r = await rota(p, b, loja, lib, env, cat); }
+  try { r = await rota(p, b, loja, lib, env, cat, !!sup); }
   catch (e) { if (e instanceof Pare) return e.r; throw e; }
   if (ch && r.s === 200) await env.PDV.prepare("INSERT OR IGNORE INTO feitos (loja,chave,t,resp) VALUES (?,?,?,?)").bind(loja, ch, Date.now(), JSON.stringify(r.b)).run();
   return r;
 }
 
-async function rota(p, b, loja, lib, env, cat) {
+async function rota(p, b, loja, lib, env, cat, sup) {
   if (!env.PDV) return erro(503, "sem_pdv", "PDV ainda não está disponível.");
   if (!lib) return erro(403, "nao_liberado", "O PDV não está liberado para a sua loja. Fale com a Cinevegas.");
   /* operação feita sem internet: vale a hora em que foi feita (até 7 dias atrás) */
@@ -159,6 +160,15 @@ async function rota(p, b, loja, lib, env, cat) {
     if (!r.meta.changes) pare(409, "ja_tem", "A loja já tem usuários. Entre com o seu PIN.");
     return ok(await novoOp(env, loja, id, nome, "gerente"));
   }
+  /* suporte da Cinevegas (painel do adm): entra sem PIN, com poder de gerente; fica registrado como "Suporte Cinevegas" (usuário oculto, fora das listas) */
+  if (p === "suporte") {
+    if (!sup) pare(403, "so_suporte", "Acesso negado.");
+    const id = SUP_ID(loja);
+    await D.prepare("INSERT OR IGNORE INTO usuarios (id,loja,nome,pap,pin_sal,pin_hash,com_bp,meta_c,ativo,criado) VALUES (?,?,?,'gerente',?,?,0,0,0,?)").bind(id, loja, "Suporte Cinevegas", rid(16), "x" + rid(40), agora).run();
+    const op = rid(32);
+    await env.DB.put("pdvop:" + op, JSON.stringify({ loja, uid: id, sup: 1 }), { expirationTtl: OP_TTL });
+    return ok({ op, usuario: { id, nome: "Suporte Cinevegas", pap: "gerente" } });
+  }
   if (p === "entrar") {
     const u = idOk(b.uid) && await D.prepare("SELECT * FROM usuarios WHERE id=? AND loja=?").bind(b.uid, loja).first();
     if (!u || !u.ativo) pare(404, "usuario", "Usuário não encontrado.");
@@ -174,12 +184,16 @@ async function rota(p, b, loja, lib, env, cat) {
 
   /* ----- daqui para baixo: precisa do operador ----- */
   const os = typeof b.op === "string" && /^[a-z0-9]{32}$/.test(b.op) ? await env.DB.get("pdvop:" + b.op, "json") : null;
-  let op = os && os.loja === loja ? await D.prepare("SELECT * FROM usuarios WHERE id=? AND loja=?").bind(os.uid, loja).first() : null;
-  if (!op || !op.ativo) return erro(401, "sem_operador", "Entre com o seu PIN.");
+  let op = os && os.loja === loja && !!os.sup === sup ? await D.prepare("SELECT * FROM usuarios WHERE id=? AND loja=?").bind(os.uid, loja).first() : null;
+  if (op && sup) op.sup = 1;
+  if (!op || (!op.ativo && !op.sup)) return erro(401, "sem_operador", "Entre com o seu PIN.");
   /* quem fez sem internet (precisa ser da loja e estar ativo) */
   if (fora && idOk(b.por) && b.por !== op.id) { const u2 = await D.prepare("SELECT * FROM usuarios WHERE id=? AND loja=? AND ativo=1").bind(b.por, loja).first(); if (u2) op = u2; }
   if (p === "sair") { await env.DB.delete("pdvop:" + b.op); return ok({ ok: true }); }
   const cfg = await cfgDe(env, loja);
+  /* PIN da gerência: o suporte não precisa */
+  const G = pin => op.sup ? op.id : gerente(env, loja, pin), AS = (perm, pin) => cfg.perm[perm] ? G(pin) : "";
+  const vendOk = (U, v) => U.some(u => u.id === v && (u.ativo || (op.sup && u.id === op.id)));
   const ehGer = () => { if (op.pap !== "gerente") pare(403, "so_gerente", "Só um gerente pode fazer isso."); };
 
   /* tudo que a tela precisa para abrir */
@@ -209,11 +223,12 @@ async function rota(p, b, loja, lib, env, cat) {
 
   /* ----- usuários (só gerente cria e edita, com PIN) ----- */
   if (p === "usuario/salvar") {
-    const por = await gerente(env, loja, b.aut);
+    const por = await G(b.aut);
     const tel = txt(b.tel, 20).replace(/\D/g, "");
     if (tel && tel.length < 10) pare(400, "tel", "WhatsApp incompleto: use DDD + número.");
     const nome = txt(b.nome, 40), pap = b.pap === "gerente" ? "gerente" : "vendedor", com = int(b.com_bp, 0, 5000), meta = cent(b.meta_c), ativo = b.ativo === false ? 0 : 1;
     if (nome.length < 2) pare(400, "nome", "Digite o nome.");
+    if (String(b.id || "").startsWith("cvsup")) pare(403, "suporte", "O usuário do suporte não pode ser editado.");
     const U = await usuarios(env, loja), u = b.id ? U.find(x => x.id === b.id) : null;
     if (b.id && !u) pare(404, "usuario", "Usuário não encontrado.");
     if (!u && !pinOk(b.pin)) pare(400, "pin", "O PIN precisa ter 4 números.");
@@ -231,7 +246,7 @@ async function rota(p, b, loja, lib, env, cat) {
   /* ----- configuração (gerente) ----- */
   if (p === "config/salvar") { /* dados da loja e notinha: gerente · formas: gerente · regras do PIN: gerente com PIN */
     ehGer(); const x = b.cfg || {};
-    if (x.perm) await gerente(env, loja, b.aut);
+    if (x.perm) await G(b.aut);
     const c = limpaCfg(x, cfg);
     await D.prepare("INSERT INTO config (loja,json) VALUES (?,?) ON CONFLICT(loja) DO UPDATE SET json=excluded.json").bind(loja, JSON.stringify(c)).run();
     return ok({ cfg: c });
@@ -298,7 +313,7 @@ async function rota(p, b, loja, lib, env, cat) {
     const o = idOk(b.opcao) && await D.prepare("SELECT * FROM opcoes WHERE id=? AND loja=? AND ativo=1").bind(b.opcao, loja).first();
     if (!o) pare(404, "opcao", "Produto não encontrado.");
     const tipo = b.tipo === "correcao" ? "correcao" : "entrada", qtd = int(b.qtd, 0, 1e6);
-    const por = tipo === "correcao" ? await autSe(env, loja, cfg, "estoque", b.aut) : ""; /* entrada é livre; correção segue a regra "Corrigir estoque" */
+    const por = tipo === "correcao" ? await AS("estoque", b.aut) : ""; /* entrada é livre; correção segue a regra "Corrigir estoque" */
     if (tipo === "entrada" && qtd < 1) pare(400, "qtd", "Digite a quantidade.");
     const atual = o.estoque ?? 0, delta = tipo === "entrada" ? qtd : qtd - atual;
     await D.batch([
@@ -329,8 +344,8 @@ async function rota(p, b, loja, lib, env, cat) {
     const nasc = b.nasc === undefined ? (c ? c.nasc : "") : nascOk(b.nasc), email = b.email === undefined ? (c ? c.email : "") : emailOk(b.email), ender = b.ender === undefined ? (c ? c.ender : "") : txt(b.ender, 200);
     let vend = b.vend === undefined ? (c ? c.vend : null) : (b.vend || null), lim = b.lim_c === undefined ? (c ? c.lim_c : 0) : cent(b.lim_c);
     if (vend && !(await usuarios(env, loja)).some(u => u.id === vend && u.ativo)) pare(400, "vend", "Vendedor inválido.");
-    if (c && c.vend && vend !== c.vend) await autSe(env, loja, cfg, "vend", b.aut);
-    if (lim !== (c ? c.lim_c : 0)) await autSe(env, loja, cfg, "fiado", b.aut);
+    if (c && c.vend && vend !== c.vend) await AS("vend", b.aut);
+    if (lim !== (c ? c.lim_c : 0)) await AS("fiado", b.aut);
     const id = c ? c.id : idOk(b.novo_id) && b.novo_id.length >= 10 && !(await D.prepare("SELECT 1 FROM clientes WHERE id=?").bind(b.novo_id).first()) ? b.novo_id : rid(10);
     if (c) await D.prepare("UPDATE clientes SET nome=?,tel=?,vend=?,lim_c=?,obs=?,doc=?,nasc=?,email=?,ender=? WHERE id=? AND loja=?").bind(nome, tel, vend, lim, txt(b.obs, 300), doc || null, nasc || "", email || "", ender || "", id, loja).run();
     else await D.prepare("INSERT INTO clientes (id,loja,nome,tel,vend,lim_c,obs,criado,doc,nasc,email,ender) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)").bind(id, loja, nome, tel, vend, lim, txt(b.obs, 300), agora, doc || null, nasc || "", email || "", ender || "").run();
@@ -350,11 +365,11 @@ async function rota(p, b, loja, lib, env, cat) {
     if (b.cli && !cli) pare(404, "cliente", "Cliente não encontrada.");
     const sub = its.reduce((a, i) => a + i.preco_c * i.qtd, 0), desc = cent(b.desc_c);
     if (desc > sub) pare(400, "desc", "O desconto é maior que a venda.");
-    const aut = desc ? await autSe(env, loja, cfg, "desconto", b.aut) : "";
+    const aut = desc ? await AS("desconto", b.aut) : "";
     const tot = sub - desc;
     /* quem leva a venda: o escolhido no caixa, senão o vendedor da cliente, senão quem está no caixa */
     const U = await usuarios(env, loja), vend = b.vend || (cli && cli.vend) || op.id;
-    if (!U.some(u => u.id === vend && u.ativo)) pare(400, "vend", "Vendedor inválido.");
+    if (!vendOk(U, vend)) pare(400, "vend", "Vendedor inválido.");
     /* pagamentos */
     const pags = (Array.isArray(b.pags) ? b.pags : []).slice(0, 6).map(x => ({ forma: txt(x && x.forma, 12), valor_c: cent(x && x.valor_c), parc: int(x && x.parc, 1, 12), rec_c: cent(x && x.rec_c) }));
     if (!pags.length || pags.some(x => !FORMAS.includes(x.forma) || !cfg.formas[x.forma].on || !x.valor_c)) pare(400, "pag", "Forma de pagamento inválida.");
@@ -395,7 +410,7 @@ async function rota(p, b, loja, lib, env, cat) {
     return ok({ venda: v, vinculou: !!(cli && !cli.vend) });
   }
   if (p === "venda/cancelar") { /* gerente, com PIN: devolve o estoque e tira do fiado */
-    const por = await gerente(env, loja, b.aut);
+    const por = await G(b.aut);
     const v = idOk(b.id) && await D.prepare("SELECT * FROM vendas WHERE id=? AND loja=?").bind(b.id, loja).first();
     if (!v) pare(404, "venda", "Venda não encontrada.");
     if (v.st !== "ok") pare(409, "ja_cancelada", "Essa venda já foi cancelada.");
@@ -453,7 +468,7 @@ async function rota(p, b, loja, lib, env, cat) {
     if (!cx) pare(409, "caixa_fechado", "O caixa está fechado.");
     const tipo = b.tipo === "reforco" ? "reforco" : "sangria", v = cent(b.valor_c);
     if (!v) pare(400, "valor", "Digite o valor.");
-    if (tipo === "sangria") await autSe(env, loja, cfg, "sangria", b.aut);
+    if (tipo === "sangria") await AS("sangria", b.aut);
     await D.prepare("INSERT INTO caixa_movs (id,loja,caixa,tipo,valor_c,obs,usuario,t) VALUES (?,?,?,?,?,?,?,?)").bind(rid(12), loja, cx.id, tipo, v, txt(b.obs, 120), op.id, agora).run();
     return ok(await resumoCaixa(env, loja, cx));
   }
@@ -519,7 +534,7 @@ async function rota(p, b, loja, lib, env, cat) {
     return ok({ ok: true });
   }
   if (p === "conta/excluir") {
-    await gerente(env, loja, b.aut);
+    await G(b.aut);
     await D.prepare("DELETE FROM contas WHERE id=? AND loja=?").bind(txt(b.id, 40), loja).run();
     return ok({ ok: true });
   }
@@ -534,11 +549,11 @@ async function rota(p, b, loja, lib, env, cat) {
   if (p === "orcamento/salvar") {
     const its = await itensDe(env, loja, b.itens), sub = its.reduce((a, i) => a + i.preco_c * i.qtd, 0), desc = cent(b.desc_c);
     if (desc > sub) pare(400, "desc", "O desconto é maior que o total.");
-    if (desc) await autSe(env, loja, cfg, "desconto", b.aut);
+    if (desc) await AS("desconto", b.aut);
     const cli = b.cli ? await D.prepare("SELECT * FROM clientes WHERE id=? AND loja=?").bind(b.cli, loja).first() : null;
     if (b.cli && !cli) pare(404, "cliente", "Cliente não encontrada.");
     const vend = b.vend || (cli && cli.vend) || op.id;
-    if (!(await usuarios(env, loja)).some(u => u.id === vend && u.ativo)) pare(400, "vend", "Vendedor inválido.");
+    if (!vendOk(await usuarios(env, loja), vend)) pare(400, "vend", "Vendedor inválido.");
     const id = rid(10), itens = JSON.stringify(its.map(i => ({ opcao: i.opcao, prod: i.prod, nome: i.nome, qtd: i.qtd, preco_c: i.preco_c })));
     await D.prepare("INSERT INTO orcamentos (id,loja,num,t,cli,vend,por,itens,sub_c,desc_c,tot_c,val_dias) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,?,?,?,?,?,?,? FROM orcamentos WHERE loja=?").bind(id, loja, agora, cli ? cli.id : null, vend, op.id, itens, sub, desc, sub - desc, int(b.val_dias || 7, 1, 60), loja).run();
     const o = await D.prepare("SELECT * FROM orcamentos WHERE id=?").bind(id).first();

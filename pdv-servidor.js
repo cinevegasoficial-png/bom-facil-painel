@@ -11,10 +11,14 @@ const ses = {
   get() { try { return JSON.parse(localStorage.getItem('bf_cli') || sessionStorage.getItem('bf_cli') || 'null'); } catch (e) { return null; } },
   set(v, manter) { try { localStorage.removeItem('bf_cli'); sessionStorage.removeItem('bf_cli'); if (v) (manter ? localStorage : sessionStorage).setItem('bf_cli', JSON.stringify(v)); } catch (e) { } }
 };
-let TK = (ses.get() || {}).t || '', OP = localStorage.bf_pdv_op || '';
+/* suporte da Cinevegas: aberto pelo painel do adm (pdv.html#sup=<cliente>), com o login do adm, sem PIN; nada se mistura com o caixa da própria loja neste aparelho */
+const SUP = (/[#&]sup=([a-z0-9]{4,40})/i.exec(location.hash) || [])[1] || '';
+const admT = () => { try { return (JSON.parse(localStorage.getItem('bf_adm') || sessionStorage.getItem('bf_adm') || 'null') || {}).t || ''; } catch (e) { return ''; } };
+const OPK = SUP ? 'bf_pdv_op:sup:' + SUP : 'bf_pdv_op', OPS = SUP ? sessionStorage : localStorage;
+let TK = SUP ? admT() : (ses.get() || {}).t || '', OP = OPS.getItem(OPK) || '';
 /* tela vazia até carregar (o topo e o menu leem estes campos) */
 Object.assign(S, { caixa: { aberto: false, mov: [] }, peds: [], prods: [], vendas: [], clis: [], vends: [], orcs: [], fiado: [], contas: [], movs: [], formas: {}, cats: ['Geral'], loja: 'Minha loja', opc: new Map() });
-const guardaOp = v => { OP = v || ''; try { v ? localStorage.setItem('bf_pdv_op', v) : localStorage.removeItem('bf_pdv_op'); } catch (e) { } };
+const guardaOp = v => { OP = v || ''; try { v ? OPS.setItem(OPK, v) : OPS.removeItem(OPK); } catch (e) { } };
 
 const st = document.createElement('style');
 st.textContent = `#ent{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px 16px;overflow:auto;background:var(--bg);background-image:radial-gradient(600px 360px at 85% -5%,rgba(255,198,0,.16),transparent 70%),radial-gradient(640px 400px at -10% 105%,rgba(245,138,0,.14),transparent 70%)}
@@ -27,7 +31,7 @@ document.head.appendChild(st);
 /* ---------- conversa com o servidor ---------- */
 async function http(path, body) {
   let r;
-  try { r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(TK ? { Authorization: 'Bearer ' + TK } : {}) }, body: JSON.stringify(body || {}) }); }
+  try { r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(TK ? { Authorization: 'Bearer ' + TK } : {}) }, body: JSON.stringify(SUP && path.startsWith('/pdv/') ? { ...(body || {}), comoCli: SUP } : body || {}) }); }
   catch (e) { if (!semServ) { semServ = true; setTimeout(status, 0); } throw { code: 'offline', message: 'Sem internet. Vendas, clientes novos, fiado e caixa funcionam normalmente; isso aqui precisa de conexão.' }; }
   if (semServ) { semServ = false; setTimeout(status, 0); }
   const d = await r.json().catch(() => ({}));
@@ -37,7 +41,7 @@ async function http(path, body) {
 async function pdv(rota, body) {
   try { return await http('/pdv/' + rota, { ...(body || {}), op: OP }); }
   catch (e) {
-    if (e.code === 'no_session') { TK = ''; ses.set(null); guardaOp(''); telaLogin(); }
+    if (e.code === 'no_session') { TK = ''; if (!SUP) ses.set(null); guardaOp(''); telaLogin(); }
     else if (e.code === 'sem_operador') { guardaOp(''); telaPin(); }
     throw e;
   }
@@ -54,6 +58,7 @@ async function faz(fn) {
 }
 /* pede o PIN da gerência só quando a regra está ligada (perm = null: sempre) */
 function comPin(tit, txt, perm, fn) {
+  if (SUP) return faz(() => fn(''));
   if (perm && !S.perm[perm]) return faz(() => fn(''));
   S.ultAut = [tit, txt, fn];
   A.autoriza(tit, txt, () => faz(() => fn(S.autPin)));
@@ -66,8 +71,9 @@ function erroPin(m) { S.pinx = ''; const p = $('#pdots'); if (p) { p.classList.r
    Quando a internet volta, a fila é enviada sozinha (ou pelo botão no topo), na ordem em que foi feita.
    Cada item leva uma chave: se o envio cair no meio, o servidor não duplica. */
 const rid = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b => (b % 36).toString(36)).join(''); };
-const lsJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
-const lsP = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+const SUF = SUP ? ':sup:' + SUP : '';
+const lsJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k + SUF) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+const lsP = (k, v) => { try { localStorage.setItem(k + SUF, JSON.stringify(v)); } catch (e) { } };
 let fila = lsJ('bf_pdv_fila', []), falhas = lsJ('bf_pdv_falhas', []), sinc = 0;
 var semServ = false; /* Wi-Fi ligado, mas o servidor não responde */
 const semNet = e => e && e.code === 'offline';
@@ -115,7 +121,7 @@ async function sincroniza(manual) {
   if (ok || falhas.length > f0) { try { await carregarNet(); guardaCache(); } catch (e) { } }
   status();
   if (parou && parou.code === 'sem_operador') { guardaOp(''); toast('Entre com o seu PIN para enviar o que ficou guardado'); return A.operador(); }
-  if (parou && parou.code === 'no_session') { TK = ''; ses.set(null); return telaLogin(); }
+  if (parou && parou.code === 'no_session') { TK = ''; if (!SUP) ses.set(null); return telaLogin(); }
   if (ok || falhas.length > f0) {
     const conf = S.prods.filter(p => p.conf).length, nf = falhas.length - f0;
     toast([ok ? ok + (ok == 1 ? ' operação enviada' : ' operações enviadas') : '', nf ? nf + ' com problema (toque no aviso do topo)' : '', conf ? conf + ' produto' + (conf == 1 ? '' : 's') + ' para conferir estoque' : ''].filter(Boolean).join(' · '));
@@ -160,6 +166,7 @@ function ent(html, rod) {
 }
 function telaLogin() {
   fecha();
+  if (SUP) return ent(`<h2>Entre no painel</h2><p class="sb">Para abrir o PDV deste cliente como suporte, entre primeiro no painel do administrador e toque de novo em Abrir PDV.</p>`);
   ent(`<form id="flog" novalidate><h2>Abrir o caixa da loja</h2><p>Entre com o mesmo usuário e senha da sua área do cliente. Depois, cada pessoa usa o próprio PIN.</p>
   <label class="fl">Usuário<div class="lgi">${SVG2.user}<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Seu usuário"></div></label>
   <label class="fl">Senha<div class="lgi">${SVG2.lock}<input id="ls" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="lgv" id="lv" aria-label="Mostrar senha">${SVG2.eye}</button></div></label>
@@ -177,6 +184,7 @@ function telaLogin() {
   setTimeout(() => $('#lu')?.focus(), 50);
 }
 async function telaPin() {
+  if (SUP) return entraSup();
   fecha(); ent('<p style="text-align:center;margin:6px 0">Carregando…</p>');
   let r;
   try { r = await http('/pdv/inicio'); }
@@ -193,6 +201,12 @@ async function telaPin() {
   S.vends = r.usuarios.map(u => ({ id: u.id, n: u.nome, pap: u.pap, ativo: true }));
   ent(`<h2>Quem está no caixa?</h2><div class="sb">Toque no seu nome e digite o seu PIN.</div><div class="pvlst" style="margin-top:14px">${S.vends.map(v => `<button class="pvli" data-a="pin" data-id="${v.id}"><span class="av">${ini(v.n)}</span><span><b>${esc(v.n)}</b><small>${v.pap === 'gerente' ? 'Gerente' : 'Vendedor'}</small></span>${ic('chev', 'width="16" style="color:var(--m)"')}</button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="b g sm" data-a="sairLoja">Sair da loja</button></div>`);
+}
+/* suporte: entra direto, sem PIN */
+async function entraSup() {
+  fecha(); ent('<p style="text-align:center;margin:6px 0">Abrindo como Suporte Cinevegas…</p>');
+  try { const r = await http('/pdv/suporte'); guardaOp(r.op); fecha(); await faz(carregar); toast('Você está no PDV como Suporte Cinevegas'); }
+  catch (e) { if (e.code === 'no_session') { TK = ''; return telaLogin(); } ent(`<h2>Não deu para abrir</h2><p class="sb">${esc(e.message || 'Erro inesperado')}</p>`); }
 }
 async function entrar(uid, pin) {
   try { const r = await http('/pdv/entrar', { uid, pin }); guardaOp(r.op); lembraPin(uid, pin); fecha(); await faz(carregar); toast('Olá, ' + pn(r.usuario.nome) + '!'); }
@@ -230,7 +244,7 @@ async function carregarNet() {
     cfg: { larg: String(cfg.larg), rod: cfg.rod, zap: cfg.zap || '' },
     formas: Object.fromEntries(Object.entries(cfg.formas).map(([k, f]) => [k, { on: f.on, taxa: f.taxa_bp / 100, dias: f.dias }])) });
   S.lojaOn = d.loja_online && d.loja_online.slug ? d.loja_online : null;
-  S.vends = d.usuarios.map(u => ({ id: u.id, n: u.nome, tel: u.tel, pap: u.pap, com: u.com_bp / 100, meta: R(u.meta_c) || 1, ativo: u.ativo }));
+  S.vends = d.usuarios.map(u => ({ ...(u.sup ? { sup: 1 } : {}), id: u.id, n: u.nome, tel: u.tel, pap: u.pap, com: u.com_bp / 100, meta: R(u.meta_c) || 1, ativo: u.ativo }));
   S.prods = d.produtos.map(mapProd);
   S.opc = new Map(); S.prods.forEach(p => (p.vs || [{ oid: p.oid, n: '' }]).forEach(o => S.opc.set(o.oid, { pid: p.id, v: o.n })));
   S.cats = [...new Set(S.prods.map(p => p.c))].sort();
@@ -332,7 +346,7 @@ Object.assign(A, {
   falhaTira(d) { if (!confirm('Descartar este item? Ele não vai para o servidor.')) return; falhas.splice(+d.i, 1); guardaFila(); status(); A.sincAgora(); },
   /* entrada */
   tentar() { telaPin(); },
-  sairLoja() { if (OP) http('/pdv/sair', { op: OP }).catch(() => { }); TK = ''; ses.set(null); guardaOp(''); telaLogin(); },
+  sairLoja() { if (SUP) { if (OP) http('/pdv/sair', { op: OP }).catch(() => { }); guardaOp(''); return window.close(); } if (OP) http('/pdv/sair', { op: OP }).catch(() => { }); TK = ''; ses.set(null); guardaOp(''); telaLogin(); },
   primeiro() {
     const n = $('#gn').value.trim(), p = $('#gp').value, p2 = $('#gp2').value;
     if (n.length < 2) return toast('Digite o nome'); if (!/^\d{4}$/.test(p)) return toast('O PIN precisa ter 4 números'); if (p !== p2) return toast('Os PINs não conferem');

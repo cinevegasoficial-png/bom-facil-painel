@@ -329,3 +329,22 @@ test("cadastro pela loja: CPF/CNPJ não se repete e completa cliente do balcão"
   const x = await L.r("cliente/salvar", { op: L.ana, nome: "Dup", tel: "81911112222", doc: "52998224725" });
   assert.equal(x.s, 409);
 });
+
+test("suporte da Cinevegas: entra sem PIN, age como gerente, fica oculto e só pelo painel do adm", async () => {
+  const L = await loja();
+  assert.equal((await pdvRota("suporte", {}, L.id, true, L.env)).s, 403, "cliente não abre como suporte");
+  const s = await pdvRota("suporte", {}, L.id, true, L.env, null, true);
+  assert.equal(s.s, 200); const sup = s.b.op;
+  const rs = (p, b) => pdvRota(p, { op: sup, ...b }, L.id, true, L.env, null, true);
+  assert.equal((await L.r("dados", { op: sup })).s, 401, "op do suporte não vale fora do painel do adm");
+  assert.equal((await pdvRota("dados", { op: L.ana }, L.id, true, L.env, null, true)).s, 401, "op do cliente não vale como suporte");
+  const p = await produto(L, { nome: "Camisa", preco_c: 5000, opcoes: [{ nome: "", estoque: 5 }] });
+  const v = await rs("venda/finalizar", { itens: [{ opcao: p.opcoes[0].id, qtd: 1 }], desc_c: 500, pags: [{ forma: "pix", valor_c: 4500 }] });
+  assert.equal(v.s, 200, v.b.message); assert.equal(v.b.venda.aut, s.b.usuario.id, "desconto sem PIN, registrado como suporte");
+  assert.equal((await rs("venda/cancelar", { id: v.b.venda.id, motivo: "teste" })).s, 200, "cancela sem PIN");
+  const i = await L.r("inicio", {});
+  assert.ok(!i.b.usuarios.some(u => u.nome === "Suporte Cinevegas"), "não aparece na tela do PIN");
+  assert.equal((await L.r("entrar", { uid: s.b.usuario.id, pin: "0000" })).s, 404);
+  assert.equal((await L.r("usuario/salvar", { op: L.ana, aut: "1111", id: s.b.usuario.id, nome: "Suporte X", pin: "4321", ativo: true })).s, 403);
+  assert.equal((await pdvRota("suporte", {}, L.id, true, L.env, null, true)).s, 200, "entra de novo (mesmo usuário)");
+});

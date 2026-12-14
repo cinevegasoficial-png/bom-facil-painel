@@ -662,7 +662,7 @@ function vPainel(){
  const fm={};P.V.forEach(v=>v.pag.forEach(p=>fm[p.f]=(fm[p.f]||0)+p.v));
  const F=Object.entries(fm).sort((a,b)=>b[1]-a[1]),ft=F.reduce((a,b)=>a+b[1],0)||1;
  const bal=soma(P.V.filter(v=>v.canal=='balcao')),cat=fat-bal;
- const rk=S.vends.map(v=>({...v,f:soma(P.V.filter(x=>x.vend==v.id))})).sort((a,b)=>b.f-a.f).slice(0,3);
+ const rk=S.vends.filter(v=>!v.sup||P.V.some(x=>x.vend==v.id)).map(v=>({...v,f:soma(P.V.filter(x=>x.vend==v.id))})).sort((a,b)=>b.f-a.f).slice(0,3);
  const hj=entre(hoje0(),Date.now());
  return`<div class="pvt"><div><h1>Relatórios</h1><p class="sb">Vendas de ${mn}${S.pmes==0?' até agora':''} · hoje: ${hj.length} ${hj.length==1?'venda':'vendas'}, ${brl(soma(hj))}</p></div>
  <div class="pvseg"><button class="${S.pmes==0?'on':''}" data-a="pmes" data-m="0">Este mês</button><button class="${S.pmes==-1?'on':''}" data-a="pmes" data-m="-1">Mês passado</button></div></div>
@@ -1184,6 +1184,6 @@ document.addEventListener('keydown',e=>{const m=$('#mdl').innerHTML;if(e.key=='E
 
 if(MODO_DEMO){gerar('roupas');ir('vender')}
 </script>
-<script src="pdv-servidor.js?v=20261211l"></script>
+<script src="pdv-servidor.js?v=20261214a"></script>
 </body>
 </html>
