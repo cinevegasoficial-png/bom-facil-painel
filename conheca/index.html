@@ -83,13 +83,20 @@ h1,h2,h3{font-family:var(--h);line-height:1.12;letter-spacing:-.03em;text-wrap:b
 /* cena do hero: notebook + celular */
 .cena{position:relative;height:520px}
 .nb{position:absolute;right:-30px;top:30px;width:600px}
-.nb .sc{background:#050403;border:1px solid rgba(255,255,255,.12);border-radius:16px 16px 0 0;padding:12px 12px 0;box-shadow:0 40px 80px -20px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.6)}
-.nb .vp{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:6px 6px 0 0;background:#fff}
-.nb .base{height:16px;background:linear-gradient(180deg,#2a261c,#14110a);border-radius:0 0 18px 18px;margin:0 -34px;position:relative}
-.nb .base:after{content:"";position:absolute;left:50%;top:0;width:110px;height:6px;margin-left:-55px;background:#0b0904;border-radius:0 0 8px 8px}
-.ph{position:absolute;width:236px;border-radius:40px;padding:9px;background:linear-gradient(160deg,#2b2619,#0e0c07);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 40px 70px -20px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.05)}
-.ph .vp{position:relative;aspect-ratio:390/844;overflow:hidden;border-radius:32px;background:#fff}
-.ph .vp:before{content:"";position:absolute;z-index:3;top:9px;left:50%;width:74px;height:21px;margin-left:-37px;background:#000;border-radius:20px}
+/* notebook realista: tampa com borda de alumínio, câmera, queixo e base */
+.nb .sc{position:relative;background:#070707;border-radius:2.6% 2.6% .8% .8% / 4.2% 4.2% 1.2% 1.2%;padding:2.3% 2.3% 3.3%;box-shadow:0 0 0 1.5px #57534b,0 0 0 2.5px #1a1916,inset 0 0 0 1px rgba(255,255,255,.07),0 30px 60px -24px rgba(0,0,0,.85)}
+.nb .sc:before{content:"";position:absolute;left:50%;top:.9%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#3b4a66,#0b0f18 55%,#000);box-shadow:0 0 0 1.5px #151515}
+.nb .sc:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3.3%;border-radius:0 0 6px 6px;background:linear-gradient(180deg,#0d0d0d,#1c1b19)}
+.nb .vp{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:3px;background:#fff;box-shadow:0 0 0 1px #000}
+.nb .base{position:relative;height:clamp(9px,2.3vw,15px);margin:0 -7.5%;border-radius:2px 2px 50% 50% / 2px 2px 100% 100%;background:linear-gradient(180deg,#8d887e 0,#5c5850 18%,#3a3732 55%,#1d1c19 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 3px rgba(0,0,0,.5),0 24px 34px -10px rgba(0,0,0,.85)}
+.nb .base:after{content:"";position:absolute;left:50%;top:0;width:15%;height:42%;margin-left:-7.5%;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#24221e,#4a463f);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.nb .base:before{content:"";position:absolute;left:6%;right:6%;bottom:-14px;height:14px;background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(0,0,0,.75),transparent);pointer-events:none}
+/* celular realista: aro de titânio, bordas pretas, botões laterais e ilha */
+.ph{--phs:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 2px 1px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.5),0 30px 50px -16px rgba(0,0,0,.75),0 70px 110px -40px rgba(0,0,0,.9);position:absolute;width:236px;border-radius:17.5% / 8.1%;padding:4.3%;background:linear-gradient(135deg,#77726a 0%,#2c2a26 14%,#5a564f 30%,#1d1b18 48%,#4d4943 66%,#27251f 84%,#7d786f 100%);box-shadow:var(--phs)}
+.ph:before{content:"";position:absolute;inset:.55% 1.2%;border-radius:16.4% / 7.6%;background:#030303;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.ph:after{content:"";position:absolute;top:0;bottom:0;left:-1.3%;right:-1.3%;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#4a463f,#7a756c) left 0 top 17%/2.4% 3.6% no-repeat,linear-gradient(90deg,#4a463f,#7a756c) left 0 top 25%/2.4% 6.5% no-repeat,linear-gradient(90deg,#4a463f,#7a756c) left 0 top 33.5%/2.4% 6.5% no-repeat,linear-gradient(90deg,#7a756c,#4a463f) right 0 top 29%/2.4% 10.5% no-repeat;border-radius:4px}
+.ph .vp{position:relative;z-index:1;aspect-ratio:390/844;overflow:hidden;border-radius:13.6% / 6.3%;background:#fff;box-shadow:0 0 0 1px #000}
+.ph .vp:before{content:"";position:absolute;z-index:3;top:1.5%;left:34%;width:32%;height:3.7%;border-radius:99px;background:radial-gradient(circle at 80% 50%,#2b3c5e 0,#0b1220 3px,#000 4.5px);box-shadow:0 0 0 .5px rgba(255,255,255,.05)}
 .cena .ph{left:0;bottom:-10px;z-index:2}
 .vp iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
 .vp .cap{position:absolute;inset:0;z-index:2}
