@@ -315,7 +315,7 @@ button.hm-kp{cursor:pointer;transition:border-color .2s,transform .2s}button.hm-
 .hm-sk{border-radius:14px;background:linear-gradient(90deg,var(--c2),var(--l),var(--c2));background-size:200% 100%;animation:hmsk 1.2s linear infinite;opacity:.6}
 @keyframes hmsk{to{background-position:-200% 0}}
 .hm-g,.hm-g3{display:grid;gap:12px;grid-template-columns:1fr;margin-bottom:12px}
-@media(min-width:1000px){.hm-g{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin-bottom:14px}.hm-g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}}
+@media(min-width:760px){.hm-g3{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}}@media(min-width:1300px){.hm-g3{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .hm-c{margin:0!important;padding:16px 18px!important;border-radius:20px!important}
 .hm-ct{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}.hm-ct h2{margin:0;font-size:15.5px}.hm-ct .sb{font-size:12px;margin-top:2px}
 .hm-vz{font-size:13px;color:var(--m);padding:18px 4px;line-height:1.5}
@@ -580,13 +580,9 @@ function iniV() {
     ${hmKpi(IC.wpp, "Pedidos no WhatsApp", R ? nfmt(T.pedidos) : carregando, R ? R$((T.valor || 0) / 100) + " em pedidos" : "", R ? hmSpark(dias, "o") : "", "atv")}
     ${k.q ? `<button class="hm-kp hm-mt" data-a="tab" data-t="mot"><span class="hm-ki">${IC.film}</span><span class="hm-kr">Motions da semana</span><b>${k.resta}<em>/${k.q}</em></b><small>${k.resta ? "disponíveis · pedir agora" : "voltam " + (k.renova ? new Date(k.renova).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "em breve")}</small><span class="hm-mb"><i style="width:${k.resta / k.q * 100}%"></i></span></button>` : hmKpi(ICON.pix, "Mensalidade", R$(f.valor || 0), st[0], "", "men")}
   </div>
-  <div class="hm-g">
-    <section class="card hm-c"><div class="hm-ct"><div><h2>Visitas por dia</h2><div class="sb">Visitas no catálogo · passe o dedo nas barras</div></div><button class="lk" data-a="tab" data-t="atv">Ver tudo</button></div>
-      ${R ? (T.visitas ? atvBarras(barras, 150) : `<div class="hm-vz">Ainda sem visitas neste período. Compartilhe o link do seu catálogo e acompanhe por aqui.</div>`) : `<div class="hm-sk" style="height:170px"></div>`}</section>
-    <section class="card hm-c"><div class="hm-ct"><div><h2>Mais vendidos</h2><div class="sb">${usaPdv ? "Vendas no PDV (balcão e catálogo)" : "Pedidos pelo WhatsApp"}</div></div></div>
-      ${R ? hmTop(vend, "Quando chegarem pedidos, os campeões aparecem aqui.") : `<div class="hm-sk" style="height:170px"></div>`}</section>
-  </div>
   <div class="hm-g3">
+    <section class="card hm-c"><div class="hm-ct"><div><h2>Mais vendidos</h2><div class="sb">${usaPdv ? "Vendas no PDV (balcão e catálogo)" : "Pedidos pelo WhatsApp"}</div></div></div>
+      ${R ? hmTop(vend, "Quando chegarem pedidos, os campeões aparecem aqui.") : `<div class="hm-sk" style="height:140px"></div>`}</section>
     <section class="card hm-c"><div class="hm-ct"><div><h2>Mais vistos</h2><div class="sb">Produtos mais abertos na loja</div></div></div>${R ? hmTop(R.vistos.map(x => ({ t: x.nome, n: x.n, img: x.img })), "Ainda ninguém abriu um produto neste período.") : `<div class="hm-sk" style="height:140px"></div>`}</section>
     <section class="card hm-c"><div class="hm-ct"><div><h2>De onde vêm</h2><div class="sb">Cidades das visitas</div></div></div>${R ? hmTop(R.cid.map(x => ({ t: x.cid + (x.uf ? " · " + x.uf : ""), n: x.n })), "As cidades aparecem com as primeiras visitas.") : `<div class="hm-sk" style="height:140px"></div>`}</section>
     <section class="card hm-c hm-ct2"><div class="hm-ct"><div><h2>Sua conta</h2><div class="sb">Tudo em dia por aqui?</div></div></div>
