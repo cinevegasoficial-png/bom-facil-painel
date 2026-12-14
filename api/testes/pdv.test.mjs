@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
-import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque, cadastroSite, docOk } from "../src/pdv.js";
+import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque, cadastroSite, docOk, pedidoCatalogo, pedidosCliente, etapaPedido, novoPedido } from "../src/pdv.js";
 
 const MIG = new URL("../migrations/", import.meta.url);
 const ESQ = fs.readdirSync(MIG).filter(f => f.endsWith(".sql")).sort().map(f => fs.readFileSync(new URL(f, MIG), "utf8")).join("\n");
@@ -347,4 +347,40 @@ test("suporte da Cinevegas: entra sem PIN, age como gerente, fica oculto e só p
   assert.equal((await L.r("entrar", { uid: s.b.usuario.id, pin: "0000" })).s, 404);
   assert.equal((await L.r("usuario/salvar", { op: L.ana, aut: "1111", id: s.b.usuario.id, nome: "Suporte X", pin: "4321", ativo: true })).s, 403);
   assert.equal((await pdvRota("suporte", {}, L.id, true, L.env, null, true)).s, 200, "entra de novo (mesmo usuário)");
+});
+
+test("pedidos do catálogo na área do cliente: loja sem PDV, etapas, cancelar, foto e nome", async () => {
+  const env = { PDV: d1(), DB: kv() };
+  const dados = { categorias: [{ nome: "Gel", produtos: [{ id: "g1", nome: "Gel morango", preco: 19.9, img: "https://x/g1.jpg" }, { id: "k1", nome: "Kit noite", preco: 119.9, img: "" }] }] };
+  assert.equal(await pedidoCatalogo(env, "semPdv", { itens: [{ id: "zz", n: 1 }] }, dados), null);
+  await pedidoCatalogo(env, "semPdv", { nome: "Maria", itens: [{ id: "g1", n: 2, tam: "100 ml" }, { id: "k1", n: 1 }, { id: "zz", n: 3 }] }, dados);
+  await pedidoCatalogo(env, "semPdv", { itens: [{ id: "k1", n: 1, v: 9990, d: "Kit noite (promo)" }] }, dados);
+  let L = await pedidosCliente(env, "semPdv", dados);
+  assert.equal(L.length, 2);
+  const a = L.find(x => x.num === 1), b = L.find(x => x.num === 2);
+  assert.equal(a.nome, "Maria"); assert.equal(a.tot_c, 2 * 1990 + 11990); assert.equal(a.itens.length, 2);
+  assert.equal(a.itens[0].img, "https://x/g1.jpg"); assert.equal(a.itens[0].v, "100 ml"); assert.equal(a.etp, 0);
+  assert.equal(b.nome, ""); assert.equal(b.tot_c, 9990); assert.equal(b.itens[0].d, "Kit noite (promo)");
+  assert.equal((await etapaPedido(env, "semPdv", { id: a.id, etp: 1 })).b.etp, 1);
+  assert.equal((await etapaPedido(env, "semPdv", { id: a.id, etp: 3 })).b.etp, 3);
+  assert.equal((await etapaPedido(env, "outra", { id: a.id, etp: 1 })).s, 404);
+  assert.equal((await etapaPedido(env, "semPdv", { id: b.id, cancelar: 1 })).b.etp, -1);
+  assert.equal((await etapaPedido(env, "semPdv", { id: b.id, etp: 1 })).s, 400);
+  L = await pedidosCliente(env, "semPdv", dados);
+  assert.deepEqual(L.map(x => [x.num, x.etp]).sort(), [[1, 3], [2, -1]]);
+  assert.equal((await pedidosCliente(env, "outra", dados)).length, 0);
+});
+
+test("pedido de loja com PDV aparece na área do cliente com foto; separar no cliente move no PDV", async () => {
+  const L = await loja();
+  const pr = await produto(L, { nome: "Body renda", preco_c: 10000, opcoes: [{ nome: "P", estoque: 5 }, { nome: "M", estoque: 5 }] });
+  await L.env.PDV.prepare("UPDATE produtos SET origem='b1' WHERE id=?").bind(pr.id).run();
+  const dados = { categorias: [{ produtos: [{ id: "b1", nome: "Body renda", preco: 100, img: "https://x/b1.jpg" }] }] };
+  assert.equal((await novoPedido(L.env, L.id, { nome: "Ana Paula", itens: [{ id: "b1", tam: "P", n: 2 }] })).s, 200);
+  let P = await pedidosCliente(L.env, L.id, dados);
+  assert.equal(P.length, 1); assert.equal(P[0].itens[0].img, "https://x/b1.jpg"); assert.equal(P[0].itens[0].v, "P"); assert.equal(P[0].etp, 0);
+  await etapaPedido(L.env, L.id, { id: P[0].id, etp: 2 });
+  const ps = (await L.r("pedidos", { op: L.ana })).b.pedidos; assert.equal(ps[0].st, "separando");
+  await etapaPedido(L.env, L.id, { id: P[0].id, cancelar: 1 });
+  assert.equal((await L.r("pedidos", { op: L.ana })).b.pedidos[0].st, "recusado");
 });

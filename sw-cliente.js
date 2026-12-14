@@ -18,7 +18,7 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil((async () => {
     const L = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const c = L.find(x => x.url.includes("cliente.html"));
-    if (c) { await c.focus(); return; }
+    if (c) { await c.focus(); const aba = new URL(u).searchParams.get("aba"); if (aba) c.postMessage({ tipo: "abrir", aba }); return; }
     await self.clients.openWindow(u);
   })());
 });

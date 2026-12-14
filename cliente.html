@@ -361,6 +361,47 @@ button.hm-kp{cursor:pointer;transition:border-color .2s,transform .2s}button.hm-
 .pu-ic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(255,198,0,.16);color:var(--y)}.pu-ic svg{width:19px;height:19px}
 .pu-cv .x{flex:none}
 .pu-ios{margin:6px 0 4px;padding-left:20px;display:grid;gap:10px;font-size:14px;line-height:1.5}
+/* pedidos do catálogo */
+.vd-top{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-bottom:12px}
+.vd-c{display:flex;flex-direction:column;gap:14px;min-width:0}.vd-c.cx{opacity:.62}
+.vd-h{display:flex;align-items:center;gap:12px}.vd-h .sp{min-width:0;flex:1}.vd-h b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vd-h small{display:block;font-size:12.5px;color:var(--m);margin-top:2px}
+.vd-n{flex:none;min-width:44px;height:44px;padding:0 8px;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:14px;background:rgba(255,198,0,.14);color:var(--y)}
+.vd-t{font-weight:900;font-size:16px;white-space:nowrap}
+.vd-st{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.vd-st span{display:flex;flex-direction:column;gap:7px;font-size:10.5px;font-weight:700;color:var(--m);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd-st i{height:4px;border-radius:2px;background:var(--l)}.vd-st span.on i{background:linear-gradient(90deg,var(--y),var(--o))}.vd-st span.at{color:var(--t)}
+.vd-it{display:grid;gap:10px}
+.vd-i{display:flex;align-items:center;gap:11px;min-width:0}.vd-i .sp{min-width:0;flex:1}
+.vd-i b{display:block;font-size:13.5px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.vd-i small{display:block;font-size:11.5px;color:var(--m);margin-top:2px}.vd-i small.vd-fl{color:var(--r)}
+.vd-f{flex:none;width:52px;height:52px;border-radius:12px;overflow:hidden;background:#fff;display:grid;place-items:center}.vd-f img{width:100%;height:100%;object-fit:contain}.vd-f.sem{background:var(--bg);color:var(--m)}.vd-f.sem svg{width:22px;height:22px}
+.vd-q{flex:none;font-weight:900;font-size:14px;color:var(--y);min-width:30px;text-align:right}.vd-p{flex:none;font-size:12.5px;color:var(--m);min-width:74px;text-align:right}
+.vd-x{font-size:12.5px;color:var(--m);line-height:1.45}.vd-x b{color:var(--t);font-weight:700}
+.vd-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--l);padding-top:12px}.vd-a .sp{flex:1}.vd-a .b svg{width:16px;height:16px}
+.vd-l{background:none;border:0;color:var(--m);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:6px 4px}.vd-l.red{color:var(--r)}
+@media(hover:hover){.vd-l:hover{color:var(--t)}.vd-l.red:hover{color:#ff8a8a}}
+/* folha impressa */
+#pz{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  html:has(body.imprimindo),body.imprimindo{background:#fff!important;color:#111!important}
+  body.imprimindo>*:not(#pz){display:none!important}
+  body.imprimindo #pz{display:block;font-family:Inter,Arial,sans-serif;color:#111}
+  .pz-p{break-after:page;page-break-after:always}.pz-p:last-child{break-after:auto;page-break-after:auto}
+  .pz-p header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px}
+  .pz-p header b{display:block;font-size:18px}.pz-p header span{font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.06em}
+  .pz-n{font-size:22px;font-weight:900;text-align:right}.pz-n small{display:block;font-size:11px;font-weight:400;color:#555}
+  .pz-c{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;margin-bottom:10px}
+  .pz-p table{width:100%;border-collapse:collapse;font-size:12px}
+  .pz-p th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#555;border-bottom:1px solid #999;padding:6px 6px}
+  .pz-p td{border-bottom:1px solid #ddd;padding:6px;vertical-align:middle}.pz-p tr{break-inside:avoid}
+  .pz-p td small{display:block;color:#555;font-size:11px;margin-top:2px}
+  .pz-p .bx{display:inline-block;width:16px;height:16px;border:1.5px solid #111;border-radius:3px}
+  .pz-p .ft{width:64px}.pz-p .ft img{width:56px;height:56px;object-fit:contain;display:block}
+  .pz-p .q{font-size:18px;font-weight:900;text-align:center;width:44px}.pz-p .v{text-align:right;white-space:nowrap;width:80px}
+  .pz-t{display:flex;justify-content:space-between;font-size:13px;margin-top:10px}.pz-t b{font-size:15px}
+  .pz-p footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:34px;font-size:11px;color:#555}
+  .pz-p footer span{border-top:1px solid #111;padding-top:5px}
+}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
@@ -409,6 +450,7 @@ async function subir(f) { if (f.size > 15 * 1048576) throw { message: `"${f.name
 
 const SES = Sessao("bf_cli");
 let TK = null, D = null, CH = { m: [], lidoAdm: 0, lidoCli: 0 }, V = { tab: "ini", f: "all", ev: null }, MK = "", PD = null;
+try { const q = new URLSearchParams(location.search).get("aba"); if (q) { V.tab = q; history.replaceState(null, "", location.pathname); } } catch (e) { }
 const app = $("#app");
 const TIPOS = { instagram: "Instagram (feed)", stories: "Stories", whatsapp: "WhatsApp", virtual: "Encarte virtual", outro: "Outro" };
 const ETP = [["novo", "Solicitado"], ["andamento", "Em produção"], ["concluido", "Entregue"]], ETC = { novo: "pe", andamento: "pr", concluido: "ok" };
@@ -469,7 +511,7 @@ const LG = montarLoginCliente();
 async function iniciar(t) {
   TK = t;
   try { await carregar(); } catch (x) { if (x.status == 401) return; toast(x.message); return; }
-  LG.esconder(); $("#hdr").hidden = false; app.hidden = false; draw(); chatSync(true); uso(); pushIni();
+  LG.esconder(); $("#hdr").hidden = false; app.hidden = false; draw(); chatSync(true); uso(); pushIni(); vdCarregar();
 }
 /* tempo de uso: conta os minutos com a tela aberta e avisa o servidor a cada 5 min (o adm vê quem está online, as horas do dia e a cidade) */
 const USO = { min: 0 };
@@ -510,10 +552,11 @@ function draw() {
    <button class="ib2" data-a="bell" aria-label="Notificações">${ICON.bell}${na ? `<i>${na}</i>` : ""}</button>
    <button class="pfb" data-a="menu" aria-haspopup="true">${avatarC()}<span class="pn">${esc(String(c.nome || "").split(" ")[0])}</span></button></div></div>`;
   if (V.ev) { const e = encs().find(x => x.id == V.ev && x.tipo == "virtual"); if (e) { app.innerHTML = evV(e); return; } V.ev = null; }
-  if (!["ini", "sol", "men", "atv", "mot"].includes(V.tab)) V.tab = "ini";
+  if (!["ini", "ped", "sol", "men", "atv", "mot"].includes(V.tab)) V.tab = "ini";
   const head = (t, s) => `<div class="pgh"><button class="bk2 dkh" data-a="tab" data-t="ini" aria-label="Voltar ao início">${ICON.back}</button><div><h1>${t}</h1><div class="sb">${s}</div></div></div>`;
   app.innerHTML = V.tab == "ini" ? iniV()
-    : V.tab == "sol" ? head("Pedidos", "Peça ajustes de preço, motions e ofertas temáticas") + solV()
+    : V.tab == "ped" ? head("Pedidos", "O que os seus clientes pediram pelo catálogo") + vdV()
+    : V.tab == "sol" ? head("Solicitações à equipe", "Peça ajustes de preço, motions e ofertas temáticas") + solV()
     : V.tab == "men" ? head("Mensalidade", "Pagamento por Pix e histórico") + menV()
     : V.tab == "mot" ? head("Motions", "Vídeos animados para Reels, Stories e WhatsApp") + motV()
     : V.tab == "atv" ? head("Detalhes do catálogo", "Estados, cidades, horários e aparelhos das visitas") + atvV()
@@ -526,21 +569,21 @@ DSK.addEventListener("change", () => { if (D && TK && !$("#mdl").innerHTML) draw
 function sideV(nc) {
   const L = encs(), nSol = peds().filter(p => p.status != "concluido" && p.tipo != "motion").length;
   const it = (k, ic, t, n, a = "tab") => `<button class="sdi${a == "tab" && V.tab == k && !V.ev ? " on" : ""}" data-a="${a}" data-t="${k}">${ic}<span>${t}</span>${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
-  return `${brandHtml("Área do cliente")}${it("ini", IC.home, "Início")}
+  return `${brandHtml("Área do cliente")}${it("ini", IC.home, "Início")}${it("ped", IC_BAG, "Pedidos", vdNovos())}
   <div class="sdl">Meus encartes</div>${L.some(e => e.tipo == "virtual") ? it("s-ev", ICON.globe, "Encarte virtual", 0, "ir") : ""}${L.some(e => e.tipo != "virtual") ? it("s-red", ICON.image, "Artes para redes", 0, "ir") : ""}${it("", IC.layers, "Minha loja · Temas", 0, "temas")}${it("", IC.tag, "Produtos", 0, "produtos")}${D && D.pdv ? it("", IC.caixa, "PDV · Frente de caixa", 0, "pdv") : ""}
   <div class="sdl">Divulgação</div>${it("mot", IC.film, "Motions", motPeds().filter(p => p.status != "concluido").length)}
-  <div class="sdl">Minha conta</div>${it("sol", IC.list, "Pedidos", nSol)}${it("men", ICON.pix, "Mensalidade")}
+  <div class="sdl">Minha conta</div>${it("men", ICON.pix, "Mensalidade")}
   <div class="sdf"><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
 }
 const railMsgs = () => CH.m.length ? CH.m.slice(-3).map(m => `<div class="dk-msg${m.de == "cli" ? " eu" : ""}">${esc(m.txt.length > 160 ? m.txt.slice(0, 160) + "…" : m.txt)}</div>`).join("") : `<div class="sb" style="margin-bottom:6px">Fale com a nossa equipe por aqui.</div>`;
 function navV(nc) {
   const nSol = peds().filter(p => p.status != "concluido" && p.tipo != "motion").length, redes = true;
   const it = (k, ic, t, n, id) => `<button class="${V.tab == k ? "on" : ""}" data-a="tab" data-t="${k}"${V.tab == k ? " aria-current=\"page\"" : ""}>${ic}<span>${t}</span><i${id ? ` id="${id}"` : ""}${n ? "" : " hidden"}>${n || ""}</i></button>`;
-  return `${it("ini", IC.home, "Início")}${it("sol", IC.list, "Pedidos", nSol)}<button class="bnp" data-a="novasol" aria-label="Nova solicitação"><b>${ICON.plus}</b><span>Pedir</span></button>${it("mot", IC.film, "Motions")}${it("men", ICON.pix, "Mensalidade")}`;
+  return `${it("ini", IC.home, "Início")}${it("ped", IC_BAG, "Pedidos", vdNovos())}<button class="bnp" data-a="novasol" aria-label="Nova solicitação"><b>${ICON.plus}</b><span>Pedir</span></button>${it("mot", IC.film, "Motions")}${it("men", ICON.pix, "Mensalidade")}`;
 }
 function resumoV() {
   const c = cli(), f = sit().fatura || {}, st = FST[f.status] || ["—", "nv"], n = peds().filter(p => p.status != "concluido" && p.tipo != "motion").length;
-  return `<div class="rsm">${c.valor > 0 ? `<button data-a="tab" data-t="men"><small>Mensalidade</small><b>${R$(f.valor)}</b><span class="chip ${st[1]}">${st[0]}</span></button>` : ""}<button data-a="tab" data-t="sol"><small>Pedidos em andamento</small><b>${n}</b><span class="sb">${n ? "Ver etapas" : "Nenhum agora"}</span></button></div>`;
+  return `<div class="rsm">${c.valor > 0 ? `<button data-a="tab" data-t="men"><small>Mensalidade</small><b>${R$(f.valor)}</b><span class="chip ${st[1]}">${st[0]}</span></button>` : ""}<button data-a="tab" data-t="sol"><small>Solicitações em andamento</small><b>${n}</b><span class="sb">${n ? "Ver etapas" : "Nenhum agora"}</span></button></div>`;
 }
 function railChat() { const el = $("#rchat"); if (el) el.innerHTML = railMsgs(); }
 function railV() {
@@ -605,7 +648,7 @@ function iniV() {
   <div class="hm-k4">
     ${hmKpi(ICON.globe, "Visitas no catálogo", R ? nfmt(T.visitas) : carregando, `últimos ${per} dias`, R ? hmSpark(dias, "v") : "", "atv")}
     ${hmKpi(IC.pulse, "Conversão", R ? (T.visitas ? pct(T.pedidos || 0, T.visitas).toLocaleString("pt-BR") + "%" : "—") : carregando, "visitas que viraram pedido", "", "atv")}
-    ${hmKpi(IC.wpp, "Pedidos no WhatsApp", R ? nfmt(T.pedidos) : carregando, R ? R$((T.valor || 0) / 100) + " em pedidos" : "", R ? hmSpark(dias, "o") : "", "atv")}
+    ${hmKpi(IC.wpp, "Pedidos no WhatsApp", R ? nfmt(T.pedidos) : carregando, R ? R$((T.valor || 0) / 100) + " em pedidos" : "", R ? hmSpark(dias, "o") : "", "ped")}
     ${k.q ? `<button class="hm-kp hm-mt" data-a="tab" data-t="mot"><span class="hm-ki">${IC.film}</span><span class="hm-kr">Motions da semana</span><b>${k.resta}<em>/${k.q}</em></b><small>${k.resta ? "disponíveis · pedir agora" : "voltam " + (k.renova ? new Date(k.renova).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "em breve")}</small><span class="hm-mb"><i style="width:${k.resta / k.q * 100}%"></i></span></button>` : hmKpi(ICON.pix, "Mensalidade", R$(f.valor || 0), st[0], "", "men")}
   </div>
   <div class="hm-g3">
@@ -615,7 +658,7 @@ function iniV() {
     <section class="card hm-c"><div class="hm-ct"><div><h2>De onde vêm</h2><div class="sb">Cidades das visitas</div></div></div>${R ? hmTop(R.cid.map(x => ({ t: x.cid + (x.uf ? " · " + x.uf : ""), n: x.n })), "As cidades aparecem com as primeiras visitas.") : `<div class="hm-sk" style="height:140px"></div>`}</section>
     <section class="card hm-c hm-ct2"><div class="hm-ct"><div><h2>Sua conta</h2><div class="sb">Tudo em dia por aqui?</div></div></div>
       <div class="hm-cl">${c.valor > 0 ? `<button data-a="tab" data-t="men"><span>${ICON.pix}</span><span class="sp"><b>Mensalidade</b><small>${R$(f.valor)} · vence ${dataBR(f.vence).slice(0, 5)}</small></span><span class="chip ${st[1]}">${st[0]}</span></button>` : ""}
-      <button data-a="tab" data-t="sol"><span>${IC.list}</span><span class="sp"><b>Pedidos</b><small>${nSol ? nSol + " em andamento" : "Nenhum em andamento"}</small></span>${nSol ? `<span class="chip pe">${nSol}</span>` : ""}</button>
+      <button data-a="tab" data-t="sol"><span>${IC.list}</span><span class="sp"><b>Solicitações à equipe</b><small>${nSol ? nSol + " em andamento" : "Nenhum em andamento"}</small></span>${nSol ? `<span class="chip pe">${nSol}</span>` : ""}</button>
       ${pushItem()}
       <button data-a="novasol"><span>${ICON.plus}</span><span class="sp"><b>Nova solicitação</b><small>Preços, motion ou oferta temática</small></span></button></div></section>
   </div>
@@ -731,6 +774,71 @@ function solV() {
   ${Vv.length ? `<div class="grid g2">${Vv.map(pedCard).join("")}</div>` : `<div class="empty">${L.length ? "Nada nesta etapa." : "Nenhum pedido ainda. Escolha acima o que você precisa."}</div>`}`;
 }
 
+/* ===== pedidos do catálogo: o que os compradores pediram · conferência, separação e folha para imprimir ===== */
+const ETV = ["Novo", "Conferência", "Separação", "Pronto"];
+const IC_BAG = _s('<path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/>');
+const IC_PRT = _s('<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/>');
+let VD = { L: null, f: "ab", carregando: false, erro: "" };
+const vdNovos = () => (VD.L || []).filter(p => p.etp == 0).length;
+async function vdCarregar() {
+  if (VD.carregando || !TK) return; VD.carregando = true; VD.erro = "";
+  try { VD.L = (await call("/cliente/vendas", {})).pedidos || []; } catch (x) { VD.erro = x.message || "Não deu para carregar"; }
+  VD.carregando = false; if (!ocupado() && !V.ev) draw();
+}
+setInterval(() => { if (TK && !document.hidden && V.tab == "ped") vdCarregar(); }, 90000);
+const vdVar = i => [i.v, i.d].filter(Boolean).join(" · ");
+function vdV() {
+  if (!VD.L) { if (!VD.carregando) setTimeout(vdCarregar); return `<div class="card" style="text-align:center;padding:30px">${VD.erro ? esc(VD.erro) : "Carregando os pedidos…"}</div>`; }
+  const L = VD.L, n = e => L.filter(p => p.etp == e).length, ab = L.filter(p => p.etp >= 0 && p.etp < 3);
+  const F = [["ab", "Em aberto", ab.length], ...ETV.map((l, i) => [String(i), l, n(i)]), ["all", "Todos", L.length]];
+  const f = VD.f, Vv = f == "ab" ? ab : f == "all" ? L : L.filter(p => p.etp == +f);
+  return `<div class="vd-top"><div class="sb">Pedidos dos últimos 60 dias feitos pelo seu catálogo.</div>${ab.length ? `<button class="b g sm" data-a="vdprt" data-t="ab">${IC_PRT}Imprimir ${ab.length == 1 ? "o pedido em aberto" : "os " + ab.length + " em aberto"}</button>` : ""}</div>
+  <div class="flt" role="tablist">${F.map(([k, l, c]) => `<button role="tab" aria-selected="${f == k}" class="${f == k ? "on" : ""}" data-a="vdflt" data-t="${k}">${l}<em>${c}</em></button>`).join("")}</div>
+  ${Vv.length ? `<div class="grid g2">${Vv.map(vdCard).join("")}</div>` : `<div class="empty">${L.length ? "Nenhum pedido nesta etapa." : "Quando alguém fizer um pedido pelo seu catálogo, ele aparece aqui com as fotos dos produtos, pronto para conferir e separar."}</div>`}`;
+}
+function vdCard(p) {
+  const e = p.etp, nq = p.itens.reduce((a, i) => a + i.qtd, 0);
+  return `<div class="card vd-c${e < 0 ? " cx" : ""}">
+  <div class="vd-h"><span class="vd-n">#${p.num}</span><div class="sp"><b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b><small>${rel(p.t)} · ${nq} ${nq == 1 ? "item" : "itens"}</small></div><div class="vd-t">${R$(p.tot_c / 100)}</div></div>
+  ${e < 0 ? `<div><span class="chip al">Cancelado</span></div>` : `<div class="vd-st" aria-label="Etapa: ${ETV[e]}">${ETV.map((l, i) => `<span class="${i <= e ? "on" : ""}${i == e ? " at" : ""}"><i></i>${l}</span>`).join("")}</div>`}
+  <div class="vd-it">${p.itens.map(i => `<div class="vd-i"><span class="vd-f${i.img ? "" : " sem"}">${i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy">` : IC_BAG}</span><div class="sp"><b>${esc(i.nome)}</b>${vdVar(i) ? `<small>${esc(vdVar(i))}</small>` : ""}${i.falta ? `<small class="vd-fl">Estoque insuficiente no PDV</small>` : ""}</div><span class="vd-q">${i.qtd}x</span><span class="vd-p">${R$(i.preco_c * i.qtd / 100)}</span></div>`).join("")}</div>
+  ${p.end ? `<div class="vd-x"><b>Entrega:</b> ${esc(p.end)}</div>` : ""}${p.vend ? `<div class="vd-x"><b>Atendido por:</b> ${esc(p.vend)}</div>` : ""}${p.pdv ? `<div class="vd-x">Venda registrada no PDV</div>` : ""}
+  <div class="vd-a"><button class="b g sm" data-a="vdprt" data-t="${p.id}">${IC_PRT}Imprimir</button>${e >= 0 && e < 3 ? `<button class="b sm" data-a="vdet" data-t="${p.id}" data-e="${e + 1}">${["Conferir", "Separar", "Marcar pronto"][e]}</button>` : ""}<span class="sp"></span>${e > 0 && !p.pdv ? `<button class="vd-l" data-a="vdet" data-t="${p.id}" data-e="${e - 1}">Voltar etapa</button>` : ""}${e >= 0 && e < 3 && !p.pdv ? `<button class="vd-l red" data-a="vdcx" data-t="${p.id}">Cancelar</button>` : ""}</div>
+</div>`;
+}
+/* folha de separação: uma página por pedido, com foto, quantidade e caixas para marcar */
+async function vdImprimir(L) {
+  const loja = esc(cli().nome || ""), dt = t => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const pg = L.map(p => { const nq = p.itens.reduce((a, i) => a + i.qtd, 0); return `<section class="pz-p">
+  <header><div><b>${loja}</b><span>Folha de conferência e separação</span></div><div class="pz-n">Pedido #${p.num}<small>${dt(p.t)}</small></div></header>
+  <div class="pz-c"><span>Cliente: <b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b></span>${p.end ? `<span>Entrega: <b>${esc(p.end)}</b></span>` : ""}${p.vend ? `<span>Atendido por: <b>${esc(p.vend)}</b></span>` : ""}</div>
+  <table><thead><tr><th>Conf.</th><th>Sep.</th><th>Foto</th><th>Produto</th><th>Qtd</th><th>Valor</th></tr></thead><tbody>${p.itens.map(i => `<tr><td><i class="bx"></i></td><td><i class="bx"></i></td><td class="ft">${i.img ? `<img src="${esc(i.img)}" alt="">` : ""}</td><td><b>${esc(i.nome)}</b>${vdVar(i) ? `<small>${esc(vdVar(i))}</small>` : ""}</td><td class="q">${i.qtd}</td><td class="v">${R$(i.preco_c * i.qtd / 100)}</td></tr>`).join("")}</tbody></table>
+  <div class="pz-t"><span>${nq} ${nq == 1 ? "item" : "itens"}</span><b>Total ${R$(p.tot_c / 100)}</b></div>
+  <footer><span>Conferido por</span><span>Separado por</span><span>Data</span></footer></section>`; }).join("");
+  let z = $("#pz"); if (!z) { z = document.createElement("div"); z.id = "pz"; document.body.appendChild(z); }
+  z.innerHTML = pg; toast("Preparando a impressão…");
+  await Promise.race([Promise.all([...z.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))), new Promise(r => setTimeout(r, 5000))]);
+  const fim = () => { document.body.classList.remove("imprimindo"); z.innerHTML = ""; };
+  document.body.classList.add("imprimindo"); addEventListener("afterprint", fim, { once: true });
+  window.print(); setTimeout(() => { if (!matchMedia("print").matches) { removeEventListener("afterprint", fim); fim(); } }, 1500);
+}
+const ACT_VD = {
+  vdflt(b) { VD.f = b.t; draw(); },
+  vdprt(b) { const L = b.t == "ab" ? (VD.L || []).filter(p => p.etp >= 0 && p.etp < 3) : (VD.L || []).filter(p => p.id == b.t); if (L.length) vdImprimir(L); },
+  async vdet(b) {
+    const p = (VD.L || []).find(x => x.id == b.t); if (!p) return; const e = +b.e;
+    try { const r = await call("/cliente/venda/etapa", { id: p.id, etp: e }); p.etp = r.etp; draw(); toast(e == 3 ? "Pedido pronto ✓" : "Pedido em " + ETV[p.etp].toLowerCase()); } catch (x) { toast(x.message); }
+  },
+  vdcx(b) {
+    const p = (VD.L || []).find(x => x.id == b.t); if (!p) return;
+    modal(`<h3 style="margin:0 0 6px">Cancelar o pedido #${p.num}?</h3><div class="sb" style="margin-bottom:16px">Ele sai da lista em aberto${D && D.pdv ? " e a reserva de estoque no PDV é liberada" : ""}. Isso não avisa o comprador.</div><div class="row" style="gap:8px;justify-content:flex-end"><button class="b g sm" data-a="mclose2">Voltar</button><button class="b dg sm" data-a="vdcxok" data-t="${p.id}">Cancelar pedido</button></div>`);
+  },
+  async vdcxok(b) {
+    const p = (VD.L || []).find(x => x.id == b.t); if (!p) return;
+    try { await call("/cliente/venda/etapa", { id: p.id, cancelar: 1 }); p.etp = -1; fechar(); draw(); toast("Pedido cancelado"); } catch (x) { toast(x.message); }
+  },
+};
+
 /* ===== mensalidade ===== */
 /* ===== atividade da loja online (visitas, de onde vêm, mais vistos, pedidos pelo WhatsApp, campeões) ===== */
 let ATV = { dias: 30, d: null, carregando: false, erro: "" };
@@ -825,7 +933,8 @@ function menu() {
   <div class="mth">${l ? ICON.sun : ICON.moon}<span>Tema</span><div class="sg"><button class="${l ? "" : "on"}" data-a="ptema" data-t="dark">Escuro</button><button class="${l ? "on" : ""}" data-a="ptema" data-t="light">Claro</button></div></div>
   <div class="ms"></div>
   <button class="mi" data-a="mgo" data-t="ini">${IC.home}Meus encartes</button>
-  <button class="mi" data-a="mgo" data-t="sol">${IC.list}Minhas solicitações${peds().filter(p => p.status != "concluido" && p.tipo != "motion").length ? `<span class="mtg">${peds().filter(p => p.status != "concluido" && p.tipo != "motion").length}</span>` : ""}</button>
+  <button class="mi" data-a="mgo" data-t="ped">${IC_BAG}Pedidos do catálogo${vdNovos() ? `<span class="mtg">${vdNovos()}</span>` : ""}</button>
+  <button class="mi" data-a="mgo" data-t="sol">${IC.list}Solicitações à equipe${peds().filter(p => p.status != "concluido" && p.tipo != "motion").length ? `<span class="mtg">${peds().filter(p => p.status != "concluido" && p.tipo != "motion").length}</span>` : ""}</button>
   <button class="mi" data-a="mgo" data-t="mot">${IC.film}Motions</button>
   <button class="mi" data-a="mgo" data-t="men">${ICON.pix}Mensalidade</button>
   <div class="ms"></div>
@@ -1429,9 +1538,10 @@ async function pushIni() {
   } catch (e) { }
 }
 navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", ev => {
+  if (ev.data && ev.data.tipo == "abrir") { V.tab = ev.data.aba || "ini"; V.ev = null; vdCarregar(); if (!$("#mdl").innerHTML) draw(); return; }
   if (!ev.data || ev.data.tipo != "aviso") return;
   plim(); toast((ev.data.d.t || "Novo pedido") + (ev.data.d.b ? " · " + ev.data.d.b : ""));
-  ATV.d = null; if (V.tab == "ini" && !ocupado()) atvCarregar();
+  ATV.d = null; if (V.tab == "ini" && !ocupado()) atvCarregar(); vdCarregar();
 });
 /* som de caixa: dois toques curtos e suaves */
 function plim() {
@@ -1610,7 +1720,7 @@ const act = {
   async evrest(b) { if (bloq() || !confirma("er" + b.v, "Toque de novo para colocar esta versão no ar")) return; const eid = EVS.eid; EVS.sujo = false; clearTimeout(EVS.t); try { await evCall("/cliente/ev/restaurar", { v: +b.v }); fechar(); EVS.eid = null; V.ev = eid; draw(); toast("Versão restaurada ✓ Já está no ar"); } catch (x) { toast(x.message); } },
   async evdesc() { if (!confirma("evd", "Toque de novo para descartar o rascunho e voltar ao que está publicado")) return; EVS.sujo = false; clearTimeout(EVS.t); const eid = EVS.eid; try { await evCall("/cliente/ev/descartar", {}); EVS.eid = null; V.ev = eid; draw(); toast("Rascunho descartado"); } catch (x) { toast(x.message); } },
 };
-Object.assign(act, ACT_MOT, ACT_SOL, ACT_PUSH);
+Object.assign(act, ACT_MOT, ACT_SOL, ACT_PUSH, ACT_VD);
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const f = act[b.dataset.a]; if (f) { if (b.tagName == "INPUT" && b.type == "checkbox") e.preventDefault(); f(b.dataset); } });
 document.addEventListener("keydown", e => { if (GL && GL.i != null && (e.key == "ArrowRight" || e.key == "ArrowLeft")) { act.gnav({ d: e.key == "ArrowRight" ? 1 : -1 }); return; } if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env) && !RVW && !(PGM && PGM.salv)) fechar(); else fecharPop(); } });
 $("#mtpick").onchange = ev => { if (ev.target.files.length && MT) motUp([...ev.target.files]); ev.target.value = ""; };

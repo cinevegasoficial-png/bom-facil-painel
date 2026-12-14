@@ -714,7 +714,7 @@ export async function novoPedido(env, loja, b) {
     if (!o) continue; /* produto que não está no PDV (ex.: oferta solta): fica só na mensagem do WhatsApp */
     pede[o.id] = (pede[o.id] || 0) + x.qtd;
     const livre = o.estoque === null ? Infinity : o.estoque - o.reservado - (pede[o.id] - x.qtd);
-    itens.push({ opcao: o.id, prod: o.prod, nome: o.pnome, v: o.nome, qtd: x.qtd, preco_c: o.preco_c, ...(livre < x.qtd ? { falta: 1 } : {}) });
+    itens.push({ opcao: o.id, prod: o.prod, orig: String(x.id).slice(0, 40), nome: o.pnome, v: o.nome, qtd: x.qtd, preco_c: o.preco_c, ...(livre < x.qtd ? { falta: 1 } : {}) });
   }
   if (!itens.length) return erro(400, "vazio", "Nenhum produto do pedido está no PDV.");
   Object.entries(pede).forEach(([o, q]) => S.push(D.prepare("UPDATE opcoes SET reservado=reservado+? WHERE id=? AND loja=? AND estoque IS NOT NULL").bind(q, o, loja)));
@@ -729,3 +729,47 @@ export async function novoPedido(env, loja, b) {
 }
 /* devolve a reserva dos itens do pedido */
 const soltaReserva = (D, loja, itens) => itens.filter(i => i.opcao).map(i => D.prepare("UPDATE opcoes SET reservado=MAX(reservado-?,0) WHERE id=? AND loja=?").bind(i.qtd, i.opcao, loja));
+
+/* ===================== pedidos do catálogo na área do cliente (lojas com ou sem PDV) ===================== */
+const mapaProds = dados => { const M = new Map(), N = new Map(); ((dados && dados.categorias) || []).forEach(c => (c.produtos || []).forEach(p => { if (!p) return; M.set(String(p.id), p); if (p.nome) N.set(String(p.nome).toLowerCase(), p); })); return { M, N }; };
+/* loja sem PDV: guarda o que veio do catálogo, com o preço do catálogo */
+export async function pedidoCatalogo(env, loja, b, dados) {
+  const D = env.PDV, { M } = mapaProds(dados);
+  const itens = (Array.isArray(b.itens) ? b.itens : []).slice(0, 50).map(x => {
+    const p = x && M.get(String(x.id)); if (!p) return null;
+    const qtd = int(x.n, 1, 99), preco_c = +x.v > 0 ? int(x.v, 0, 1e7) : Math.round((+p.preco || 0) * 100);
+    const d = txt(x.d, 200);
+    return { orig: String(p.id).slice(0, 40), nome: txt(p.nome, 120), v: nomeOpcao(x.tam, x.cor), ...(d && d !== txt(p.nome, 120) ? { d } : {}), qtd, preco_c };
+  }).filter(Boolean);
+  if (!itens.length) return null;
+  const ab = await D.prepare("SELECT COUNT(*) AS n FROM pedidos WHERE loja=? AND st IN ('novo','separando') AND etp<3").bind(loja).first();
+  if (ab && ab.n >= 300) return null;
+  const id = rid(12), tot = itens.reduce((a, i) => a + i.preco_c * i.qtd, 0);
+  await D.prepare("INSERT INTO pedidos (id,loja,num,t,nome,tel,cli,itens,tot_c,entrega,vend) SELECT ?,?,COALESCE(MAX(num),0)+1,?,?,'',NULL,?,?,?,NULL FROM pedidos WHERE loja=?")
+    .bind(id, loja, Date.now(), txt(b.nome, 60), JSON.stringify(itens), tot, JSON.stringify({ end: txt(b.end, 160) }), loja).run();
+  return { id };
+}
+/* etapa vista pelo cliente: o PDV também move o pedido (separando / vendido) */
+const etapaDe = x => x.st === "recusado" ? -1 : Math.max(x.etp || 0, x.st === "separando" ? 2 : 0, x.st === "ok" ? 3 : 0);
+export async function pedidosCliente(env, loja, dados) {
+  const { M, N } = mapaProds(dados);
+  const R = (await env.PDV.prepare("SELECT p.id,p.num,p.t,p.nome,p.itens,p.tot_c,p.entrega,p.st,p.etp,u.nome AS vnome FROM pedidos p LEFT JOIN usuarios u ON u.id=p.vend AND u.loja=p.loja WHERE p.loja=? AND p.t>? ORDER BY p.t DESC LIMIT 300").bind(loja, Date.now() - 60 * 864e5).all()).results;
+  return R.map(x => ({
+    id: x.id, num: x.num, t: x.t, nome: x.nome || "", tot_c: x.tot_c, end: (J(x.entrega, {}) || {}).end || "", vend: x.vnome || "", etp: etapaDe(x), pdv: x.st === "ok",
+    itens: J(x.itens, []).map(i => { const p = (i.orig && M.get(String(i.orig))) || N.get(String(i.nome || "").toLowerCase()) || {}; return { nome: i.nome || p.nome || "Produto", v: i.v || "", d: i.d || "", qtd: i.qtd || 1, preco_c: i.preco_c || 0, img: p.img || "", ...(i.falta ? { falta: 1 } : {}) }; }),
+  }));
+}
+export async function etapaPedido(env, loja, b) {
+  const D = env.PDV;
+  const x = idOk(b.id) && await D.prepare("SELECT * FROM pedidos WHERE id=? AND loja=?").bind(b.id, loja).first();
+  if (!x) return erro(404, "pedido", "Pedido não encontrado.");
+  if (b.cancelar) {
+    if (x.st === "ok") return erro(400, "pedido", "Esse pedido já foi vendido no PDV.");
+    if (x.st !== "recusado") await D.batch([D.prepare("UPDATE pedidos SET st='recusado' WHERE id=? AND loja=? AND st IN ('novo','separando')").bind(x.id, loja), ...soltaReserva(D, loja, J(x.itens, []))]);
+    return ok({ ok: true, etp: -1 });
+  }
+  if (x.st === "recusado") return erro(400, "pedido", "Esse pedido foi cancelado.");
+  const e = int(b.etp, 0, 3);
+  await D.prepare("UPDATE pedidos SET etp=?, st=CASE WHEN st='novo' AND ?>=2 THEN 'separando' ELSE st END WHERE id=? AND loja=?").bind(e, e, x.id, loja).run();
+  return ok({ ok: true, etp: etapaDe({ ...x, etp: e, st: x.st === "novo" && e >= 2 ? "separando" : x.st }) });
+}

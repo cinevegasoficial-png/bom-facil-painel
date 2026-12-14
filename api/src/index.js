@@ -3,7 +3,7 @@
 // O painel do administrador (index.html) e a área do cliente (cliente.html) no GitHub Pages usam esta API.
 
 import { VAPID_PUB, inscricaoOk, avisaCliente } from "./push.js";
-import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque, novoPedido, cadastroSite } from "./pdv.js";
+import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque, novoPedido, cadastroSite, pedidoCatalogo, pedidosCliente, etapaPedido } from "./pdv.js";
 /* pedido da loja online: a página manda em segundo plano (o WhatsApp abre do mesmo jeito).
    Só lojas com PDV guardam. Proteções: 6 pedidos por conexão a cada 10 min, pedido repetido em 2 min é ignorado,
    envio feito menos de 3 s depois de abrir a página é ignorado (robô). */
@@ -47,7 +47,7 @@ async function recebeEvento(req, env, slug) {
       const tot = its.reduce((a, x) => a + x[2], 0) / 100, nm = its.map(([id, n]) => (n > 1 ? n + "x " : "") + ((prods.get(String(id)) || {}).nome || "produto"));
       const corpo = (nm.length > 2 ? nm.slice(0, 2).join(", ") + " e mais " + (nm.length - 2) : nm.join(" e ")) + (tot ? " · R$ " + tot.toFixed(2).replace(".", ",") : "");
       await contaAtiv(env, pv._c, L);
-      await avisaCliente(env, pv._c, { t: "Novo pedido no catálogo", b: corpo, u: "cliente.html", tag: "ped" + Date.now() }).catch(() => { });
+      await avisaCliente(env, pv._c, { t: "Novo pedido no catálogo", b: corpo, u: "cliente.html?aba=ped", tag: "ped" + Date.now() }).catch(() => { });
       return nada;
     }
     await contaAtiv(env, pv._c, L);
@@ -91,12 +91,14 @@ async function recebePedido(req, env, slug) {
     const t = await req.text(); if (t.length > 20000) return nada;
     const b = JSON.parse(t); if (!b || !(+b.ms >= 3000)) return nada;
     const pv = await env.DB.get("pubt:" + slug, "json"); if (!pv || !pv.ativo || !pv._c) return nada;
-    const c = await env.DB.get("cli:" + pv._c, "json"); if (!c || !c.pdv) return nada;
+    const c = await env.DB.get("cli:" + pv._c, "json"); if (!c) return nada;
     const ip = (await sha("ip|" + (req.headers.get("CF-Connecting-IP") || "?"))).slice(0, 24), ch = "pedrl:" + c.id + ":" + ip;
     const marca = (await sha(JSON.stringify(b.itens))).slice(0, 16), rl = (await env.DB.get(ch, "json")) || { n: 0 };
     if (rl.n >= 6 || (rl.m === marca && Date.now() - rl.t < 120000)) return nada;
     await env.DB.put(ch, JSON.stringify({ n: rl.n + 1, m: marca, t: Date.now() }), { expirationTtl: 600 });
-    await novoPedido(env, c.id, b);
+    /* loja com PDV: reserva o estoque; sem PDV (ou produto fora do PDV): guarda o pedido do catálogo */
+    if (c.pdv) { const r = await novoPedido(env, c.id, b); if (r && r.s === 200) return nada; }
+    await pedidoCatalogo(env, c.id, b, pv.dados);
   } catch (e) { }
   return nada;
 }
@@ -1071,6 +1073,15 @@ export default {
         if (p === "/cliente/push/teste") {
           const n = await avisaCliente(env, c.id, { t: "Avisos ligados ✓", b: "Assim vai chegar cada pedido novo do seu catálogo.", u: "cliente.html", tag: "teste" });
           return json({ ok: true, enviados: n }, 200, h);
+        }
+        /* pedidos que os compradores fizeram pelo catálogo: conferência e separação */
+        if (p === "/cliente/vendas") {
+          if (!env.PDV) return json({ pedidos: [] }, 200, h);
+          return json({ pedidos: await pedidosCliente(env, c.id, c.loja && c.loja.dados) }, 200, h);
+        }
+        if (p === "/cliente/venda/etapa") {
+          if (!env.PDV) return fail("bad_request", "Indisponível", 400, h);
+          const r = await etapaPedido(env, c.id, body); return json(r.b, r.s, h);
         }
         if (p === "/cliente/me") {
           return json({
