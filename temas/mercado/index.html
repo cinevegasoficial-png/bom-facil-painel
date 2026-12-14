@@ -368,7 +368,7 @@ function zapVend(msg) {
     else if (a == "carro") janCarro();
     else if (a == "cat") { const s = document.getElementById("c-" + v); if (s) s.scrollIntoView({ behavior: "smooth" }); }
     else if (a == "limpa") { busca = ""; desenha(); }
-    else if (a == "prod") { const p = achar(v); if (p) janProd(p); }
+    else if (a == "prod") { const p = achar(v); if (p && window.TEMA_VISTO) TEMA_VISTO(p.id); if (p) janProd(p); }
     else if (a == "dest") { const d = T.destaques[+v], p = d && todos().find(x => x.nome == d.nome); if (p) janProd(p); else if (d) janProd({ id: "d" + v, ...d }); }
     else if (a == "q") { jq = Math.max(1, Math.min(999, jq + (+v))); $("#jq").textContent = jq; $("#jt").textContent = `${carro[jp.id] ? "Atualizar pedido" : "Adicionar"} · ${brl(jp.preco * jq)}`; }
     else if (a == "poe") { if (!achar(jp.id)) { T.categorias[0].produtos.push({ ...jp }); } carro[jp.id] = jq; guarda(); fecha(); atualizaCarro(); toast("Adicionado ao pedido ✓"); }

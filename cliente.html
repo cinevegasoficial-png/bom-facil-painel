@@ -225,6 +225,20 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 .vpi{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid #ececef;border-radius:12px;background:#fafafa;font-size:13px;font-weight:700}
 @media(max-width:560px){.vin{grid-template-columns:1fr}.vdr{align-items:start}}
 .rvf.duv .in{border-color:rgba(255,170,0,.7);box-shadow:0 0 0 3px rgba(255,170,0,.14)}.rvf span em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#f5a000;background:rgba(255,170,0,.12);border-radius:20px;padding:1px 7px;margin-left:4px}
+.atv-per{display:flex;gap:6px;margin-bottom:12px}.atv-per button{padding:8px 14px;border-radius:999px;border:1px solid var(--l);background:var(--c);color:var(--t);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.atv-per button.on{background:var(--y);border-color:var(--y);color:#111}
+.atv-k .stat span{font-size:12px;color:var(--m)}
+.atv-cv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.atv-cv b{display:block;font-size:20px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.atv-cv span{font-size:11.5px;color:var(--m)}
+.atv-ch{position:relative;border-bottom:1px solid var(--l)}.atv-b{position:absolute;bottom:0;top:0;display:flex;align-items:flex-end;cursor:default}.atv-b i{display:block;flex:1;background:var(--y);border-radius:4px 4px 0 0;min-height:0}.atv-b:hover i{filter:brightness(1.15)}
+.atv-b:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--t);color:var(--bg);font-size:11.5px;font-weight:700;padding:5px 8px;border-radius:8px;z-index:3;pointer-events:none}
+.atv-b:first-child:hover::after{left:0;transform:none}.atv-b:last-child:hover::after{left:auto;right:0;transform:none}
+.atv-ax{position:relative;height:18px;font-size:10.5px;color:var(--m)}.atv-ax span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+.atv-2{display:grid;gap:0 12px}@media(min-width:900px){.atv-2{grid-template-columns:1fr 1fr;align-items:start}}
+.atv-ls{display:grid;gap:9px}.atv-li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
+.atv-rk{width:26px;height:26px;border-radius:8px;background:var(--c2,rgba(255,255,255,.06));display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--m)}
+.atv-th{width:34px;height:34px;border-radius:9px;background:var(--c2,rgba(255,255,255,.06)) center/cover}
+.atv-nm{min-width:0}.atv-nm b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atv-tr{display:block;height:5px;border-radius:3px;background:var(--l);margin-top:5px;overflow:hidden}.atv-tr i{display:block;height:100%;background:var(--y);border-radius:3px}
+.atv-vl{text-align:right}.atv-vl b{display:block;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.atv-vl small{font-size:11px;color:var(--m)}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
@@ -286,6 +300,7 @@ const IC = {
   chk: _s('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   down: _s('<path d="M12 4v11.5M7.5 11 12 15.5 16.5 11"/><path d="M4 17.5v1A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-1"/>'),
   home: _s('<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/>'),
+  pulse: _s('<path d="M3 12h4l3-8 4 16 3-8h4"/>'),
   tag: _s('<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
   layers: _s('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'),
   list: _s('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>'),
@@ -372,11 +387,12 @@ function draw() {
    <button class="ib2" data-a="bell" aria-label="Notificações">${ICON.bell}${na ? `<i>${na}</i>` : ""}</button>
    <button class="pfb" data-a="menu" aria-haspopup="true">${avatarC()}<span class="pn">${esc(String(c.nome || "").split(" ")[0])}</span></button></div></div>`;
   if (V.ev) { const e = encs().find(x => x.id == V.ev && x.tipo == "virtual"); if (e) { app.innerHTML = evV(e); return; } V.ev = null; }
-  if (!["ini", "sol", "men", "chat"].includes(V.tab)) V.tab = "ini";
+  if (!["ini", "sol", "men", "chat", "atv"].includes(V.tab)) V.tab = "ini";
   const head = (t, s) => `<div class="pgh"><button class="bk2 dkh" data-a="tab" data-t="ini" aria-label="Voltar ao início">${ICON.back}</button><div><h1>${t}</h1><div class="sb">${s}</div></div></div>`;
   app.innerHTML = V.tab == "ini" ? (DSK.matches ? `<div class="dk-cl"><div>${iniV()}</div>${railV()}</div>` : iniV())
     : V.tab == "sol" ? head("Minhas solicitações", "Alterações de preço e em que etapa cada uma está") + solV()
     : V.tab == "men" ? head("Mensalidade", "Pagamento por Pix e histórico") + menV()
+    : V.tab == "atv" ? head("Atividade da loja", "Visitas, de onde vêm, produtos mais vistos e pedidos") + atvV()
     : chatV();
   if (V.tab == "chat") chatBind();
 }
@@ -387,7 +403,7 @@ function sideV(nc) {
   const L = encs(), nSol = peds().filter(p => p.status != "concluido").length;
   const it = (k, ic, t, n, a = "tab") => `<button class="sdi${a == "tab" && V.tab == k && !V.ev ? " on" : ""}" data-a="${a}" data-t="${k}">${ic}<span>${t}</span>${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
   return `${brandHtml("Área do cliente")}${it("ini", IC.home, "Início")}
-  <div class="sdl">Meus encartes</div>${L.some(e => e.tipo == "virtual") ? it("s-ev", ICON.globe, "Encarte virtual", 0, "ir") : ""}${L.some(e => e.tipo != "virtual") ? it("s-red", ICON.image, "Artes para redes", 0, "ir") : ""}${it("", IC.layers, "Minha loja · Temas", 0, "temas")}${it("", IC.tag, "Produtos", 0, "produtos")}${D && D.pdv ? it("", IC.caixa, "PDV · Frente de caixa", 0, "pdv") : ""}
+  <div class="sdl">Meus encartes</div>${L.some(e => e.tipo == "virtual") ? it("s-ev", ICON.globe, "Encarte virtual", 0, "ir") : ""}${L.some(e => e.tipo != "virtual") ? it("s-red", ICON.image, "Artes para redes", 0, "ir") : ""}${it("", IC.layers, "Minha loja · Temas", 0, "temas")}${it("", IC.tag, "Produtos", 0, "produtos")}${it("atv", IC.pulse, "Atividade da loja")}${D && D.pdv ? it("", IC.caixa, "PDV · Frente de caixa", 0, "pdv") : ""}
   <div class="sdl">Minha conta</div>${it("sol", IC.list, "Solicitações", nSol)}${it("men", ICON.pix, "Mensalidade")}${it("chat", IC.chat, "Conversar", nc)}
   <div class="sdf"><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
 }
@@ -439,6 +455,7 @@ function iniV() {
   ${!L.length ? `<div class="empty2"><span class="ci g">${IC.layers}</span><b>Nenhum encarte ainda</b><span>Assim que a nossa equipe cadastrar seus encartes, eles aparecem aqui.</span></div>` : ""}
   <button class="lojac" data-a="temas"><span class="ci g">${IC.layers}</span><span class="sp"><b>Minha loja · Temas</b><small>Escolha o visual, as cores, os banners e os textos da sua loja</small></span><span class="go">${ICON.back}</span></button>
   <button class="lojac" data-a="produtos"><span class="ci g">${IC.tag}</span><span class="sp"><b>Produtos</b><small>Adicione, edite e marque esgotado, com busca e categorias</small></span><span class="go">${ICON.back}</span></button>
+  <button class="lojac" data-a="tab" data-t="atv"><span class="ci g">${IC.pulse}</span><span class="sp"><b>Atividade da loja</b><small>Visitas, de onde vêm, mais vistos e pedidos pelo WhatsApp</small></span><span class="go">${ICON.back}</span></button>
   ${D && D.pdv ? `<button class="lojac" data-a="pdv"><span class="ci g">${IC.caixa}</span><span class="sp"><b>PDV · Frente de caixa</b><small>Vendas no balcão, estoque, vendedores, caixa e fiado</small></span><span class="go">${ICON.back}</span></button>` : ""}
   ${virt.length ? `<div id="s-ev" class="dk-anc"></div>` + secHead(ICON.globe, "Encarte virtual", "Você edita os preços e publica quando quiser") + virt.map(evCard).join("") : ""}
   ${redes.length ? `<div id="s-red" class="dk-anc"></div>` : ""}${redesHtml(redes)}`;
@@ -549,6 +566,57 @@ function solV() {
 }
 
 /* ===== mensalidade ===== */
+/* ===== atividade da loja online (visitas, de onde vêm, mais vistos, pedidos pelo WhatsApp, campeões) ===== */
+let ATV = { dias: 30, d: null, carregando: false, erro: "" };
+async function atvCarregar() {
+  ATV.carregando = true; ATV.erro = ""; if (V.tab == "atv") draw();
+  try { ATV.d = await call("/cliente/atividade", { dias: ATV.dias }); } catch (x) { ATV.erro = x.message || "Não deu para carregar"; }
+  ATV.carregando = false; if (V.tab == "atv") draw();
+}
+const nfmt = n => (+n || 0).toLocaleString("pt-BR");
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const dCurto = s => s.slice(8, 10) + "/" + s.slice(5, 7);
+/* barras verticais de uma série (uma cor: a da marca); dica ao passar o dedo/mouse */
+function atvBarras(L, alt = 120) {
+  const mx = Math.max(1, ...L.map(x => x.n)), w = 100 / L.length, gap = L.length > 40 ? .25 : .5;
+  return `<div class="atv-ch" style="height:${alt}px">${L.map((x, i) => `<div class="atv-b" style="left:${i * w}%;width:${w}%" data-tip="${esc(x.tip)}"><i style="height:${x.n ? Math.max(3, x.n / mx * 100) : 0}%;margin:0 ${gap}px"></i></div>`).join("")}</div>
+  <div class="atv-ax">${L.map((x, i) => `<span style="left:${(i + .5) * w}%">${x.r || ""}</span>`).join("")}</div>`;
+}
+function atvLista(L, tot, rot) {
+  if (!L.length) return `<div class="sb" style="padding:6px 0">Ainda sem dados neste período.</div>`;
+  const mx = Math.max(1, ...L.map(x => x.n));
+  return `<div class="atv-ls">${L.map((x, i) => `<div class="atv-li">${x.img !== undefined ? `<span class="atv-th"${x.img ? ` style="background-image:url(${furl(x.img)})"` : ""}></span>` : `<span class="atv-rk">${i + 1}</span>`}<span class="atv-nm"><b>${esc(x.t)}</b><span class="atv-tr"><i style="width:${x.n / mx * 100}%"></i></span></span><span class="atv-vl"><b>${nfmt(x.n)}</b>${rot(x, tot)}</span></div>`).join("")}</div>`;
+}
+function atvV() {
+  const per = `<div class="atv-per">${[7, 30, 90].map(d => `<button class="${ATV.dias == d ? "on" : ""}" data-a="atvd" data-t="${d}">${d} dias</button>`).join("")}</div>`;
+  if (!ATV.d) return per + `<div class="card" style="text-align:center;padding:30px">${ATV.erro ? esc(ATV.erro) : "Carregando…"}</div>`;
+  const R = ATV.d, T = R.tot, vis = T.visitas || 0, ped = T.pedidos || 0, val = (T.valor || 0) / 100;
+  const passo = R.dias <= 7 ? 1 : R.dias <= 30 ? 5 : 15;
+  const dias = R.porDia.map((x, i) => ({ n: x.v, r: i % passo == 0 || i == R.porDia.length - 1 ? dCurto(x.dia) : "", tip: `${dCurto(x.dia)}: ${nfmt(x.v)} visita${x.v == 1 ? "" : "s"} · ${nfmt(x.o)} pedido${x.o == 1 ? "" : "s"}${x.ov ? " · " + R$(x.ov / 100) : ""}` }));
+  const horas = R.h.map((n, h) => ({ n, r: h % 3 == 0 ? h + "h" : "", tip: `${h}h às ${h + 1}h: ${nfmt(n)} visita${n == 1 ? "" : "s"}` }));
+  const pico = R.h.indexOf(Math.max(...R.h)), dv = (R.dev.m || 0) + (R.dev.d || 0);
+  const vazio = !vis && !ped;
+  return per + `${vazio ? `<div class="banner pe" style="margin-bottom:12px"><div><b>Os números começam a contar agora</b>A loja passou a registrar visitas, produtos vistos e pedidos em 14/12/2026. Compartilhe o link da sua loja e acompanhe por aqui.</div></div>` : ""}
+  <div class="st2 atv-k" style="margin-top:0">
+    <div class="stat"><b>${nfmt(vis)}</b><span>visitas na loja</span></div>
+    <div class="stat"><b>${nfmt(ped)}</b><span>pedidos enviados no WhatsApp</span></div>
+    <div class="stat"><b>${R$(val)}</b><span>valor dos pedidos</span></div>
+    <div class="stat"><b>${ped ? R$(val / ped) : "—"}</b><span>valor médio por pedido</span></div>
+  </div>
+  <div class="card atv-cv"><div><b>${vis ? pct(ped, vis).toLocaleString("pt-BR") + "%" : "—"}</b><span>das visitas viraram pedido</span></div><div><b>${dv ? pct(R.dev.m || 0, dv).toLocaleString("pt-BR") + "%" : "—"}</b><span>pelo celular</span></div><div><b>${vis ? pico + "h" : "—"}</b><span>horário de mais movimento</span></div></div>
+  <div class="card"><h2>Visitas por dia</h2><div class="sb" style="margin:2px 0 12px">Passe o dedo ou o mouse nas barras para ver o dia</div>${atvBarras(dias)}</div>
+  <div class="atv-2">
+    <div class="card"><h2>De onde vêm</h2><div class="sb" style="margin:2px 0 10px">Estados</div>${atvLista(R.uf.map(x => ({ t: x.uf, n: x.n })), vis, (x, t) => `<small>${pct(x.n, t).toLocaleString("pt-BR")}%</small>`)}
+      <div class="sb" style="margin:14px 0 10px">Cidades</div>${atvLista(R.cid.map(x => ({ t: x.cid + (x.uf ? " · " + x.uf : ""), n: x.n })), vis, (x, t) => `<small>${pct(x.n, t).toLocaleString("pt-BR")}%</small>`)}</div>
+    <div class="card"><h2>Horários das visitas</h2><div class="sb" style="margin:2px 0 12px">Hora de Brasília</div>${atvBarras(horas, 110)}</div>
+  </div>
+  <div class="atv-2">
+    <div class="card"><h2>Produtos mais vistos</h2><div class="sb" style="margin:2px 0 10px">Quantas vezes cada produto foi aberto</div>${atvLista(R.vistos.map(x => ({ t: x.nome, n: x.n, img: x.img })), 0, () => `<small>vezes</small>`)}</div>
+    <div class="card"><h2>Campeões de pedidos</h2><div class="sb" style="margin:2px 0 10px">Mais pedidos pelo WhatsApp (unidades)</div>${atvLista(R.pedidos.map(x => ({ t: x.nome, n: x.n, img: x.img, v: x.v })), 0, x => `<small>${R$(x.v / 100)}</small>`)}</div>
+  </div>
+  ${R.pdv ? `<div class="card"><h2>Campeões de vendas no PDV</h2><div class="sb" style="margin:2px 0 10px">Vendas confirmadas no caixa (balcão e catálogo)</div>${atvLista(R.pdv.map(x => ({ t: x.nome, n: x.n, v: x.v })), 0, x => `<small>${R$(x.v / 100)}</small>`)}</div>` : ""}
+  <div class="sb" style="margin:4px 2px 20px">Pedido enviado no WhatsApp é contado quando o cliente toca em enviar; a venda é fechada na conversa. Cada visita conta uma vez por aparelho a cada abertura da loja. Nenhum dado pessoal é guardado.</div>`;
+}
 function menV() {
   const c = cli(), s = sit(), f = s.fatura || {}, px = (D && D.pix) || {}, pg = c.pagamentos || {};
   if (!(c.valor > 0)) return `<div class="empty">Você não tem mensalidade cadastrada.</div>`;
@@ -1064,7 +1132,8 @@ const act = {
   gnav(b) { if (!GL) return; const e = encs().find(x => x.id == GL.eid), n = artes(e).length; GL.i = (GL.i + +b.d + n) % n; galDraw(); },
   gbx(b) { const e = GL && encs().find(x => x.id == GL.eid); if (e) baixarArte(e, b.f); },
   bxall(b) { const e = encs().find(x => x.id == b.i); if (e) baixarTodos(e); },
-  async tab(b) { if (V.ev && EVS.sujo) await evSalvar(); fecharPop(); V.tab = b.t == "enc" ? "ini" : b.t; V.ev = null; draw(); scrollTo({ top: 0 }); if (b.t == "chat") chatSync(true, true); if (b.t == "men") setTimeout(pixDesenhar, 30); },
+  async tab(b) { if (V.ev && EVS.sujo) await evSalvar(); fecharPop(); V.tab = b.t == "enc" ? "ini" : b.t; V.ev = null; draw(); scrollTo({ top: 0 }); if (b.t == "chat") chatSync(true, true); if (b.t == "men") setTimeout(pixDesenhar, 30); if (b.t == "atv") atvCarregar(); },
+  atvd(b) { ATV.dias = +b.t; ATV.d = null; atvCarregar(); },
   mgo(b) { act.tab(b); },
   ir(b) { if (V.tab != "ini" || V.ev) act.tab({ t: "ini" }); const el = document.getElementById(b.t); if (el) el.scrollIntoView({ behavior: "smooth" }); },
   ngo(b) { act.tab({ t: b.t }); },

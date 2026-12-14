@@ -910,7 +910,7 @@ function zapVend(msg) {
     else if (a == "limpa") { const q = $("#q"); if (q) q.value = ""; busca(""); }
     else if (a == "cat") { const q = $("#q"); if (q && q.value) { q.value = ""; busca(""); } const s = document.getElementById("c-" + v); if (s) s.scrollIntoView({ behavior: "smooth" }); }
     else if (a == "todos") { const s = document.getElementById("c-" + v); if (s) { const on = s.classList.toggle("todos"); b.firstChild.textContent = on ? "Ver menos" : "Ver todos"; if (!on) s.scrollIntoView({ behavior: "smooth" }); } }
-    else if (a == "prod") { const p = achar(v); if (p) janProd(p); }
+    else if (a == "prod") { const p = achar(v); if (p && window.TEMA_VISTO) TEMA_VISTO(p.id); if (p) janProd(p); }
     else if (a == "mais" || a == "menos") { const p = achar(v); if (!p || p.esg) return; if (temVar(p)) { janProd(p); return; } const n = qtdK(String(v)) + (a == "mais" ? 1 : -1); poe(String(v), Math.max(0, n)); atualizaCartoes(v); atualiza(); if (a == "mais" && n == 1) toast("Adicionado ao pedido ✓"); }
     else if (a == "vc" || a == "vt") { const sl = selDe(achar(v) || {}); if (a == "vc") sl.cor = b.dataset.o; else sl.tam = b.dataset.o; atualizaVar(v); }
     else if (a == "cadd") { const p = achar(v); if (!p || p.esg) return; janProd(p); return; const sl = selDe(p); if (lista(p.tams).length && !sl.tam) { toast("Escolha o tamanho"); document.querySelectorAll(`[data-vr="${CSS.escape(String(v))}"] .vt`).forEach(e => { e.classList.remove("pede"); void e.offsetWidth; e.classList.add("pede"); }); return; }

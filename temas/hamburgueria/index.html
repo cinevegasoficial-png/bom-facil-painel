@@ -653,7 +653,7 @@ function zapVend(msg) {
     else if (a == "vai") fecha();
     else if (a == "carro") janCarro();
     else if (a == "cat") { const s = document.getElementById("c-" + v); if (s) s.scrollIntoView({ behavior: "smooth" }); }
-    else if (a == "prod") { const p = achar(v); if (p) janProd(p); }
+    else if (a == "prod") { const p = achar(v); if (p && window.TEMA_VISTO) TEMA_VISTO(p.id); if (p) janProd(p); }
     else if (a == "dest") { const d = T.destaques[+v], p = d && (achar(d.id) || todos().find(x => sem(d.nome).includes(sem(x.nome)))); if (p && !(d.preco > 0)) janProd(p); else if (d) { const id = "d" + v; if (!achar(id)) EXTRA.push({ id, nome: (d.titulo ? d.titulo + " · " : "") + (d.nome || ""), desc: d.desc || "", preco: d.preco, de: d.de, img: d.img }); janProd(achar(id)); } }
     else if (a == "tam") { J.tam = v; pintaJan(); }
     else if (a == "modo") { J.modo = +v; if (J.modo == 1) J.s2 = ""; pintaJan(); if (J.modo == 2) { const s = $(".sab"); if (s) s.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }
@@ -668,7 +668,7 @@ function zapVend(msg) {
     }
     else if (a == "edita") { const l = ped[+v], p = l && achar(l.id); if (p) janProd(p, l); }
     else if (a == "cq") { const l = ped[+v]; if (!l) return; l.n += +b.dataset.d; if (l.n <= 0) ped.splice(+v, 1); guarda(); atualiza(); if (ped.length) janCarro(); else fecha(); }
-    else if (a == "envia") { if (faltaMin()) { const m = document.querySelector(".bfmin"); if (m) { m.classList.remove("bate"); void m.offsetWidth; m.classList.add("bate"); } return; } zapVend(textoPedido()); }
+    else if (a == "envia") { if (faltaMin()) { const m = document.querySelector(".bfmin"); if (m) { m.classList.remove("bate"); void m.offsetWidth; m.classList.add("bate"); } return; } if (window.TEMA_STAT) TEMA_STAT({ itens: ped.map(l => ({ id: l.id, n: l.n, v: Math.round(linhaP(l) * 100) })) }); zapVend(textoPedido()); }
     if (b.tagName == "A" && a != "vai") return; if (a != "vai") ev.preventDefault();
   });
   document.addEventListener("keydown", ev => { if (ev.key == "Escape") fecha(); });

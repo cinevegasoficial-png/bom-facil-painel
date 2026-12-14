@@ -6,7 +6,77 @@ import { pdvRota, sincronizaLoja, estoquePublico, aplicaEstoque, novoPedido, cad
 /* pedido da loja online: a página manda em segundo plano (o WhatsApp abre do mesmo jeito).
    Só lojas com PDV guardam. Proteções: 6 pedidos por conexão a cada 10 min, pedido repetido em 2 min é ignorado,
    envio feito menos de 3 s depois de abrir a página é ignorado (robô). */
-const PED_JS = "(function(){var T0=Date.now(),pend=null;function tel(s){var d=String(s||'').replace(/\\D/g,'');if(d.length==10||d.length==11)d='55'+d;return d.length>=12?d:''}function vends(){var L=((window.TEMA||{}).loja||{}).vend||[];return L.map(function(v){return{nome:v.nome||'Atendimento',foto:v.foto||'',tel:tel(v.tel)}}).filter(function(v){return v.tel})}function cods(V){var vi={};return V.map(function(v){var c=String(v.nome||'vendedor').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'vendedor';vi[c]=(vi[c]||0)+1;return vi[c]>1?c+'-'+vi[c]:c})}var m=/[?&]v=([a-z0-9-]{1,30})/.exec(location.search),cod=m?m[1]:'';try{if(cod)sessionStorage.setItem('bf_v',cod);else cod=sessionStorage.getItem('bf_v')||''}catch(e){}function manda(p,vt){try{var cd={};try{cd=JSON.parse(localStorage.getItem('bf_cad:'+(window.TEMA_BASE||''))||'{}')||{}}catch(e){}var b=JSON.stringify({itens:p.itens,nome:p.nome||cd.nome||'',end:p.end||cd.ender||'',tel:cd.tel||'',doc:cd.doc||'',vtel:vt||'',ms:Date.now()-T0});if(!window.TEMA_PED)return;if(navigator.sendBeacon&&navigator.sendBeacon(window.TEMA_PED,new Blob([b],{type:'text/plain'})))return;fetch(window.TEMA_PED,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}})}catch(e){}}window.TEMA_VLINK=function(){if(!cod)return null;var V=vends(),C=cods((((window.TEMA||{}).loja||{}).vend||[]).filter(function(v){return tel(v.tel)}));for(var i=0;i<V.length;i++)if(C[i]===cod)return V[i];return null};window.TEMA_PEDIDO=function(p){if(!p||!p.itens||!p.itens.length)return;var fx=window.TEMA_VLINK(),V=vends();if(fx)return manda(p,fx.tel);if(V.length<2)return manda(p,V.length?V[0].tel:'');pend=p};window.TEMA_ESCOLHA=function(t){if(pend){manda(pend,t);pend=null}};})();";
+const PED_JS = "(function(){var T0=Date.now(),pend=null;function tel(s){var d=String(s||'').replace(/\\D/g,'');if(d.length==10||d.length==11)d='55'+d;return d.length>=12?d:''}function vends(){var L=((window.TEMA||{}).loja||{}).vend||[];return L.map(function(v){return{nome:v.nome||'Atendimento',foto:v.foto||'',tel:tel(v.tel)}}).filter(function(v){return v.tel})}function cods(V){var vi={};return V.map(function(v){var c=String(v.nome||'vendedor').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'vendedor';vi[c]=(vi[c]||0)+1;return vi[c]>1?c+'-'+vi[c]:c})}var m=/[?&]v=([a-z0-9-]{1,30})/.exec(location.search),cod=m?m[1]:'';try{if(cod)sessionStorage.setItem('bf_v',cod);else cod=sessionStorage.getItem('bf_v')||''}catch(e){}function manda(p,vt){try{var cd={};try{cd=JSON.parse(localStorage.getItem('bf_cad:'+(window.TEMA_BASE||''))||'{}')||{}}catch(e){}var b=JSON.stringify({itens:p.itens,nome:p.nome||cd.nome||'',end:p.end||cd.ender||'',tel:cd.tel||'',doc:cd.doc||'',vtel:vt||'',ms:Date.now()-T0});if(!window.TEMA_PED)return;if(navigator.sendBeacon&&navigator.sendBeacon(window.TEMA_PED,new Blob([b],{type:'text/plain'})))return;fetch(window.TEMA_PED,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}})}catch(e){}}window.TEMA_VLINK=function(){if(!cod)return null;var V=vends(),C=cods((((window.TEMA||{}).loja||{}).vend||[]).filter(function(v){return tel(v.tel)}));for(var i=0;i<V.length;i++)if(C[i]===cod)return V[i];return null};function ev(o){try{if(!window.TEMA_EV)return;var b=JSON.stringify(o);if(navigator.sendBeacon&&navigator.sendBeacon(window.TEMA_EV,new Blob([b],{type:'text/plain'})))return;fetch(window.TEMA_EV,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}})}catch(e){}}try{var kb='bf_vis:'+(window.TEMA_BASE||'');if(!sessionStorage.getItem(kb)){sessionStorage.setItem(kb,'1');ev({t:'v'})}}catch(e){ev({t:'v'})}var vis={};window.TEMA_VISTO=function(id){if(id==null||vis[id])return;vis[id]=1;ev({t:'p',id:String(id)})};window.TEMA_STAT=function(p){if(!p||!p.itens||!p.itens.length)return;ev({t:'o',itens:p.itens.map(function(x){return{id:String(x.id),n:x.n||1,v:x.v||0}}),ms:Date.now()-T0})};window.TEMA_PEDIDO=function(p){if(!p||!p.itens||!p.itens.length)return;window.TEMA_STAT(p);var fx=window.TEMA_VLINK(),V=vends();if(fx)return manda(p,fx.tel);if(V.length<2)return manda(p,V.length?V[0].tel:'');pend=p};window.TEMA_ESCOLHA=function(t){if(pend){manda(pend,t);pend=null}};})();";
+/* ===== atividade da loja online: visitas, produtos vistos e pedidos (contadores por dia no D1, sem dado pessoal) ===== */
+const EVM = new Map(); /* memória do servidor: corta repetição da mesma conexão (some quando o servidor reinicia) */
+const PUBC = new Map(); /* pubt em memória por 60 s: evento não lê o KV toda vez */
+async function pubCache(env, slug) {
+  const c = PUBC.get(slug); if (c && Date.now() - c.t < 6e4) return c.v;
+  const v = await env.DB.get("pubt:" + slug, "json"); PUBC.set(slug, { t: Date.now(), v }); if (PUBC.size > 500) PUBC.delete(PUBC.keys().next().value); return v;
+}
+const horaBR = () => new Date(Date.now() - 3 * 36e5).getUTCHours();
+function contaAtiv(env, loja, L) {
+  const dia = diaBR();
+  return env.PDV.batch(L.map(([k, n, v]) => env.PDV.prepare("INSERT INTO ativ (loja,dia,k,n,v) VALUES (?,?,?,?,?) ON CONFLICT(loja,dia,k) DO UPDATE SET n=n+excluded.n, v=v+excluded.v").bind(loja, dia, k.slice(0, 80), n, v || 0)));
+}
+async function recebeEvento(req, env, slug) {
+  const nada = new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
+  try {
+    if (!env.PDV || !/^[a-z0-9-]{3,60}$/.test(slug)) return nada;
+    const t = await req.text(); if (t.length > 8000) return nada;
+    const b = JSON.parse(t); if (!b || !["v", "p", "o"].includes(b.t)) return nada;
+    const pv = await pubCache(env, slug); if (!pv || !pv.ativo || !pv._c || !pv.dados) return nada;
+    const ip = req.headers.get("CF-Connecting-IP") || "?", chave = slug + "|" + ip + "|" + b.t + "|" + (b.t === "p" ? b.id : ""), ja = EVM.get(chave), agora = Date.now();
+    if (ja && agora - ja < (b.t === "v" ? 30 * 6e4 : b.t === "p" ? 10 * 6e4 : 6e4)) return nada;
+    EVM.set(chave, agora); if (EVM.size > 5000) EVM.delete(EVM.keys().next().value);
+    const prods = new Map(); (pv.dados.categorias || []).forEach(c => (c.produtos || []).forEach(p => prods.set(String(p.id), p)));
+    const L = [];
+    if (b.t === "v") {
+      const cf = req.cf || {}, uf = str(cf.regionCode, 4), cid = str(cf.city, 40), mob = /Mobi|Android|iPhone|iPad/i.test(req.headers.get("User-Agent") || "");
+      L.push(["v", 1], ["dev:" + (mob ? "m" : "d"), 1], ["h:" + horaBR(), 1]);
+      if (uf && (cf.country || "BR") === "BR") L.push(["uf:" + uf, 1]); if (cid) L.push(["cid:" + cid + "|" + uf, 1]);
+    } else if (b.t === "p") {
+      if (!prods.has(String(b.id))) return nada; L.push(["p:" + b.id, 1]);
+    } else {
+      if (!(+b.ms >= 3000)) return nada;
+      const its = (Array.isArray(b.itens) ? b.itens : []).slice(0, 60).map(x => { const p = prods.get(String(x && x.id)), n = Math.max(1, Math.min(999, Math.round(+x.n || 1))); if (!p) return null; const v = +x.v > 0 ? Math.min(1e7, Math.round(+x.v)) * n : Math.round((+p.preco || 0) * 100) * n; return [String(p.id), n, v]; }).filter(Boolean);
+      if (!its.length) return nada;
+      L.push(["o", 1, its.reduce((a, x) => a + x[2], 0)], ...its.map(([id, n, v]) => ["i:" + id, n, v]));
+    }
+    await contaAtiv(env, pv._c, L);
+  } catch (e) { }
+  return nada;
+}
+/* resumo para a área do cliente (e para o adm): período de 7, 30 ou 90 dias */
+async function atividadeLoja(env, c, dias) {
+  dias = [7, 30, 90].includes(+dias) ? +dias : 30;
+  const de = diaBR(-(dias - 1)), R = { dias, de, ate: diaBR(), porDia: [], tot: {}, uf: [], cid: [], h: Array(24).fill(0), dev: { m: 0, d: 0 }, vistos: [], pedidos: [], pdv: null };
+  if (!env.PDV) return R;
+  const nomes = new Map(); ((c.loja && c.loja.dados && c.loja.dados.categorias) || []).forEach(k => (k.produtos || []).forEach(p => nomes.set(String(p.id), { nome: p.nome, img: p.img || "" })));
+  const [ag, pd] = await Promise.all([
+    env.PDV.prepare("SELECT k, SUM(n) AS n, SUM(v) AS v FROM ativ WHERE loja=? AND dia>=? GROUP BY k").bind(c.id, de).all(),
+    env.PDV.prepare("SELECT dia, k, n, v FROM ativ WHERE loja=? AND dia>=? AND k IN ('v','o') ORDER BY dia").bind(c.id, de).all()]);
+  const dm = {}; for (let i = dias - 1; i >= 0; i--) dm[diaBR(-i)] = { dia: diaBR(-i), v: 0, o: 0, ov: 0 };
+  pd.results.forEach(r => { const x = dm[r.dia]; if (!x) return; if (r.k === "v") x.v = r.n; else { x.o = r.n; x.ov = r.v; } });
+  R.porDia = Object.values(dm);
+  const vis = [], ped = [];
+  ag.results.forEach(({ k, n, v }) => {
+    if (k === "v") R.tot.visitas = n; else if (k === "o") { R.tot.pedidos = n; R.tot.valor = v; }
+    else if (k.startsWith("dev:")) R.dev[k.slice(4)] = n; else if (k.startsWith("h:")) R.h[+k.slice(2)] = n;
+    else if (k.startsWith("uf:")) R.uf.push({ uf: k.slice(3), n }); else if (k.startsWith("cid:")) { const [cid, uf] = k.slice(4).split("|"); R.cid.push({ cid, uf, n }); }
+    else if (k.startsWith("p:")) vis.push({ id: k.slice(2), n }); else if (k.startsWith("i:")) ped.push({ id: k.slice(2), n, v });
+  });
+  const top = (L, f) => L.filter(x => nomes.has(x.id)).sort((a, b) => b[f] - a[f]).slice(0, 10).map(x => ({ ...x, ...nomes.get(x.id) }));
+  R.uf.sort((a, b) => b.n - a.n); R.cid = R.cid.sort((a, b) => b.n - a.n).slice(0, 10); R.uf = R.uf.slice(0, 10);
+  R.vistos = top(vis, "n"); R.pedidos = top(ped, "n");
+  /* PDV: campeões pelas vendas reais (balcão + catálogo) */
+  if (c.pdv) {
+    const t0 = new Date(de + "T03:00:00Z").getTime();
+    const r = await env.PDV.prepare("SELECT i.prod AS id, MAX(i.nome) AS nome, SUM(i.qtd) AS n, SUM(i.qtd*i.preco_c) AS v FROM venda_itens i JOIN vendas v ON v.id=i.venda WHERE v.loja=? AND v.st='ok' AND v.t>=? GROUP BY i.prod ORDER BY n DESC LIMIT 10").bind(c.id, t0).all().catch(() => ({ results: [] }));
+    R.pdv = r.results;
+  }
+  return R;
+}
 async function recebePedido(req, env, slug) {
   const nada = new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
   try {
@@ -530,6 +600,7 @@ async function catalogo(url, env, req) {
   const partes = decodeURIComponent(url.pathname).split("/").filter(Boolean).map(s => s.toLowerCase()), seg = partes[0] || "";
   const html = (b, st, cc) => new Response(b, { status: st, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": cc || "public, max-age=300" } });
   if (req && req.method === "POST" && partes.length === 2 && partes[1] === "pedido") return recebePedido(req, env, seg);
+  if (req && req.method === "POST" && partes.length === 2 && partes[1] === "ev") return recebeEvento(req, env, seg);
   if (req && req.method === "POST" && partes.length === 2 && partes[1] === "cadastro") return recebeCadastro(req, env, seg);
   if (!/^[a-z0-9-]{3,60}$/.test(seg) || !catOk(partes.slice(1)))return html(CAT_VAZIO, 404, "public, max-age=60");
   /* entrega a loja pronta numa ida só: dados + tema juntos (sem a página buscar um e depois o outro) */
@@ -541,7 +612,7 @@ async function catalogo(url, env, req) {
     if (t.caminho && /^[a-z0-9/_.-]+\.html$/i.test(t.caminho)) { const r = await fetch(SITE + "/" + t.caminho, { cf: { cacheTtl: 300, cacheEverything: true } }); if (r.ok) tema = await r.text(); }
     else if (t.arquivo && /^[a-z0-9]{6,40}$/.test(t.arquivo)) tema = (await env.DB.get("file:" + t.arquivo, "text")) || "";
     if (tema) {
-      const dados = "<script>window.TEMA_BASE=\"/" + seg + "\";window.TEMA_PED=\"/" + seg + "/pedido\";" + (await usaPdv(env, pv) ? "window.TEMA_CAD=\"/" + seg + "/cadastro\";" : "") + PED_JS + "window.TEMA=" + JSON.stringify(await comEstoque(env, pv)).replace(/</g, "\\u003c") + ";</script>";
+      const dados = "<script>window.TEMA_BASE=\"/" + seg + "\";window.TEMA_PED=\"/" + seg + "/pedido\";window.TEMA_EV=\"/" + seg + "/ev\";" + (await usaPdv(env, pv) ? "window.TEMA_CAD=\"/" + seg + "/cadastro\";" : "") + PED_JS + "window.TEMA=" + JSON.stringify(await comEstoque(env, pv)).replace(/</g, "\\u003c") + ";</script>";
       tema = /<head[^>]*>/i.test(tema) ? tema.replace(/<head[^>]*>/i, m => m + dados) : dados + tema;
       return html(tema, 200, "public, max-age=15");
     }
@@ -744,7 +815,7 @@ const aoVivo = env => env.AOVIVO.get(env.AOVIVO.idFromName("adm"));
 
 export default {
   /* backup automático todo dia (gatilho do wrangler.toml) */
-  async scheduled(ev, env, ctx) { if (ev.cron === "0 6 * * *") ctx.waitUntil(fazBackup(env)); else { ctx.waitUntil(rodarRegras(env, false).catch(() => { })); ctx.waitUntil(natalSync(env).catch(() => { })); } },
+  async scheduled(ev, env, ctx) { if (ev.cron === "0 6 * * *") { ctx.waitUntil(fazBackup(env)); if (env.PDV) ctx.waitUntil(env.PDV.prepare("DELETE FROM ativ WHERE dia < ?").bind(diaBR(-120)).run().catch(() => { })); } else { ctx.waitUntil(rodarRegras(env, false).catch(() => { })); ctx.waitUntil(natalSync(env).catch(() => { })); } },
   async fetch(req, env) {
     const h = cors(env, req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
@@ -865,7 +936,7 @@ export default {
       if (!sess) return fail("no_session", "Faça login novamente", 401, h);
       /* adm abre a loja de um cliente (atender solicitação): usa as mesmas rotas da área do cliente, só da loja */
       let comoAdm = null;
-      if (sess.r === "adm" && body.comoCli && ["/cliente/loja", "/cliente/loja/salvar", "/cliente/banco"].includes(p)) { comoAdm = sess.nome || sess.id; sess = { r: "cli", id: str(body.comoCli, 40), nome: "" }; }
+      if (sess.r === "adm" && body.comoCli && ["/cliente/loja", "/cliente/loja/salvar", "/cliente/banco", "/cliente/atividade"].includes(p)) { comoAdm = sess.nome || sess.id; sess = { r: "cli", id: str(body.comoCli, 40), nome: "" }; }
 
       if (p === "/logout") {
         const t = (req.headers.get("Authorization") || "").split(" ")[1];
@@ -1046,6 +1117,8 @@ export default {
           if (c.pdv && env.PDV) await sincronizaLoja(env, c.id, c.loja.dados).catch(() => { });
           return json({ ok: true, loja: c.loja }, 200, h);
         }
+        /* atividade da loja online (visitas, vistos, pedidos, campeões) */
+        if (p === "/cliente/atividade") return json(await atividadeLoja(env, c, body.dias), 200, h);
         /* banco de imagens: só as categorias liberadas para este cliente (só leitura) */
         if (p === '/cliente/banco') return json(bancoDoCliente(await bancoGet(env), c), 200, h);
         /* encarte virtual: o próprio cliente edita, publica, descarta, liga/desliga (só os encartes dele) */

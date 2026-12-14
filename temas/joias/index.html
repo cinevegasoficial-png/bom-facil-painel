@@ -745,7 +745,7 @@ function zapVend(msg) {
     else if (a == "limpa") { const q = $("#q"); if (q) q.value = ""; busca(""); }
     else if (a == "cat") { const q = $("#q"); if (q && q.value) { q.value = ""; busca(""); } const s = document.getElementById("c-" + v); if (s) s.scrollIntoView({ behavior: "smooth" }); }
     else if (a == "todos") { const s = document.getElementById("c-" + v); if (s) { const on = s.classList.toggle("todos"); b.firstChild.textContent = on ? "Ver menos" : "Ver todos"; if (!on) s.scrollIntoView({ behavior: "smooth" }); } }
-    else if (a == "prod") { const p = achar(v); if (p) janProd(p); }
+    else if (a == "prod") { const p = achar(v); if (p && window.TEMA_VISTO) TEMA_VISTO(p.id); if (p) janProd(p); }
     else if (a == "mais" || a == "menos") { const p = achar(v); if (!p || p.esg) return; const n = qtd(v) + (a == "mais" ? 1 : -1); poe(v, Math.max(0, n)); atualizaCartoes(v); atualiza(); if (a == "mais" && n == 1) toast("Adicionado ao pedido ✓"); }
     else if (a == "jq") { J.n = Math.max(1, Math.min(99, J.n + (+v))); pintaJan(); }
     else if (a == "jpoe") { const ja = qtd(J.p.id); poe(J.p.id, J.n); atualizaCartoes(J.p.id); atualiza(); fecha(); toast(ja ? "Pedido atualizado ✓" : "Adicionado ao pedido ✓"); }
