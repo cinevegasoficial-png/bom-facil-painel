@@ -311,7 +311,7 @@ body{background:transparent}
 .gr b{font:800 24px var(--h);letter-spacing:-.03em}
 .gr small{display:block;color:var(--m);font-size:12px}
 .gr .up{color:#7be3a0;font-weight:700;font-size:12.5px;background:rgba(123,227,160,.1);padding:3px 9px;border-radius:99px}
-.gr svg{display:block;width:100%;height:96px;overflow:visible}
+.gr2 svg{display:block;width:100%;height:96px;overflow:visible}
 .gr2 path.ln{stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 2.2s ease .3s}
 .in .gr2 path.ln{stroke-dashoffset:0}
 .pin{display:flex;align-items:center;gap:16px}
@@ -503,7 +503,7 @@ body{background:transparent}
           <div><em>3º</em><b>Carla</b><i style="--p:54%"></i><span>R$ 10,8 mil</span></div>
         </div></div>
       <div class="fc w2 rv"><div class="ic"><svg class="i"><use href="#i-chart"/></svg></div><h3>Relatórios claros</h3><p>Faturamento líquido das taxas, vendas por hora, dia e mês, canceladas e clientes novas. Exporta em planilha.</p>
-        <div class="ui gr gr2">
+        <div class="ui gr2">
           <div class="gr"><div><small>Faturamento líquido · dezembro</small><b>R$ 43.580</b></div><span class="up">+18% no mês</span></div>
           <svg viewBox="0 0 600 96" preserveAspectRatio="none"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc600" stop-opacity=".35"/><stop offset="1" stop-color="#ffc600" stop-opacity="0"/></linearGradient></defs>
             <path d="M0 80 C40 74 70 60 110 64 S180 40 230 48 300 30 340 36 420 14 470 22 550 8 600 4 V96 H0Z" fill="url(#ga)"/>
@@ -655,9 +655,7 @@ body{background:transparent}
     { k: "joias", n: "Joias", i: "gem", t: "Joias e semijoias", d: "Visual sofisticado para valorizar cada peça.",
       l: ["Layout refinado para peças de alto valor", "Variações por modelo", "Atendimento direto com o vendedor"] },
     { k: "sexshop", n: "Sex shop", i: "mask", t: "Sex shop", d: "Vitrine discreta com busca, categorias e cadastro da cliente.",
-      l: ["Busca e filtros para catálogos grandes", "Cadastro da cliente ligado ao PDV", "Compra discreta direto no WhatsApp"] },
-    { k: "mercado", n: "Mercado", i: "cart", t: "Mercado e ofertas", d: "Ofertas da semana com preço em destaque e carrinho rápido.",
-      l: ["Preço de / por em destaque", "Produtos por categoria e unidade", "Ótimo junto com o encarte virtual"] }
+      l: ["Busca e filtros para catálogos grandes", "Cadastro da cliente ligado ao PDV", "Compra discreta direto no WhatsApp"] }
   ];
   const tabs = $("#tabs"), tif = $("#tif"), tph = $("#tph");
   tabs.innerHTML = T.map((x, n) => `<button data-n="${n}">${ico(x.i)}${x.n}</button>`).join("");
