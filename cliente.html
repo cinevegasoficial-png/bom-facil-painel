@@ -490,7 +490,7 @@ function draw() {
     : V.tab == "sol" ? head("Minhas solicitações", "Alterações de preço e em que etapa cada uma está") + solV()
     : V.tab == "men" ? head("Mensalidade", "Pagamento por Pix e histórico") + menV()
     : V.tab == "mot" ? head("Motions", "Vídeos animados para Reels, Stories e WhatsApp") + motV()
-    : V.tab == "atv" ? head("Atividade da loja", "Visitas, de onde vêm, produtos mais vistos e pedidos") + atvV()
+    : V.tab == "atv" ? head("Detalhes do catálogo", "Estados, cidades, horários e aparelhos das visitas") + atvV()
     : chatV();
   if (V.tab == "chat") chatBind();
 }
@@ -501,7 +501,7 @@ function sideV(nc) {
   const L = encs(), nSol = peds().filter(p => p.status != "concluido" && p.tipo != "motion").length;
   const it = (k, ic, t, n, a = "tab") => `<button class="sdi${a == "tab" && V.tab == k && !V.ev ? " on" : ""}" data-a="${a}" data-t="${k}">${ic}<span>${t}</span>${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
   return `${brandHtml("Área do cliente")}${it("ini", IC.home, "Início")}
-  <div class="sdl">Meus encartes</div>${L.some(e => e.tipo == "virtual") ? it("s-ev", ICON.globe, "Encarte virtual", 0, "ir") : ""}${L.some(e => e.tipo != "virtual") ? it("s-red", ICON.image, "Artes para redes", 0, "ir") : ""}${it("", IC.layers, "Minha loja · Temas", 0, "temas")}${it("", IC.tag, "Produtos", 0, "produtos")}${it("atv", IC.pulse, "Atividade da loja")}${D && D.pdv ? it("", IC.caixa, "PDV · Frente de caixa", 0, "pdv") : ""}
+  <div class="sdl">Meus encartes</div>${L.some(e => e.tipo == "virtual") ? it("s-ev", ICON.globe, "Encarte virtual", 0, "ir") : ""}${L.some(e => e.tipo != "virtual") ? it("s-red", ICON.image, "Artes para redes", 0, "ir") : ""}${it("", IC.layers, "Minha loja · Temas", 0, "temas")}${it("", IC.tag, "Produtos", 0, "produtos")}${D && D.pdv ? it("", IC.caixa, "PDV · Frente de caixa", 0, "pdv") : ""}
   <div class="sdl">Divulgação</div>${it("mot", IC.film, "Motions", motPeds().filter(p => p.status != "concluido").length)}
   <div class="sdl">Minha conta</div>${it("sol", IC.list, "Solicitações", nSol)}${it("men", ICON.pix, "Mensalidade")}${it("chat", IC.chat, "Conversar", nc)}
   <div class="sdf"><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
@@ -568,7 +568,7 @@ function iniV() {
   const passo = per <= 7 ? 1 : per <= 30 ? 5 : 15;
   const barras = dias.map((x, i) => ({ n: x.v, r: i % passo == 0 || i == dias.length - 1 ? dCurto(x.dia) : "", tip: `${dCurto(x.dia)}: ${nfmt(x.v)} visita${x.v == 1 ? "" : "s"} · ${nfmt(x.o)} pedido${x.o == 1 ? "" : "s"}` }));
   const carregando = !R ? `<span class="hm-ld"></span>` : "";
-  const atalhos = `<nav class="hm-at" aria-label="Atalhos">${[["temas", IC.layers, "Minha loja", "a"], ["produtos", IC.tag, "Produtos", "a"], ["mot", IC.film, "Motions", "t"], ...(D && D.pdv ? [["pdv", IC.caixa, "PDV", "a"]] : []), ["atv", IC.pulse, "Atividade", "t"]].map(([x, ic, t, m]) => `<button ${m == "t" ? `data-a="tab" data-t="${x}"` : `data-a="${x}"`}><span>${ic}</span>${t}</button>`).join("")}</nav>`;
+  const atalhos = `<nav class="hm-at" aria-label="Atalhos">${[["temas", IC.layers, "Minha loja", "a"], ["produtos", IC.tag, "Produtos", "a"], ["mot", IC.film, "Motions", "t"], ...(D && D.pdv ? [["pdv", IC.caixa, "PDV", "a"]] : [])] .map(([x, ic, t, m]) => `<button ${m == "t" ? `data-a="tab" data-t="${x}"` : `data-a="${x}"`}><span>${ic}</span>${t}</button>`).join("")}</nav>`;
   return `<div class="hm">
   <header class="hm-h"><div class="hm-hi">${avatarC()}<div><span class="hm-sd">${saud()},</span><h1>${esc(c.nome || "cliente")}</h1></div></div>
     <div class="hm-ha">${atvPer(per).replace('data-t="90"', 'data-t="90" hidden')}${lj && lj.ativo && lj.slug ? `<a class="b g sm" href="${esc(CAT_URL(lj.slug))}" target="_blank" rel="noopener">${ICON.globe}Ver meu catálogo</a>` : ""}</div></header>
