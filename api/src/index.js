@@ -1059,6 +1059,7 @@ export default {
             podePedir: podePedir(c, db.config),
             planos: (db.config.planos || []).map(planoPub),
             motion: motCota(c, db.config),
+            oferta: !!(planoDe(c, db.config) || {}).com,
             loja: c.loja && c.loja.tema ? { slug: c.loja.slug || "", ativo: !!c.loja.ativo } : null,
             pdv: !!c.pdv,
             pedidos: db.pedidos.filter(x => x.clienteId === c.id).slice(0, 50),
@@ -1092,6 +1093,19 @@ export default {
           db.pedidos.unshift(ped); db.pedidos = db.pedidos.slice(0, 1000);
           await putDB(env, db);
           return json({ ok: true, pedido: ped, motion: motCota(c, db.config) }, 200, h);
+        }
+        /* oferta temática (Natal, Dia das Mães, Black Friday...): artes comemorativas dos planos Pro e Master */
+        if (p === "/cliente/oferta") {
+          if (situacao(c, db.config).bloqueado) return fail("bloqueado", "Pedidos bloqueados por mensalidade em atraso. Pague para liberar.", 403, h);
+          if (!(planoDe(c, db.config) || {}).com) return fail("sem_plano", "Ofertas temáticas fazem parte dos planos Pro e Master.", 403, h);
+          const tema = str(body.tema, 60), obs = str(body.obs, 2000), arquivos = cleanFiles(body.arquivos);
+          const onde = (Array.isArray(body.onde) ? body.onde : []).filter(x => ["feed", "stories", "whatsapp"].includes(x));
+          const prods = (Array.isArray(body.prods) ? body.prods : []).slice(0, 12).map(x => ({ id: str(x && x.id, 40), nome: str(x && x.nome, 120), preco: num(x && x.preco), img: /^[a-z0-9]{6,40}$/.test(x && x.img || "") ? x.img : "" })).filter(x => x.nome);
+          if (!tema) return fail("bad_request", "Escolha o tema da oferta", 400, h);
+          const ped = { id: rid(8), tipo: "oferta", tema, onde, prods, clienteId: c.id, clienteNome: c.nome, encarteId: "", encarteNome: "Oferta temática · " + tema, obs, arquivos, status: "novo", criado: Date.now() };
+          db.pedidos.unshift(ped); db.pedidos = db.pedidos.slice(0, 1000);
+          await putDB(env, db);
+          return json({ ok: true, pedido: ped }, 200, h);
         }
         /* produtos da loja para escolher no pedido de motion (leve: só nome, preço e foto) */
         if (p === "/cliente/motion/produtos") {

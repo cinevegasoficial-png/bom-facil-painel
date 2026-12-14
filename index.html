@@ -21,7 +21,7 @@
 <div id="mdl"></div>
 <div id="toast" role="status"></div>
 <input type="file" id="fpick" multiple hidden>
-<input type="file" id="mpick" accept="video/*,image/*" hidden>
+<input type="file" id="mpick" accept="video/*,image/*,.pdf,.zip" multiple hidden>
 <input type="file" id="ipick" accept="image/*" hidden>
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
 <script src="comum.js?v=20261214b"></script>
@@ -161,7 +161,7 @@ function notif(abrir) {
   if (!abrir) return fecharPop();
   MK = "notif";
   const L = [];
-  D.pedidos.filter(p => p.status == "novo").forEach(p => L.push({ t: p.criado, html: `<button class="nt" data-a="vcli" data-i="${p.clienteId}" data-s="${p.tipo == "fotos" ? "fot" : "ped"}"><span class="nti pe">${ICON.edit}</span><span class="ntx"><b>${esc(p.clienteNome)}</b><small>${p.tipo == "banco" ? "Pedido de produto novo para o banco" : p.tipo == "modelo" ? "Quer um modelo exclusivo de redes sociais" : p.tipo == "fotos" ? "Produtos novos na loja aguardando foto" : p.tipo == "motion" ? "Pediu um motion" + (p.prazo ? " · entregar até " + prazoAdm(p.prazo) : "") : p.tipo == "plano" ? esc(p.encarteNome) : "Novo pedido de alteração"}${p.arquivos && p.arquivos.length ? ` · ${p.arquivos.length} arquivo(s)` : ""}</small></span><span class="ntt">${quando(p.criado)}</span></button>` }));
+  D.pedidos.filter(p => p.status == "novo").forEach(p => L.push({ t: p.criado, html: `<button class="nt" data-a="vcli" data-i="${p.clienteId}" data-s="${p.tipo == "fotos" ? "fot" : "ped"}"><span class="nti pe">${ICON.edit}</span><span class="ntx"><b>${esc(p.clienteNome)}</b><small>${p.tipo == "banco" ? "Pedido de produto novo para o banco" : p.tipo == "modelo" ? "Quer um modelo exclusivo de redes sociais" : p.tipo == "fotos" ? "Produtos novos na loja aguardando foto" : p.tipo == "motion" ? "Pediu um motion" + (p.prazo ? " · entregar até " + prazoAdm(p.prazo) : "") : p.tipo == "plano" ? esc(p.encarteNome) : p.tipo == "oferta" ? "Pediu uma " + esc(p.encarteNome.toLowerCase()) : "Novo pedido de alteração"}${p.arquivos && p.arquivos.length ? ` · ${p.arquivos.length} arquivo(s)` : ""}</small></span><span class="ntt">${quando(p.criado)}</span></button>` }));
   D.clientes.forEach(c => Object.entries(c.pagamentos || {}).forEach(([mes, p]) => { if (p.status == "comprovante") L.push({ t: p.em, html: `<button class="nt" data-a="vcli" data-i="${c.id}" data-s="men"><span class="nti info">${ICON.pix}</span><span class="ntx"><b>${esc(c.nome)}</b><small>Comprovante de Pix · ${mesNome(mes)}</small></span><span class="ntt">${quando(p.em)}</span></button>` }); }));
   L.sort((a, b) => b.t - a.t);
   m.innerHTML = `<div class="bk" data-a="mclose"></div><div class="pm nf" role="dialog" aria-label="Notificações">
@@ -200,17 +200,18 @@ function pedEspecial(p, s) {
     <p style="margin:12px 0 0">${esc(p.obs)}</p>${pl ? planoLista(pl) : ""}
     <div class="row" style="margin-top:12px">${fim && pl ? `<button class="b ok sm" data-a="plapl" data-i="${p.id}">Aplicar o plano ${esc(pl.nome)}</button>` : ""}${fim ? `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="concluido">Recusar / fechar</button>` : ""}${del}</div></div>`;
   }
-  const at = fim && p.prazo && Date.now() > p.prazo, ent = p.entrega || [];
+  const at = fim && p.prazo && Date.now() > p.prazo, ent = p.entrega || [], of = p.tipo == "oferta", ON = { feed: "Feed", stories: "Stories", whatsapp: "WhatsApp" };
   return `<div class="card"><div class="row"><div class="sp" style="min-width:0"><h2>${esc(p.encarteNome)}</h2><div class="sb">${quando(p.criado)}${p.prazo && fim ? ` · <b style="color:${at ? "var(--r)" : "var(--y)"}">${at ? "Atrasado · " : ""}entregar até ${prazoAdm(p.prazo)}</b>` : ""}</div></div><span class="chip ${s[1]}">${s[0]}</span></div>
+  ${of && (p.onde || []).length ? `<div class="sb" style="margin-top:10px">Para: <b>${p.onde.map(x => ON[x] || x).join(", ")}</b></div>` : ""}
   ${(p.prods || []).length ? `<div class="mtp">${p.prods.map(x => `<div>${x.img ? `<img src="${fileUrl(x.img)}" alt="" loading="lazy">` : `<span></span>`}<b>${esc(x.nome)}</b>${x.preco ? `<small>${R$(x.preco)}</small>` : ""}</div>`).join("")}</div>` : ""}
   ${p.obs ? `<p style="white-space:pre-wrap;margin:12px 0 0">${esc(p.obs)}</p>` : ""}
   ${p.arquivos && p.arquivos.length ? `<div class="files">${p.arquivos.map(f => fileRow(f)).join("")}</div>` : ""}
   ${ent.length ? `<div class="sb" style="margin-top:12px;font-weight:800">Entregue</div><div class="files">${ent.map(f => fileRow(f)).join("")}</div>` : ""}
-  <div class="row" style="margin-top:12px">${p.status == "novo" ? `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="andamento">Começar</button>` : ""}<button class="b ${fim ? "ok" : "g"} sm" data-a="motent" data-i="${p.id}">${ICON.up || ""}${ent.length ? "Trocar o vídeo" : "Enviar o motion"}</button>${fim ? "" : `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="novo">Reabrir</button>`}${del}</div></div>`;
+  <div class="row" style="margin-top:12px">${p.status == "novo" ? `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="andamento">Começar</button>` : ""}<button class="b ${fim ? "ok" : "g"} sm" data-a="motent" data-i="${p.id}">${ICON.up || ""}${of ? (ent.length ? "Trocar as artes" : "Enviar as artes") : ent.length ? "Trocar o vídeo" : "Enviar o motion"}</button>${fim ? "" : `<button class="b g sm" data-a="pst" data-i="${p.id}" data-s="novo">Reabrir</button>`}${del}</div></div>`;
 }
 function pedCard(p) {
   const s = PST[p.status] || PST.novo;
-  if (p.tipo == "motion" || p.tipo == "plano") return pedEspecial(p, s);
+  if (p.tipo == "motion" || p.tipo == "plano" || p.tipo == "oferta") return pedEspecial(p, s);
   return `<div class="card"><div class="row"><div class="sp" style="min-width:0"><h2>${esc(p.encarteNome)}</h2><div class="sb">${quando(p.criado)}</div></div><span class="chip ${s[1]}">${s[0]}</span></div>
   ${p.obs ? `<p style="white-space:pre-wrap;margin:12px 0 0">${esc(p.obs)}</p>` : ""}
   ${p.arquivos && p.arquivos.length ? `<div class="files">${p.arquivos.map(f => fileRow(f)).join("")}</div>` : ""}
@@ -706,10 +707,10 @@ document.addEventListener("keydown", e => { if (e.key == "Escape") { if (!$("#me
 app.addEventListener("input", e => { const t = e.target, i = t.dataset.pe; if (i === undefined || !PE) return; const k = t.dataset.k, p = PE[+i]; p[k] = t.type == "checkbox" ? t.checked : (k == "nome" || k == "para" || k == "motp") ? t.value : parseFloat(String(t.value).replace(",", ".")) || 0; const s = app.querySelector("[data-a=spla]"); if (s) s.disabled = false; });
 let MPED = null;
 $("#mpick").onchange = async ev => {
-  const f = ev.target.files[0], id = MPED; ev.target.value = ""; if (!f || !id) return;
-  if (f.size > 15 * 1048576) return toast("O vídeo passa de 15 MB. Exporte menor (720p ou 1080p com menos qualidade)");
-  toast("Enviando o motion…");
-  try { const a = await enviarArquivo(f, TK); await chamar("/admin/pedido", { id, entrega: [{ id: a.id, nome: f.name, tipo: f.type, tam: f.size }] }); toast("Motion entregue ✓ O cliente já pode baixar"); } catch (x) { toast(x.message || "Não consegui enviar"); }
+  const F = [...ev.target.files].slice(0, 20), id = MPED; ev.target.value = ""; if (!F.length || !id) return;
+  const g = F.find(f => f.size > 15 * 1048576); if (g) return toast(`"${g.name}" passa de 15 MB. Exporte menor (720p ou 1080p com menos qualidade)`);
+  toast(F.length > 1 ? `Enviando ${F.length} arquivos…` : "Enviando…");
+  try { const L = []; for (const f of F) { const a = await enviarArquivo(f, TK); L.push({ id: a.id, nome: f.name, tipo: f.type, tam: f.size }); } await chamar("/admin/pedido", { id, entrega: L }); toast("Entregue ✓ O cliente já pode baixar"); } catch (x) { toast(x.message || "Não consegui enviar"); }
 };
 app.addEventListener("change", e => { if (e.target.dataset.pe !== undefined && e.target.type == "checkbox") draw(); });
 app.addEventListener("change", e => { if (e.target.dataset.cmpord) { CMP.s = e.target.value; draw(); } });
