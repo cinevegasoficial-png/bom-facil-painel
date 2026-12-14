@@ -379,28 +379,34 @@ button.hm-kp{cursor:pointer;transition:border-color .2s,transform .2s}button.hm-
 .vd-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--l);padding-top:12px}.vd-a .sp{flex:1}.vd-a .b svg{width:16px;height:16px}
 .vd-l{background:none;border:0;color:var(--m);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:6px 4px}.vd-l.red{color:var(--r)}
 @media(hover:hover){.vd-l:hover{color:var(--t)}.vd-l.red:hover{color:#ff8a8a}}
-/* folha impressa */
+/* folha do pedido: página branca na tela (com Imprimir e Fechar) e no papel */
 #pz{display:none}
+body.imprimindo #pz{display:block;position:fixed;inset:0;z-index:999;overflow:auto;background:#fff;color:#111;font-family:Inter,system-ui,Arial,sans-serif;-webkit-overflow-scrolling:touch}
+body.imprimindo{overflow:hidden}
+.pz-bar{position:sticky;top:0;z-index:2;display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid #e5e5e5}
+.pz-bar span{flex:1;font-size:13px;color:#666;font-weight:700}
+.pz-bar button{height:40px;padding:0 18px;border-radius:12px;border:1px solid #ddd;background:#fff;color:#111;font:inherit;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px}.pz-bar button svg{width:17px;height:17px}
+.pz-bar button.pr{background:#111;color:#fff;border-color:#111}
+.pz-pg{max-width:760px;margin:0 auto;padding:22px 18px 40px}
+.pz-p{padding:6px 0 26px}.pz-p+.pz-p{border-top:1px dashed #ccc;padding-top:26px}
+.pz-p header{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:14px}
+.pz-lg{display:flex;align-items:center;gap:12px;min-width:0}.pz-lg img{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}.pz-lg b{font-size:18px;line-height:1.2}
+.pz-n{font-size:22px;font-weight:900;text-align:right;white-space:nowrap}.pz-n small{display:block;font-size:11.5px;font-weight:500;color:#666}
+.pz-c{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin-bottom:12px;color:#444}.pz-c b{color:#111}
+.pz-p table{width:100%;border-collapse:collapse;font-size:13px}
+.pz-p th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#777;border-bottom:1px solid #bbb;padding:6px}
+.pz-p td{border-bottom:1px solid #eee;padding:8px 6px;vertical-align:middle}.pz-p tr{break-inside:avoid}
+.pz-p td small{display:block;color:#666;font-size:11.5px;margin-top:2px}
+.pz-p .ft{width:62px}.pz-p .ft img{width:54px;height:54px;object-fit:contain;display:block}
+.pz-p .q{font-size:18px;font-weight:900;text-align:center;width:44px}.pz-p .v{text-align:right;white-space:nowrap;width:86px}
+.pz-t{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-top:12px;color:#444}.pz-t b{font-size:17px;color:#111}
 @media print{
   @page{size:A4;margin:12mm}
-  html:has(body.imprimindo),body.imprimindo{background:#fff!important;color:#111!important}
+  html,body,body.imprimindo{background:#fff!important;background-image:none!important;color:#111!important}
   body.imprimindo>*:not(#pz){display:none!important}
-  body.imprimindo #pz{display:block;font-family:Inter,Arial,sans-serif;color:#111}
-  .pz-p{break-after:page;page-break-after:always}.pz-p:last-child{break-after:auto;page-break-after:auto}
-  .pz-p header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px}
-  .pz-p header b{display:block;font-size:18px}.pz-p header span{font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.06em}
-  .pz-n{font-size:22px;font-weight:900;text-align:right}.pz-n small{display:block;font-size:11px;font-weight:400;color:#555}
-  .pz-c{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;margin-bottom:10px}
-  .pz-p table{width:100%;border-collapse:collapse;font-size:12px}
-  .pz-p th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#555;border-bottom:1px solid #999;padding:6px 6px}
-  .pz-p td{border-bottom:1px solid #ddd;padding:6px;vertical-align:middle}.pz-p tr{break-inside:avoid}
-  .pz-p td small{display:block;color:#555;font-size:11px;margin-top:2px}
-  .pz-p .bx{display:inline-block;width:16px;height:16px;border:1.5px solid #111;border-radius:3px}
-  .pz-p .ft{width:64px}.pz-p .ft img{width:56px;height:56px;object-fit:contain;display:block}
-  .pz-p .q{font-size:18px;font-weight:900;text-align:center;width:44px}.pz-p .v{text-align:right;white-space:nowrap;width:80px}
-  .pz-t{display:flex;justify-content:space-between;font-size:13px;margin-top:10px}.pz-t b{font-size:15px}
-  .pz-p footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:34px;font-size:11px;color:#555}
-  .pz-p footer span{border-top:1px solid #111;padding-top:5px}
+  body.imprimindo #pz{position:static;overflow:visible}
+  .pz-bar{display:none!important}.pz-pg{max-width:none;padding:0}
+  .pz-p{break-after:page;page-break-after:always;border:0!important;padding:0!important}.pz-p:last-child{break-after:auto;page-break-after:auto}
 }
 /* lista compacta e pedido completo */
 .vd-ls{display:grid;gap:8px}@media(min-width:900px){.vd-ls{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px}}
@@ -831,14 +837,14 @@ function vdV() {
 /* lista: só número, nome e valor (a etapa aparece como um ponto colorido) */
 function vdCard(p) {
   const e = p.etp;
-  return `<button class="vd-r${e < 0 ? " cx" : ""}" data-a="vdabre" data-t="${p.id}"><span class="vd-n">#${p.num}</span><span class="sp"><b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b><small><i class="vd-d e${e}"></i>${e < 0 ? "Cancelado" : ETV[e]} · ${rel(p.t)}</small></span><span class="vd-t">${R$(p.tot_c / 100)}</span><span class="vd-cv">${IC_CHV}</span></button>`;
+  return `<button class="vd-r${e < 0 ? " cx" : ""}" data-a="vdabre" data-t="${p.id}"><span class="vd-n">#${p.num}</span><span class="sp"><b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b><small><i class="vd-d e${e}"></i>${e < 0 ? "Cancelado" : ETV[e]} · ${rel(p.t)}${p.vend ? " · " + esc(p.vend) : ""}</small></span><span class="vd-t">${R$(p.tot_c / 100)}</span><span class="vd-cv">${IC_CHV}</span></button>`;
 }
 /* pedido completo: produtos com foto, marcar o que já pegou, imprimir e mudar a etapa */
 const SEP = { k: id => "bf_sep_" + id, get(id) { try { return JSON.parse(localStorage.getItem(this.k(id)) || "[]"); } catch (e) { return []; } }, set(id, L) { try { localStorage.setItem(this.k(id), JSON.stringify(L)); } catch (e) { } } };
 function vdDet(p) {
   const e = p.etp, sep = SEP.get(p.id), nq = p.itens.reduce((a, i) => a + i.qtd, 0), nOk = p.itens.filter((i, k) => sep.includes(k)).length, tudo = nOk == p.itens.length;
   const dt = new Date(p.t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-  return `<div class="vd-d1"><div class="vd-dh"><span class="vd-n">#${p.num}</span><div class="sp"><h3>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</h3><small>${dt}</small></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
+  return `<div class="vd-d1"><div class="vd-dh"><span class="vd-n">#${p.num}</span><div class="sp"><h3>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</h3><small>${dt}${p.vend ? " · Vendedor: " + esc(p.vend) : ""}</small></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
   <div class="vd-sum"><span>${nq} ${nq == 1 ? "item" : "itens"}</span><b>${R$(p.tot_c / 100)}</b></div>
   ${e < 0 ? `<div><span class="chip al">Pedido cancelado</span></div>` : `<div class="vd-st">${ETV.map((l, i) => `<span class="${i <= e ? "on" : ""}${i == e ? " at" : ""}"><i></i>${l}</span>`).join("")}</div>`}
   ${e >= 0 && e < 3 ? `<div class="vd-hint${tudo ? " ok" : ""}">${tudo ? `${IC.chk}Tudo separado` : `Toque em cada produto quando pegar · <b>${nOk} de ${p.itens.length}</b>`}</div>` : ""}
@@ -850,24 +856,23 @@ function vdDet(p) {
 const vdAbre = id => { const p = (VD.L || []).find(x => x.id == id); if (p) modal(vdDet(p)); };
 /* folha de separação: uma página por pedido, com foto, quantidade e caixas para marcar */
 async function vdImprimir(L) {
-  const loja = esc(cli().nome || ""), dt = t => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const c = cli(), loja = esc(c.nome || ""), dt = t => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const logo = c.foto ? `<img src="${esc(c.foto)}" alt="">` : "";
   const pg = L.map(p => { const nq = p.itens.reduce((a, i) => a + i.qtd, 0); return `<section class="pz-p">
-  <header><div><b>${loja}</b><span>Folha de conferência e separação</span></div><div class="pz-n">Pedido #${p.num}<small>${dt(p.t)}</small></div></header>
-  <div class="pz-c"><span>Cliente: <b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b></span>${p.end ? `<span>Entrega: <b>${esc(p.end)}</b></span>` : ""}</div>
-  <table><thead><tr><th>Conf.</th><th>Sep.</th><th>Foto</th><th>Produto</th><th>Qtd</th><th>Valor</th></tr></thead><tbody>${p.itens.map(i => `<tr><td><i class="bx"></i></td><td><i class="bx"></i></td><td class="ft">${i.img ? `<img src="${esc(i.img)}" alt="">` : ""}</td><td><b>${esc(i.nome)}</b>${vdVar(i) ? `<small>${esc(vdVar(i))}</small>` : ""}</td><td class="q">${i.qtd}</td><td class="v">${R$(i.preco_c * i.qtd / 100)}</td></tr>`).join("")}</tbody></table>
-  <div class="pz-t"><span>${nq} ${nq == 1 ? "item" : "itens"}</span><b>Total ${R$(p.tot_c / 100)}</b></div>
-  <footer><span>Conferido por</span><span>Separado por</span><span>Data</span></footer></section>`; }).join("");
+  <header><div class="pz-lg">${logo}<b>${loja}</b></div><div class="pz-n">Pedido #${p.num}<small>${dt(p.t)}</small></div></header>
+  <div class="pz-c"><span>Cliente: <b>${p.nome ? esc(p.nome) : "Cliente do catálogo"}</b></span>${p.vend ? `<span>Vendedor: <b>${esc(p.vend)}</b></span>` : ""}${p.end ? `<span>Entrega: <b>${esc(p.end)}</b></span>` : ""}</div>
+  <table><thead><tr><th></th><th>Produto</th><th>Qtd</th><th>Valor</th></tr></thead><tbody>${p.itens.map(i => `<tr><td class="ft">${i.img ? `<img src="${esc(i.img)}" alt="">` : ""}</td><td><b>${esc(i.nome)}</b>${vdVar(i) ? `<small>${esc(vdVar(i))}</small>` : ""}<small>${R$(i.preco_c / 100)} cada</small></td><td class="q">${i.qtd}</td><td class="v">${R$(i.preco_c * i.qtd / 100)}</td></tr>`).join("")}</tbody></table>
+  <div class="pz-t"><span>${nq} ${nq == 1 ? "item" : "itens"}</span><b>Total ${R$(p.tot_c / 100)}</b></div></section>`; }).join("");
   let z = $("#pz"); if (!z) { z = document.createElement("div"); z.id = "pz"; document.body.appendChild(z); }
-  z.innerHTML = pg; toast("Preparando a impressão…");
-  await Promise.race([Promise.all([...z.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))), new Promise(r => setTimeout(r, 5000))]);
-  const fim = () => { document.body.classList.remove("imprimindo"); z.innerHTML = ""; };
-  document.body.classList.add("imprimindo"); addEventListener("afterprint", fim, { once: true });
-  window.print(); setTimeout(() => { if (!matchMedia("print").matches) { removeEventListener("afterprint", fim); fim(); } }, 1500);
+  z.innerHTML = `<div class="pz-bar"><span>${L.length == 1 ? "Pedido #" + L[0].num : L.length + " pedidos"}</span><button data-a="pzfecha">Fechar</button><button class="pr" data-a="pzprint">${IC_PRT}Imprimir</button></div><div class="pz-pg">${pg}</div>`;
+  fechar(); document.body.classList.add("imprimindo"); z.scrollTop = 0;
 }
 const vdRe = id => { if ($("#mdl .vd-d1")) vdAbre(id); };
 const ACT_VD = {
   vdflt(b) { VD.f = b.t; draw(); },
   vdabre(b) { vdAbre(b.t); },
+  pzprint() { window.print(); },
+  pzfecha() { document.body.classList.remove("imprimindo"); const z = $("#pz"); if (z) z.innerHTML = ""; },
   vdsep(b) { const L = SEP.get(b.t), i = +b.i, k = L.indexOf(i); if (k < 0) L.push(i); else L.splice(k, 1); SEP.set(b.t, L); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { } vdAbre(b.t); },
   vdprt(b) { const L = b.t == "ab" ? (VD.L || []).filter(p => p.etp >= 0 && p.etp < 3) : (VD.L || []).filter(p => p.id == b.t); if (L.length) vdImprimir(L); },
   async vdet(b) {
