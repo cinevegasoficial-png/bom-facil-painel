@@ -308,14 +308,14 @@ button.hm-kp{cursor:pointer;transition:border-color .2s,transform .2s}button.hm-
 .hm-kr{font-size:12px;color:var(--m);font-weight:700}
 .hm-kp b{font-size:clamp(22px,2.4vw,28px);line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.hm-kp b em{font-style:normal;font-size:.55em;color:var(--m);font-weight:700}
 .hm-kp small{font-size:11.5px;color:var(--m)}
-.hm-sp{position:absolute;right:12px;top:14px;display:flex;align-items:flex-end;gap:2px;height:28px;width:64px}
+.hm-sp{position:absolute;right:14px;top:16px;display:flex;align-items:flex-end;gap:2px;height:26px;width:62px}
 .hm-sp i{flex:1;border-radius:2px 2px 0 0;background:var(--y);opacity:.55}
 .hm-mb{display:block;width:100%;height:5px;border-radius:3px;background:var(--l);margin-top:8px;overflow:hidden}.hm-mb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--y),var(--o))}
 .hm-ld{display:inline-block;width:56px;height:22px;border-radius:7px;background:linear-gradient(90deg,var(--c2),var(--l),var(--c2));background-size:200% 100%;animation:hmsk 1.2s linear infinite;margin:6px 0 3px}
 .hm-sk{border-radius:14px;background:linear-gradient(90deg,var(--c2),var(--l),var(--c2));background-size:200% 100%;animation:hmsk 1.2s linear infinite;opacity:.6}
 @keyframes hmsk{to{background-position:-200% 0}}
 .hm-g,.hm-g3{display:grid;gap:12px;grid-template-columns:1fr;margin-bottom:12px}
-@media(min-width:760px){.hm-g3{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}}@media(min-width:1300px){.hm-g3{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:760px){.hm-g3{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}}@media(min-width:1760px){.hm-g3{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .hm-c{margin:0!important;padding:16px 18px!important;border-radius:20px!important}
 .hm-ct{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}.hm-ct h2{margin:0;font-size:15.5px}.hm-ct .sb{font-size:12px;margin-top:2px}
 .hm-vz{font-size:13px;color:var(--m);padding:18px 4px;line-height:1.5}
@@ -328,10 +328,10 @@ button.hm-kp{cursor:pointer;transition:border-color .2s,transform .2s}button.hm-
 .hm-tb{display:block;height:4px;border-radius:2px;background:var(--l);margin-top:6px;overflow:hidden}.hm-tb i{display:block;height:100%;border-radius:2px;background:var(--y)}
 .hm-tv{text-align:right;flex:none}.hm-tv b{display:block;font-size:13.5px;font-variant-numeric:tabular-nums}.hm-tv small{font-size:11px;color:var(--m)}
 .hm-cl{display:grid;gap:8px}
-.hm-cl button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--l);color:var(--t);text-align:left;font:inherit;cursor:pointer}
+.hm-cl button{width:100%;min-width:0;box-sizing:border-box;margin:0;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--l);color:var(--t);text-align:left;font:inherit;cursor:pointer}
 .hm-cl button:hover{border-color:rgba(255,198,0,.4)}
 .hm-cl button>span:first-child{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(255,198,0,.12);color:var(--y);flex:none}.hm-cl button>span:first-child svg{width:16px;height:16px}
-.hm-cl b{display:block;font-size:13px}.hm-cl small{display:block;font-size:11.5px;color:var(--m)}
+.hm-cl .sp{min-width:0}.hm-cl b{display:block;font-size:13px}.hm-cl small{display:block;font-size:11.5px;color:var(--m);line-height:1.4}.hm-cl .chip{flex:none}
 .hm .banner{margin:0 0 14px}
 :root[data-theme=light] .hm-sp i{background:#c99700}
 /* ===== nova solicitação ===== */
@@ -568,8 +568,9 @@ function hmKpi(ic, rot, val, sub, spark, go) {
   return `<${go ? `button data-a="tab" data-t="${go}"` : "div"} class="hm-kp"><span class="hm-ki">${ic}</span><span class="hm-kr">${rot}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ""}${spark || ""}</${go ? "button" : "div"}>`;
 }
 function hmSpark(L, k) {
-  const mx = Math.max(1, ...L.map(x => x[k] || 0));
-  return `<span class="hm-sp" aria-hidden="true">${L.slice(-14).map(x => `<i style="height:${x[k] ? Math.max(8, x[k] / mx * 100) : 4}%"></i>`).join("")}</span>`;
+  const U = L.slice(-14), mx = Math.max(1, ...U.map(x => x[k] || 0));
+  if (U.filter(x => x[k] > 0).length < 3) return "";
+  return `<span class="hm-sp" aria-hidden="true">${U.map(x => `<i style="height:${x[k] ? Math.max(10, x[k] / mx * 100) : 0}%"></i>`).join("")}</span>`;
 }
 function hmTop(L, vazio) {
   if (!L.length) return `<div class="hm-vz">${vazio}</div>`;
@@ -605,7 +606,7 @@ function iniV() {
     <section class="card hm-c"><div class="hm-ct"><div><h2>Mais vistos</h2><div class="sb">Produtos mais abertos na loja</div></div></div>${R ? hmTop(R.vistos.map(x => ({ t: x.nome, n: x.n, img: x.img })), "Ainda ninguém abriu um produto neste período.") : `<div class="hm-sk" style="height:140px"></div>`}</section>
     <section class="card hm-c"><div class="hm-ct"><div><h2>De onde vêm</h2><div class="sb">Cidades das visitas</div></div></div>${R ? hmTop(R.cid.map(x => ({ t: x.cid + (x.uf ? " · " + x.uf : ""), n: x.n })), "As cidades aparecem com as primeiras visitas.") : `<div class="hm-sk" style="height:140px"></div>`}</section>
     <section class="card hm-c hm-ct2"><div class="hm-ct"><div><h2>Sua conta</h2><div class="sb">Tudo em dia por aqui?</div></div></div>
-      <div class="hm-cl">${c.valor > 0 ? `<button data-a="tab" data-t="men"><span>${ICON.pix}</span><span class="sp"><b>Mensalidade</b><small>${R$(f.valor)} · vence ${dataBR(f.vence)}</small></span><span class="chip ${st[1]}">${st[0]}</span></button>` : ""}
+      <div class="hm-cl">${c.valor > 0 ? `<button data-a="tab" data-t="men"><span>${ICON.pix}</span><span class="sp"><b>Mensalidade</b><small>${R$(f.valor)} · vence ${dataBR(f.vence).slice(0, 5)}</small></span><span class="chip ${st[1]}">${st[0]}</span></button>` : ""}
       <button data-a="tab" data-t="sol"><span>${IC.list}</span><span class="sp"><b>Pedidos</b><small>${nSol ? nSol + " em andamento" : "Nenhum em andamento"}</small></span>${nSol ? `<span class="chip pe">${nSol}</span>` : ""}</button>
       <button data-a="novasol"><span>${ICON.plus}</span><span class="sp"><b>Nova solicitação</b><small>Preços, motion ou oferta temática</small></span></button></div></section>
   </div>
