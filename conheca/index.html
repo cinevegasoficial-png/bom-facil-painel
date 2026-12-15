@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cinevegas · Catálogo virtual e PDV para o seu negócio</title>
-<meta name="description" content="Temas de catálogo virtual prontos para o seu nicho e um PDV completo, com estoque único, vendedores, caixa e relatórios. Pedido do site chega pronto no WhatsApp e no caixa.">
+<title>Cinevegas · Catálogo virtual e artes editáveis pelo celular</title>
+<meta name="description" content="Catálogo virtual com design de ponta, artes de promoção que você edita pelo celular e pedidos do WhatsApp organizados com foto, nome e preço.">
 <meta name="theme-color" content="#0b0904">
 <link rel="icon" href="../favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
 window.CONFIG = {
   whatsapp: "5521965909556",   // WhatsApp comercial: DDI + DDD + número. Ex.: "5581999998888"
   // vídeos de exemplo da faixa de motions (troque pelos 5 vídeos quando tiver)
-  motions: ["videos/motion-1.mp4", "videos/motion-1.mp4", "videos/motion-1.mp4", "videos/motion-1.mp4", "videos/motion-1.mp4"],
+  motions: ["videos/motion-1.mp4", "videos/motion-2.mp4", "videos/motion-3.mp4", "videos/motion-4.mp4"],
   msg: "Olá! Vi a página da Cinevegas e quero saber mais sobre o plano {plano}.",
   planos: [
     { nome: "Starter", preco: "69,90", desc: "Para dar o primeiro passo: seu catálogo no ar e suas promoções circulando." },
@@ -27,7 +27,6 @@ window.CONFIG = {
     ["Tema de catálogo virtual do seu nicho", true, true, true],
     ["Artes de promoções", "Artes de promoções com a cara da sua empresa em <b>1 layout</b>, editável pelo painel", "Artes de promoções com a cara da sua empresa em <b>2 layouts</b> diferentes, editáveis pelo painel", "Artes de promoções com a cara da sua empresa em <b>4 layouts</b> diferentes, editáveis pelo painel"],
     ["Vídeos em motion", "<b>1 vídeo</b> em motion por semana", "<b>6 vídeos</b> em motion por semana", "<b>50 vídeos</b> em motion por mês"],
-    ["Opção de ativar o PDV · frente de caixa", false, true, true],
     ["Criamos o seu catálogo com a sua cara: logo, cores e produtos, sem custo", false, true, true],
     ["Artes comemorativas: São João, Natal, Ano Novo e outras datas", false, true, true],
     ["Painel personalizado com a sua marca", false, false, true]
@@ -151,7 +150,7 @@ sec,section{display:block}
 #temas{overflow:hidden}
 .vp>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
 @property --tc{syntax:"<color>";inherits:true;initial-value:#ffc600}
-.car{--tc:#ffc600;position:relative;height:660px;perspective:1700px;transition:--tc 1s ease;margin-top:-10px}
+.car{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;--tc:#ffc600;position:relative;height:660px;perspective:1700px;transition:--tc 1s ease;margin-top:-10px}
 .car .stg{position:absolute;inset:0;transform-style:preserve-3d}
 /* luz de palco atrás do celular do meio */
 .car .cone{position:absolute;left:50%;top:-140px;width:900px;height:860px;margin-left:-450px;pointer-events:none;background:conic-gradient(from 180deg at 50% 0,transparent 158deg,color-mix(in srgb,var(--tc) 30%,transparent) 174deg,color-mix(in srgb,#fff 25%,var(--tc) 30%) 180deg,color-mix(in srgb,var(--tc) 30%,transparent) 186deg,transparent 202deg);mask:linear-gradient(#000 25%,transparent 92%);-webkit-mask:linear-gradient(#000 25%,transparent 92%);animation:bm 7s ease-in-out infinite}
@@ -454,6 +453,58 @@ body{background:transparent}
 .enc .ok.on{transform:translate(-50%,0);opacity:1}
 @media(max-width:960px){#artes .w{grid-template-columns:1fr;gap:36px}}
 @media(max-width:600px){.ed .bd{grid-template-columns:1fr 1fr;gap:12px;padding:14px}.ed .enc{grid-column:1/-1;order:-1}.fm{display:contents}.fm .lp{grid-column:1/-1}.fm .lf,.fm .gb{display:none}.ed .bar .sv{font-size:0;gap:0}.ed .bar .sv:after{content:"Salvo";font-size:12px;margin-left:7px}}
+.passos{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.passos span{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 8px;border-radius:99px;border:1px solid var(--line);background:rgba(255,198,0,.05);font:600 13.5px var(--h);color:var(--t)}
+.passos b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--y);color:#1a1300;font:800 12px var(--h)}
+/* pedidos organizados */
+#pedidos .w{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+#pedidos .sh{text-align:left;margin:0 0 26px}
+.pedw{position:relative;max-width:420px;margin:0 auto;width:100%;padding-top:34px}
+.zap{position:absolute;left:-24px;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:#0f1d14;border:1px solid rgba(37,211,102,.35);box-shadow:0 20px 40px -20px #000,0 0 40px -14px rgba(37,211,102,.5);transform:translateY(-8px);opacity:0;transition:.5s}
+.zap.on{transform:none;opacity:1}
+.zap i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#25d366;color:#fff}
+.zap b{display:block;font:700 13.5px var(--h);color:#eafff1}.zap span{font-size:12.5px;color:#9cc9ab}
+.ped{position:relative;border-radius:22px;padding:58px 20px 20px;background:rgba(18,15,8,.92);border:1px solid var(--line);box-shadow:0 40px 90px -40px #000,0 0 90px -40px rgba(255,198,0,.4)}
+.phd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.phd small{display:block;font:700 10.5px var(--h);letter-spacing:.12em;text-transform:uppercase;color:var(--m2)}.phd b{font:800 22px var(--h)}
+.st{padding:6px 12px;border-radius:99px;font:700 12px var(--h);background:rgba(255,198,0,.12);color:var(--y);transition:.4s}
+.st.ok2{background:rgba(123,227,160,.14);color:#7be3a0}
+.pit{display:flex;align-items:center;gap:14px;padding:10px;border-radius:14px;border:1px solid var(--line2);background:rgba(0,0,0,.3);margin-top:10px;transition:border-color .4s,background .4s}
+.pit img{width:56px;height:56px;border-radius:10px;background:#fff;object-fit:contain;padding:4px;flex:none}
+.pit div{flex:1;min-width:0}.pit b{display:block;font:700 14px var(--h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pit span{font-size:13px;color:var(--m)}
+.pit .ck{width:28px;height:28px;border-radius:9px;border:1.5px solid rgba(255,255,255,.18);display:grid;place-items:center;color:transparent;transition:.35s;flex:none}
+.pit .ck svg{width:16px;height:16px}
+.pit.on{border-color:rgba(123,227,160,.4);background:rgba(123,227,160,.06)}
+.pit.on .ck{background:#7be3a0;border-color:#7be3a0;color:#0b1a10}
+.pit.on b{color:var(--m)}
+.pft{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2);font-size:14px;color:var(--m)}.pft b{font:800 20px var(--h);color:var(--t)}
+.pbr{height:4px;border-radius:4px;background:rgba(255,255,255,.07);margin-top:14px;overflow:hidden}.pbr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc600,#7be3a0);transition:width .5s}
+@media(max-width:960px){#pedidos .w{grid-template-columns:1fr;gap:36px}.zap{left:0;right:0}}
+#pedidos .w>*,#artes .w>*,.hero .w>*{min-width:0}
+@media(max-width:380px){.hero h1{font-size:36px!important}.ped{padding:56px 14px 16px}.pit{gap:10px;padding:8px}.pit img{width:46px;height:46px}.zap{padding:10px 12px}}
+/* carrossel do PDV */
+#pdv .sh{margin-bottom:34px}
+.fg#fg{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/3);grid-template-columns:none;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 8px}
+.fg#fg::-webkit-scrollbar{display:none}
+.fg#fg .fc{scroll-snap-align:start}
+.cnav{display:flex;justify-content:center;gap:12px;margin-top:22px}
+.cnav .ar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,198,0,.08);color:var(--y);cursor:pointer;transition:background .25s}
+.cnav .ar:hover{background:rgba(255,198,0,.18)}
+.cnav .ar.l svg{transform:rotate(180deg)}
+@media(max-width:900px){.fg#fg{grid-auto-columns:calc((100% - 16px)/2)}}
+/* celular: blocos secundários viram carrossel de deslizar */
+@media(max-width:760px){
+  .pas,.lado,.rg,.fg#fg{display:grid!important;grid-auto-flow:column;grid-template-columns:none!important;grid-auto-columns:82%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-left:-20px;margin-right:-20px;padding:4px 20px 10px;scroll-padding:0 20px}
+  .pas::-webkit-scrollbar,.lado::-webkit-scrollbar,.rg::-webkit-scrollbar{display:none}
+  .pas>*,.lado>*,.rg>*,.fg#fg>*{scroll-snap-align:start;grid-column:auto!important}
+  .lado{margin-top:34px}
+  #pedidos .lst li:nth-child(n+3){display:none}
+  .sec{padding-top:64px;padding-bottom:64px}
+  .cnav{display:none}
+  .arrasta{display:flex}
+}
+.arrasta{display:none;justify-content:center;align-items:center;gap:8px;margin-top:6px;font:600 12px var(--h);letter-spacing:.06em;color:var(--m2)}
+.arrasta svg{width:14px;height:14px}
 /* faixa de vídeos em motion */
 #motions{overflow:hidden}
 #motions:before{content:"";position:absolute;left:50%;top:30%;width:900px;height:460px;margin-left:-450px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,198,0,.1),transparent);pointer-events:none}
@@ -470,7 +521,7 @@ body{background:transparent}
 /* nada passa para os lados (celular) */
 html,body{overflow-x:clip;max-width:100%}
 @supports not (overflow-x:clip){html{overflow-x:hidden}}
-#pdv,#artes,#juntos,#recursos,#planos,.fim,footer{overflow-x:clip}
+#pdv,#artes,#pedidos,#recursos,#planos,.fim,footer{overflow-x:clip}
 .disp{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,198,0,.06);font:700 12.5px var(--h);color:var(--y2)}
 .disp svg{width:15px;height:15px}
 .pc .lst li.no{color:var(--m2)}
@@ -552,11 +603,9 @@ html,body{overflow-x:clip;max-width:100%}
   <div class="w">
     <a class="lg" href="#"><img src="img/logo.webp" alt="Cinevegas" width="134" height="30"></a>
     <nav>
-      <a href="#temas">Temas</a>
-      <a href="#pdv">PDV</a>
-      <a href="#juntos">Integração</a>
+      <a href="#temas">Catálogo</a>
       <a href="#artes">Artes</a>
-      <a href="#recursos">Recursos</a>
+      <a href="#pedidos">Pedidos</a>
       <a href="#planos">Planos</a>
     </nav>
     <a class="btn p" href="#planos">Ver planos</a>
@@ -568,57 +617,45 @@ html,body{overflow-x:clip;max-width:100%}
   <div class="beam" aria-hidden="true"></div>
   <div class="w">
     <div class="rv">
-      <span class="tag"><b>NOVO</b> Catálogo virtual + PDV no mesmo sistema</span>
-      <h1>Seu catálogo virtual e o seu caixa, <span class="grad">vendendo juntos.</span></h1>
-      <p class="l">Temas profissionais feitos para o seu nicho, artes e vídeos para as redes e, se quiser, um PDV completo com estoque único, vendedores, caixa e relatórios. O pedido do site chega pronto no WhatsApp.</p>
+      <span class="tag"><b>NOVO</b> Catálogo virtual + artes editáveis pelo celular</span>
+      <h1>Catálogo lindo, <span class="grad">promoções que vendem.</span></h1>
+      <p class="l">Catálogo virtual com design de marca grande, artes de promoção que você edita pelo celular em segundos e pedidos do WhatsApp chegando organizados, com foto, nome e preço de cada produto.</p>
       <div class="cta">
         <a class="btn p" href="#planos">Ver planos e preços <svg class="i"><use href="#i-arr"/></svg></a>
         <a class="btn g" href="#temas"><svg class="i"><use href="#i-play"/></svg> Ver os temas ao vivo</a>
       </div>
       <div class="ok">
+        <span><svg class="i"><use href="#i-chk"/></svg>Edita tudo pelo celular</span>
         <span><svg class="i"><use href="#i-chk"/></svg>Sem aplicativo para baixar</span>
-        <span><svg class="i"><use href="#i-chk"/></svg>Funciona no celular e no computador</span>
         <span><svg class="i"><use href="#i-chk"/></svg>Suporte humano</span>
       </div>
     </div>
     <div class="cena rv" aria-hidden="true">
       <div class="nb">
-        <div class="sc"><div class="vp"><img src="img/pdv.webp" alt="PDV Cinevegas" width="1920" height="1200" fetchpriority="high"></div></div>
+        <div class="sc"><div class="vp"><img src="img/painel.webp" alt="Painel do cliente com as métricas do catálogo" width="1920" height="1200" fetchpriority="high"></div></div>
         <div class="base"></div>
       </div>
       <div class="ph"><div class="vp"><img src="img/divina-seducao.webp" alt="Loja Divina Sedução" width="780" height="1688" fetchpriority="high"></div></div>
-      <div class="flt a"><i><svg class="i"><use href="#i-wa"/></svg></i><div><b>Pedido novo #0127</b><span>3 itens · chegou no caixa</span></div></div>
-      <div class="flt b"><i><svg class="i"><use href="#i-trophy"/></svg></i><div><b>Ana lidera o mês</b><span>ranking de vendedores</span></div></div>
+      <div class="flt a"><i><svg class="i"><use href="#i-wa"/></svg></i><div><b>Pedido novo #0127</b><span>3 itens com foto e preço</span></div></div>
+      <div class="flt b"><i><svg class="i"><use href="#i-img"/></svg></i><div><b>Arte pronta</b><span>editada pelo celular</span></div></div>
     </div>
   </div>
 </section>
 
 <div class="faixa">
   <div class="w">
-    <div><b class="y">5</b><span>temas prontos por nicho</span></div>
-    <div><b>1 estoque</b><span>para o site e o balcão</span></div>
-    <div><b>Offline</b><span>o caixa vende sem internet</span></div>
-    <div><b>WhatsApp</b><span>pedido chega pronto</span></div>
+    <div><b class="y">5</b><span>temas de catálogo por nicho</span></div>
+    <div><b>Artes</b><span>editáveis pelo celular</span></div>
+    <div><b>Pedidos</b><span>com foto, nome e preço</span></div>
+    <div><b>Motions</b><span>vídeos com a sua marca</span></div>
   </div>
 </div>
 <div class="mq" aria-hidden="true"><div class="tr" id="mq"></div></div>
 
-<!-- COMO FUNCIONA -->
-<section class="sec">
-  <div class="w">
-    <div class="sh rv"><span class="k">Como funciona</span><h2>Do zero à loja vendendo em <span class="y">3 passos</span></h2><p>Você não precisa entender de site. A gente entrega pronto e você só cuida das vendas.</p></div>
-    <div class="pas">
-      <div class="pa rv"><div class="ic"><svg class="i"><use href="#i-pal"/></svg></div><h3>Escolha o tema do seu nicho</h3><p>Moda, pizzaria, hamburgueria, joias ou sex shop. Cada tema já vem com o jeito certo de vender aquele produto.</p></div>
-      <div class="pa rv"><div class="ic"><svg class="i"><use href="#i-box"/></svg></div><h3>Cadastre produtos e a sua marca</h3><p>Logo, cores, fotos, preços, tamanhos e cores. Tudo pelo painel, do celular, e a loja já sai com o seu link próprio.</p></div>
-      <div class="pa rv"><div class="ic"><svg class="i"><use href="#i-cart"/></svg></div><h3>Venda no site e no balcão</h3><p>O cliente compra pelo link e o pedido cai no WhatsApp. Nos planos Pro e Master, ative o PDV e venda também no balcão com o mesmo estoque.</p></div>
-    </div>
-  </div>
-</section>
-
 <!-- TEMAS -->
 <section class="sec" id="temas">
   <div class="w">
-    <div class="sh rv"><span class="k">Temas</span><h2>Uma loja com cara de <span class="grad">marca grande</span></h2><p>Temas criados para cada nicho. Passe pelos modelos e abra a prévia para navegar na loja funcionando.</p></div>
+    <div class="sh rv"><span class="k">Catálogo virtual</span><h2>Um catálogo com cara de <span class="grad">marca grande</span></h2><p>Seu cliente confia mais quando a vitrine é bonita. Passe pelos temas e abra a prévia para navegar no catálogo funcionando.</p><div class="passos"><span><b>1</b>Escolha o tema do seu nicho</span><span><b>2</b>Montamos com a sua cara</span><span><b>3</b>Divulgue o seu link</span></div></div>
     <div class="car rv" id="car">
       <div class="cone"></div><div class="halo"></div><div class="chao"></div><div class="poca"></div>
       <div class="stg" id="stg"></div>
@@ -631,88 +668,10 @@ html,body{overflow-x:clip;max-width:100%}
     <div class="cinfo" id="cinfo" style="margin-top:26px"></div>
     <div class="dots" id="dots"></div>
     <div class="lado">
-        <div class="mini"><div class="ic"><svg class="i"><use href="#i-wa"/></svg></div><div><b>Pedido pronto no WhatsApp</b><span>Itens, quantidades, total e endereço, sem copiar nada.</span></div></div>
-        <div class="mini"><div class="ic"><svg class="i"><use href="#i-link"/></svg></div><div><b>Link próprio da loja</b><span>Para a bio do Instagram, status e anúncios.</span></div></div>
+        <div class="mini"><div class="ic"><svg class="i"><use href="#i-wa"/></svg></div><div><b>Pedido pronto no WhatsApp</b><span>Itens, quantidades, total e endereço, sem digitar nada.</span></div></div>
+        <div class="mini"><div class="ic"><svg class="i"><use href="#i-link"/></svg></div><div><b>Link próprio do catálogo</b><span>Para a bio do Instagram, status e anúncios.</span></div></div>
         <div class="mini"><div class="ic"><svg class="i"><use href="#i-pal"/></svg></div><div><b>Com a sua identidade</b><span>Logo, cores, banners e avisos editados por você.</span></div></div>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- PDV -->
-<section class="sec" id="pdv">
-  <div class="w">
-    <div class="sh rv"><span class="k">PDV · Frente de caixa</span><h2>Um caixa simples de usar e <span class="grad">completo de verdade</span></h2><span class="disp"><svg class="i"><use href="#i-lock"/></svg>Opcional nos planos Pro e Master</span><p>Feito para lojas de roupas, sex shop, joias e varejo. Rápido no balcão, com controle de gerente e relatórios que mostram para onde o dinheiro vai.</p></div>
-    <div class="pdvw rv">
-      <div class="nb">
-        <div class="sc"><div class="vp" data-w="1280" data-h="800" id="pdvvp"><img src="img/pdv.webp" alt="Tela do PDV" width="1920" height="1200" loading="lazy"><button class="play" id="pdvplay"><span><svg class="i"><use href="#i-play"/></svg> Testar o PDV ao vivo</span></button></div></div>
-        <div class="base"></div>
-      </div>
-    </div>
-    <div class="pdva rv">
-      <a class="btn g" href="../pdv.html?demo" target="_blank" rel="noopener"><svg class="i"><use href="#i-tap"/></svg> Abrir a demonstração em tela cheia</a>
-    </div>
-    <div class="fg">
-      <div class="fc rv"><div class="ic"><svg class="i"><use href="#i-bar"/></svg></div><h3>Venda rápida</h3><p>Busca por nome ou código de barras, tamanho e cor na hora e várias formas de pagamento na mesma venda.</p></div>
-      <div class="fc rv"><div class="ic"><svg class="i"><use href="#i-box"/></svg></div><h3>Estoque de verdade</h3><p>Baixa automática a cada venda. Produto zerado vende com aviso e fica marcado para conferir.</p></div>
-      <div class="fc rv"><div class="ic"><svg class="i"><use href="#i-lock"/></svg></div><h3>Cada um com o seu PIN</h3><p>Vendedores e gerentes com acesso próprio. Desconto e cancelamento só com o PIN do gerente.</p>
-        <div class="ui pin"><div class="dt"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div><small>Desconto pede o PIN do gerente</small></div></div>
-      <div class="fc rv"><div class="ic"><svg class="i"><use href="#i-trophy"/></svg></div><h3>Ranking de vendedores</h3><p>Quem vendeu mais no dia, na semana e no mês. Cada cliente fica vinculada ao seu vendedor.</p>
-        <div class="ui rk">
-          <div><em>1º</em><b>Ana</b><i style="--p:92%"></i><span>R$ 18,4 mil</span></div>
-          <div><em>2º</em><b>Bruno</b><i style="--p:71%"></i><span>R$ 14,2 mil</span></div>
-          <div><em>3º</em><b>Carla</b><i style="--p:54%"></i><span>R$ 10,8 mil</span></div>
-        </div></div>
-      <div class="fc w2 rv"><div class="ic"><svg class="i"><use href="#i-chart"/></svg></div><h3>Relatórios claros</h3><p>Faturamento líquido das taxas, vendas por hora, dia e mês, canceladas e clientes novas. Exporta em planilha.</p>
-        <div class="ui gr2">
-          <div class="gr"><div><small>Faturamento líquido · dezembro</small><b>R$ 43.580</b></div><span class="up">+18% no mês</span></div>
-          <svg viewBox="0 0 600 96" preserveAspectRatio="none"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc600" stop-opacity=".35"/><stop offset="1" stop-color="#ffc600" stop-opacity="0"/></linearGradient></defs>
-            <path d="M0 80 C40 74 70 60 110 64 S180 40 230 48 300 30 340 36 420 14 470 22 550 8 600 4 V96 H0Z" fill="url(#ga)"/>
-            <path class="ln" d="M0 80 C40 74 70 60 110 64 S180 40 230 48 300 30 340 36 420 14 470 22 550 8 600 4" fill="none" stroke="#ffc600" stroke-width="2.2" style="filter:drop-shadow(0 0 6px rgba(255,198,0,.7))"/>
-          </svg>
-        </div></div>
-      <div class="fc w2 rv"><div class="ic"><svg class="i"><use href="#i-users"/></svg></div><h3>Clientes que sumiram</h3><p>Cadastro de clientes com histórico de compras e aviso de quem não volta há tempo, para chamar de novo.</p>
-        <div class="ui cl">
-          <div><span class="av">MS</span>Mariana S.<small>62 dias</small></div>
-          <div><span class="av">JR</span>Juliana R.<small>48 dias</small></div>
-          <div><span class="av">PA</span>Patrícia A.<small>41 dias</small></div>
-        </div></div>
-      <div class="fc rv"><div class="ic"><svg class="i"><use href="#i-wal"/></svg></div><h3>Caixa e fiado</h3><p>Abertura, sangria, reforço e fechamento do caixa. Venda no fiado com controle do que falta receber.</p></div>
-      <div class="fc rv"><div class="ic"><svg class="i"><use href="#i-wifi"/></svg></div><h3>Funciona sem internet</h3><p>Caiu a internet? O caixa continua vendendo e sincroniza sozinho quando a conexão volta.</p>
-        <div class="ui sy"><div class="of"><i class="d"></i>Sem internet<span>3 vendas guardadas</span></div><div class="on"><i class="d"></i>Conexão voltou<span>sincronizado</span></div></div></div>
-      <div class="fc w2 rv"><div class="ic"><svg class="i"><use href="#i-cel"/></svg></div><h3>Instala como aplicativo</h3><p>Abre no computador, tablet ou celular, direto do navegador, com ícone na tela inicial. Sem loja de aplicativos e sem instalação complicada.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- INTEGRAÇÃO -->
-<section class="sec" id="juntos">
-  <div class="w">
-    <div class="sh rv"><span class="k">Tudo conectado</span><h2>O site e o caixa <span class="grad">falam a mesma língua</span></h2><p>Sem planilha paralela e sem vender o que já acabou. Um cadastro, um estoque, um time de vendedores. Com o PDV ativo nos planos Pro e Master.</p></div>
-    <div class="int rv">
-      <div class="ib">
-        <div class="hd"><div class="ic"><svg class="i"><use href="#i-cel"/></svg></div><div><b>Catálogo virtual</b><span>o tema do seu nicho</span></div></div>
-        <ul class="lst">
-          <li><i><svg class="i"><use href="#i-chk"/></svg></i>Mostra só o que tem em estoque</li>
-          <li><i><svg class="i"><use href="#i-chk"/></svg></i>Link de cada vendedor para divulgar</li>
-          <li><i><svg class="i"><use href="#i-chk"/></svg></i>Cadastro da cliente pela própria loja</li>
-        </ul>
-      </div>
-      <div class="mid"><div class="seta"><svg class="i"><use href="#i-sync"/></svg></div><small>em tempo<br>real</small></div>
-      <div class="ib">
-        <div class="hd"><div class="ic"><svg class="i"><use href="#i-cx"/></svg></div><div><b>PDV</b><span>frente de caixa</span></div></div>
-        <ul class="lst">
-          <li><i><svg class="i"><use href="#i-chk"/></svg></i>Recebe o pedido do site e reserva o estoque</li>
-          <li><i><svg class="i"><use href="#i-chk"/></svg></i>"Cobrar pedido" em um toque</li>
-          <li><i><svg class="i"><use href="#i-chk"/></svg></i>A venda conta para o vendedor certo</li>
-        </ul>
-      </div>
-    </div>
-    <div class="fluxo">
-      <div class="rv"><em>01</em><b>Cliente compra no link</b>pelo celular, sem baixar nada.</div>
-      <div class="rv"><em>02</em><b>Pedido chega</b>no WhatsApp e no PDV, com o estoque reservado.</div>
-      <div class="rv"><em>03</em><b>Você cobra</b>no caixa, com um toque, e a venda fecha.</div>
-      <div class="rv"><em>04</em><b>Tudo no relatório</b>separado por canal: catálogo virtual e balcão.</div>
     </div>
   </div>
 </section>
@@ -721,12 +680,12 @@ html,body{overflow-x:clip;max-width:100%}
 <section class="sec" id="artes">
   <div class="w">
     <div class="rv">
-      <div class="sh"><span class="k">Artes de promoção</span><h2>Sua promoção pronta em <span class="grad">segundos</span></h2><p>Troque o nome, o preço e a foto pelo próprio painel e a arte se atualiza na hora. Sem designer, sem esperar e com a cara da sua empresa.</p></div>
+      <div class="sh"><span class="k">Artes editáveis</span><h2>Quem divulga todo dia, <span class="grad">vende todo dia</span></h2><p>Seu cliente compra de quem ele lembra. Com as artes editáveis você posta ofertas bonitas todos os dias, sem designer: troque foto, preço e validade pelo celular e a arte fica pronta na hora.</p></div>
       <ul class="lst">
-        <li><i><svg class="i"><use href="#i-chk"/></svg></i>Edite nome, preço e foto direto no painel, pelo celular</li>
-        <li><i><svg class="i"><use href="#i-chk"/></svg></i>Prévia ao vivo enquanto você digita</li>
+        <li><i><svg class="i"><use href="#i-chk"/></svg></i>Design de ponta que passa confiança e valoriza o produto</li>
+        <li><i><svg class="i"><use href="#i-chk"/></svg></i>Edite pelo celular, com prévia ao vivo</li>
         <li><i><svg class="i"><use href="#i-chk"/></svg></i>Até 10 artes de uma vez e baixa tudo junto</li>
-        <li><i><svg class="i"><use href="#i-chk"/></svg></i>Compartilha no WhatsApp e no Instagram em um toque</li>
+        <li><i><svg class="i"><use href="#i-chk"/></svg></i>Posta no WhatsApp e no Instagram em um toque</li>
       </ul>
       <div class="nota"><svg class="i"><use href="#i-star"/></svg><div>O Starter vem com <b>1 layout</b> de arte, o <b>Pro</b> com 2 e o <b>Master</b> com 4, todos com a cara da sua empresa. Pro e Master ainda trazem artes comemorativas prontas (São João, Natal, Ano Novo).</div></div>
     </div>
@@ -761,7 +720,7 @@ html,body{overflow-x:clip;max-width:100%}
 <!-- MOTIONS -->
 <section class="sec" id="motions">
   <div class="w">
-    <div class="sh rv"><span class="k">Vídeos em motion</span><h2>Seus produtos em <span class="grad">movimento</span></h2><p>Vídeos animados com a sua marca para Reels, stories e status. Feitos pela nossa equipe, prontos para postar.</p></div>
+    <div class="sh rv"><span class="k">Vídeos em motion</span><h2>Seus produtos em <span class="grad">movimento</span></h2><p>Vídeo prende o olhar. Nossa equipe cria vídeos animados com a sua marca, prontos para Reels, stories e status.</p></div>
   </div>
   <div class="vtr" aria-hidden="true"><div class="tk" id="vtk"></div></div>
   <div class="w">
@@ -774,24 +733,49 @@ html,body{overflow-x:clip;max-width:100%}
   </div>
 </section>
 
+<!-- PEDIDOS ORGANIZADOS -->
+<section class="sec" id="pedidos">
+  <div class="w">
+    <div class="rv">
+      <div class="sh"><span class="k">Pedidos organizados</span><h2>O pedido chega no WhatsApp e <span class="grad">já vem separado</span></h2><p>Nada de print, áudio e lista confusa. Cada pedido do catálogo aparece no seu painel com a foto, o nome, a quantidade e o preço de cada produto.</p></div>
+      <ul class="lst">
+        <li><i><svg class="i"><use href="#i-chk"/></svg></i>Foto de cada produto para separar sem erro</li>
+        <li><i><svg class="i"><use href="#i-chk"/></svg></i>Marque item por item enquanto monta o pacote</li>
+        <li><i><svg class="i"><use href="#i-chk"/></svg></i>Total, endereço e forma de pagamento no mesmo lugar</li>
+      </ul>
+    </div>
+    <div class="pedw rv" aria-hidden="true">
+      <div class="zap"><i><svg class="i"><use href="#i-wa"/></svg></i><div><b>Novo pedido pelo catálogo</b><span>Mariana S. · 3 itens · R$ 79,56</span></div></div>
+      <div class="ped" id="ped">
+        <div class="phd"><div><small>Pedido</small><b>#0127</b></div><span class="st" id="pst">Novo</span></div>
+        <div class="pit"><img src="img/encarte-p1.webp" alt=""><div><b>Spray Mais Profunda</b><span>1 un · R$ 15,37</span></div><i class="ck"><svg class="i"><use href="#i-chk"/></svg></i></div>
+        <div class="pit"><img src="img/encarte-p2.webp" alt=""><div><b>Wish Female 28 ml</b><span>1 un · R$ 48,28</span></div><i class="ck"><svg class="i"><use href="#i-chk"/></svg></i></div>
+        <div class="pit"><img src="img/encarte-p3.webp" alt=""><div><b>Gloss labial</b><span>1 un · R$ 15,91</span></div><i class="ck"><svg class="i"><use href="#i-chk"/></svg></i></div>
+        <div class="pft"><span>Total</span><b>R$ 79,56</b></div>
+        <div class="pbr"><i id="pbar"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
 <!-- MAIS RECURSOS -->
 <section class="sec" id="recursos" style="padding-top:20px">
   <div class="w">
-    <div class="sh rv"><span class="k">E tem mais</span><h2>Uma central completa para <span class="y">vender mais</span></h2><p>Tudo em uma área só sua, acessada pelo celular.</p></div>
+    <div class="sh rv"><span class="k">E tem mais</span><h2>Uma central completa para <span class="y">vender mais</span></h2><p>Tudo em um painel só seu, que cabe no celular.</p></div>
     <div class="rg">
-      <div class="rc big rv"><div class="ic"><svg class="i"><use href="#i-eye"/></svg></div><h3>Atividade da loja</h3><p>Veja quantas pessoas visitaram, de onde elas vêm, os produtos mais vistos e quantos pedidos foram para o WhatsApp.</p></div>
+      <div class="rc big rv"><div class="ic"><svg class="i"><use href="#i-eye"/></svg></div><h3>Atividade da loja</h3><p>Veja quantas pessoas visitaram, de onde elas vêm, os produtos mais vistos e quantos pedidos chegaram pelo WhatsApp.</p></div>
       <div class="rc big rv"><div class="ic"><svg class="i"><use href="#i-news"/></svg></div><h3>Encartes e encarte virtual</h3><p>Seus encartes de ofertas prontos e uma versão virtual com link, para o cliente folhear e pedir pelo celular.</p></div>
       <div class="rc rv"><div class="ic"><svg class="i"><use href="#i-pal"/></svg></div><h3>Painel com a sua marca</h3><p>No Master, o painel ganha o seu logo e as suas cores, como se o sistema fosse da sua empresa.</p></div>
       <div class="rc rv"><div class="ic"><svg class="i"><use href="#i-search"/></svg></div><h3>Banco de imagens</h3><p>Fotos de produtos já com o fundo tirado, separadas por categoria.</p></div>
       <div class="rc rv"><div class="ic"><svg class="i"><use href="#i-chat"/></svg></div><h3>Suporte pelo chat</h3><p>Fale com a nossa equipe dentro da própria área do cliente.</p></div>
     </div>
+    <div class="arrasta"><svg class="i"><use href="#i-tap"/></svg>Deslize para ver mais</div>
   </div>
 </section>
 
 <!-- PLANOS -->
 <section class="sec" id="planos">
   <div class="w">
-    <div class="sh rv"><span class="k">Planos</span><h2>Escolha o plano do <span class="grad">tamanho da sua loja</span></h2><p>Mensalidade fixa, sem surpresa. Comece pequeno e mude de plano quando quiser.</p></div>
+    <div class="sh rv"><span class="k">Planos</span><h2>Escolha o quanto você quer <span class="grad">aparecer</span></h2><p>Mensalidade fixa, sem surpresa. Comece pelo catálogo e as artes, e suba de plano quando quiser divulgar mais.</p></div>
     <div class="pl" id="pl"></div>
     <p class="pl-n rv">Dúvida sobre qual escolher? Fale com a gente e indicamos o plano certo para o seu negócio.</p>
   </div>
@@ -802,12 +786,10 @@ html,body{overflow-x:clip;max-width:100%}
   <div class="w">
     <div class="sh rv"><span class="k">Perguntas frequentes</span><h2>Ficou alguma dúvida?</h2></div>
     <div class="faq rv">
-      <details><summary>Preciso entender de site ou de tecnologia?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Não. A loja já vem pronta no tema do seu nicho e tudo é feito por um painel simples, pelo celular. Se travar em algo, o suporte ajuda pelo chat.</div></details>
-      <details><summary>O meu cliente precisa baixar aplicativo?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Não. A loja abre direto no navegador pelo link que você manda no WhatsApp, coloca no Instagram ou em anúncios.</div></details>
-      <details><summary>O PDV está em todos os planos?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Não. O Starter traz o catálogo virtual, as artes de promoção e os vídeos em motion. Nos planos Pro e Master você tem a opção de ativar o PDV, a frente de caixa, quando quiser.</div></details>
-      <details><summary>O PDV funciona em qualquer computador?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Sim. Funciona no navegador do computador, tablet ou celular e pode ser instalado como aplicativo. Se a internet cair, continua vendendo e sincroniza depois.</div></details>
-      <details><summary>O PDV emite nota fiscal?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Não. O PDV cuida das vendas, do estoque, do caixa e dos vendedores. O cupom impresso é sem valor fiscal; a nota é emitida pelo sistema que você já usa.</div></details>
-      <details><summary>Consigo controlar o que cada vendedor faz?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Sim. Cada pessoa entra com o próprio PIN. Desconto, cancelamento e troca de vendedor da cliente só acontecem com o PIN do gerente.</div></details>
+      <details><summary>Consigo editar as artes sozinho?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Sim. Pelo celular você troca foto, preço e validade e a arte se atualiza na hora. Depois é só baixar ou compartilhar no WhatsApp e no Instagram.</div></details>
+      <details><summary>Como os pedidos chegam para mim?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">O cliente monta o pedido no catálogo e envia pelo WhatsApp. No seu painel, o pedido aparece organizado com foto, nome, quantidade e preço de cada produto, para você separar e marcar item por item.</div></details>
+      <details><summary>Preciso entender de site ou de tecnologia?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Não. O catálogo já vem pronto no tema do seu nicho e tudo é feito por um painel simples, pelo celular. Se travar em algo, o suporte ajuda pelo chat.</div></details>
+      <details><summary>O meu cliente precisa baixar aplicativo?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Não. O catálogo abre direto no navegador pelo link que você manda no WhatsApp, coloca no Instagram ou em anúncios.</div></details>
       <details><summary>Posso mudar de plano depois?<svg class="i"><use href="#i-plus"/></svg></summary><div class="r">Pode. Você começa no plano que faz sentido hoje e sobe quando a loja crescer.</div></details>
     </div>
   </div>
@@ -817,8 +799,8 @@ html,body{overflow-x:clip;max-width:100%}
 <section class="fim">
   <div class="w">
     <div class="bx rv">
-      <h2>Sua loja pronta para vender <span class="grad">online e no balcão</span></h2>
-      <p>Escolha o seu plano e a nossa equipe coloca tudo no ar com você.</p>
+      <h2>Seu catálogo bonito e suas promoções <span class="grad">no ar</span></h2>
+      <p>Escolha o seu plano e a nossa equipe monta tudo com a cara da sua empresa. Você só divulga e vende.</p>
       <div class="cta">
         <a class="btn p" href="#planos">Ver planos e preços <svg class="i"><use href="#i-arr"/></svg></a>
         <a class="btn g" data-zap="" href="#planos"><svg class="i"><use href="#i-wa"/></svg> Falar com a equipe</a>
@@ -883,14 +865,14 @@ html,body{overflow-x:clip;max-width:100%}
     { k: "joias", n: "Joias", i: "gem", t: "Joias e semijoias", d: "Visual sofisticado para valorizar cada peça.",
       l: ["Layout refinado para peças de alto valor", "Variações por modelo", "Atendimento direto com o vendedor"] },
     { k: "sexshop", n: "Sex shop", i: "mask", t: "Sex shop", d: "Vitrine discreta com busca, categorias e cadastro da cliente.",
-      l: ["Busca e filtros para catálogos grandes", "Cadastro da cliente ligado ao PDV", "Compra discreta direto no WhatsApp"] }
+      l: ["Busca e filtros para catálogos grandes", "Cadastro da cliente pelo próprio catálogo", "Compra discreta direto no WhatsApp"] }
   ];
   const COR = { roupas: "#c08a4c", pizzaria: "#e0452a", hamburgueria: "#ffb400", joias: "#d8b36a", sexshop: "#e0245e" };
   const car = $("#car"), stg = $("#stg"), N = T.length;
   stg.innerHTML = T.map((x, n) => `<div class="cv" data-n="${n}"><span class="nm">${x.n}</span><div class="ph"><div class="vp"><img src="img/tema-${x.k}.webp" alt="Tema ${x.t}" width="780" height="1688" loading="lazy"></div></div></div>`).join("");
   $("#dots").innerHTML = T.map((x, n) => `<button data-n="${n}" aria-label="${x.n}"></button>`).join("");
   const cvs = [...stg.children];
-  let cur = 2, auto;
+  let cur = 4, auto;
   function pos() {
     const m = innerWidth < 760, dx = m ? 150 : 250;
     cvs.forEach((el, i) => {
@@ -908,15 +890,18 @@ html,body{overflow-x:clip;max-width:100%}
     $("#dots").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i == cur));
   }
   const vai = n => { cur = (n + N) % N; pos(); };
-  const roda = () => { clearInterval(auto); auto = setInterval(() => { if (!document.hidden && $("#mdl").hidden && !$("#temas").classList.contains("pz")) vai(cur + 1); }, 5200); };
+  const roda = () => {}; /* só troca quando o cliente arrasta ou toca nas setas */
   $("#cprev").onclick = () => { vai(cur - 1); roda(); };
   $("#cnext").onclick = () => { vai(cur + 1); roda(); };
   $("#dots").onclick = e => { const b = e.target.closest("button"); if (b) { vai(+b.dataset.n); roda(); } };
-  stg.onclick = e => { const c = e.target.closest(".cv"); if (!c) return; const n = +c.dataset.n; n == cur ? abre(n) : (vai(n), roda()); };
-  car.onmouseenter = () => clearInterval(auto); car.onmouseleave = roda;
+  let arr = false;
+  stg.onclick = e => { if (arr) { arr = false; return; } const c = e.target.closest(".cv"); if (!c) return; const n = +c.dataset.n; n == cur ? abre(n) : (vai(n), roda()); };
+  /* arrastar com o dedo ou com o mouse */
   let tx = null;
-  car.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
-  car.addEventListener("touchend", e => { if (tx == null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 40) { vai(cur + (d < 0 ? 1 : -1)); roda(); } tx = null; });
+  car.addEventListener("pointerdown", e => { tx = e.clientX; arr = false; });
+  car.addEventListener("pointerup", e => { if (tx == null) return; const d = e.clientX - tx; if (Math.abs(d) > 40) { arr = true; vai(cur + (d < 0 ? 1 : -1)); } tx = null; });
+  car.addEventListener("pointercancel", () => { tx = null; });
+  car.addEventListener("dragstart", e => e.preventDefault());
   addEventListener("resize", pos);
   pos(); roda();
 
@@ -947,14 +932,6 @@ html,body{overflow-x:clip;max-width:100%}
     a.href = zap(a.dataset.zap);
     if (C.whatsapp) { a.target = "_blank"; a.rel = "noopener"; }
   });
-
-  /* PDV: carrega a demonstração só no clique */
-  $("#pdvplay").onclick = () => {
-    if (innerWidth < 760) { open("../pdv.html?demo", "_blank", "noopener"); return; }
-    const vp = $("#pdvvp"), f = document.createElement("iframe");
-    f.title = "Demonstração do PDV"; f.src = "../pdv.html?demo"; vp.appendChild(f); encaixa(vp);
-    f.onload = () => { vp.querySelector("img").remove(); $("#pdvplay").remove(); };
-  };
 
   /* encarte da cliente: o painel edita sozinho, mostrando como é simples */
   const dorme = ms => new Promise(r => setTimeout(r, ms));
@@ -999,6 +976,19 @@ html,body{overflow-x:clip;max-width:100%}
     }
   })();
 
+  /* pedidos: chega no WhatsApp e é separado item por item */
+  (async () => {
+    const its = [...document.querySelectorAll("#ped .pit")], st = $("#pst"), bar = $("#pbar"), zap = $(".zap"), pv = async () => { while (document.hidden || $("#pedidos").classList.contains("pz")) await dorme(400); };
+    for (;;) {
+      its.forEach(e => e.classList.remove("on")); st.textContent = "Novo"; st.classList.remove("ok2"); bar.style.width = "0"; zap.classList.remove("on");
+      await dorme(900); await pv(); zap.classList.add("on");
+      await dorme(1400); st.textContent = "Separando";
+      for (let i = 0; i < its.length; i++) { await dorme(1100); await pv(); its[i].classList.add("on"); bar.style.width = ((i + 1) / its.length * 100) + "%"; }
+      await dorme(500); st.textContent = "Pronto para entregar"; st.classList.add("ok2");
+      await dorme(2800);
+    }
+  })();
+
   /* faixa de motions: passa sem parar; cada vídeo só toca quando está à vista */
   const vtk = $("#vtk"), MV = C.motions || [];
   if (MV.length) {
@@ -1019,12 +1009,12 @@ html,body{overflow-x:clip;max-width:100%}
   document.querySelectorAll("section,.mq,.faixa").forEach(el => pzo.observe(el));
 
   /* faixa rolando */
-  const MQ = [["shirt","Moda"],["pizza","Pizzaria"],["burg","Hamburgueria"],["gem","Joias"],["mask","Sex shop"],["bar","Código de barras"],["box","Estoque único"],["lock","PIN por vendedor"],["trophy","Ranking"],["wal","Caixa e fiado"],["chart","Relatórios"],["wifi","Funciona offline"],["wa","Pedido no WhatsApp"],["link","Link do vendedor"]];
+  const MQ = [["shirt","Moda"],["pizza","Pizzaria"],["burg","Hamburgueria"],["gem","Joias"],["mask","Sex shop"],["img","Artes editáveis"],["cel","Edita pelo celular"],["play","Vídeos em motion"],["wa","Pedido no WhatsApp"],["news","Encarte virtual"],["link","Link próprio"],["eye","Atividade do catálogo"]];
   const mqh = MQ.map(([i, t]) => `<span>${ico(i)}${t}</span>`).join("");
   $("#mq").innerHTML = mqh + mqh;
 
   /* divisórias de luz entre as seções */
-  ["temas", "pdv", "juntos", "artes", "motions", "planos"].forEach(id => { const d = document.createElement("div"); d.className = "lin"; document.getElementById(id).before(d); });
+  ["temas", "artes", "motions", "pedidos", "planos"].forEach(id => { const d = document.createElement("div"); d.className = "lin"; document.getElementById(id).before(d); });
 
   /* luz que segue o mouse nos cartões */
   const cards = [...document.querySelectorAll(".fc,.rc,.pa,.mini,.ib,.pc,.faq details,.fim .bx")];
