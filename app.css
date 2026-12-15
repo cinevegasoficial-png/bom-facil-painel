@@ -478,13 +478,24 @@ textarea.in,.fl textarea{min-height:90px;resize:vertical}
 .atv-b:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--t);color:var(--bg);font-size:11.5px;font-weight:700;padding:5px 8px;border-radius:8px;z-index:3;pointer-events:none}
 .atv-b:first-child:hover::after{left:0;transform:none}.atv-b:last-child:hover::after{left:auto;right:0;transform:none}
 .atv-ax{position:relative;height:18px;font-size:10.5px;color:var(--m)}.atv-ax span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
-.atv-2{display:grid;gap:0 12px}@media(min-width:900px){.atv-2{grid-template-columns:1fr 1fr;align-items:start}}
+.atv-2{display:grid;gap:0 12px}@media(min-width:900px){.atv-2{grid-template-columns:1fr 1fr;align-items:stretch}}
 .atv-ls{display:grid;gap:9px}.atv-li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
 .atv-rk{width:26px;height:26px;border-radius:8px;background:var(--c2,rgba(255,255,255,.06));display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--m)}
 .atv-th{width:34px;height:34px;border-radius:9px;background:var(--c2,rgba(255,255,255,.06)) center/cover}
 .atv-nm{min-width:0}.atv-nm b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .atv-tr{display:block;height:5px;border-radius:3px;background:var(--l);margin-top:5px;overflow:hidden}.atv-tr i{display:block;height:100%;background:var(--y);border-radius:3px}
 .atv-vl{text-align:right}.atv-vl b{display:block;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.atv-vl small{font-size:11px;color:var(--m)}
+/* atividade: mesmo espaço entre todos os blocos e mais respiro dentro dos cartões */
+.atv-k{gap:14px;margin:0 0 14px}
+.atv-k .stat{padding:18px 20px;border-radius:18px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:96px}
+.atv-k .stat b{font-size:24px;line-height:1.1}
+.atv-k .stat span{font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.35;color:var(--m)}
+.atv-cv{padding:20px 16px;margin-bottom:14px;gap:12px}.atv-cv>div{display:flex;flex-direction:column;gap:4px;padding:0 6px}.atv-cv>div+div{border-left:1px solid var(--l)}.atv-cv b{font-size:22px}.atv-cv span{font-size:12px;line-height:1.35}
+.atv-2{gap:14px;margin-bottom:14px}.atv-2>.card{margin-bottom:0;height:100%;box-sizing:border-box}
+.atv-k~.card,.atv-cv~.card{padding:20px;margin-bottom:14px}.atv-2>.card{padding:20px}
+.atv-k~.card h2,.atv-2 h2{margin:0;font-size:16px}
+.atv-ls{gap:12px}
+@media(max-width:600px){.atv-k{gap:10px;margin-bottom:10px}.atv-k .stat{padding:14px 15px;min-height:84px}.atv-k .stat b{font-size:20px}.atv-cv{padding:16px 8px}.atv-cv b{font-size:18px}.atv-2{gap:10px;margin-bottom:10px}.atv-k~.card,.atv-cv~.card,.atv-2>.card{padding:16px}}
 
 /* planos: lista de recursos (igual à landing) */
 .prl{list-style:none;margin:14px 0 4px;padding:0;display:grid;gap:9px}
