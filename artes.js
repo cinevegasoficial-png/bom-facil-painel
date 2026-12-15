@@ -265,6 +265,28 @@
      O HTML é sempre enviado pelo adm (o cliente não sobe HTML), então roda num iframe escondido da própria página. Este "motor" é posto dentro dele:
      acha os modelos (artes) e os produtos pela POSIÇÃO na arte (nome acima do preço, quantidade ao lado), troca os textos
      e devolve a imagem de cada modelo. Funciona com qualquer design: não precisa de blocos. */
+  /* foto do produto sem a sobra vazia (transparente ou branca) em volta: assim o produto ocupa o espaço inteiro.
+     Usada no motor (vai junto para o iframe) e no "Ajustar foto". Se não der para ler a imagem, fica a original. */
+  function CORTA(src) {
+    var C = CORTA.c || (CORTA.c = {}); if (!src) return Promise.resolve(src); if (C[src]) return C[src];
+    return C[src] = new Promise(function (ok) {
+      var im = new Image(); im.crossOrigin = "anonymous";
+      im.onload = function () {
+        try {
+          var W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, 600 / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+          var c = document.createElement("canvas"); c.width = w; c.height = h; var g = c.getContext("2d"); g.drawImage(im, 0, 0, w, h);
+          var d = g.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1;
+          for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var i = (y * w + x) * 4; if (d[i + 3] > 16 && !(d[i] > 244 && d[i + 1] > 244 && d[i + 2] > 244)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+          if (x1 < 0) return ok(src);
+          var X0 = Math.max(0, Math.floor(x0 / k) - 1), Y0 = Math.max(0, Math.floor(y0 / k) - 1), X1 = Math.min(W, Math.ceil((x1 + 1) / k) + 1), Y1 = Math.min(H, Math.ceil((y1 + 1) / k) + 1), cw = X1 - X0, ch = Y1 - Y0;
+          if (cw >= W * .97 && ch >= H * .97) return ok(src);
+          var s = Math.min(1, 1600 / Math.max(cw, ch)), o = document.createElement("canvas"); o.width = Math.max(1, Math.round(cw * s)); o.height = Math.max(1, Math.round(ch * s));
+          o.getContext("2d").drawImage(im, X0, Y0, cw, ch, 0, 0, o.width, o.height); ok(o.toDataURL("image/png"));
+        } catch (e) { ok(src); }
+      };
+      im.onerror = function () { ok(src); }; im.src = src;
+    });
+  }
   function MOTOR() {
     var raiz = function () { return document.body; };
     function caminho(el, top) { var p = []; while (el && el !== top) { var par = el.parentElement; if (!par) return null; p.unshift(Array.prototype.indexOf.call(par.children, el)); el = par; } return p.join("/"); }
@@ -356,7 +378,7 @@
     function poeFoto(box, f) {
       var im = box.tagName == "IMG" ? box : box.querySelector("img"); if (!im) return Promise.resolve();
       var bx = im.offsetLeft, by = im.offsetTop, bw = im.offsetWidth || box.offsetWidth, bh = im.offsetHeight || box.offsetHeight;
-      return carregaFoto(im, f && f.src).then(function () {
+      return CORTA(f && f.src || im.getAttribute("src")).then(function (s) { return carregaFoto(im, s); }).then(function () {
         var iw = im.naturalWidth, ih = im.naturalHeight; if (!iw || !ih) return;
         var z = f && +f.z || 1, k = Math.min(bw / iw, bh / ih) * z, w = iw * k, h = ih * k;
         var x = bx + (bw - w) / 2 + (f && +f.dx || 0) * bw, y = by + (bh - h) / 2 + (f && +f.dy || 0) * bh;
@@ -406,7 +428,7 @@
     return new Promise((ok, no) => {
       const f = document.createElement("iframe"); f.setAttribute("aria-hidden", "true");
       f.style.cssText = "position:fixed;left:-20000px;top:0;width:2400px;height:3000px;border:0;opacity:0;pointer-events:none";
-      const motor = "<script>(" + MOTOR.toString() + ")();<\/script>";
+      const motor = "<script>" + CORTA.toString() + "\n(" + MOTOR.toString() + ")();<\/script>";
       const doc = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, () => motor + "</body>") : html + motor;
       let n = 0, pronto = false; const esp = {};
       const fala = (msg) => new Promise((ok2, no2) => { if (!f.isConnected) return no2({ message: "O HTML foi fechado" }); const id = ++n; esp[id] = { ok2, no2 }; f.contentWindow.postMessage(Object.assign({ id }, msg), "*"); setTimeout(() => { if (esp[id]) { delete esp[id]; no2({ message: "O HTML demorou demais para responder" }); } }, 60000); });
@@ -881,6 +903,7 @@
       Object.assign(im.style, { width: w + "px", height: h + "px", left: (W - w) / 2 + f.dx * W + "px", top: (H - h) / 2 + f.dy * H + "px" }); };
     const mexe = () => { S.sh.mexeu = Date.now(); st.classList.add("mx"); lay(); salvarDepois(); prever(); };
     im.onload = lay; if (im.complete) lay();
+    CORTA(im.getAttribute("src")).then(s => { if (s && s !== im.getAttribute("src")) im.src = s; });
     zr.oninput = () => { f.z = +zr.value; mexe(); };
     st.onpointerdown = ev => { ev.preventDefault(); st.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, [ev.clientX, ev.clientY]); S.sh.arr = true; ini = { f: { ...f }, pts: new Map(pts) }; };
     st.onpointermove = ev => {
