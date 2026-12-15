@@ -270,7 +270,7 @@
   /* foto do produto sem a sobra vazia (transparente ou branca) em volta: assim o produto ocupa o espaço inteiro.
      Usada no motor (vai junto para o iframe) e no "Ajustar foto". Se não der para ler a imagem, fica a original. */
   function CORTA(src) {
-    var C = CORTA.c || (CORTA.c = {}); if (!src) return Promise.resolve(src); if (C[src]) return C[src];
+    var C = CORTA.c || (CORTA.c = {}), F = CORTA.f || (CORTA.f = {}); if (!src) return Promise.resolve(src); if (C[src]) return C[src];
     return C[src] = new Promise(function (ok) {
       var im = new Image(); im.crossOrigin = "anonymous";
       im.onload = function () {
@@ -278,12 +278,14 @@
           var W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, 600 / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
           var c = document.createElement("canvas"); c.width = w; c.height = h; var g = c.getContext("2d"); g.drawImage(im, 0, 0, w, h);
           var d = g.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1;
+          /* foto com fundo (cantos opacos e coloridos): na arte ela ganha cantos arredondados */
+          var fundo = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + w - 1) * 4].filter(function (i) { return d[i + 3] > 200 && (d[i] < 235 || d[i + 1] < 235 || d[i + 2] < 235); }).length >= 3; if (fundo) F[src] = 1;
           for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var i = (y * w + x) * 4; if (d[i + 3] > 16 && !(d[i] > 244 && d[i + 1] > 244 && d[i + 2] > 244)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
           if (x1 < 0) return ok(src);
           var X0 = Math.max(0, Math.floor(x0 / k) - 1), Y0 = Math.max(0, Math.floor(y0 / k) - 1), X1 = Math.min(W, Math.ceil((x1 + 1) / k) + 1), Y1 = Math.min(H, Math.ceil((y1 + 1) / k) + 1), cw = X1 - X0, ch = Y1 - Y0;
           if (cw >= W * .97 && ch >= H * .97) return ok(src);
           var s = Math.min(1, 1600 / Math.max(cw, ch)), o = document.createElement("canvas"); o.width = Math.max(1, Math.round(cw * s)); o.height = Math.max(1, Math.round(ch * s));
-          o.getContext("2d").drawImage(im, X0, Y0, cw, ch, 0, 0, o.width, o.height); ok(o.toDataURL("image/png"));
+          o.getContext("2d").drawImage(im, X0, Y0, cw, ch, 0, 0, o.width, o.height); var u = o.toDataURL("image/png"); if (fundo) F[u] = 1; ok(u);
         } catch (e) { ok(src); }
       };
       im.onerror = function () { ok(src); }; im.src = src;
@@ -380,11 +382,11 @@
     function poeFoto(box, f) {
       var im = box.tagName == "IMG" ? box : box.querySelector("img"); if (!im) return Promise.resolve();
       var bx = im.offsetLeft, by = im.offsetTop, bw = im.offsetWidth || box.offsetWidth, bh = im.offsetHeight || box.offsetHeight;
-      return CORTA(f && f.src || im.getAttribute("src")).then(function (s) { return carregaFoto(im, s); }).then(function () {
+      var sF; return CORTA(f && f.src || im.getAttribute("src")).then(function (s) { sF = s; return carregaFoto(im, s); }).then(function () {
         var iw = im.naturalWidth, ih = im.naturalHeight; if (!iw || !ih) return;
         var z = f && +f.z || 1, k = Math.min(bw / iw, bh / ih) * z, w = iw * k, h = ih * k;
         var x = bx + (bw - w) / 2 + (f && +f.dx || 0) * bw, y = by + (bh - h) / 2 + (f && +f.dy || 0) * bh;
-        im.style.cssText += ";position:absolute;left:" + x + "px;top:" + y + "px;width:" + w + "px;height:" + h + "px;max-width:none;max-height:none;object-fit:fill;transform:none";
+        im.style.cssText += ";position:absolute;left:" + x + "px;top:" + y + "px;width:" + w + "px;height:" + h + "px;max-width:none;max-height:none;object-fit:fill;transform:none" + (CORTA.f && CORTA.f[sF] ? ";border-radius:10px" : "");
       });
     }
     /* cada desenho começa da arte original (a prévia ao vivo usa o mesmo HTML várias vezes) */
