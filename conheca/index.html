@@ -403,7 +403,7 @@ body{background:transparent}
 @property --a1{syntax:"<color>";inherits:true;initial-value:#1a1206}
 @property --a2{syntax:"<color>";inherits:true;initial-value:#5a3d12}
 @property --ac{syntax:"<color>";inherits:true;initial-value:#ffc600}
-#artes .w{display:grid;grid-template-columns:.85fr 1.15fr;gap:60px;align-items:center}
+#artes .w{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:center}
 #artes .sh{text-align:left;margin:0 0 26px}
 #artes .nota{display:flex;gap:12px;align-items:flex-start;margin-top:26px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,198,0,.05);font-size:14.5px;color:var(--m)}
 #artes .nota svg{color:var(--y);margin-top:2px}
@@ -414,7 +414,7 @@ body{background:transparent}
 .ed .bar b{margin-left:8px;font:700 12.5px var(--h);color:var(--t)}
 .ed .bar .sv{margin-left:auto;display:flex;align-items:center;gap:7px;font-weight:600;color:#7be3a0}
 .ed .bar .sv:before{content:"";width:7px;height:7px;border-radius:50%;background:#7be3a0;box-shadow:0 0 8px #7be3a0;animation:pu 2s infinite}
-.ed .bd{display:grid;grid-template-columns:210px 1fr;gap:20px;padding:20px}
+.ed .bd{display:grid;grid-template-columns:190px 1fr;gap:20px;padding:20px;align-items:center}
 .fm{display:grid;gap:14px;align-content:start}
 .fm label{display:grid;gap:6px;font:700 10.5px var(--h);letter-spacing:.12em;text-transform:uppercase;color:var(--m2)}
 .fm .in{height:40px;border-radius:11px;border:1px solid var(--line2);background:rgba(0,0,0,.35);display:flex;align-items:center;padding:0 12px;font:600 13.5px var(--f);letter-spacing:0;text-transform:none;color:var(--t);white-space:nowrap;overflow:hidden;transition:border-color .3s,box-shadow .3s}
@@ -431,21 +431,29 @@ body{background:transparent}
 .fm .gb span:first-child{background:var(--y);color:#1a1300}
 .fm .gb span:last-child{border:1px solid var(--line2);color:var(--t)}
 .fm .gb svg{width:16px;height:16px}
-.art{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;padding:7.5%;display:flex;flex-direction:column;color:#fff;background:radial-gradient(circle at 78% 28%,var(--a2),var(--a1) 72%);box-shadow:0 30px 60px -30px #000,inset 0 0 0 1px rgba(255,255,255,.06)}
-.art:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:14px 14px;mask:linear-gradient(135deg,#000,transparent 60%);-webkit-mask:linear-gradient(135deg,#000,transparent 60%)}
-.art>*{position:relative}
-.art .tg{align-self:flex-start;padding:5px 12px;border-radius:99px;background:var(--ac);color:#140d00;font:800 clamp(9px,1.1vw,11.5px) var(--h);letter-spacing:.14em}
-.art .nm{font:900 clamp(20px,2.7vw,32px)/1.05 var(--h);letter-spacing:-.02em;margin-top:6%;max-width:62%;min-height:2.1em;text-transform:uppercase}
-.art .ic{position:absolute;right:6%;top:30%;width:42%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%);color:var(--ac)}
-.art .ic svg{width:62%;height:62%;stroke-width:1.1;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--ac) 70%,transparent))}
-.art .de{margin-top:auto;font:700 clamp(12px,1.4vw,15px) var(--h);text-decoration:line-through;opacity:.6}
-.art .pr{display:flex;align-items:flex-start;gap:4px;font:900 clamp(40px,5.6vw,66px)/1 var(--h);letter-spacing:-.04em}
-.art .pr small{font-size:.32em;margin-top:.35em}
-.art .ft2{display:flex;justify-content:space-between;align-items:center;margin-top:5%;padding-top:4%;border-top:1px solid rgba(255,255,255,.12);font:700 clamp(9px,1vw,11px) var(--h);letter-spacing:.1em;opacity:.85}
-.art [data-e]{border-radius:6px;outline:1.5px dashed transparent;outline-offset:4px;transition:outline-color .3s}
-.art [data-e].on{outline-color:rgba(255,255,255,.7)}
+.fm .ft span{flex:none;overflow:hidden;background:#fff!important}
+.fm .ft img{display:block;width:42px;height:42px;object-fit:contain}
+.fm .ft.on{border-color:var(--ac);border-style:solid;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+.fm .gb span{transition:transform .2s,box-shadow .3s}
+.fm .gb span.on{transform:scale(.95);box-shadow:0 0 0 3px rgba(255,198,0,.35),0 0 26px rgba(255,198,0,.45)}
+.enc{position:relative;aspect-ratio:1080/1350;border-radius:14px;overflow:hidden;background:#0b0b0c url(img/encarte-base.webp) 0 0/100% 100%;box-shadow:0 30px 60px -30px #000,inset 0 0 0 1px rgba(255,255,255,.06)}
+.encx{position:absolute;left:0;top:0;width:1080px;height:1350px;transform-origin:0 0;transform:scale(var(--k,.4))}
+.encx .t{position:absolute;white-space:nowrap;font:900 10px Montserrat,Arial,sans-serif;letter-spacing:0;color:#fff}
+.encx .pi{transform-origin:100% 50%}
+.encx .dt{letter-spacing:1px}.encx .dt b{color:#ed0707;font-weight:900}
+.efo{position:absolute;left:66px;top:416px;width:322px;height:426px;background:#fff}
+.efo.e2{left:441px;top:676px;width:250px;height:228px}
+.efo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .6s}
+.efo img+img{opacity:0}.efo.b img{opacity:0}.efo.b img+img{opacity:1}
+.foco{position:absolute;border-radius:26px;border:5px solid #ffc600;box-shadow:0 0 0 9px rgba(255,198,0,.22),0 0 60px rgba(255,198,0,.55);opacity:0;transition:left .6s cubic-bezier(.6,0,.2,1),top .6s cubic-bezier(.6,0,.2,1),width .6s cubic-bezier(.6,0,.2,1),height .6s cubic-bezier(.6,0,.2,1),opacity .35s;pointer-events:none}
+.foco.on{opacity:1}
+.enc:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-110%);pointer-events:none}
+.enc.fl:after{transition:transform .9s ease;transform:translateX(110%)}
+.enc .ok{position:absolute;left:50%;bottom:5%;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;background:rgba(10,9,6,.92);border:1px solid rgba(123,227,160,.45);font:700 12.5px var(--h);color:#7be3a0;white-space:nowrap;transform:translate(-50%,14px);opacity:0;transition:.4s}
+.enc .ok svg{width:16px;height:16px}
+.enc .ok.on{transform:translate(-50%,0);opacity:1}
 @media(max-width:960px){#artes .w{grid-template-columns:1fr;gap:36px}}
-@media(max-width:600px){.ed .bd{grid-template-columns:1fr}.ed .art{order:-1}.fm .ft{display:none}}
+@media(max-width:600px){.ed .bd{grid-template-columns:1fr 1fr;gap:12px;padding:14px}.ed .enc{grid-column:1/-1;order:-1}.fm{display:contents}.fm .lp{grid-column:1/-1}.fm .lf,.fm .gb{display:none}.ed .bar .sv{font-size:0;gap:0}.ed .bar .sv:after{content:"Salvo";font-size:12px;margin-left:7px}}
 /* faixa de vídeos em motion */
 #motions{overflow:hidden}
 #motions:before{content:"";position:absolute;left:50%;top:30%;width:900px;height:460px;margin-left:-450px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,198,0,.1),transparent);pointer-events:none}
@@ -723,22 +731,27 @@ html,body{overflow-x:clip;max-width:100%}
       <div class="nota"><svg class="i"><use href="#i-star"/></svg><div>O Starter vem com <b>1 layout</b> de arte, o <b>Pro</b> com 2 e o <b>Master</b> com 4, todos com a cara da sua empresa. Pro e Master ainda trazem artes comemorativas prontas (São João, Natal, Ano Novo).</div></div>
     </div>
     <div class="ed rv" id="ed" aria-hidden="true">
-      <div class="bar"><i></i><i></i><i></i><b>Editor de artes</b><span class="sv">Salvo · prévia ao vivo</span></div>
+      <div class="bar"><i></i><i></i><i></i><b>Encarte · Divina Sedução</b><span class="sv">Salvo · prévia ao vivo</span></div>
       <div class="bd">
         <div class="fm">
-          <label>Produto<span class="in" id="fnm"></span></label>
+          <label class="lp">Produto<span class="in" id="fnm"></span></label>
           <label>Preço<span class="in" id="fpr"></span></label>
-          <label>Foto<span class="ft"><span><svg class="i"><use href="#i-img"/></svg></span>Foto do produto</span></label>
-          <label>Cor da arte<span class="sw" id="fsw"></span></label>
-          <span class="gb"><span><svg class="i"><use href="#i-wa"/></svg>Postar</span><span>Baixar</span></span>
+          <label class="lf">Foto<span class="ft" id="fft"><span><img id="fth" src="img/encarte-p1.webp" alt=""></span>Trocar foto</span></label>
+          <label>Válida até<span class="in" id="fdt"></span></label>
+          <span class="gb"><span id="fpo"><svg class="i"><use href="#i-wa"/></svg>Postar</span><span id="fbx">Baixar</span></span>
         </div>
-        <div class="art">
-          <span class="tg">OFERTA DA SEMANA</span>
-          <div class="nm" data-e id="anm"></div>
-          <div class="ic" data-e id="aic"><svg class="i"><use href="#i-shirt"/></svg></div>
-          <div class="de" id="ade"></div>
-          <div class="pr" data-e><small>R$</small><span id="apr"></span></div>
-          <div class="ft2"><span>SUA LOJA</span><span>PEÇA PELO WHATSAPP</span></div>
+        <div class="enc" id="enc">
+          <div class="encx" id="encx">
+            <div class="efo" id="efo"><img src="img/encarte-p1.webp" alt=""><img src="img/encarte-p2.webp" alt=""></div><div class="efo e2" id="efo2"><img src="img/encarte-p2.webp" alt=""><img src="img/encarte-p1.webp" alt=""></div>
+            <span class="t pi" data-r="238.21" data-s=".5885" data-max="152" style="font-size:208.52px;line-height:208.52px;top:822.76px">15</span><span class="t" style="font-size:90.74px;line-height:90.74px;left:229.9px;top:846.39px">,37</span>
+            <span class="t pi" data-r="557.08" data-s=".5881" data-max="92" style="font-size:139.34px;line-height:139.34px;top:526.63px">15</span><span class="t" style="font-size:54.49px;line-height:54.49px;left:565.93px;top:541.84px">,91</span>
+            <span class="t pi" data-r="870.08" data-s=".5881" data-max="92" style="font-size:139.34px;line-height:139.34px;top:526.63px">28</span><span class="t" style="font-size:54.49px;line-height:54.49px;left:878.93px;top:541.84px">,61</span>
+            <span class="t pi" data-r="557.08" data-s=".5881" data-max="92" style="font-size:139.34px;line-height:139.34px;top:892.63px">48</span><span class="t" style="font-size:54.49px;line-height:54.49px;left:565.93px;top:907.84px">,28</span>
+            <span class="t pi" data-r="870.08" data-s=".5881" data-max="92" style="font-size:139.34px;line-height:139.34px;top:892.63px">58</span><span class="t" style="font-size:54.49px;line-height:54.49px;left:878.93px;top:907.84px">,38</span>
+            <span class="t dt" id="edt" style="font-size:92px;line-height:92px;left:676px;top:1119.02px"></span>
+            <i class="foco" id="foco"></i>
+          </div>
+          <span class="ok" id="eok"><svg class="i"><use href="#i-chk"/></svg>Arte pronta · 1080 × 1350</span>
         </div>
       </div>
     </div>
@@ -943,39 +956,46 @@ html,body{overflow-x:clip;max-width:100%}
     f.onload = () => { vp.querySelector("img").remove(); $("#pdvplay").remove(); };
   };
 
-  /* editor de artes: digita sozinho */
-  const AP = [
-    { n: "Camiseta Oversized", de: "79,90", p: "59,90", i: "shirt", c: ["#171006", "#5c3f12", "#ffc600"] },
-    { n: "Kit Noite Especial", de: "119,90", p: "89,90", i: "bag", c: ["#20040e", "#7a0e33", "#ff3d7f"] },
-    { n: "Pizza Calabresa G", de: "64,90", p: "49,90", i: "pizza", c: ["#240704", "#8f1d0c", "#ff5a36"] },
-    { n: "Colar Gota Azul", de: "189,90", p: "149,90", i: "gem", c: ["#05131d", "#0f3e5a", "#6fd3ff"] },
-    { n: "Smash Duplo", de: "38,90", p: "29,90", i: "burg", c: ["#191103", "#6b4a06", "#ffb400"] }
-  ];
-  const ed = $("#ed"), fsw = $("#fsw");
-  fsw.innerHTML = AP.map(x => `<i style="background:${x.c[2]}"></i>`).join("");
+  /* encarte da cliente: o painel edita sozinho, mostrando como é simples */
   const dorme = ms => new Promise(r => setTimeout(r, ms));
   const vivo = async () => { while (document.hidden || $("#artes").classList.contains("pz")) await dorme(400); };
-  async function digita(campo, alvo, txt) {
-    const box = alvo.closest("[data-e]") || alvo;
-    campo.classList.add("on"); box.classList.add("on");
-    campo.textContent = ""; alvo.textContent = "";
-    for (const ch of txt) { await vivo(); campo.textContent += ch; alvo.textContent += ch; await dorme(55 + Math.random() * 50); }
-    await dorme(350); campo.classList.remove("on"); box.classList.remove("on");
+  const enc = $("#enc"), encx = $("#encx"), foco = $("#foco"), PR = [...encx.querySelectorAll(".pi")];
+  new ResizeObserver(() => encx.style.setProperty("--k", enc.clientWidth / 1080)).observe(enc);
+  const ajusta = () => PR.forEach(el => { el.style.transform = "none"; const w = el.offsetWidth; el.style.transform = "scaleX(" + Math.min(+el.dataset.s, el.dataset.max / w) + ")"; el.style.left = (el.dataset.r - w) + "px"; });
+  document.fonts.ready.then(ajusta);
+  const ZONA = { preco: [52, 834, 351, 193], foto: [58, 404, 338, 446], data: [660, 1102, 340, 118] };
+  const mira = z => { const [l, t, w, h] = ZONA[z]; Object.assign(foco.style, { left: l + "px", top: t + "px", width: w + "px", height: h + "px" }); foco.classList.add("on"); };
+  const dt = v => { $("#edt").innerHTML = v.replace("/", "<b>/</b>"); };
+  const preco = v => { const [a, b] = v.split(","); PR[0].textContent = a; PR[0].nextElementSibling.textContent = b == null ? "" : "," + b; ajusta(); };
+  async function digita(campo, txt, cada) {
+    campo.classList.add("on"); campo.textContent = ""; cada && cada("");
+    for (const ch of txt) { await vivo(); campo.textContent += ch; cada && cada(campo.textContent); await dorme(70 + Math.random() * 60); }
+    await dorme(380); campo.classList.remove("on");
   }
+  const CENA = [
+    { n: "Wish Female 28 ml", p: "39,90", f: 1, d: "31/12" },
+    { n: "Spray Mais Profunda", p: "12,90", f: 0, d: "05/01" }
+  ];
+  const fnm = $("#fnm"), fpr = $("#fpr"), fdt = $("#fdt"), fft = $("#fft"), efo = $("#efo");
+  fnm.textContent = "Spray Mais Profunda"; fpr.textContent = "15,37"; fdt.textContent = "24/12"; dt("24/12"); preco("15,37");
   (async () => {
-    let k = 0;
-    const p0 = AP[0]; $("#fnm").textContent = $("#anm").textContent = p0.n; $("#fpr").textContent = $("#apr").textContent = p0.p; $("#ade").textContent = "De R$ " + p0.de;
-    fsw.children[0].classList.add("on");
-    for (;;) {
-      await dorme(2600); await vivo();
-      k = (k + 1) % AP.length; const x = AP[k];
-      [...fsw.children].forEach((e, i) => e.classList.toggle("on", i == k));
-      ed.style.setProperty("--a1", x.c[0]); ed.style.setProperty("--a2", x.c[1]); ed.style.setProperty("--ac", x.c[2]);
-      $("#aic").classList.add("on"); $("#aic").innerHTML = ico(x.i); setTimeout(() => $("#aic").classList.remove("on"), 900);
-      await dorme(500);
-      await digita($("#fnm"), $("#anm"), x.n);
-      $("#ade").textContent = "De R$ " + x.de;
-      await digita($("#fpr"), $("#apr"), x.p);
+    for (let k = 0; ; k = 1 - k) {
+      const c = CENA[k];
+      await dorme(1400); await vivo();
+      mira("foto"); await dorme(700);
+      fft.classList.add("on"); await dorme(400);
+      efo.classList.toggle("b", c.f == 1); $("#efo2").classList.toggle("b", c.f == 1); $("#fth").src = c.f ? "img/encarte-p2.webp" : "img/encarte-p1.webp";
+      await dorme(500); fft.classList.remove("on");
+      await digita(fnm, c.n);
+      mira("preco"); await dorme(500);
+      await digita(fpr, c.p, preco);
+      mira("data"); await dorme(500);
+      await digita(fdt, c.d, dt);
+      foco.classList.remove("on"); await dorme(300);
+      $("#fbx").classList.add("on"); await dorme(220); $("#fbx").classList.remove("on");
+      enc.classList.add("fl"); $("#eok").classList.add("on");
+      await dorme(2200); await vivo();
+      enc.classList.remove("fl"); $("#eok").classList.remove("on");
     }
   })();
 
