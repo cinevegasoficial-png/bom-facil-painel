@@ -46,9 +46,10 @@
 @media(max-width:860px){.bfa-g{grid-template-columns:1fr}.bfa-pv{position:static}.bfa-cv{max-width:min(100%,460px);margin:0 auto}}
 .bfa-cv{position:relative;width:100%;border-radius:14px;overflow:hidden;background:var(--c2) center/100% 100% no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.25);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .bfa-cv.dw{cursor:crosshair;touch-action:none}.bfa-cv.dw .bfa-bx{pointer-events:none}
-.bfa-bx{position:absolute;border:2px solid rgba(255,198,0,.85);border-radius:6px;background:rgba(255,198,0,.06);cursor:pointer;transition:background .15s,border-color .15s;padding:0}
-.bfa-bx:hover{background:rgba(255,198,0,.16)}.bfa-bx.on{border-color:#fff;background:rgba(255,198,0,.24);box-shadow:0 0 0 3px rgba(255,198,0,.6)}
-.bfa-bx.esg{border-color:rgba(160,160,170,.9);background:rgba(120,120,130,.25)}.bfa-bx.mud{border-color:#34d399}
+.bfa-bx{position:absolute;border:2px solid transparent;border-radius:8px;background:none;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s;padding:0}
+.bfa-bx:hover{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.08)}.bfa-bx.on{border-color:#fff;background:rgba(255,255,255,.1);box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.bfa-bx.esg{background:rgba(120,120,130,.35)}.bfa-bx i{display:none}
+.bfa-cv.cf .bfa-bx{border-color:rgba(255,198,0,.85);background:rgba(255,198,0,.06)}.bfa-cv.cf .bfa-bx.on{border-color:#fff;background:rgba(255,198,0,.24);box-shadow:0 0 0 3px rgba(255,198,0,.6)}.bfa-cv.cf .bfa-bx i{display:block}
 .bfa-bx i{position:absolute;top:2px;left:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#111;color:#ffc600;font:800 11px/18px system-ui;font-style:normal;text-align:center}
 .bfa-rect{position:absolute;border:2px dashed #fff;background:rgba(255,255,255,.12);border-radius:6px;pointer-events:none}
 .bfa-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -104,6 +105,7 @@
 .bfa-pede{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px 14px;border-radius:16px;border:1px dashed var(--l);background:none;color:var(--t);text-align:left;cursor:pointer}.bfa-pede svg{width:22px;height:22px;color:var(--y)}.bfa-pede b{display:block;font-size:14px}.bfa-pede small{color:var(--m);font-size:12px}
 .bfa-busca{position:relative;display:block;margin:0!important}.bfa-busca svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--m)}.bfa-busca .in{padding-left:38px}
 .bfa-bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px}.bfa-bg button{display:flex;flex-direction:column;border:1px solid var(--l);border-radius:14px;background:var(--c2);color:var(--t);padding:0;overflow:hidden;cursor:pointer;text-align:left;transition:border-color .15s,transform .15s}.bfa-bg button:hover{border-color:rgba(255,198,0,.6);transform:translateY(-2px)}.bfa-bg .ph{position:relative;overflow:hidden;aspect-ratio:1;display:block;background:#fff}.bfa-bg img{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:contain}.bfa-bg b{font-size:11.5px;line-height:1.25;padding:7px 8px 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bfa-lj button em{display:block;padding:0 9px 9px;font-style:normal;font-weight:800;font-size:13px;color:var(--y)}
 .bfa-bg button.on{border-color:var(--y);box-shadow:0 0 0 2px rgba(255,198,0,.5)}.bfa-bg .num{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--y);color:#111;font:800 12px/24px system-ui;font-style:normal;text-align:center}
 .bfa-junta{position:sticky;bottom:-16px;margin:12px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--c) 30%)}.bfa-junta .b{width:100%;justify-content:center}
 .bfa-ord{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px}.bfa-ord>div{position:relative;flex:none;width:92px;border-radius:12px;border:1px solid var(--l);background:var(--c2);padding:6px;opacity:.5;transition:opacity .15s}.bfa-ord>div.on{opacity:1;border-color:rgba(255,198,0,.6)}.bfa-ord img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px}.bfa-ord b{position:absolute;left:10px;top:10px;min-width:20px;height:20px;border-radius:10px;background:#111;color:var(--y);font:800 11px/20px system-ui;text-align:center}.bfa-ord .ck2{position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:7px;border:2px solid #fff;background:rgba(0,0,0,.35);color:#111;display:grid;place-items:center;padding:0;cursor:pointer}.bfa-ord .on .ck2{background:var(--y);border-color:var(--y)}.bfa-ord .ck2 svg{width:14px;height:14px}.bfa-ord .mv{display:flex;gap:4px;margin-top:6px}.bfa-ord .mv button{flex:1;height:28px;border-radius:8px;border:1px solid var(--l);background:var(--c);color:var(--t);display:grid;place-items:center;cursor:pointer;padding:0}.bfa-ord .mv button:disabled{opacity:.35}.bfa-ord .mv svg{width:14px;height:14px}
@@ -549,14 +551,14 @@
     const th = p => { const k = 62 / (p.w || 1); return `<span class="bfa-th" data-bi="${S.i}" data-b="sel" data-v="${esc(p.id)}" style="height:${Math.round(p.h * k)}px;background-image:url(${src});background-size:${Math.round(b.w * k)}px auto;background-position:-${Math.round(p.x * k)}px -${Math.round(p.y * k)}px"></span>`; };
     const lista = b.prods.map((p, k) => { const dv = p._duv || {};
       return `<div class="bfa-it${S.sel == p.id ? " on" : ""}${p.esg ? " esg" : ""}" id="bfai-${esc(p.id)}">${th(p)}<div style="min-width:0">
-      <div class="${dv.nome ? "bfa-duv" : ""}"><input class="in" data-p="${esc(p.id)}" data-k="nome" value="${esc(p.nome)}" placeholder="Nome do produto ${k + 1}"${ro ? " disabled" : ""}></div>
+      <div class="${dv.nome ? "bfa-duv" : ""}"><input class="in" data-p="${esc(p.id)}" data-k="nome" value="${esc(p.nome)}" placeholder="Nome do produto"${ro ? " disabled" : ""}></div>
       <div class="bfa-f3"><span class="${dv.preco ? "bfa-duv" : ""}"><input class="in" data-p="${esc(p.id)}" data-k="preco" type="text" inputmode="decimal" autocomplete="off" value="${p.preco ? fm(p.preco).replace(/\./g, "") : ""}" placeholder="Preço R$"${ro ? " disabled" : ""}></span><input class="in" data-p="${esc(p.id)}" data-k="un" value="${esc(p.un)}" placeholder="Un." maxlength="6"${ro ? " disabled" : ""}><input class="in" data-p="${esc(p.id)}" data-k="emb" value="${esc(p.emb)}" placeholder="Embalagem"${ro ? " disabled" : ""}></div>
-      <div class="bfa-row" style="margin-top:2px"><b style="font-size:12px;color:var(--m)">#${k + 1}</b>${conf ? (dv.nome || dv.preco ? `<span class="bfa-tag dv">confira</span>` : "") : `<label class="ck bfa-esg"><input type="checkbox" data-p="${esc(p.id)}" data-k="esg"${p.esg ? " checked" : ""}${ro ? " disabled" : ""}>Esgotado</label>${mudouNome(p) || mudouPreco(p) ? `<span class="bfa-tag bfa-ok">alterado</span>` : ""}${!p.at && mudouNome(p) ? `<span class="bfa-tag dv">sem área do nome</span>` : ""}`}<span class="bfa-sp"></span>${!conf && temFoto(p) ? `<button class="b sm" data-b="edita" data-v="${esc(p.id)}"${ro ? " disabled" : ""}>${IC.pen}Trocar / foto</button>` : ""}${!conf && (mudouNome(p) || mudouPreco(p) || mudouFoto(p)) ? `<button class="b g sm" data-b="desfaz" data-v="${esc(p.id)}"${ro ? " disabled" : ""}>${IC.undo}Original</button>` : ""}</div></div></div>`; }).join("") || `<div class="bfa-hint">Nenhum produto nesta arte. Use <b>Desenhar bloco</b> para marcar os produtos.</div>`;
+      <div class="bfa-row" style="margin-top:2px">${conf ? `<b style="font-size:12px;color:var(--m)">#${k + 1}</b>` : ""}${conf ? (dv.nome || dv.preco ? `<span class="bfa-tag dv">confira</span>` : "") : `<label class="ck bfa-esg"><input type="checkbox" data-p="${esc(p.id)}" data-k="esg"${p.esg ? " checked" : ""}${ro ? " disabled" : ""}>Esgotado</label>${mudouNome(p) || mudouPreco(p) ? `<span class="bfa-tag bfa-ok">alterado</span>` : ""}${!p.at && mudouNome(p) ? `<span class="bfa-tag dv">sem área do nome</span>` : ""}`}<span class="bfa-sp"></span>${!conf && temFoto(p) ? `<button class="b sm" data-b="edita" data-v="${esc(p.id)}"${ro ? " disabled" : ""}>${IC.pen}Trocar / foto</button>` : ""}${!conf && (mudouNome(p) || mudouPreco(p) || mudouFoto(p)) ? `<button class="b g sm" data-b="desfaz" data-v="${esc(p.id)}"${ro ? " disabled" : ""}>${IC.undo}Original</button>` : ""}</div></div></div>`; }).join("") || `<div class="bfa-hint">Nenhum produto nesta arte. Use <b>Desenhar bloco</b> para marcar os produtos.</div>`;
     const tools = conf ? `<div class="bfa-tools"><button class="b g sm" data-b="dw"${ro ? " disabled" : ""}>${IC.pen}${S.dw ? "Cancelar desenho" : "Desenhar bloco"}</button>${S.sel ? `<button class="b g sm" data-b="apaga"${ro ? " disabled" : ""}>${IC.del}Apagar bloco</button><button class="b g sm" data-b="relebloco"${ro ? " disabled" : ""}>${IC.scan}Ler este bloco de novo</button>` : ""}</div><div class="bfa-hint">${S.dw ? "Arraste na arte para marcar o produto inteiro (foto, nome e preço)." : "Toque num bloco para achar o produto na lista."}</div>`
-      : `<div class="bfa-hint">Verde = alterado. Toque num bloco para achar o produto. Só o que mudou é redesenhado, no mesmo lugar e nas cores da arte.</div>`;
+      : `<div class="bfa-hint">Toque num produto da arte para trocar por outro da sua loja ou mudar o preço. Só o que mudou é redesenhado, no mesmo lugar e nas cores da arte.</div>`;
     const tx = !conf && S.ar.html ? (S.ar.txt || []).map((t, i) => ({ t, i })).filter(o => o.t.m == b.m) : [];
     const textos = tx.length ? `<div class="bfa-txt"><h4>Textos da arte</h4>${tx.map(({ t, i }) => `<label>${esc(t.label)}${txtMudou(t) ? ` <span class="bfa-tag bfa-ok">alterado</span>` : ""}</label><input class="in" data-t="${i}" value="${esc(t.v)}"${ro ? " disabled" : ""}>`).join("")}</div>` : "";
-    return seletor + `<div class="bfa-g"><div class="bfa-pv"><div class="bfa-cv${S.dw ? " dw" : ""}" id="bfacv" style="aspect-ratio:${b.w}/${b.h};background-image:url(${src})">${caixas}<span class="bfa-pvb" id="bfapvb"${S.rend ? "" : " hidden"}><i class="bfa-spin"></i>Atualizando a prévia…</span></div>${tools}</div><div class="bfa-l">${textos}${lista}</div></div>`;
+    return seletor + `<div class="bfa-g"><div class="bfa-pv"><div class="bfa-cv${S.dw ? " dw" : ""}${conf ? " cf" : ""}" id="bfacv" style="aspect-ratio:${b.w}/${b.h};background-image:url(${src})">${caixas}<span class="bfa-pvb" id="bfapvb"${S.rend ? "" : " hidden"}><i class="bfa-spin"></i>Atualizando a prévia…</span></div>${tools}</div><div class="bfa-l">${textos}${lista}</div></div>`;
   }
   /* "Não achado": até 3 linhas parecidas da planilha para escolher (nada é aplicado sozinho) */
   function artSugs(r) {
@@ -846,18 +848,30 @@
     let h = "";
     if (modo == "menu") {
       const k = b.prods.indexOf(p) + 1;
-      h = cab(`Produto ${k}`) + `<div class="bfa-shp"><span class="pv" id="bfshpv" style="${corte(b, p, 132)}"></span><div style="min-width:0;flex:1">
+      h = cab("Editar produto") + `<div class="bfa-shp"><span class="pv" id="bfshpv" style="${corte(b, p, 132)}"></span><div style="min-width:0;flex:1">
           <label>Nome</label><input class="in" data-p="${esc(p.id)}" data-k="nome" value="${esc(p.nome)}"${ro ? " disabled" : ""}>
           <label>Preço</label><input class="in" data-p="${esc(p.id)}" data-k="preco" inputmode="decimal" autocomplete="off" value="${p.preco ? fm(p.preco).replace(/\./g, "") : ""}"${ro ? " disabled" : ""}></div></div>
         ${S.sh.aviso ? `<div class="bfa-ban" style="margin:12px 0 0">${S.sh.aviso}</div>` : ""}
         <div class="bfa-acts">
-          <button data-b="shbanco"${ro ? " disabled" : ""}>${ICS.troca}<b>Trocar produto</b><small>Escolher no banco de imagens</small></button>
+          <button data-b="shbanco"${ro ? " disabled" : ""}>${ICS.troca}<b>Trocar produto</b><small>${S.cfg.loja ? "Escolher da sua loja (foto e preço)" : "Escolher no banco de imagens"}</small></button>
           <button data-b="shfoto"${ro ? " disabled" : ""}>${ICS.foto}<b>Foto do celular</b><small>${cli ? "Vale só para este encarte" : "Só neste encarte (o banco não muda)"}</small></button>
           <button data-b="shajuste"${ro || !p.foto ? " disabled" : ""}>${ICS.ajuste}<b>Ajustar foto</b><small>Tamanho e posição</small></button>
           <button data-b="shfundo"${ro || !p.foto ? " disabled" : ""}>${ICS.fundo}<b>Tirar fundo</b><small>Grátis, no seu aparelho</small></button>
         </div>
         <div class="bfa-row" style="margin-top:12px"><label class="ck bfa-esg"><input type="checkbox" data-p="${esc(p.id)}" data-k="esg"${p.esg ? " checked" : ""}${ro ? " disabled" : ""}>Esgotado</label><span class="bfa-sp"></span>${S.sh.antes ? `<button class="b g sm" data-b="shfundox">${IC.undo}Foto com fundo</button>` : ""}${mudou(p) && !p.esg || mudouFoto(p) ? `<button class="b g sm" data-b="shorig">${IC.undo}Original</button>` : ""}</div>
-        ${cli && S.cfg.pedir ? `<button class="bfa-pede" data-b="shpede">${ICS.pede}<span><b>Não achou o produto?</b><small>Peça para a equipe colocar no seu banco</small></span></button>` : ""}`;
+        `;
+    } else if (modo == "loja") {
+      const Lj = S.loja;
+      if (!Lj) h = cab("Escolher produto", 1) + `<div class="bfa-hero" style="margin:10px 0"><div class="bfa-spin"></div><p style="margin:12px 0 0">Abrindo a sua loja…</p></div>`;
+      else {
+        const ws = nrm(S.sh.q).split(/\s+/).filter(Boolean), cats = [...new Set(Lj.map(x => x.cat))].filter(Boolean), cat = cats.includes(S.sh.cat) ? S.sh.cat : "";
+        const L = Lj.filter(x => (!cat || x.cat == cat) && ws.every(w => nrm(x.nome + " " + x.sub).includes(w))), n = S.sh.n || 60;
+        h = cab("Escolher produto", 1) + (Lj.length ? `<label class="bfa-busca">${ICS.lupa}<input class="in" data-sq="1" value="${esc(S.sh.q)}" placeholder="Buscar na sua loja…" autocomplete="off"></label>
+          ${cats.length > 1 ? `<div class="bfa-flt" style="margin:10px 0 0"><button class="${cat ? "" : "on"}" data-b="shcat" data-v="">Todos</button>${cats.map(c => `<button class="${c == cat ? "on" : ""}" data-b="shcat" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
+          <div class="bfa-bg bfa-lj">${L.slice(0, n).map(x => `<button data-b="shloja" data-v="${esc(x.id)}"><span class="ph">${x.img ? `<img loading="lazy" src="${S.cfg.furl(x.img)}" alt="">` : ""}</span><b>${esc(x.nome)}</b><em>${x.preco ? brl(x.preco) : "sem preço"}</em></button>`).join("") || `<div class="bfa-hint" style="grid-column:1/-1">Nada encontrado com essa busca.</div>`}</div>
+          ${L.length > n ? `<button class="b g" style="display:block;margin:12px auto 0" data-b="shmais">Mostrar mais (${L.length - n})</button>` : ""}`
+          : `<div class="bfa-hero" style="margin:10px 0"><h3>Sua loja ainda não tem produtos</h3><p>Cadastre os produtos em Minha loja e eles aparecem aqui com foto e preço.</p></div>`);
+      }
     } else if (modo == "banco") {
       const Bc = S.banco;
       if (!Bc) h = cab("Trocar produto", 1) + `<div class="bfa-hero" style="margin:10px 0"><div class="bfa-spin"></div><p style="margin:12px 0 0">Abrindo o banco…</p></div>`;
@@ -938,6 +952,20 @@
       salvarDepois(); prever(); toast("Fundo removido ✓ Confira na arte");
     } catch (x) { toast(x.message || "Não consegui tirar o fundo"); }
     ocupado(null); desenhaSheet();
+  }
+  /* produtos da loja do cliente (catálogo): nome, preço e foto já vêm prontos; o preço ainda pode ser mudado */
+  async function carregaLoja() {
+    if (S.loja) return S.loja;
+    try { const d = await S.cfg.loja(), cs = (d && d.loja && d.loja.dados && d.loja.dados.categorias) || [];
+      S.loja = cs.flatMap(c => (c.produtos || []).filter(x => x.nome && !x.pend).map(x => ({ id: String(x.id), nome: x.nome, preco: +x.preco || 0, img: x.img || "", cat: c.nome || "", sub: x.sub || "" })));
+    } catch (x) { S.loja = []; toast(x.message || "Não consegui abrir a sua loja"); }
+    return S.loja;
+  }
+  function usarDaLoja(p, it) {
+    p.nome = it.nome; if (it.preco) p.preco = it.preco;
+    if (it.img) p.foto = { id: it.img, z: 1, dx: 0, dy: 0 }; p.ali = []; p.esg = false;
+    S.sh.modo = "menu"; S.sh.antes = null; S.sh.aviso = "Produto trocado com a foto e o preço da sua loja. Se quiser, mude o preço aqui em cima.";
+    salvarDepois(); desenha(); desenhaSheet(); prever();
   }
   function usarDoBanco(p, it) {
     if (it.nome) p.nome = it.nome; if (p.ref && p.ref.q && it.emb) p.emb = it.emb;
@@ -1062,12 +1090,13 @@
       edita: () => abreSheet(v),
       shx: () => { fechaSheet(); desenha(); },
       shm: () => { S.sh.modo = "menu"; desenhaSheet(); },
-      shbanco: () => { S.sh.modo = "banco"; S.sh.n = 60; desenhaSheet(); carregaBanco().then(() => S && S.sh && desenhaSheet()); },
+      shbanco: () => { if (S.cfg.loja) { S.sh.modo = "loja"; S.sh.q = ""; S.sh.cat = ""; S.sh.n = 60; desenhaSheet(); carregaLoja().then(() => S && S.sh && desenhaSheet()); return; } S.sh.modo = "banco"; S.sh.n = 60; desenhaSheet(); carregaBanco().then(() => S && S.sh && desenhaSheet()); },
       shcat: () => { S.sh.cat = v; S.sh.n = 60; desenhaSheet(); },
       shmais: () => { S.sh.n = (S.sh.n || 60) + 120; desenhaSheet(); },
       shusa: () => { const p = achar(S.sh.id), it = S.banco && S.banco.itens.find(x => x.id == v); if (!p || !it || ro) return;
         if (S.sh.multi) { const L = S.sh.sel = S.sh.sel || [], i = L.indexOf(v); if (i >= 0) L.splice(i, 1); else if (L.length < 4) L.push(v); else toast("Até 4 produtos no mesmo espaço"); desenhaSheet(); return; }
         usarDoBanco(p, it); },
+      shloja: () => { const p = achar(S.sh.id), it = S.loja && S.loja.find(x => x.id == v); if (p && it && !ro) usarDaLoja(p, it); },
       shmulti: () => { S.sh.multi = !S.sh.multi; S.sh.sel = []; desenhaSheet(); },
       shjunta: () => { const p = achar(S.sh.id), L = (S.sh.sel || []).map(id => S.banco.itens.find(x => x.id == id)).filter(Boolean); if (p && L.length && !ro) juntarFotos(p, L); },
       duplica: () => { if (ro || !S.ar.html) return; if (S.ar.base.length >= 10) return toast("No máximo 10 artes por encarte");

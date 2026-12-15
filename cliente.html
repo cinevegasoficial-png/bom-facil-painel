@@ -470,7 +470,7 @@ body.imprimindo{overflow:hidden}
 <script src="casar.js?v=20261202f" defer></script>
 <script src="temas.js?v=20261214b" defer></script>
 <script src="banco.js?v=20261209c" defer></script>
-<script src="artes.js?v=20261215a" defer></script>
+<script src="artes.js?v=20261215b" defer></script>
 <script>
 /* ===== conexão: área do cliente usa rotas próprias (/cliente/...), separadas das do administrador ===== */
 const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
@@ -1749,8 +1749,7 @@ const act = {
     if (bloq()) return toast("Edição bloqueada por mensalidade em atraso");
     if (GL) { GL = null; fechar(); }
     BFArte.abrir({ e, furl, subir, toast, bloq: bloq(), quem: "cliente", aoFechar: () => draw(),
-      banco: () => call("/cliente/banco", {}),
-      pedir: async ({ obs, arquivos }) => { const d = await call("/cliente/pedido", { encarteId: e.id, obs, arquivos, tipo: "banco" }); if (d && d.pedido && D.pedidos) D.pedidos.unshift(d.pedido); return d; },
+      loja: () => call("/cliente/loja", {}),
       salvar: async ({ ar, arquivos }) => { const d = await call("/cliente/arte", { encarteId: e.id, ar, ...(arquivos ? { arquivos } : {}) }); D.cliente.encartes = d.encartes; D.sit = d.sit; return d.encartes.find(x => x.id == e.id); } });
   },
   gclose() { fechar(); },
