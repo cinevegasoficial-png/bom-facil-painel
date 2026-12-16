@@ -78,3 +78,13 @@ test("cliente não continua o envio de outra pessoa", async () => {
   const r1 = await call(env, "/upload/parte", { id: r0.b.id, n: 1, data: b64(new Uint8Array(10)), fim: true }, "Bearer tk2");
   assert.equal(r1.s, 400);
 });
+
+test("dois PCs: só um pega o pedido", async () => {
+  const env = await ambiente(), R = "Robo " + TOKEN;
+  await call(env, "/cliente/motion", { estilo: "produtos", obs: "Promo de sábado" });
+  const pid = (await call(env, "/robo/fila", {}, R)).b.pedidos[0].id;
+  assert.equal((await call(env, "/robo/pedido", { id: pid, status: "andamento", pc: "PC-1" }, R)).s, 200);
+  assert.equal((await call(env, "/robo/pedido", { id: pid, status: "andamento", pc: "PC-2" }, R)).s, 409);
+  assert.equal((await call(env, "/robo/ver", { id: pid }, R)).b.pedido.robo.pc, "PC-1");
+  assert.equal((await call(env, "/robo/pedido", { id: pid, erro: "x", pc: "PC-2" }, R)).s, 409);
+});

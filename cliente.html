@@ -1554,9 +1554,9 @@ function motV() {
   const cota = !k.q ? `<div class="mt-cota"><div><strong>Seu plano ainda não inclui motions</strong><small>Escolha um plano com vídeos toda semana em Mensalidade.</small></div></div>`
     : `<div class="mt-cota">${ring}<div style="min-width:0"><strong>${k.resta ? `${k.resta} de ${k.q} ${k.resta == 1 ? "disponível" : "disponíveis"} nesta semana` : "Você já usou os motions desta semana"}</strong><small>${k.renova ? `Volta para ${k.q} na ${diaSem(k.renova)}` : `A contagem começa no seu primeiro pedido e renova a cada 7 dias`}</small>${k.q <= 14 ? `<div class="mt-dots">${Array.from({ length: k.q }, (_, i) => `<i class="${i < k.usados ? "u" : ""}"></i>`).join("")}</div>` : ""}</div></div>`;
   return `<div class="mt-hero"><div class="mt-ph"><video src="videos/motion-exemplo.mp4" poster="videos/motion-exemplo.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Exemplo de motion"></video><span class="tag">Exemplo</span></div>
-  <div class="mt-in"><span class="mt-k">Motion para o seu negócio</span><h2>Seus produtos em movimento</h2><p>Vídeos curtos e animados para Reels, Stories e status do WhatsApp. Você escolhe os produtos e conta a ideia, a nossa equipe cria.</p>${cota}
+  <div class="mt-in"><span class="mt-k">Motion para o seu negócio</span><h2>Seus produtos em movimento</h2><p>Vídeos curtos e animados para Reels, Stories e status do WhatsApp. Escolha os produtos da promoção ou envie um vídeo do celular, que a gente edita com legenda e chamadas.</p>${cota}
   <div class="mt-cta">${k.q ? `<button class="b" data-a="motnovo"${k.resta ? "" : " disabled"}>${ICON.plus}Pedir motion</button>` : `<button class="b" data-a="tab" data-t="men">Ver planos</button>`}</div>
-  <div class="mt-steps"><div><b>1</b>Escolha os produtos e o formato</div><div><b>2</b>A nossa equipe cria o vídeo</div><div><b>3</b>Pronto em até 5 horas úteis</div></div></div></div>
+  <div class="mt-steps"><div><b>1</b>Escolha os produtos ou envie um vídeo seu</div><div><b>2</b>Conte como quer, escrevendo ou por áudio</div><div><b>3</b>Pronto em até 4 horas úteis</div></div></div></div>
   <div class="mt-h"><h2>Meus motions</h2>${L.length ? `<span class="sb">${L.length} ${L.length == 1 ? "pedido" : "pedidos"}</span>` : ""}</div>
   ${L.length ? `<div class="mt-l">${L.map(motCard).join("")}</div>` : `<div class="mt-e">Seus vídeos aparecem aqui assim que ficarem prontos.</div>`}`;
 }
@@ -1566,8 +1566,8 @@ function motCard(p) {
   const at = !ok && p.status != "concluido" && p.prazo && Date.now() > p.prazo, fd = p.formato == "feed", pr = (p.prods || [])[0];
   const th = ok && /^video/.test(v.tipo) ? `<button class="th${fd ? " f" : ""}" data-a="motver" data-i="${p.id}" aria-label="Assistir"><video src="${furl(v.id)}#t=0.8" muted playsinline preload="metadata"></video><span class="pl">${MT_PLAY}</span></button>`
     : `<span class="th${fd ? " f" : ""}"${pr && pr.img ? ` style="background-image:url(${furl(pr.img)})"` : ""}>${pr && pr.img ? "" : IC.film}</span>`;
-  const txt = (p.prods || []).length ? p.prods.map(x => x.nome).join(", ") : p.obs;
-  return `<div class="mt-c">${th}<div class="bd"><div class="tp"><h3>${fd ? "Feed" : "Story / Reels"}</h3><span class="chip ${st[1]}">${st[0]}</span></div>
+  const txt = (p.prods || []).length ? p.prods.map(x => x.nome).join(", ") : p.obs || (p.quer && p.quer.destaques) || "";
+  return `<div class="mt-c">${th}<div class="bd"><div class="tp"><h3>${p.estilo == "video" ? "Vídeo editado" : fd ? "Feed" : "Story / Reels"}</h3><span class="chip ${st[1]}">${st[0]}</span></div>
   ${txt ? `<div class="ps">${esc(txt)}</div>` : ""}
   <div class="pz${at ? " at" : ""}">${ICON.clock || ""}${ok ? "Entregue " + rel(p.atualizado || p.criado) : p.status == "concluido" ? "Concluído" : at ? "Passou do prazo, já estamos finalizando" : p.prazo ? "Entrega até " + prazoTxt(p.prazo) : ""}</div>
   ${p.resposta ? `<div class="rs">“${esc(p.resposta)}”</div>` : ""}

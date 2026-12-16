@@ -192,6 +192,18 @@ function atvaCarregar(cid) {
 }
 /* prazo do motion (5 horas úteis, calculado no servidor) */
 function prazoAdm(t) { const d = new Date(t), hj = new Date(), h = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); return (d.toDateString() == hj.toDateString() ? "hoje" : d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", "")) + " às " + h; }
+/* motion: estilo, vídeo do cliente, áudio, como quer e o andamento da produção automática */
+const CLIMA = { animado: "Animado", urgente: "Promoção relâmpago", elegante: "Elegante", divertido: "Divertido" };
+function motExtra(p) {
+  const q = p.quer || {}, r = p.robo || {}, L = [];
+  L.push(`<div class="sb" style="margin-top:10px">Estilo: <b>${p.estilo == "video" ? "Editar o vídeo do cliente" : "Motion de produtos"}</b> · ${p.formato == "feed" ? "Feed 4:5" : "Story/Reels 9:16"}${q.clima ? " · " + (CLIMA[q.clima] || q.clima) : ""}${q.musica === false ? " · sem música" : ""}${p.estilo == "video" && q.legenda === false ? " · sem legenda" : ""}</div>`);
+  if (q.destaques) L.push(`<div class="sb" style="margin-top:6px">Frases na tela: <b>${esc(q.destaques)}</b></div>`);
+  if (q.contato) L.push(`<div class="sb" style="margin-top:6px">Contato no final: <b>${esc(q.contato)}</b></div>`);
+  const fs = [p.video ? { ...p.video, nome: "Vídeo do cliente · " + String(p.video.dur || "").replace(".", ",") + " s" } : null, p.audio ? { ...p.audio, nome: "Áudio do cliente" } : null].filter(Boolean);
+  if (fs.length) L.push(`<div class="files">${fs.map(f => fileRow(f)).join("")}</div>`);
+  if (r.pc) L.push(`<div class="sb" style="margin-top:8px">Produção automática: <b>${esc(r.pc)}</b>${r.fim ? " · entregue " + quando(r.fim) : r.ini ? " · começou " + quando(r.ini) : ""}${r.erro ? ` · <b style="color:var(--r)">${esc(r.erro)}</b>` : ""}</div>`);
+  return L.join("");
+}
 function pedEspecial(p, s) {
   const fim = p.status != "concluido", del = `<span class="sp"></span><button class="b dg sm" data-a="pdel" data-i="${p.id}">Excluir</button>`;
   if (p.tipo == "plano") {
@@ -204,6 +216,7 @@ function pedEspecial(p, s) {
   return `<div class="card"><div class="row"><div class="sp" style="min-width:0"><h2>${esc(p.encarteNome)}</h2><div class="sb">${quando(p.criado)}${p.prazo && fim ? ` · <b style="color:${at ? "var(--r)" : "var(--y)"}">${at ? "Atrasado · " : ""}entregar até ${prazoAdm(p.prazo)}</b>` : ""}</div></div><span class="chip ${s[1]}">${s[0]}</span></div>
   ${of && (p.onde || []).length ? `<div class="sb" style="margin-top:10px">Para: <b>${p.onde.map(x => ON[x] || x).join(", ")}</b></div>` : ""}
   ${(p.prods || []).length ? `<div class="mtp">${p.prods.map(x => `<div>${x.img ? `<img src="${fileUrl(x.img)}" alt="" loading="lazy">` : `<span></span>`}<b>${esc(x.nome)}</b>${x.preco ? `<small>${R$(x.preco)}</small>` : ""}</div>`).join("")}</div>` : ""}
+  ${p.tipo == "motion" ? motExtra(p) : ""}
   ${p.obs ? `<p style="white-space:pre-wrap;margin:12px 0 0">${esc(p.obs)}</p>` : ""}
   ${p.arquivos && p.arquivos.length ? `<div class="files">${p.arquivos.map(f => fileRow(f)).join("")}</div>` : ""}
   ${ent.length ? `<div class="sb" style="margin-top:12px;font-weight:800">Entregue</div><div class="files">${ent.map(f => fileRow(f)).join("")}</div>` : ""}
