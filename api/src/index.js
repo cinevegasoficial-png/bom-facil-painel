@@ -1263,11 +1263,20 @@ export default {
           if (!k.resta) return fail("sem_cota", "Você já usou os motions desta semana. Eles voltam em " + new Date(k.renova - 3 * 36e5).toISOString().slice(8, 10) + "/" + new Date(k.renova - 3 * 36e5).toISOString().slice(5, 7) + ".", 403, h);
           const arquivos = cleanFiles(body.arquivos), obs = str(body.obs, 2000), formato = body.formato === "feed" ? "feed" : "story";
           const prods = (Array.isArray(body.prods) ? body.prods : []).slice(0, 12).map(x => ({ id: str(x && x.id, 40), nome: str(x && x.nome, 120), preco: num(x && x.preco), img: /^[a-z0-9]{6,40}$/.test(x && x.img || "") ? x.img : "" })).filter(x => x.nome);
-          if (!prods.length && !obs && !arquivos.length) return fail("bad_request", "Escolha um produto ou conte a ideia do vídeo", 400, h);
+          /* estilo: "produtos" (animação com os produtos da loja) ou "video" (o cliente manda um vídeo do celular, até 30 s, e a gente edita com legenda e chamadas) */
+          const estilo = body.estilo === "video" ? "video" : "produtos";
+          const video = estilo === "video" ? cleanFiles([body.video])[0] : null, audio = cleanFiles([body.audio])[0] || null;
+          const dur = Math.round((+(body.video && body.video.dur) || 0) * 10) / 10;
+          if (estilo === "video") {
+            if (!video || !/^video\//.test(video.tipo)) return fail("bad_request", "Envie o vídeo que vamos editar", 400, h);
+            if (!(dur > 0) || dur > 31) return fail("bad_request", "O vídeo pode ter até 30 segundos", 400, h);
+            video.dur = dur;
+          } else if (!prods.length && !obs && !arquivos.length && !audio) return fail("bad_request", "Escolha um produto ou conte a ideia do vídeo", 400, h);
+          const q = body.quer || {}, quer = { destaques: str(q.destaques, 300), clima: ["animado", "elegante", "urgente", "divertido"].includes(q.clima) ? q.clima : "animado", contato: str(q.contato, 160), musica: q.musica !== false, legenda: q.legenda !== false };
           const agora = Date.now();
           if (!c.motc || !c.motc.ini || agora - c.motc.ini >= 7 * DAY) c.motc = { ini: agora, n: 0 };
           c.motc.n = (c.motc.n || 0) + 1;
-          const ped = { id: rid(8), tipo: "motion", formato, prods, clienteId: c.id, clienteNome: c.nome, encarteId: "", encarteNome: "Motion · " + (formato === "feed" ? "Feed" : "Story/Reels"), obs, arquivos, status: "novo", criado: agora, prazo: prazoUtil(agora, 5) };
+          const ped = { id: rid(8), tipo: "motion", estilo, formato, prods: estilo === "video" ? [] : prods, video, audio, fala: str(body.fala, 2000), quer, clienteId: c.id, clienteNome: c.nome, encarteId: "", encarteNome: "Motion · " + (estilo === "video" ? "Vídeo editado" : formato === "feed" ? "Feed" : "Story/Reels"), obs, arquivos, status: "novo", criado: agora, prazo: prazoUtil(agora, MOT_PRAZO[estilo]) };
           db.pedidos.unshift(ped); db.pedidos = db.pedidos.slice(0, 1000);
           await putDB(env, db);
           return json({ ok: true, pedido: ped, motion: motCota(c, db.config) }, 200, h);
