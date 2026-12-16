@@ -567,7 +567,7 @@ function montarLoginCliente() {
   <label class="fl">Senha<div class="lgi">${SVG.lock}<input name="password" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="lgv" aria-label="Mostrar senha">${SVG.eye}</button></div></label>
   <label class="ck"><input type="checkbox" checked>Manter conectado neste aparelho</label>
   <div class="lge" role="alert"></div><button class="b" type="submit">Entrar</button></form>
-  <div class="lgx">Esqueceu a senha? Fale com quem cuida dos seus encartes.</div></div>`;
+  <div class="lgx">Esqueceu a senha? Fale com quem cuida dos seus encartes.</div><div class="lgx" style="margin-top:8px;font-size:12px"><a href="termos.html" target="_blank" rel="noopener" style="color:inherit">Termos de uso</a> · <a href="privacidade.html" target="_blank" rel="noopener" style="color:inherit">Privacidade</a></div></div>`;
   document.body.appendChild(el);
   const f = el.querySelector("form"), [u, p] = f.querySelectorAll(".lgi input"), er = f.querySelector(".lge"), bt = f.querySelector("button[type=submit]"), keep = f.querySelector(".ck input");
   f.querySelector(".lgv").onclick = () => { p.type = p.type == "password" ? "text" : "password"; p.focus(); };
@@ -649,7 +649,7 @@ function sideV(nc) {
   <div class="sdl">Meus encartes</div>${L.some(e => e.tipo == "virtual") ? it("s-ev", ICON.globe, "Encarte virtual", 0, "ir") : ""}${L.some(e => e.tipo != "virtual") ? it("s-red", ICON.image, "Artes para redes", 0, "ir") : ""}${it("", IC.layers, "Minha loja · Temas", 0, "temas")}${it("", IC.tag, "Produtos", 0, "produtos")}${D && D.pdv ? it("", IC.caixa, "PDV · Frente de caixa", 0, "pdv") : ""}
   <div class="sdl">Divulgação</div>${it("mot", IC.film, "Motions", motPeds().filter(p => p.status != "concluido").length)}
   <div class="sdl">Minha conta</div>${it("ven", ICON.users, "Vendedores")}${it("men", ICON.pix, "Mensalidade")}
-  <div class="sdf"><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
+  <div class="sdf"><div style="display:flex;gap:10px;padding:0 12px 8px;font-size:11.5px"><a href="termos.html" target="_blank" rel="noopener" style="color:var(--m)">Termos</a><a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--m)">Privacidade</a></div><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
 }
 const railMsgs = () => CH.m.length ? CH.m.slice(-3).map(m => `<div class="dk-msg${m.de == "cli" ? " eu" : ""}">${esc(m.txt.length > 160 ? m.txt.slice(0, 160) + "…" : m.txt)}</div>`).join("") : `<div class="sb" style="margin-bottom:6px">Fale com a nossa equipe por aqui.</div>`;
 function navV(nc) {
@@ -1109,6 +1109,7 @@ function menu() {
     <div class="ms"></div>
     <button class="mi" data-a="${PUSH.on ? "pushteste" : "pushon"}">${ICON.bell}${PUSH.on ? "Avisos ligados · testar" : "Ativar avisos de pedido"}</button>
     <div class="ms"></div>
+    <a class="mi" href="termos.html" target="_blank" rel="noopener">Termos de uso e privacidade</a>
     <button class="mi out" data-a="sair">${ICON.logout}Sair</button></div>`;
     m.hidden = false; return;
   }
