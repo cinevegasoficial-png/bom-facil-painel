@@ -937,7 +937,26 @@ export default {
         const disp = url.searchParams.has("dl") ? "attachment" : "inline", tipo = (metadata && metadata.t) || "application/octet-stream";
         /* segurança: HTML/SVG/scripts enviados nunca rodam se alguém abrir o link direto (os sites leem o conteúdo, então nada muda para eles) */
         const ativo = /html|svg|xml|javascript|ecmascript/i.test(tipo);
-        return new Response(value, { headers: { ...h, "Content-Type": tipo, "Content-Disposition": `${disp}; filename*=UTF-8''${encodeURIComponent(nome)}`, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", ...(ativo ? { "Content-Security-Policy": "sandbox; default-src 'none'; img-src * data:; style-src * 'unsafe-inline'; font-src *" } : {}) } });
+        const H = { ...h, "Content-Type": tipo, "Content-Disposition": `${disp}; filename*=UTF-8''${encodeURIComponent(nome)}`, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", "Accept-Ranges": "bytes", ...(ativo ? { "Content-Security-Policy": "sandbox; default-src 'none'; img-src * data:; style-src * 'unsafe-inline'; font-src *" } : {}) };
+        /* pedaço pedido pelo player de vídeo (Range): o iPhone só toca vídeo assim */
+        const np = (metadata && +metadata.partes) || 0, tam = np ? +metadata.tam : value.byteLength;
+        const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range") || "");
+        let a = 0, b = tam - 1;
+        if (rg && (rg[1] || rg[2])) { if (rg[1]) { a = +rg[1]; if (rg[2]) b = Math.min(tam - 1, +rg[2]); } else a = Math.max(0, tam - +rg[2]); if (a > b || a >= tam) return new Response(null, { status: 416, headers: { ...H, "Content-Range": `bytes */${tam}` } }); }
+        const parcial = !!(rg && (rg[1] || rg[2])), H2 = { ...H, "Content-Length": String(b - a + 1), ...(parcial ? { "Content-Range": `bytes ${a}-${b}/${tam}` } : {}) };
+        if (!np) return new Response(parcial ? value.slice(a, b + 1) : value, { status: parcial ? 206 : 200, headers: H2 });
+        const ps = +metadata.ps || PARTE, i0 = Math.floor(a / ps), i1 = Math.floor(b / ps);
+        const corpo = new ReadableStream({
+          async start(ctl) {
+            for (let i = i0; i <= i1; i++) {
+              const buf = await env.DB.get("filep:" + id + ":" + i, "arrayBuffer"); if (!buf) break;
+              const ini = i === i0 ? a - i * ps : 0, fim = i === i1 ? b - i * ps + 1 : buf.byteLength;
+              ctl.enqueue(new Uint8Array(buf, ini, fim - ini));
+            }
+            ctl.close();
+          }
+        });
+        return new Response(corpo, { status: parcial ? 206 : 200, headers: H2 });
       }
 
       // loja do tema (pública): tema + dados prontos
