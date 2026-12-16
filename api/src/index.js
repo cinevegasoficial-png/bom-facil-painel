@@ -1072,6 +1072,11 @@ export default {
           await env.DB.put("peds", JSON.stringify(peds));
           return json({ ok: true, pedido: x }, 200, h);
         }
+        /* confere a reserva (alguns segundos depois de reservar, para dois PCs nunca fazerem o mesmo vídeo) */
+        if (p === "/robo/ver") {
+          const x = ((await env.DB.get("peds", "json")) || []).find(q => q.id === body.id && q.tipo === "motion");
+          return x ? json({ pedido: x }, 200, h) : fail("not_found", "Pedido não encontrado", 404, h);
+        }
         /* apaga o vídeo bruto do cliente depois de entregue (economiza espaço) */
         if (p === "/robo/apagar") {
           const peds = (await env.DB.get("peds", "json")) || [];
