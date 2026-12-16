@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261215a">
+<link rel="stylesheet" href="app.css?v=20261216a">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
@@ -24,7 +24,7 @@
 <input type="file" id="mpick" accept="video/*,image/*,.pdf,.zip" multiple hidden>
 <input type="file" id="ipick" accept="image/*" hidden>
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
-<script src="comum.js?v=20261214b"></script>
+<script src="comum.js?v=20261216a"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
 <script src="temas.js?v=20261214b" defer></script>
@@ -100,8 +100,8 @@ function draw() {
   if (V.tab == "cli" && DSK.matches && D.clientes.length) { if (!V.cli || !cliOf(V.cli)) { V.cli = (cliOf(V.lc) || cliOrd()[0]).id; V.sub = V.sub || "geral"; } V.lc = V.cli; app.innerHTML = `<div class="dk-md">${listaV()}<div>${clienteV(cliOf(V.cli))}</div></div>`; filtraLista(); return; }
   if (V.tab == "cli" && V.cli && cliOf(V.cli)) { app.innerHTML = tabs + clienteV(cliOf(V.cli)); return; }
   V.cli = null;
-  const volta = V.tab == "pla" || V.tab == "aju" ? `<div class="row dkh" style="margin-bottom:14px"><button class="b g sm" data-a="tab" data-t="cli">${ICON.back}Voltar</button></div>` : "";
-  app.innerHTML = (volta || tabs) + ({ cli: () => D.clientes.length ? listaV() : clientesV(), fin: finV, pla: planosV, aju: ajustesV, atv: atvV, cmp: cmpV })[V.tab]();
+  const volta = V.tab == "pla" || V.tab == "aju" || V.tab == "avi" ? `<div class="row dkh" style="margin-bottom:14px"><button class="b g sm" data-a="tab" data-t="cli">${ICON.back}Voltar</button></div>` : "";
+  app.innerHTML = (volta || tabs) + ({ cli: () => D.clientes.length ? listaV() : clientesV(), fin: finV, pla: planosV, aju: ajustesV, avi: avisoV, atv: atvV, cmp: cmpV })[V.tab]();
 }
 
 /* ===== computador: menu lateral e lista de clientes ao lado do detalhe ===== */
@@ -114,7 +114,7 @@ function sideV(nSol) {
   const it = (k, ic, t, n, a = "tab") => `<button class="sdi${a == "tab" && V.tab == k ? " on" : ""}" data-a="${a}" data-t="${k}">${ic}<span>${t}</span>${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
   return `${brandHtml("Painel do administrador")}${it("cli", ICON.users, "Clientes", nSol)}${it("fin", ICON.chart, "Financeiro")}${it("atv", ICON.activity, "Atividade")}${it("cmp", ICON.mega, "Campanhas")}
   <div class="sdl">Conteúdo</div>${it("", ICON.image, "Banco de imagens", 0, "banco")}${it("", ICON.edit, "Temas", 0, "temas")}${it("", _i('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'), "Natal", 0, "natal")}
-  <div class="sdl">Configuração</div>${it("pla", ICON.crown, "Planos")}${it("aju", ICON.gear, "Ajustes")}
+  <div class="sdl">Configuração</div>${it("avi", ICON.mega, "Aviso aos clientes")}${it("pla", ICON.crown, "Planos")}${it("aju", ICON.gear, "Ajustes")}
   <div class="sdf"><button class="sdi" data-a="sair">${ICON.logout}<span>Sair</span></button></div>`;
 }
 function listaV() {
@@ -149,6 +149,7 @@ function menu(abrir) {
   <button class="mi" data-a="mir" data-t="banco">${ICON.image}Banco de imagens</button>
   <button class="mi" data-a="mir" data-t="temas">${ICON.edit}Temas</button>
   <button class="mi" data-a="mir" data-t="natal">${_i('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>')}Natal</button>
+  <button class="mi" data-a="tab" data-t="avi">${ICON.mega}Aviso aos clientes</button>
   <button class="mi" data-a="tab" data-t="pla">${ICON.crown}Planos</button>
   <button class="mi" data-a="tab" data-t="aju">${ICON.gear}Ajustes</button>
   <div class="ms"></div>
@@ -497,6 +498,42 @@ async function rastreio() {
     <div class="sb" style="margin:10px 0 0">Se a plataforma só aceita JavaScript (sem &lt;script&gt;), use a versão JavaScript. Trocar o código desliga o antigo.</div>
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b g" data-a="mclose">Fechar</button></div>`);
 }
+/* ===== aviso para todos os clientes: banner abaixo do cabeçalho, com link ou janela de Pix ===== */
+let AVE = null;
+const AV_CS = [["ouro", "Dourado"], ["verm", "Vermelho"], ["verde", "Verde"], ["azul", "Azul"], ["roxo", "Roxo"], ["escuro", "Escuro"]];
+const AV_IDEIAS = ["Natal", "Ano Novo", "Carnaval", "Dia das Mães", "Dia dos Namorados", "Dia dos Pais", "Black Friday"];
+function avisoV() {
+  if (!AVE) AVE = { on: false, titulo: "", texto: "", cta: "", tipo: "pix", link: "", valor: 0, info: "", cor: "ouro", planos: [], fim: "", ...(D.config.aviso || {}) };
+  const a = AVE, PL = D.config.planos || [], px = (D.config.pix || {}).chave;
+  return `<h1>Aviso aos clientes</h1><div class="sb">Um banner abaixo do cabeçalho da área do cliente. Ao tocar, abre um link ou uma janela com o Pix da promoção.</div>
+  <div class="grid g2" style="margin-top:16px;align-items:start"><div class="card">
+  <label class="ck" style="margin:0 0 14px"><input type="checkbox" id="avon"${a.on ? " checked" : ""}><b>Mostrar o aviso para os clientes</b></label>
+  <div class="fl" style="margin-bottom:8px">Banner em imagem <small style="font-weight:500;color:var(--m)">opcional · ideal 1200 × 300 px</small></div>
+  <div class="row" style="gap:8px;margin-bottom:6px"><button type="button" class="b g sm" data-a="avimg">${ICON.camera}${a.img ? "Trocar imagem" : "Escolher imagem"}</button>${a.img ? `<button type="button" class="b g sm" data-a="avimgx">Tirar imagem</button>` : ""}</div>
+  <div class="sb" style="margin-bottom:14px">Com imagem, a arte aparece no lugar do texto. O título ainda é usado no topo da janela do Pix.</div>
+  <label class="fl">Título<input class="in" id="avt" maxlength="70" value="${esc(a.titulo)}" placeholder="Ex.: Seu site todo no clima de Natal"></label>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin:-4px 0 12px"><span class="sb">Ideias:</span>${AV_IDEIAS.map(t => `<button class="b g sm" type="button" data-a="avideia" data-t="${t}">${t}</button>`).join("")}</div>
+  <label class="fl">Texto curto <small style="font-weight:500;color:var(--m)">opcional</small><input class="in" id="avx" maxlength="160" value="${esc(a.texto)}" placeholder="Ex.: Deixamos seu catálogo, artes e banners com a cara da data"></label>
+  <div class="fl" style="margin-bottom:8px">Cor</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px">${AV_CS.map(([c, t]) => `<button type="button" class="avsw avb-${c}${a.cor == c ? " on" : ""}" data-a="avcor" data-c="${c}" title="${t}" aria-label="${t}"></button>`).join("")}</div>
+  <div class="fl" style="margin-bottom:8px">Ao tocar no banner</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">${[["pix", "Abre o Pix (QR code)"], ["link", "Abre um link"], ["", "Só mostra o aviso"]].map(([t, l]) => `<button type="button" class="b sm ${a.tipo == t ? "" : "g"}" data-a="avtipo" data-t="${t}">${l}</button>`).join("")}</div>
+  ${a.tipo ? `<label class="fl">Texto do botão<input class="in" id="avc" maxlength="30" value="${esc(a.cta)}" placeholder="${a.tipo == "pix" ? "Quero" : "Ver"}"></label>` : ""}
+  ${a.tipo == "link" ? `<label class="fl">Link (https://)<input class="in" id="avl" maxlength="400" value="${esc(a.link)}" placeholder="https://..."></label>` : ""}
+  ${a.tipo == "pix" ? `${px ? "" : `<div class="banner al" style="margin-bottom:12px"><div><b>Cadastre sua chave Pix</b>em Ajustes para o QR code funcionar.</div></div>`}
+  <label class="fl">Valor (R$)<input class="in" id="avv" inputmode="decimal" value="${a.valor ? String(a.valor).replace(".", ",") : ""}" placeholder="Ex.: 49,90"></label>
+  <label class="fl">Informação da janela<textarea class="in" id="avi" rows="5" maxlength="1200" placeholder="Ex.: Vamos otimizar o seu site inteiro para o Natal: banner, cores, selos nos produtos e artes temáticas. Entrega em até 2 dias úteis depois do pagamento.">${esc(a.info)}</textarea></label>` : ""}
+  <div class="fl" style="margin-bottom:8px">Quem vê</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="b sm ${a.planos.length ? "g" : ""}" data-a="avpl" data-p="">Todos</button>${PL.map(p => `<button type="button" class="b sm ${a.planos.includes(p.id) ? "" : "g"}" data-a="avpl" data-p="${esc(p.id)}">${esc(p.nome)}</button>`).join("")}</div>
+  <label class="fl">Mostrar até <small style="font-weight:500;color:var(--m)">opcional</small><input class="in" id="avf" type="date" value="${esc(a.fim)}"></label>
+  <div class="row" style="margin-top:6px"><button class="b" data-a="avsalva">Salvar aviso</button></div>
+  </div>
+  <div class="card" style="position:sticky;top:16px"><h2>Prévia</h2><div class="sb" style="margin:4px 0 14px">Assim aparece para o cliente, logo abaixo do cabeçalho. Se o cliente fechar, o aviso volta quando você mudar o conteúdo.</div><div id="avpv">${avisoHtml({ ...a, titulo: a.titulo || "Título do aviso" })}</div>
+  ${a.tipo == "pix" ? `<button class="b g sm" style="margin-top:14px" data-a="avabre">Ver a janela do Pix</button>` : ""}</div></div>`;
+}
+const avPrev = () => { const el = $("#avpv"); if (el) el.innerHTML = avisoHtml({ ...AVE, titulo: AVE.titulo || "Título do aviso" }); };
+document.addEventListener("input", e => { if (!AVE || V.tab != "avi") return; const t = e.target, k = { avt: "titulo", avx: "texto", avc: "cta", avl: "link", avi: "info", avf: "fim" }[t.id]; if (k) { AVE[k] = t.value; avPrev(); } else if (t.id == "avv") AVE.valor = parseFloat(String(t.value).replace(/\./g, "").replace(",", ".")) || 0; else if (t.id == "avon") AVE.on = t.checked; });
+document.addEventListener("change", e => { if (AVE && e.target.id == "avon") AVE.on = e.target.checked; });
 function ajustesV() {
   const px = D.config.pix || {};
   return `<h1>Ajustes</h1><div class="sb">Pix, bloqueio, avisos e cópias de segurança</div>
@@ -671,6 +708,21 @@ const ACT = {
   npla: () => { PE.push({ id: "", nome: "Novo plano", para: "", preco: 0, lay: 1, mot: 1, motp: "semana", pdv: false, cat: false, com: false, pai: false }); draw(); const d = app.querySelectorAll(".pl details"); if (d.length) d[d.length - 1].open = true; },
   dpla: b => { PE.splice(+b.i, 1); draw(); },
   async spla() { try { await chamar("/admin/planos", { planos: PE }); PE = null; draw(); toast("Planos salvos ✓"); } catch (x) { } },
+  avideia(b) { const t = b.t, art = /^(Black Friday)$/.test(t) ? "a " : "o "; Object.assign(AVE, { titulo: "Seu site todo no clima " + (art == "a " ? "da " : "do ") + t, texto: "Catálogo, banners e artes com a cara da data. Toque para ver", info: "Vamos otimizar o seu site inteiro para " + art + t + ": banner, cores, selos nos produtos e artes temáticas para as redes sociais.\n\nDepois do pagamento, a nossa equipe começa e avisa você pelo chat quando estiver pronto." }); draw(); },
+  avcor(b) { AVE.cor = b.c; document.querySelectorAll(".avsw").forEach(x => x.classList.toggle("on", x.dataset.c == b.c)); avPrev(); },
+  avtipo(b) { AVE.tipo = b.t; draw(); },
+  avpl(b) { if (!b.p) AVE.planos = []; else { const i = AVE.planos.indexOf(b.p); if (i >= 0) AVE.planos.splice(i, 1); else AVE.planos.push(b.p); } draw(); },
+  avx() { },
+  avimg: () => escolherImagem(async f => { toast("Enviando imagem…"); try { const r = await enviarArquivo(f, TK); AVE.img = r.id; draw(); toast("Imagem pronta ✓ Agora é só salvar"); } catch (x) { toast(x.message || "Não consegui enviar a imagem"); } }),
+  avimgx() { AVE.img = ""; draw(); },
+  avabre() { if (AVE.tipo == "link") { if (AVE.link) window.open(AVE.link, "_blank", "noopener"); return; } if (AVE.tipo != "pix") return; const r = avPixHtml(AVE, D.config.pix, "AVTESTE"); modal(r.html + `<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b g" data-a="mclose">Fechar</button></div>`); AVE._code = r.code; if (r.code) desenharQR($("#avqr"), r.code); },
+  avcopia() { if (AVE && AVE._code) copiar(AVE._code); },
+  async avsalva() {
+    if (AVE.on && !AVE.titulo.trim() && !AVE.img) return toast("Escreva o título ou escolha uma imagem");
+    if (AVE.on && AVE.tipo == "link" && !/^https:\/\//.test(AVE.link)) return toast("O link precisa começar com https://");
+    if (AVE.on && AVE.tipo == "pix" && !(AVE.valor > 0)) return toast("Coloque o valor do Pix");
+    try { await chamar("/admin/aviso", { aviso: AVE }); AVE = null; toast("Aviso salvo ✓"); } catch (x) { }
+  },
   async saju() { try { await chamar("/admin/config", cfgForm()); toast("Ajustes salvos ✓"); } catch (x) { } },
   tpix() { const c = cfgForm(); if (!c.pix.chave.trim()) return toast("Preencha a chave Pix"); const cc = pixCopiaCola(c.pix, 1, "TESTE"); $("#tqr").innerHTML = `<div class="qr" id="tq"></div><div class="cc">${esc(cc)}</div><div class="row" style="margin-top:8px"><button class="b g sm" data-a="copy" data-t="${esc(cc)}">Copiar código</button></div><div class="sb" style="margin-top:8px">Pague R$ 1,00 pelo app do banco para conferir se o nome e a chave aparecem certos.</div>`; desenharQR($("#tq"), cc); },
   atvdias: b => { ATV.dias = +b.d || 7; ATV.dados = null; draw(); },

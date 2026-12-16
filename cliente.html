@@ -10,7 +10,7 @@
 <link rel="manifest" href="cliente.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cinevegas">
 <script>try{if(localStorage.getItem("bf_tema")=="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261215a">
+<link rel="stylesheet" href="app.css?v=20261216a">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* ===== só da área do cliente (o visual base vem de app.css, o mesmo do painel do administrador) ===== */
@@ -496,7 +496,7 @@ body.imprimindo{overflow:hidden}
 <input type="file" id="gmpick" accept="image/*" hidden>
 <input type="file" id="gvpick" accept="image/*" multiple hidden>
 <input type="file" id="ppick" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf" hidden>
-<script src="comum.js?v=20261214b"></script>
+<script src="comum.js?v=20261216a"></script>
 <script src="areas.js?v=20261202a" defer></script>
 <script src="casar.js?v=20261202f" defer></script>
 <script src="temas.js?v=20261214b" defer></script>
@@ -627,18 +627,34 @@ function draw() {
    <button class="ib2" data-a="bell" aria-label="Notificações">${ICON.bell}${na ? `<i>${na}</i>` : ""}</button>
    <button class="pfb" data-a="menu" aria-haspopup="true">${avatarC()}<span class="pn">${esc(String(c.nome || "").split(" ")[0])}</span></button></div></div>`;
   if (V.ev) { const e = encs().find(x => x.id == V.ev && x.tipo == "virtual"); if (e) { app.innerHTML = evV(e); return; } V.ev = null; }
-  if (!["ini", "ped", "ven", "sol", "men", "atv", "mot"].includes(V.tab)) V.tab = "ini";
+  if (!["ini", "ped", "ven", "sol", "men", "atv", "mot", "chat"].includes(V.tab)) V.tab = "ini";
   const head = (t, s) => `<div class="pgh"><button class="bk2 dkh" data-a="tab" data-t="ini" aria-label="Voltar ao início">${ICON.back}</button><div><h1>${t}</h1><div class="sb">${s}</div></div></div>`;
-  app.innerHTML = V.tab == "ini" ? iniV()
+  app.innerHTML = avBanner() + (V.tab == "ini" ? iniV()
     : V.tab == "ped" ? head("Pedidos", "O que os seus clientes pediram pelo catálogo") + vdV()
     : V.tab == "ven" ? head("Vendedores", "Cada vendedor com o seu login para conferir e separar os pedidos") + vnV()
     : V.tab == "sol" ? head("Solicitações à equipe", "Peça ajustes de preço, motions e ofertas temáticas") + solV()
     : V.tab == "men" ? head("Mensalidade", "Pagamento por Pix e histórico") + menV()
     : V.tab == "mot" ? head("Motions", "Vídeos animados para Reels, Stories e WhatsApp") + motV()
     : V.tab == "atv" ? head("Detalhes do catálogo", "Estados, cidades, horários e aparelhos das visitas") + atvV()
-    : chatV();
+    : chatV());
   if (V.tab == "chat") chatBind();
 }
+/* ===== aviso da Cinevegas para todos os clientes: banner no topo; toque abre link ou janela do Pix ===== */
+const avFechado = a => { try { return localStorage.getItem("bf_av_x") == a.id; } catch (e) { return false; } };
+const avBanner = () => { const a = D && D.aviso; return a && V.tab != "chat" && !avFechado(a) ? `<div class="avw" style="padding:0 0 14px">${avisoHtml(a)}</div>` : ""; };
+const ACT_AV = {
+  avx() { const a = D.aviso; try { localStorage.setItem("bf_av_x", a.id); } catch (e) { } const el = document.querySelector("#app .avw"); if (el) el.remove(); },
+  avabre() {
+    const a = D.aviso; if (!a) return;
+    if (a.tipo == "link") { if (a.link) window.open(a.link, "_blank", "noopener"); call("/cliente/ping", { av: a.id }).catch(() => { }); return; }
+    if (a.tipo != "pix") return;
+    const r = avPixHtml(a, D.pix || {}, "AV" + a.id + String(cli().id || "").slice(0, 6)); ACT_AV._c = r.code;
+    modal(`<div class="row" style="justify-content:flex-end;margin:-6px -6px 6px"><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>${r.html}<div class="sb" style="text-align:center;margin-top:14px">Depois de pagar, mande o comprovante pelo chat que a nossa equipe já começa.</div><div class="row" style="justify-content:center;margin-top:10px"><button class="b g sm" data-a="avchat">${IC.chat}Enviar comprovante no chat</button></div>`);
+    if (r.code) desenharQR($("#avqr"), r.code);
+  },
+  avcopia() { if (ACT_AV._c) copiar(ACT_AV._c); },
+  avchat() { fechar(); act.tab({ t: "chat" }); }
+};
 /* ===== computador: menu lateral e coluna da direita (mensalidade, solicitações e chat) ===== */
 const DSK = matchMedia("(min-width:1024px)");
 DSK.addEventListener("change", () => { if (D && TK && !$("#mdl").innerHTML) draw(); });
@@ -2011,7 +2027,7 @@ const act = {
   async evrest(b) { if (bloq() || !confirma("er" + b.v, "Toque de novo para colocar esta versão no ar")) return; const eid = EVS.eid; EVS.sujo = false; clearTimeout(EVS.t); try { await evCall("/cliente/ev/restaurar", { v: +b.v }); fechar(); EVS.eid = null; V.ev = eid; draw(); toast("Versão restaurada ✓ Já está no ar"); } catch (x) { toast(x.message); } },
   async evdesc() { if (!confirma("evd", "Toque de novo para descartar o rascunho e voltar ao que está publicado")) return; EVS.sujo = false; clearTimeout(EVS.t); const eid = EVS.eid; try { await evCall("/cliente/ev/descartar", {}); EVS.eid = null; V.ev = eid; draw(); toast("Rascunho descartado"); } catch (x) { toast(x.message); } },
 };
-Object.assign(act, ACT_MOT, ACT_SOL, ACT_PUSH, ACT_VD, ACT_VN);
+Object.assign(act, ACT_AV, ACT_MOT, ACT_SOL, ACT_PUSH, ACT_VD, ACT_VN);
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const f = act[b.dataset.a]; if (f) { if (b.tagName == "INPUT" && b.type == "checkbox") e.preventDefault(); f(b.dataset); } });
 document.addEventListener("keydown", e => { if (GL && GL.i != null && (e.key == "ArrowRight" || e.key == "ArrowLeft")) { act.gnav({ d: e.key == "ArrowRight" ? 1 : -1 }); return; } if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env) && !RVW && !(PGM && PGM.salv)) fechar(); else fecharPop(); } });
 $("#mtvpick").onchange = ev => { const f = ev.target.files[0]; ev.target.value = ""; if (f && MT) motVidEscolhe(f); };

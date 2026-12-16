@@ -251,6 +251,19 @@ const DB0 = () => ({ clientes: [], pedidos: [], config: { pix: { tipo: "cpf", ch
    cli:<id> = um cliente · clis = lista dos ids · cfg = ajustes · peds = pedidos · pubv:<link> = encarte virtual público (pronto, leve)
    Só o que mudou é gravado: o salvamento de um cliente nunca apaga o de outro. As rotas continuam usando { clientes, pedidos, config }. */
 const SNAP = new WeakMap();
+/* aviso para todos os clientes (banner abaixo do cabeçalho): abre um link ou uma janela com o Pix da promoção */
+const AV_CORES = ["ouro", "verm", "verde", "azul", "roxo", "escuro"];
+function avisoOk(a) {
+  a = a || {}; const url = String(a.link || "").trim();
+  return { on: !!a.on, id: str(a.id, 20) || rid(8), img: /^[a-z0-9]{6,40}$/.test(a.img || "") ? a.img : "", titulo: str(a.titulo, 70), texto: str(a.texto, 160), cta: str(a.cta, 30), tipo: ["link", "pix"].includes(a.tipo) ? a.tipo : "", link: /^https:\/\/[^\s<>"]+$/.test(url) ? url.slice(0, 400) : "", valor: Math.max(0, Math.min(99999, Math.round((+a.valor || 0) * 100) / 100)), info: str(a.info, 1200), cor: AV_CORES.includes(a.cor) ? a.cor : "ouro", planos: (Array.isArray(a.planos) ? a.planos : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), fim: /^\d{4}-\d{2}-\d{2}$/.test(a.fim || "") ? a.fim : "" };
+}
+/* o que o cliente vê: só se estiver ligado, dentro da data e no plano escolhido */
+function avisoDe(c, cfg) {
+  const a = cfg.aviso; if (!a || !a.on || !(a.titulo || a.img)) return null;
+  if (a.fim && diaBR(0) > a.fim) return null;
+  if (a.planos && a.planos.length && !a.planos.includes((planoDe(c, cfg) || {}).id || "")) return null;
+  const { on, planos, fim, ...pub } = a; return pub;
+}
 const cfgOk = c => { const config = { ...DB0().config, ...(c || {}) }; if (!Array.isArray(config.planos) || config.plv !== PLV) { config.planos = PL0(); config.plv = PLV; } if (!config.perfis) config.perfis = {}; return config; };
 function fotoDe(db, idx) { return { idx: idx.slice(), cfg: JSON.stringify(db.config), peds: JSON.stringify(db.pedidos), cli: Object.fromEntries(db.clientes.map(c => [c.id, JSON.stringify(c)])) }; }
 /* so = id do cliente: carrega só ele (rotas da área do cliente) */
@@ -1249,6 +1262,7 @@ export default {
             planos: (db.config.planos || []).map(planoPub),
             motion: motCota(c, db.config),
             oferta: !!(planoDe(c, db.config) || {}).com,
+            aviso: avisoDe(c, db.config),
             loja: c.loja && c.loja.tema ? { slug: c.loja.slug || "", ativo: !!c.loja.ativo } : null,
             pdv: !!c.pdv,
             pedidos: db.pedidos.filter(x => x.clienteId === c.id).slice(0, 50),
@@ -1471,7 +1485,7 @@ export default {
         const db = await getDB(env);
         const out = () => json({
           clientes: db.clientes.map(c => ({ ...pub(c), valorAtual: valorDe(c, db.config), sit: situacao(c, db.config) })),
-          pedidos: db.pedidos, config: { pix: db.config.pix, diasBloqueio: db.config.diasBloqueio, planos: db.config.planos },
+          pedidos: db.pedidos, config: { pix: db.config.pix, diasBloqueio: db.config.diasBloqueio, planos: db.config.planos, aviso: db.config.aviso || null },
           eu: { usuario: sess.id, nome: sess.nome, foto: "", tema: "dark", ...(db.config.perfis[sess.id] || {}) }, agora: Date.now(),
         }, 200, h);
         const cli = id => db.clientes.find(x => x.id === id);
@@ -1792,6 +1806,14 @@ export default {
         if (p === "/admin/perfil") {
           const foto = /^[a-z0-9]{6,40}$/.test(body.foto || "") ? body.foto : "";
           db.config.perfis[sess.id] = { nome: str(body.nome, 60) || sess.nome, foto, tema: body.tema === "light" ? "light" : "dark" };
+          await putDB(env, db);
+          return out();
+        }
+        if (p === "/admin/aviso") {
+          const novo = avisoOk(body.aviso), velho = db.config.aviso || {};
+          /* mudou o conteúdo: id novo, o banner volta a aparecer para quem tinha fechado */
+          if (["img", "titulo", "texto", "tipo", "link", "valor", "info"].some(k => novo[k] !== velho[k])) novo.id = rid(8); else novo.id = velho.id || novo.id;
+          db.config = { ...db.config, aviso: novo };
           await putDB(env, db);
           return out();
         }

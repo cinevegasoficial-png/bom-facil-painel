@@ -231,3 +231,22 @@ function planoRec(p) {
 const PL_OK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const PL_NAO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>`;
 function planoLista(p) { return `<ul class="prl">${planoRec(p).map(([t, ok]) => `<li class="${ok ? "" : "no"}"><i>${ok ? PL_OK : PL_NAO}</i><span>${t}</span></li>`).join("")}</ul>`; }
+
+/* ===== aviso para todos os clientes (banner abaixo do cabeçalho) — usado na área do cliente e na prévia do adm ===== */
+const AV_ICO = _i('<path d="M20 12v8.5H4V12"/><path d="M2.5 7.5h19V12h-19z"/><path d="M12 20.5v-13"/><path d="M12 7.5H8a2.5 2.5 0 1 1 0-5c3 0 4 5 4 5zM12 7.5h4a2.5 2.5 0 1 0 0-5c-3 0-4 5-4 5z"/>');
+function avisoHtml(a) {
+  if (!a || !(a.titulo || a.img)) return "";
+  const ac = a.tipo ? ` data-a="avabre" role="button" tabindex="0"` : "";
+  /* banner em imagem: a arte inteira é o aviso */
+  if (a.img) return `<div class="avb avb-im${a.tipo ? " clk" : ""}"${ac}><img src="${fileUrl(a.img)}" alt="${esc(a.titulo || "Aviso da Cinevegas")}"><button class="avb-x" type="button" data-a="avx" aria-label="Fechar aviso">${ICON.close}</button></div>`;
+  return `<div class="avb avb-${esc(a.cor || "ouro")}${a.tipo ? " clk" : ""}"${ac}><span class="avb-ic">${AV_ICO}</span><div class="avb-tx"><b>${esc(a.titulo)}</b>${a.texto ? `<small>${esc(a.texto)}</small>` : ""}</div>${a.tipo ? `<span class="avb-cta">${esc(a.cta || (a.tipo == "pix" ? "Quero" : "Ver"))}</span>` : ""}<button class="avb-x" type="button" data-a="avx" aria-label="Fechar aviso">${ICON.close}</button></div>`;
+}
+
+/* janela do Pix da promoção (a mesma que o cliente vê) */
+function avPixHtml(a, px, txid) {
+  const code = px && px.chave && a.valor > 0 ? pixCopiaCola(px, a.valor, txid) : "";
+  return { code, html: `<div class="avp"><div class="avp-top"><img src="logos-cinevegas/cinevegas-lateral-fundo-escuro.png" alt="Cinevegas"><h3>${esc(a.titulo)}</h3></div>
+  ${a.info ? `<p class="avp-info">${esc(a.info)}</p>` : ""}
+  ${a.valor > 0 ? `<div class="avp-v"><small>Valor</small>${R$(a.valor)}</div>` : ""}
+  ${code ? `<div class="avp-qr" id="avqr"></div><div class="avp-cc">${code}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="b" data-a="avcopia">Copiar código Pix</button></div>` : `<div class="sb">${px && px.chave ? "Coloque o valor para gerar o QR code." : "Cadastre a chave Pix em Ajustes."}</div>`}</div>` };
+}
