@@ -1038,8 +1038,67 @@ export default {
         return json({ token, role: "natal", nome: x.nome || "", email: e }, 200, h);
       }
 
-      let sess = await session(env, req);
+      let sess = (await roboOk(env, req)) ? { r: "robo", id: "robo", nome: "Produção automática" } : await session(env, req);
       if (!sess) return fail("no_session", "Faça login novamente", 401, h);
+
+      /* ===== robô do PC: pega os pedidos de motion, avisa o andamento e entrega o vídeo ===== */
+      if (sess.r === "robo") {
+        if (p === "/robo/fila") {
+          const peds = (await env.DB.get("peds", "json")) || [], agora = Date.now();
+          /* novos, e os que ficaram presos "em produção" há mais de 3 h (PC desligou no meio) */
+          const L = peds.filter(x => x.tipo === "motion" && (x.status === "novo" || (x.status === "andamento" && x.robo && x.robo.ini && agora - x.robo.ini > 3 * 36e5 && (x.robo.tent || 0) < 3))).slice(0, 10);
+          const out = [];
+          for (const x of L) {
+            const c = await env.DB.get("cli:" + x.clienteId, "json"), d = (c && c.loja && c.loja.dados) || {}, lj = d.loja || {};
+            out.push({ ...x, marca: { nome: lj.nome || (c && c.nome) || x.clienteNome, logo: lj.logo || "", whatsapp: lj.whatsapp || "", instagram: lj.instagram || "", endereco: lj.endereco || "", cores: d.cores || {} } });
+          }
+          return json({ pedidos: out }, 200, h);
+        }
+        if (p === "/robo/pedido") {
+          const peds = (await env.DB.get("peds", "json")) || [], x = peds.find(q => q.id === body.id && q.tipo === "motion");
+          if (!x) return fail("not_found", "Pedido não encontrado", 404, h);
+          const r = x.robo || {};
+          if (body.status === "andamento") { x.status = "andamento"; x.robo = { ...r, ini: Date.now(), tent: (r.tent || 0) + 1, erro: "" }; }
+          if (body.erro) x.robo = { ...(x.robo || r), erro: str(body.erro, 300) };
+          if (Array.isArray(body.entrega)) { x.entrega = cleanFiles(body.entrega); if (x.entrega.length) { x.status = "concluido"; x.robo = { ...(x.robo || r), fim: Date.now() }; } }
+          if (body.resposta !== undefined) x.resposta = str(body.resposta, 1000);
+          x.atualizado = Date.now();
+          await env.DB.put("peds", JSON.stringify(peds));
+          return json({ ok: true, pedido: x }, 200, h);
+        }
+        /* apaga o vídeo bruto do cliente depois de entregue (economiza espaço) */
+        if (p === "/robo/apagar") {
+          const peds = (await env.DB.get("peds", "json")) || [];
+          const usado = peds.some(x => x.tipo === "motion" && x.video && x.video.id === body.id);
+          if (!usado) return fail("forbidden", "Só apago vídeos enviados em pedidos de motion", 403, h);
+          await apagaArq(env, body.id); return json({ ok: true }, 200, h);
+        }
+        if (p !== "/upload/parte") return fail("forbidden", "Acesso negado", 403, h);
+      }
+
+      /* envio em partes (vídeos grandes): n=0 cria o id; a última parte (fim) fecha a ficha do arquivo */
+      if (p === "/upload/parte") {
+        if (!["cli", "adm", "robo"].includes(sess.r)) return fail("forbidden", "Acesso negado", 403, h);
+        let bytes;
+        try { bytes = b64ToBytes(String(body.data || "")); } catch { return fail("bad_request", "Arquivo inválido", 400, h); }
+        const n = Math.floor(+body.n || 0), by = sess.r + ":" + sess.id;
+        if (!bytes.length || bytes.length > PARTE || n < 0 || n >= MAX_GRANDE / PARTE) return fail("bad_request", "Parte inválida", 400, h);
+        let id = str(body.id, 40), up;
+        if (n === 0) { id = rid(16); up = { by, tam: 0, n: 0 }; }
+        else { up = /^[a-z0-9]{6,40}$/.test(id) && await env.DB.get("fileup:" + id, "json"); if (!up || up.by !== by || up.n !== n) return fail("bad_request", "Envio interrompido, tente de novo", 400, h); }
+        if (n > 0 && up.ult !== PARTE) return fail("bad_request", "Parte inválida", 400, h);
+        up.tam += bytes.length; up.n = n + 1; up.ult = bytes.length;
+        if (up.tam > MAX_GRANDE) return fail("too_large", "Arquivo grande demais (máx. 150 MB)", 413, h);
+        await env.DB.put("filep:" + id + ":" + n, bytes);
+        if (body.fim) {
+          const nome = str(body.nome, 160) || "arquivo", tipo = str(body.tipo, 100) || "application/octet-stream";
+          await env.DB.put("file:" + id, "", { metadata: { n: nome, t: tipo, by, partes: up.n, tam: up.tam, ps: PARTE } });
+          await env.DB.delete("fileup:" + id);
+          return json({ id, nome, tipo, tam: up.tam }, 200, h);
+        }
+        await env.DB.put("fileup:" + id, JSON.stringify(up), { expirationTtl: 86400 });
+        return json({ id, n: up.n }, 200, h);
+      }
       /* adm abre a loja de um cliente (atender solicitação): usa as mesmas rotas da área do cliente, só da loja */
       let comoAdm = null;
       if (sess.r === "adm" && body.comoCli && ["/cliente/loja", "/cliente/loja/salvar", "/cliente/banco", "/cliente/atividade"].includes(p)) { comoAdm = sess.nome || sess.id; sess = { r: "cli", id: str(body.comoCli, 40), nome: "" }; }
