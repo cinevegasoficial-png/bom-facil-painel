@@ -62,6 +62,14 @@
         "8787"
       ],
       "port": 8787
+    },
+    {
+      "name": "motion-api",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "_teste/motion-api.mjs"
+      ],
+      "port": 8796
     }
   ]
 }
