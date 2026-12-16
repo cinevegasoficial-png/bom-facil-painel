@@ -89,18 +89,20 @@ test("dois PCs: só um pega o pedido", async () => {
   assert.equal((await call(env, "/robo/pedido", { id: pid, erro: "x", pc: "PC-2" }, R)).s, 409);
 });
 
-test("aviso aos clientes: só ligado, no plano e dentro da data; muda o id quando muda o conteúdo", async () => {
+test("avisos aos clientes: vários banners, só ligados, no plano e dentro da data", async () => {
   const env = await ambiente();
   await env.DB.put("sess:tkadm", JSON.stringify({ r: "adm", id: "adm", nome: "Adm" }));
   const av = { on: true, titulo: "Natal", tipo: "pix", valor: 49.9, info: "x", planos: [] };
-  const r1 = await call(env, "/admin/aviso", { aviso: av }, "Bearer tkadm"); assert.equal(r1.s, 200);
-  const id1 = r1.b.config.aviso.id;
-  assert.equal((await call(env, "/cliente/me", {})).b.aviso.titulo, "Natal");
-  assert.equal((await call(env, "/admin/aviso", { aviso: { ...av, cor: "verm" } }, "Bearer tkadm")).b.config.aviso.id, id1);
-  assert.notEqual((await call(env, "/admin/aviso", { aviso: { ...av, titulo: "Ano Novo" } }, "Bearer tkadm")).b.config.aviso.id, id1);
-  await call(env, "/admin/aviso", { aviso: { ...av, planos: ["rede"] } }, "Bearer tkadm");
-  assert.equal((await call(env, "/cliente/me", {})).b.aviso, null);
-  await call(env, "/admin/aviso", { aviso: { ...av, fim: "2020-01-01" } }, "Bearer tkadm");
-  assert.equal((await call(env, "/cliente/me", {})).b.aviso, null);
-  assert.equal((await call(env, "/admin/aviso", { aviso: av }, "Bearer tkcli")).s, 403);
+  const lista = [av, { ...av, titulo: "Ano Novo" }, { ...av, titulo: "Desligado", on: false }, { ...av, titulo: "Outro plano", planos: ["rede"] }, { ...av, titulo: "Vencido", fim: "2020-01-01" }];
+  const r1 = await call(env, "/admin/aviso", { avisos: lista }, "Bearer tkadm"); assert.equal(r1.s, 200);
+  assert.equal(r1.b.config.avisos.length, 5);
+  const ids = r1.b.config.avisos.map(a => a.id); assert.equal(new Set(ids).size, 5);
+  assert.deepEqual((await call(env, "/cliente/me", {})).b.avisos.map(a => a.titulo), ["Natal", "Ano Novo"]);
+  /* o id se mantém ao salvar de novo */
+  assert.equal((await call(env, "/admin/aviso", { avisos: r1.b.config.avisos }, "Bearer tkadm")).b.config.avisos[0].id, ids[0]);
+  /* no máximo 6 */
+  assert.equal((await call(env, "/admin/aviso", { avisos: Array(9).fill(av) }, "Bearer tkadm")).b.config.avisos.length, 6);
+  assert.equal((await call(env, "/admin/aviso", { avisos: [] }, "Bearer tkadm")).b.config.avisos.length, 0);
+  assert.deepEqual((await call(env, "/cliente/me", {})).b.avisos, []);
+  assert.equal((await call(env, "/admin/aviso", { avisos: [av] }, "Bearer tkcli")).s, 403);
 });
