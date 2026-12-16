@@ -232,6 +232,8 @@ function motCota(c, cfg) {
 }
 /* prazo de entrega: horas úteis, segunda a sexta, das 8h às 18h (horário de Brasília) */
 const HU_INI = 8, HU_FIM = 18;
+/* prazo do motion em horas úteis (produção automática: o PC confere a fila a cada 1 h) */
+const MOT_PRAZO = { produtos: 3, video: 4 };
 function prazoUtil(ts, horas) {
   const F = 3 * 36e5; let t = ts - F, falta = horas * 36e5;
   for (let i = 0; i < 60 && falta > 0; i++) {
