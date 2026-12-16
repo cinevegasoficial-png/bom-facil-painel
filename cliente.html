@@ -484,6 +484,7 @@ body.imprimindo{overflow:hidden}
 <div id="mdl"></div>
 <div id="toast" role="status"></div>
 <input type="file" id="mtpick" multiple hidden accept="image/*,video/*,.pdf">
+<input type="file" id="mtvpick" hidden accept="video/*">
 <input type="file" id="fpick" multiple hidden accept="image/*,.pdf,.xls,.xlsx,.xlsm,.ods,.csv,.txt">
 <input type="file" id="ipick" accept="image/*" hidden>
 <input type="file" id="hpick" accept=".html,.htm,text/html" hidden>
@@ -1583,23 +1584,58 @@ function motPg() {
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const motAx = () => MT.arqs.map(a => `<span title="${esc(a.nome)}">${a.id ? "" : "Enviando… "}${esc(a.nome)}</span>`).join("") + `<button class="b g sm" type="button" data-a="motax">${IC.up}Anexar</button>`;
 const motN = () => MT.sel.length ? `${MT.sel.length} de 6 ${MT.sel.length == 1 ? "escolhido" : "escolhidos"}` : "opcional · até 6";
+/* pedido de motion em 2 etapas: aba "Motion de produtos" (escolhe da loja) ou "Editar meu vídeo" (vídeo do celular, até 30 s);
+   etapa 2 = como quer (texto, ditado, áudio gravado, frases, clima, contato). Produção automática: prazo em horas úteis por estilo. */
+const MOT_PRAZO = { produtos: 3, video: 4 }, MOT_MAXS = 30;
+const IC_MIC = _s('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>');
+const IC_VUP = _s('<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/><path d="M9.5 15V9.5M7.2 11.6l2.3-2.3 2.3 2.3"/>');
+const IC_GRV = _s('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>');
+const IC_PRD = _s('<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/>');
+const FALA = window.SpeechRecognition || window.webkitSpeechRecognition;
+const CLIMAS = [["animado", "Animado"], ["urgente", "Promoção relâmpago"], ["elegante", "Elegante"], ["divertido", "Divertido"]];
+const segs = s => (Math.round(s * 10) / 10).toLocaleString("pt-BR") + " s";
+function motVid() {
+  const v = MT.video;
+  if (!v) return `<button type="button" class="mt-vd" data-a="motvsel">${IC_VUP}<b>Enviar vídeo do celular</b><small>Até ${MOT_MAXS} segundos. Grave em pé (vertical), com boa luz e falando perto do celular.</small></button>`;
+  const pr = v.id ? 100 : Math.round((v.prog || 0) * 100);
+  return `<div class="mt-vp"><video src="${v.url}" muted playsinline preload="metadata"></video><div class="in2"><b>${esc(v.nome)}</b><small>${segs(v.dur)} · ${(v.tam / 1048576).toFixed(1).replace(".", ",")} MB · ${v.id ? "enviado" : v.erro ? "não enviou" : "enviando " + pr + "%"}</small>
+  <div class="mt-br"><i style="width:${pr}%"></i></div><div>${v.erro ? `<button class="b sm" type="button" data-a="motvre">Tentar de novo</button> ` : ""}<button class="b g sm" type="button" data-a="motvsel">Trocar vídeo</button></div></div></div>`;
+}
+function motAud() {
+  const a = MT.audio;
+  return `<div class="mt-dc">${FALA ? `<button class="b g sm${MT.ditando ? " rec" : ""}" type="button" data-a="motdit">${IC_MIC}${MT.ditando ? "Parar ditado" : "Ditar (vira texto)"}</button>` : ""}
+  <button class="b g sm${MT.gravando ? " rec" : ""}" type="button" data-a="motgrv">${IC_GRV}${MT.gravando ? "Parar e enviar · " + (MT.grT || 0) + " s" : a ? "Gravar de novo" : "Gravar áudio"}</button></div>
+  ${a ? `<div class="mt-au"><audio src="${a.url}" controls></audio><span class="sb">${a.id ? "" : "enviando…"}</span><button class="x" type="button" data-a="motaux" aria-label="Apagar áudio">${ICON.close}</button></div>` : ""}`;
+}
 function motModal() {
-  const k = motK();
-  modal(`<div class="mtf"><div class="row" style="align-items:flex-start"><div class="sp"><h3 style="margin:0">Pedir motion</h3><div class="sb" style="margin-top:3px">Você tem ${k.resta} de ${k.q} nesta semana · entrega em até 5 horas úteis</div></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
-  <div class="lb">Formato</div>
-  <div class="mt-fm">${[["story", "s", "Story / Reels", "Vertical 9:16"], ["feed", "q", "Feed", "Retrato 4:5"]].map(([f, c, t, s]) => `<button type="button" class="${MT.f == f ? "on" : ""}" data-a="motf" data-f="${f}"><i class="${c}"></i><span><b>${t}</b><small>${s}</small></span></button>`).join("")}</div>
-  <div class="lb">Produtos do seu catálogo <em id="mtn">${motN()}</em></div>
-  <input class="in" id="mtq" placeholder="Buscar produto" autocomplete="off" value="${esc(MT.q)}">
-  <div class="mt-pg" id="mtpg">${motPg()}</div>
-  <div class="lb">Ideia do vídeo <em>opcional</em></div>
-  <textarea class="in" id="mto" rows="3" maxlength="2000" style="resize:vertical;margin:0" placeholder="Ex.: promoção de fim de semana, 10% no Pix, destacar o kit presente…">${esc(MT.obs)}</textarea>
-  <div class="lb">Fotos ou arquivos <em>opcional</em></div>
-  <div class="mt-ax" id="mtax">${motAx()}</div>
-  <div class="mt-ft"><span class="sb">Fica pronto até ${prazoLocal()}</span><span class="sp"></span><button class="b" data-a="motenv">Enviar pedido</button></div></div>`);
+  const k = motK(), vd = MT.estilo == "video", e2 = MT.etapa == 2, Q = MT.quer;
+  const fm = `<div class="lb">Formato</div><div class="mt-fm">${[["story", "s", "Story / Reels", "Vertical 9:16"], ["feed", "q", "Feed", "Retrato 4:5"]].map(([f, c, t, s]) => `<button type="button" class="${MT.f == f ? "on" : ""}" data-a="motf" data-f="${f}"><i class="${c}"></i><span><b>${t}</b><small>${s}</small></span></button>`).join("")}</div>`;
+  const et1 = vd ? `<div class="lb">Seu vídeo <em>até ${MOT_MAXS} s</em></div><div id="mtvd">${motVid()}</div>
+    <p class="sb" style="margin:10px 0 0;font-size:12.5px;line-height:1.5">A gente edita com legenda animada, chamadas na tela, cortes e efeitos, no estilo dos vídeos que bombam no Reels.</p>${fm}`
+    : `${fm}<div class="lb">Produtos da promoção <em id="mtn">${motN()}</em></div>
+    <input class="in" id="mtq" placeholder="Buscar produto" autocomplete="off" value="${esc(MT.q)}">
+    <div class="mt-pg" id="mtpg">${motPg()}</div>`;
+  const et2 = `<div class="lb">Como você quer o vídeo <em>escreva, dite ou grave</em></div>
+    <textarea class="in" id="mto" rows="4" maxlength="2000" style="resize:vertical;margin:0" placeholder="${vd ? "Ex.: destacar que o frete é grátis o mês todo e que não tem pedido mínimo…" : "Ex.: promoção de fim de semana, 10% no Pix, destacar o kit presente…"}">${esc(MT.obs)}</textarea>
+    <div id="mtau">${motAud()}</div>
+    <div class="lb">Frases que devem aparecer na tela <em>opcional</em></div>
+    <input class="in" id="mtd" maxlength="300" style="margin:0" placeholder="Ex.: FRETE GRÁTIS, 10% NO PIX, SÓ ATÉ DOMINGO" value="${esc(Q.destaques)}">
+    <div class="lb">Clima do vídeo</div>
+    <div class="mt-ch">${CLIMAS.map(([c, t]) => `<button type="button" class="${Q.clima == c ? "on" : ""}" data-a="motcl" data-c="${c}">${t}</button>`).join("")}</div>
+    <div class="lb">Contato no final <em>opcional</em></div>
+    <input class="in" id="mtc" maxlength="160" style="margin:0" placeholder="WhatsApp, @ do Instagram ou endereço" value="${esc(Q.contato)}">
+    <label class="mt-sw"><input type="checkbox" id="mtmu"${Q.musica ? " checked" : ""}>Música de fundo</label>
+    ${vd ? `<label class="mt-sw" style="padding-top:0"><input type="checkbox" id="mtlg"${Q.legenda ? " checked" : ""}>Legenda animada com a sua fala</label>` : ""}
+    ${vd ? "" : `<div class="lb">Fotos ou arquivos <em>opcional</em></div><div class="mt-ax" id="mtax">${motAx()}</div>`}`;
+  modal(`<div class="mtf"><div class="row" style="align-items:flex-start"><div class="sp"><h3 style="margin:0">Pedir motion</h3><div class="sb" style="margin-top:3px">Você tem ${k.resta} de ${k.q} nesta semana · entrega em até ${MOT_PRAZO[MT.estilo]} horas úteis</div></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
+  ${e2 ? "" : `<div class="mt-tb" role="tablist">${[["produtos", IC_PRD, "Motion de produtos"], ["video", IC_VUP, "Editar meu vídeo"]].map(([s, ic, t]) => `<button type="button" role="tab" aria-selected="${MT.estilo == s}" class="${MT.estilo == s ? "on" : ""}" data-a="motes" data-s="${s}">${ic}${t}</button>`).join("")}</div>`}
+  <div class="mt-et"><span class="on"><b>1</b>${vd ? "Seu vídeo" : "Produtos"}</span><i></i><span class="${e2 ? "on" : ""}"><b>2</b>Como você quer</span></div>
+  ${e2 ? et2 : et1}
+  <div class="mt-ft">${e2 ? `<button class="b g" data-a="motvolta">Voltar</button><span class="sp"></span><span class="sb">Pronto até ${prazoLocal(MOT_PRAZO[MT.estilo])}</span><button class="b" id="mtenv" data-a="motenv">Enviar pedido</button>` : `<span class="sb">Etapa 1 de 2</span><span class="sp"></span><button class="b" data-a="motprox">Próximo</button>`}</div></div>`);
 }
 /* estimativa do prazo no aparelho (o servidor calcula o oficial): seg a sex, 8h às 18h */
-function prazoLocal() {
-  let t = new Date(), falta = 5 * 60;
+function prazoLocal(horas = 5) {
+  let t = new Date(), falta = horas * 60;
   for (let i = 0; i < 40 && falta > 0; i++) {
     const d = t.getDay(), h = t.getHours() * 60 + t.getMinutes(), ini = 8 * 60, fim = 18 * 60;
     if (d == 0 || d == 6 || h >= fim) { t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1, 8); continue; }
@@ -1608,6 +1644,69 @@ function prazoLocal() {
   }
   return prazoTxt(t.getTime());
 }
+/* duração do vídeo antes de enviar (para barrar acima de 30 s sem gastar internet) */
+const durVid = url => new Promise(ok => { const v = document.createElement("video"); v.preload = "metadata"; v.muted = true; v.onloadedmetadata = () => ok(v.duration); v.onerror = () => ok(0); v.src = url; setTimeout(() => ok(v.duration || 0), 8000); });
+/* envio em partes de 6 MB (vídeos de até 150 MB) */
+async function subirGrande(f, prog) {
+  const P = 6 * 1048576; let id = "";
+  for (let n = 0, i = 0; i < f.size; n++, i += P) {
+    const fim = i + P >= f.size, r = await call("/upload/parte", { id, n, fim, nome: f.name || "video.mp4", tipo: f.type || "video/mp4", data: await b64(f.slice(i, i + P)) });
+    id = r.id; prog && prog(Math.min(1, (i + P) / f.size));
+  }
+  return { id, nome: f.name || "video.mp4", tipo: f.type || "video/mp4", tam: f.size };
+}
+const motVidUi = () => { if (MT && $("#mtvd")) $("#mtvd").innerHTML = motVid(); };
+async function motVidSobe(f) {
+  const v = MT.video;
+  v.erro = false; v.prog = 0; motVidUi();
+  try { const r = await subirGrande(f, p => { v.prog = p; motVidUi(); }); if (MT && MT.video == v) { v.id = r.id; v.tipo = r.tipo; } }
+  catch (x) { v.erro = true; toast(x.message || "Não consegui enviar o vídeo"); }
+  motVidUi();
+}
+async function motVidEscolhe(f) {
+  if (!f || !/^video\//.test(f.type || "video/")) return toast("Escolha um arquivo de vídeo");
+  const url = URL.createObjectURL(f), dur = await durVid(url);
+  if (!dur) { URL.revokeObjectURL(url); return toast("Não consegui ler esse vídeo. Tente outro"); }
+  if (dur > MOT_MAXS + 0.9) { URL.revokeObjectURL(url); return toast(`Esse vídeo tem ${Math.round(dur)} s. Envie um de até ${MOT_MAXS} segundos`); }
+  if (f.size > 150 * 1048576) { URL.revokeObjectURL(url); return toast("Vídeo grande demais (máx. 150 MB)"); }
+  if (MT.video && MT.video.url) URL.revokeObjectURL(MT.video.url);
+  MT.video = { nome: f.name || "video.mp4", tipo: f.type || "video/mp4", tam: f.size, dur, url, file: f };
+  motVidSobe(f);
+}
+/* gravar áudio (vai junto no pedido; a gente transcreve na produção) */
+let MREC = null;
+async function motGravar() {
+  if (MREC) { MREC.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) return toast("Seu aparelho não grava áudio aqui. Escreva no campo acima");
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (x) { return toast("Libere o microfone para gravar"); }
+  const tipo = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+  const rec = new MediaRecorder(st, tipo ? { mimeType: tipo } : {}), pd = [];
+  MREC = rec; MT.gravando = true; MT.grT = 0;
+  const tm = setInterval(() => { if (!MT) return; MT.grT++; if (MT.grT >= 180) rec.stop(); const el = $("#mtau"); if (el) el.innerHTML = motAud(); }, 1000);
+  rec.ondataavailable = e => e.data.size && pd.push(e.data);
+  rec.onstop = async () => {
+    clearInterval(tm); st.getTracks().forEach(t => t.stop()); MREC = null; if (!MT) return;
+    MT.gravando = false;
+    const tp = (rec.mimeType || "audio/webm").split(";")[0], bl = new Blob(pd, { type: tp });
+    if (bl.size < 1500) { $("#mtau").innerHTML = motAud(); return; }
+    const a = MT.audio = { url: URL.createObjectURL(bl), nome: "audio." + (/mp4/.test(tp) ? "m4a" : "webm"), tipo: tp, tam: bl.size };
+    $("#mtau").innerHTML = motAud();
+    try { const r = await subir(new File([bl], a.nome, { type: tp })); a.id = r.id; } catch (x) { if (MT && MT.audio == a) MT.audio = null; toast(x.message || "Não consegui enviar o áudio"); }
+    if (MT && $("#mtau")) $("#mtau").innerHTML = motAud();
+  };
+  rec.start(1000); $("#mtau").innerHTML = motAud();
+}
+/* ditado: a fala vira texto na hora (Chrome/Android/Safari) */
+let DIT = null;
+function motDitar() {
+  if (DIT) { DIT.stop(); return; }
+  const r = new FALA(); r.lang = "pt-BR"; r.continuous = true; r.interimResults = false;
+  r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { const t = e.results[i][0].transcript.trim(); if (!t || !MT) continue; MT.obs = (MT.obs ? MT.obs.replace(/\s*$/, " ") : "") + t.charAt(0).toUpperCase() + t.slice(1); const ta = $("#mto"); if (ta) ta.value = MT.obs; } };
+  r.onerror = e => { if (e.error == "not-allowed") toast("Libere o microfone para ditar"); };
+  r.onend = () => { DIT = null; if (MT) { MT.ditando = false; const el = $("#mtau"); if (el) el.innerHTML = motAud(); } };
+  try { r.start(); DIT = r; MT.ditando = true; $("#mtau").innerHTML = motAud(); } catch (x) { toast("Não consegui ligar o ditado"); }
+}
+function motParaTudo() { try { DIT && DIT.stop(); } catch (x) { } try { MREC && MREC.state != "inactive" && MREC.stop(); } catch (x) { } }
 async function motUp(files) {
   for (const f of files) {
     const a = { nome: f.name, tipo: f.type, tam: f.size }; MT.arqs.push(a); if ($("#mtax")) $("#mtax").innerHTML = motAx();
@@ -1617,9 +1716,10 @@ async function motUp(files) {
 }
 const ACT_MOT = {
   async motnovo() {
-    MT = { f: "story", sel: [], obs: "", arqs: [], q: "" }; motModal();
+    MT = { estilo: "produtos", etapa: 1, f: "story", sel: [], obs: "", arqs: [], q: "", video: null, audio: null, quer: { destaques: "", clima: "animado", contato: "", musica: true, legenda: true } }; motModal();
     if (!MTP) { try { MTP = (await call("/cliente/motion/produtos", {})).produtos || []; } catch (x) { MTP = []; } if (MT && $("#mtpg")) $("#mtpg").innerHTML = motPg(); }
   },
+  motes(b) { if (MT.estilo == b.s) return; MT.estilo = b.s; motModal(); },
   motf(b) { MT.f = b.f; document.querySelectorAll(".mt-fm button").forEach(x => x.classList.toggle("on", x.dataset.f == b.f)); },
   motp(b) {
     const i = MT.sel.findIndex(x => x.id == b.i);
@@ -1628,12 +1728,34 @@ const ACT_MOT = {
     $("#mtn").textContent = motN();
   },
   motax() { $("#mtpick").click(); },
-  async motenv(b) {
-    if (MT.arqs.some(a => !a.id)) return toast("Espere terminar de enviar os arquivos");
-    if (!MT.sel.length && !MT.obs.trim() && !MT.arqs.length) return toast("Escolha um produto ou conte a ideia do vídeo");
+  motvsel() { $("#mtvpick").click(); },
+  motvre() { if (MT.video && MT.video.file) motVidSobe(MT.video.file); },
+  motprox() {
+    if (MT.estilo == "video" && !MT.video) return toast("Envie o vídeo que vamos editar");
+    if (MT.estilo == "video" && MT.video.erro) return toast("O vídeo não foi enviado. Toque em Tentar de novo");
+    MT.etapa = 2; motModal();
+  },
+  motvolta() { motParaTudo(); MT.etapa = 1; motModal(); if (MT.estilo == "produtos" && $("#mtpg")) $("#mtpg").innerHTML = motPg(); },
+  motcl(b) { MT.quer.clima = b.c; document.querySelectorAll('[data-a="motcl"]').forEach(x => x.classList.toggle("on", x.dataset.c == b.c)); },
+  motdit() { motDitar(); },
+  motgrv() { motGravar(); },
+  motaux() { if (MT.audio && MT.audio.url) URL.revokeObjectURL(MT.audio.url); MT.audio = null; $("#mtau").innerHTML = motAud(); },
+  async motenv() {
+    const b = $("#mtenv"), vd = MT.estilo == "video";
+    if (MT.gravando || MT.ditando) motParaTudo();
+    if (MT.arqs.some(a => !a.id) || (MT.audio && !MT.audio.id)) return toast("Espere terminar de enviar os arquivos");
+    if (vd && !(MT.video && MT.video.id)) return toast(MT.video && MT.video.erro ? "O vídeo não foi enviado. Volte e toque em Tentar de novo" : "Espere terminar de enviar o vídeo");
+    if (!vd && !MT.sel.length && !MT.obs.trim() && !MT.arqs.length && !MT.audio) return toast("Escolha um produto ou conte como quer o vídeo");
     b.disabled = true; b.textContent = "Enviando…";
+    const Q = MT.quer, v = MT.video;
     try {
-      const r = await call("/cliente/motion", { formato: MT.f, prods: MT.sel.map(({ id, nome, preco, img }) => ({ id, nome, preco, img })), obs: MT.obs.trim(), arquivos: MT.arqs.map(({ id, nome, tipo, tam }) => ({ id, nome, tipo, tam })) });
+      const r = await call("/cliente/motion", {
+        estilo: MT.estilo, formato: MT.f, obs: MT.obs.trim(), quer: { destaques: Q.destaques.trim(), clima: Q.clima, contato: Q.contato.trim(), musica: Q.musica, legenda: Q.legenda },
+        prods: vd ? [] : MT.sel.map(({ id, nome, preco, img }) => ({ id, nome, preco, img })),
+        video: vd ? { id: v.id, nome: v.nome, tipo: v.tipo, tam: v.tam, dur: v.dur } : null,
+        audio: MT.audio ? { id: MT.audio.id, nome: MT.audio.nome, tipo: MT.audio.tipo, tam: MT.audio.tam } : null,
+        arquivos: vd ? [] : MT.arqs.map(({ id, nome, tipo, tam }) => ({ id, nome, tipo, tam }))
+      });
       D.pedidos = [r.pedido, ...(D.pedidos || [])]; D.motion = r.motion; MT = null; fechar(); draw();
       toast("Pedido enviado! Fica pronto até " + prazoTxt(r.pedido.prazo));
     } catch (x) { b.disabled = false; b.textContent = "Enviar pedido"; toast(x.message || "Não consegui enviar agora"); }
@@ -1649,7 +1771,8 @@ const ACT_MOT = {
     catch (x) { b.disabled = false; toast(x.message || "Não consegui enviar agora"); }
   }
 };
-document.addEventListener("input", ev => { const t = ev.target; if (!MT) return; if (t.id == "mtq") { MT.q = t.value; $("#mtpg").innerHTML = motPg(); } else if (t.id == "mto") MT.obs = t.value; });
+document.addEventListener("input", ev => { const t = ev.target; if (!MT) return; if (t.id == "mtq") { MT.q = t.value; $("#mtpg").innerHTML = motPg(); } else if (t.id == "mto") MT.obs = t.value; else if (t.id == "mtd") MT.quer.destaques = t.value; else if (t.id == "mtc") MT.quer.contato = t.value; });
+document.addEventListener("change", ev => { const t = ev.target; if (!MT) return; if (t.id == "mtmu") MT.quer.musica = t.checked; else if (t.id == "mtlg") MT.quer.legenda = t.checked; });
 
 /* ===== nova solicitação: ajustar preços, motion e oferta temática ===== */
 const IC_SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg>';
@@ -1796,7 +1919,7 @@ const act = {
   mclose() { fecharPop(); },
   rvok() { rvwFim(true); },
   rvno() { rvwFim(false); },
-  mclose2() { if (RVW || (PD && PD.env) || (PGM && PGM.salv)) return; if (PGM) { Object.values(PGM.trocas).forEach(t => URL.revokeObjectURL(t.url)); PGM = null; } fechar(); },
+  mclose2() { if (RVW || (PD && PD.env) || (PGM && PGM.salv)) return; if (MT) motParaTudo(); if (PGM) { Object.values(PGM.trocas).forEach(t => URL.revokeObjectURL(t.url)); PGM = null; } fechar(); },
   ptema(b) { tema(b.t); menu(); },
   sair() { fecharPop(); sair(); },
   copy(b) { copiar(b.t); },
@@ -1904,6 +2027,7 @@ const act = {
 Object.assign(act, ACT_MOT, ACT_SOL, ACT_PUSH, ACT_VD, ACT_VN);
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const f = act[b.dataset.a]; if (f) { if (b.tagName == "INPUT" && b.type == "checkbox") e.preventDefault(); f(b.dataset); } });
 document.addEventListener("keydown", e => { if (GL && GL.i != null && (e.key == "ArrowRight" || e.key == "ArrowLeft")) { act.gnav({ d: e.key == "ArrowRight" ? 1 : -1 }); return; } if (e.key == "Escape") { if ($("#mdl").innerHTML && !(PD && PD.env) && !RVW && !(PGM && PGM.salv)) fechar(); else fecharPop(); } });
+$("#mtvpick").onchange = ev => { const f = ev.target.files[0]; ev.target.value = ""; if (f && MT) motVidEscolhe(f); };
 $("#mtpick").onchange = ev => { if (ev.target.files.length && MT) motUp([...ev.target.files]); ev.target.value = ""; };
 $("#fpick").onchange = ev => { if (ev.target.files.length) pedAdd([...ev.target.files]); };
 $("#gmpick").onchange = ev => { const f = ev.target.files[0]; if (f && PGM && PGM.alvo) pgmAdd([f], PGM.alvo); };

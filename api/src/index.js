@@ -1059,8 +1059,12 @@ export default {
         if (p === "/robo/pedido") {
           const peds = (await env.DB.get("peds", "json")) || [], x = peds.find(q => q.id === body.id && q.tipo === "motion");
           if (!x) return fail("not_found", "Pedido não encontrado", 404, h);
-          const r = x.robo || {};
-          if (body.status === "andamento") { x.status = "andamento"; x.robo = { ...r, ini: Date.now(), tent: (r.tent || 0) + 1, erro: "" }; }
+          const r = x.robo || {}, pc = str(body.pc, 60) || "PC";
+          /* vários PCs: cada um reserva o pedido com o seu nome; outro PC só pega se a reserva ficou presa há mais de 3 h */
+          if (body.status === "andamento") {
+            if (x.status === "concluido" || (x.status === "andamento" && r.pc && r.pc !== pc && r.ini && Date.now() - r.ini < 3 * 36e5)) return fail("ocupado", "Outro PC já está produzindo este pedido", 409, h);
+            x.status = "andamento"; x.robo = { ...r, pc, ini: Date.now(), tent: (r.tent || 0) + 1, erro: "" };
+          } else if (r.pc && r.pc !== pc) return fail("ocupado", "Este pedido é de outro PC", 409, h);
           if (body.erro) x.robo = { ...(x.robo || r), erro: str(body.erro, 300) };
           if (Array.isArray(body.entrega)) { x.entrega = cleanFiles(body.entrega); if (x.entrega.length) { x.status = "concluido"; x.robo = { ...(x.robo || r), fim: Date.now() }; } }
           if (body.resposta !== undefined) x.resposta = str(body.resposta, 1000);
