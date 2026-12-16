@@ -369,6 +369,19 @@ function b64ToBytes(b64) {
   for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
   return a;
 }
+/* arquivos grandes (vídeo do celular, motion pronto) chegam em partes de até 6 MB: filep:<id>:<n>; o file:<id> guarda só a ficha (partes, tamanho) */
+const PARTE = 6 * 1024 * 1024, MAX_GRANDE = 150 * 1024 * 1024;
+async function apagaArq(env, id) {
+  if (!/^[a-z0-9]{6,40}$/.test(id || "")) return;
+  const r = await env.DB.getWithMetadata("file:" + id, "arrayBuffer").catch(() => ({}));
+  const n = (r && r.metadata && +r.metadata.partes) || 0;
+  await Promise.all([env.DB.delete("file:" + id), env.DB.delete("fileup:" + id), ...Array.from({ length: n }, (_, i) => env.DB.delete("filep:" + id + ":" + i))]);
+}
+/* robô do PC (produz os motions): chave secreta ROBO_TOKEN guardada na Cloudflare, nunca no código */
+async function roboOk(env, req) {
+  const m = /^Robo\s+(\S{20,})$/.exec(req.headers.get("Authorization") || "");
+  return !!(m && env.ROBO_TOKEN && await sha("robo|" + m[1]) === await sha("robo|" + env.ROBO_TOKEN));
+}
 function bytesToB64(a) {
   let s = ""; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
   return btoa(s);
