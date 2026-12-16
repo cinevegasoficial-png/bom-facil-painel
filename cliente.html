@@ -299,6 +299,9 @@ body{background:var(--bg);background-image:radial-gradient(720px 380px at 100% -
 .mt-et span.on{color:var(--t)}.mt-et span.on b{background:var(--y);border-color:var(--y);color:#111}
 .mt-et i{flex:1;height:1px;background:var(--l)}
 .mt-vd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;padding:26px 16px;border-radius:18px;border:1.5px dashed var(--l);background:var(--bg);color:var(--t);font:inherit;text-align:center;cursor:pointer;transition:border-color .2s}
+.mt-lim{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:rgba(255,198,0,.14);border:1px solid rgba(255,198,0,.5);color:var(--y);font-size:12.5px;font-weight:800;letter-spacing:.01em}.mt-lim svg{width:14px;height:14px}
+.mt-exw{display:flex;flex-direction:column;align-items:center;gap:12px}.mt-exs{display:flex;flex-direction:column;align-items:center;gap:2px;width:min(290px,80vw)}.mt-exs small{font-size:11.5px;font-weight:700;color:var(--m)}.mt-exs .mt-tb{width:100%;margin-top:6px}.mt-exs .mt-tb button{font-size:12px;padding:9px 6px}
+.mt-ph video{cursor:pointer}.mt-ph .som{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:6px 10px;border-radius:99px;pointer-events:none}.mt-ph .som svg{width:14px;height:14px}
 .mt-vd:hover{border-color:var(--y)}.mt-vd svg{width:30px;height:30px;color:var(--y)}.mt-vd b{font-size:14px}.mt-vd small{font-size:12px;color:var(--m);max-width:34ch}
 .mt-vp{display:flex;gap:14px;align-items:center;padding:10px;border-radius:18px;border:1px solid var(--l);background:var(--bg)}
 .mt-vp video{width:86px;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;flex:none}
@@ -1548,15 +1551,26 @@ function prazoTxt(t) {
   return (d.toDateString() == hj.toDateString() ? "hoje" : d.toDateString() == am.toDateString() ? "amanhã" : d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", "")) + " às " + h;
 }
 const MT_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+/* exemplos no celular: 1 = motion de produtos, 2 = vídeo do cliente editado (toque no vídeo para ouvir) */
+let MTX = 0;
+const MT_TIPO = [
+  { s: "produtos", k: "Motion", h: "Seus produtos em movimento", p: "Escolha os produtos da promoção e a gente transforma num vídeo animado, com foto, preço e chamadas. Pronto para Reels, Stories e WhatsApp.", b: "Pedir motion", passos: ["Escolha os produtos", "Diga como quer o vídeo", "Pronto em até 3 horas úteis"] },
+  { s: "video", k: "Vídeo", h: "Seu vídeo editado como os que bombam", p: "Grave até 30 segundos no celular falando da sua promoção. A gente coloca legenda animada, chamadas na tela e efeitos.", b: "Enviar meu vídeo", passos: ["Grave e envie até 30 s", "Diga o que destacar", "Pronto em até 4 horas úteis"] }
+];
+const MT_EX = [["videos/motion-exemplo.mp4", "videos/motion-exemplo.jpg", "Motion"], ["videos/motion-exemplo-2.mp4", "videos/motion-exemplo-2.jpg", "Vídeo"]];
+const motEx = () => { const [v, p] = MT_EX[MTX]; return `<div class="mt-exw"><div class="mt-ph"><video src="${v}" poster="${p}" autoplay muted loop playsinline preload="metadata" data-a="motsom" aria-label="Exemplo de motion, toque para ouvir"></video>${MTX ? "" : `<span class="tag">Exemplo</span>`}${MTX ? `<span class="som">${IC_SOM}Toque para ouvir</span>` : ""}</div>
+  <div class="mt-exs"><small>O que você quer?</small><div class="mt-tb" role="tablist">${MT_EX.map((x, i) => `<button type="button" role="tab" aria-selected="${MTX == i}" class="${MTX == i ? "on" : ""}" data-a="motex" data-i="${i}">${i ? IC_VUP : IC_PRD}${x[2]}</button>`).join("")}</div></div></div>`; };
+const IC_SOM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
 function motV() {
   const k = motK(), L = motPeds(), R = 25, C = 2 * Math.PI * R, fr = k.q ? k.resta / k.q : 0;
   const ring = `<div class="mt-ring"><svg viewBox="0 0 60 60"><defs><linearGradient id="mtg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#f58a00"/></linearGradient></defs><circle cx="30" cy="30" r="${R}" fill="none" stroke="var(--l)" stroke-width="5"/><circle cx="30" cy="30" r="${R}" fill="none" stroke="url(#mtg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - fr)).toFixed(1)}"/></svg><b>${k.resta}</b></div>`;
   const cota = !k.q ? `<div class="mt-cota"><div><strong>Seu plano ainda não inclui motions</strong><small>Escolha um plano com vídeos toda semana em Mensalidade.</small></div></div>`
     : `<div class="mt-cota">${ring}<div style="min-width:0"><strong>${k.resta ? `${k.resta} de ${k.q} ${k.resta == 1 ? "disponível" : "disponíveis"} nesta semana` : "Você já usou os motions desta semana"}</strong><small>${k.renova ? `Volta para ${k.q} na ${diaSem(k.renova)}` : `A contagem começa no seu primeiro pedido e renova a cada 7 dias`}</small>${k.q <= 14 ? `<div class="mt-dots">${Array.from({ length: k.q }, (_, i) => `<i class="${i < k.usados ? "u" : ""}"></i>`).join("")}</div>` : ""}</div></div>`;
-  return `<div class="mt-hero"><div class="mt-ph"><video src="videos/motion-exemplo.mp4" poster="videos/motion-exemplo.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Exemplo de motion"></video><span class="tag">Exemplo</span></div>
-  <div class="mt-in"><span class="mt-k">Motion para o seu negócio</span><h2>Seus produtos em movimento</h2><p>Vídeos curtos e animados para Reels, Stories e status do WhatsApp. Escolha os produtos da promoção ou envie um vídeo do celular, que a gente edita com legenda e chamadas.</p>${cota}
-  <div class="mt-cta">${k.q ? `<button class="b" data-a="motnovo"${k.resta ? "" : " disabled"}>${ICON.plus}Pedir motion</button>` : `<button class="b" data-a="tab" data-t="men">Ver planos</button>`}</div>
-  <div class="mt-steps"><div><b>1</b>Escolha os produtos ou envie um vídeo seu</div><div><b>2</b>Conte como quer, escrevendo ou por áudio</div><div><b>3</b>Pronto em até 4 horas úteis</div></div></div></div>
+  const T = MT_TIPO[MTX], pode = k.q && k.resta;
+  return `<div class="mt-hero">${motEx()}
+  <div class="mt-in"><span class="mt-k">${T.k}</span><h2>${T.h}</h2><p>${T.p}</p>${cota}
+  <div class="mt-cta">${k.q ? `<button class="b" data-a="motnovo" data-s="${T.s}"${pode ? "" : " disabled"}>${MTX ? IC_VUP : ICON.plus}${T.b}</button>` : `<button class="b" data-a="tab" data-t="men">Ver planos</button>`}</div>
+  <div class="mt-steps">${T.passos.map((x, n) => `<div><b>${n + 1}</b>${x}</div>`).join("")}</div></div></div>
   <div class="mt-h"><h2>Meus motions</h2>${L.length ? `<span class="sb">${L.length} ${L.length == 1 ? "pedido" : "pedidos"}</span>` : ""}</div>
   ${L.length ? `<div class="mt-l">${L.map(motCard).join("")}</div>` : `<div class="mt-e">Seus vídeos aparecem aqui assim que ficarem prontos.</div>`}`;
 }
@@ -1567,7 +1581,7 @@ function motCard(p) {
   const th = ok && /^video/.test(v.tipo) ? `<button class="th${fd ? " f" : ""}" data-a="motver" data-i="${p.id}" aria-label="Assistir"><video src="${furl(v.id)}#t=0.8" muted playsinline preload="metadata"></video><span class="pl">${MT_PLAY}</span></button>`
     : `<span class="th${fd ? " f" : ""}"${pr && pr.img ? ` style="background-image:url(${furl(pr.img)})"` : ""}>${pr && pr.img ? "" : IC.film}</span>`;
   const txt = (p.prods || []).length ? p.prods.map(x => x.nome).join(", ") : p.obs || (p.quer && p.quer.destaques) || "";
-  return `<div class="mt-c">${th}<div class="bd"><div class="tp"><h3>${p.estilo == "video" ? "Vídeo editado" : fd ? "Feed" : "Story / Reels"}</h3><span class="chip ${st[1]}">${st[0]}</span></div>
+  return `<div class="mt-c">${th}<div class="bd"><div class="tp"><h3>${p.estilo == "video" ? "Vídeo" : "Motion"} <small style="font-weight:600;color:var(--m);font-size:.78em">· ${fd ? "Feed" : "Story"}</small></h3><span class="chip ${st[1]}">${st[0]}</span></div>
   ${txt ? `<div class="ps">${esc(txt)}</div>` : ""}
   <div class="pz${at ? " at" : ""}">${ICON.clock || ""}${ok ? "Entregue " + rel(p.atualizado || p.criado) : p.status == "concluido" ? "Concluído" : at ? "Passou do prazo, já estamos finalizando" : p.prazo ? "Entrega até " + prazoTxt(p.prazo) : ""}</div>
   ${p.resposta ? `<div class="rs">“${esc(p.resposta)}”</div>` : ""}
@@ -1589,33 +1603,29 @@ const motN = () => MT.sel.length ? `${MT.sel.length} de 6 ${MT.sel.length == 1 ?
 const MOT_PRAZO = { produtos: 3, video: 4 }, MOT_MAXS = 30;
 const IC_MIC = _s('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>');
 const IC_VUP = _s('<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/><path d="M9.5 15V9.5M7.2 11.6l2.3-2.3 2.3 2.3"/>');
-const IC_GRV = _s('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>');
 const IC_PRD = _s('<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/>');
 const FALA = window.SpeechRecognition || window.webkitSpeechRecognition;
 const CLIMAS = [["animado", "Animado"], ["urgente", "Promoção relâmpago"], ["elegante", "Elegante"], ["divertido", "Divertido"]];
 const segs = s => (Math.round(s * 10) / 10).toLocaleString("pt-BR") + " s";
 function motVid() {
   const v = MT.video;
-  if (!v) return `<button type="button" class="mt-vd" data-a="motvsel">${IC_VUP}<b>Enviar vídeo do celular</b><small>Até ${MOT_MAXS} segundos. Grave em pé (vertical), com boa luz e falando perto do celular.</small></button>`;
+  if (!v) return `<button type="button" class="mt-vd" data-a="motvsel">${IC_VUP}<b>Enviar vídeo do celular</b><span class="mt-lim">Vídeo de até ${MOT_MAXS} segundos</span><small>Grave em pé (vertical), com boa luz e falando perto do celular.</small></button>`;
   const pr = v.id ? 100 : Math.round((v.prog || 0) * 100);
   return `<div class="mt-vp"><video src="${v.url}" muted playsinline preload="metadata"></video><div class="in2"><b>${esc(v.nome)}</b><small>${segs(v.dur)} · ${(v.tam / 1048576).toFixed(1).replace(".", ",")} MB · ${v.id ? "enviado" : v.erro ? "não enviou" : "enviando " + pr + "%"}</small>
   <div class="mt-br"><i style="width:${pr}%"></i></div><div>${v.erro ? `<button class="b sm" type="button" data-a="motvre">Tentar de novo</button> ` : ""}<button class="b g sm" type="button" data-a="motvsel">Trocar vídeo</button></div></div></div>`;
 }
 function motAud() {
-  const a = MT.audio;
-  return `<div class="mt-dc">${FALA ? `<button class="b g sm${MT.ditando ? " rec" : ""}" type="button" data-a="motdit">${IC_MIC}${MT.ditando ? "Parar ditado" : "Ditar (vira texto)"}</button>` : ""}
-  <button class="b g sm${MT.gravando ? " rec" : ""}" type="button" data-a="motgrv">${IC_GRV}${MT.gravando ? "Parar e enviar · " + (MT.grT || 0) + " s" : a ? "Gravar de novo" : "Gravar áudio"}</button></div>
-  ${a ? `<div class="mt-au"><audio src="${a.url}" controls></audio><span class="sb">${a.id ? "" : "enviando…"}</span><button class="x" type="button" data-a="motaux" aria-label="Apagar áudio">${ICON.close}</button></div>` : ""}`;
+  return FALA ? `<div class="mt-dc"><button class="b g sm${MT.ditando ? " rec" : ""}" type="button" data-a="motdit">${IC_MIC}${MT.ditando ? "Parar ditado" : "Falar em vez de escrever"}</button></div>` : "";
 }
 function motModal() {
   const k = motK(), vd = MT.estilo == "video", e2 = MT.etapa == 2, Q = MT.quer;
   const fm = `<div class="lb">Formato</div><div class="mt-fm">${[["story", "s", "Story / Reels", "Vertical 9:16"], ["feed", "q", "Feed", "Retrato 4:5"]].map(([f, c, t, s]) => `<button type="button" class="${MT.f == f ? "on" : ""}" data-a="motf" data-f="${f}"><i class="${c}"></i><span><b>${t}</b><small>${s}</small></span></button>`).join("")}</div>`;
-  const et1 = vd ? `<div class="lb">Seu vídeo <em>até ${MOT_MAXS} s</em></div><div id="mtvd">${motVid()}</div>
+  const et1 = vd ? `<div class="lb">Seu vídeo <span class="mt-lim">${ICON.clock || ""}Até ${MOT_MAXS} segundos</span></div><div id="mtvd">${motVid()}</div>
     <p class="sb" style="margin:10px 0 0;font-size:12.5px;line-height:1.5">A gente edita com legenda animada, chamadas na tela, cortes e efeitos, no estilo dos vídeos que bombam no Reels.</p>${fm}`
     : `${fm}<div class="lb">Produtos da promoção <em id="mtn">${motN()}</em></div>
     <input class="in" id="mtq" placeholder="Buscar produto" autocomplete="off" value="${esc(MT.q)}">
     <div class="mt-pg" id="mtpg">${motPg()}</div>`;
-  const et2 = `<div class="lb">Como você quer o vídeo <em>escreva, dite ou grave</em></div>
+  const et2 = `<div class="lb">Como você quer o vídeo <em>escreva ou fale</em></div>
     <textarea class="in" id="mto" rows="4" maxlength="2000" style="resize:vertical;margin:0" placeholder="${vd ? "Ex.: destacar que o frete é grátis o mês todo e que não tem pedido mínimo…" : "Ex.: promoção de fim de semana, 10% no Pix, destacar o kit presente…"}">${esc(MT.obs)}</textarea>
     <div id="mtau">${motAud()}</div>
     <div class="lb">Frases que devem aparecer na tela <em>opcional</em></div>
@@ -1628,7 +1638,7 @@ function motModal() {
     ${vd ? `<label class="mt-sw" style="padding-top:0"><input type="checkbox" id="mtlg"${Q.legenda ? " checked" : ""}>Legenda animada com a sua fala</label>` : ""}
     ${vd ? "" : `<div class="lb">Fotos ou arquivos <em>opcional</em></div><div class="mt-ax" id="mtax">${motAx()}</div>`}`;
   modal(`<div class="mtf"><div class="row" style="align-items:flex-start"><div class="sp"><h3 style="margin:0">Pedir motion</h3><div class="sb" style="margin-top:3px">Você tem ${k.resta} de ${k.q} nesta semana · entrega em até ${MOT_PRAZO[MT.estilo]} horas úteis</div></div><button class="x" data-a="mclose2" aria-label="Fechar">${ICON.close}</button></div>
-  ${e2 ? "" : `<div class="mt-tb" role="tablist">${[["produtos", IC_PRD, "Motion de produtos"], ["video", IC_VUP, "Editar meu vídeo"]].map(([s, ic, t]) => `<button type="button" role="tab" aria-selected="${MT.estilo == s}" class="${MT.estilo == s ? "on" : ""}" data-a="motes" data-s="${s}">${ic}${t}</button>`).join("")}</div>`}
+  ${e2 ? "" : `<div class="mt-tb" role="tablist">${[["produtos", IC_PRD, "Motion"], ["video", IC_VUP, "Vídeo"]].map(([s, ic, t]) => `<button type="button" role="tab" aria-selected="${MT.estilo == s}" class="${MT.estilo == s ? "on" : ""}" data-a="motes" data-s="${s}">${ic}${t}</button>`).join("")}</div>`}
   <div class="mt-et"><span class="on"><b>1</b>${vd ? "Seu vídeo" : "Produtos"}</span><i></i><span class="${e2 ? "on" : ""}"><b>2</b>Como você quer</span></div>
   ${e2 ? et2 : et1}
   <div class="mt-ft">${e2 ? `<button class="b g" data-a="motvolta">Voltar</button><span class="sp"></span><span class="sb">Pronto até ${prazoLocal(MOT_PRAZO[MT.estilo])}</span><button class="b" id="mtenv" data-a="motenv">Enviar pedido</button>` : `<span class="sb">Etapa 1 de 2</span><span class="sp"></span><button class="b" data-a="motprox">Próximo</button>`}</div></div>`);
@@ -1673,29 +1683,6 @@ async function motVidEscolhe(f) {
   MT.video = { nome: f.name || "video.mp4", tipo: f.type || "video/mp4", tam: f.size, dur, url, file: f };
   motVidSobe(f);
 }
-/* gravar áudio (vai junto no pedido; a gente transcreve na produção) */
-let MREC = null;
-async function motGravar() {
-  if (MREC) { MREC.stop(); return; }
-  if (!navigator.mediaDevices || !window.MediaRecorder) return toast("Seu aparelho não grava áudio aqui. Escreva no campo acima");
-  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (x) { return toast("Libere o microfone para gravar"); }
-  const tipo = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
-  const rec = new MediaRecorder(st, tipo ? { mimeType: tipo } : {}), pd = [];
-  MREC = rec; MT.gravando = true; MT.grT = 0;
-  const tm = setInterval(() => { if (!MT) return; MT.grT++; if (MT.grT >= 180) rec.stop(); const el = $("#mtau"); if (el) el.innerHTML = motAud(); }, 1000);
-  rec.ondataavailable = e => e.data.size && pd.push(e.data);
-  rec.onstop = async () => {
-    clearInterval(tm); st.getTracks().forEach(t => t.stop()); MREC = null; if (!MT) return;
-    MT.gravando = false;
-    const tp = (rec.mimeType || "audio/webm").split(";")[0], bl = new Blob(pd, { type: tp });
-    if (bl.size < 1500) { $("#mtau").innerHTML = motAud(); return; }
-    const a = MT.audio = { url: URL.createObjectURL(bl), nome: "audio." + (/mp4/.test(tp) ? "m4a" : "webm"), tipo: tp, tam: bl.size };
-    $("#mtau").innerHTML = motAud();
-    try { const r = await subir(new File([bl], a.nome, { type: tp })); a.id = r.id; } catch (x) { if (MT && MT.audio == a) MT.audio = null; toast(x.message || "Não consegui enviar o áudio"); }
-    if (MT && $("#mtau")) $("#mtau").innerHTML = motAud();
-  };
-  rec.start(1000); $("#mtau").innerHTML = motAud();
-}
 /* ditado: a fala vira texto na hora (Chrome/Android/Safari) */
 let DIT = null;
 function motDitar() {
@@ -1706,7 +1693,7 @@ function motDitar() {
   r.onend = () => { DIT = null; if (MT) { MT.ditando = false; const el = $("#mtau"); if (el) el.innerHTML = motAud(); } };
   try { r.start(); DIT = r; MT.ditando = true; $("#mtau").innerHTML = motAud(); } catch (x) { toast("Não consegui ligar o ditado"); }
 }
-function motParaTudo() { try { DIT && DIT.stop(); } catch (x) { } try { MREC && MREC.state != "inactive" && MREC.stop(); } catch (x) { } }
+function motParaTudo() { try { DIT && DIT.stop(); } catch (x) { } }
 async function motUp(files) {
   for (const f of files) {
     const a = { nome: f.name, tipo: f.type, tam: f.size }; MT.arqs.push(a); if ($("#mtax")) $("#mtax").innerHTML = motAx();
@@ -1715,10 +1702,12 @@ async function motUp(files) {
   }
 }
 const ACT_MOT = {
-  async motnovo() {
-    MT = { estilo: "produtos", etapa: 1, f: "story", sel: [], obs: "", arqs: [], q: "", video: null, audio: null, quer: { destaques: "", clima: "animado", contato: "", musica: true, legenda: true } }; motModal();
+  async motnovo(b) {
+    MT = { estilo: (b && b.s) || "produtos", etapa: 1, f: "story", sel: [], obs: "", arqs: [], q: "", video: null, quer: { destaques: "", clima: "animado", contato: "", musica: true, legenda: true } }; motModal();
     if (!MTP) { try { MTP = (await call("/cliente/motion/produtos", {})).produtos || []; } catch (x) { MTP = []; } if (MT && $("#mtpg")) $("#mtpg").innerHTML = motPg(); }
   },
+  motex(b) { MTX = +b.i; const h = document.querySelector(".mt-hero"); if (h) { const t = document.createElement("div"); t.innerHTML = motV(); h.replaceWith(t.firstElementChild); } },
+  motsom() { const v = document.querySelector(".mt-ph video"); if (!v) return; v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play(); } const s = document.querySelector(".mt-ph .som"); if (s) s.style.display = v.muted ? "" : "none"; },
   motes(b) { if (MT.estilo == b.s) return; MT.estilo = b.s; motModal(); },
   motf(b) { MT.f = b.f; document.querySelectorAll(".mt-fm button").forEach(x => x.classList.toggle("on", x.dataset.f == b.f)); },
   motp(b) {
@@ -1738,14 +1727,12 @@ const ACT_MOT = {
   motvolta() { motParaTudo(); MT.etapa = 1; motModal(); if (MT.estilo == "produtos" && $("#mtpg")) $("#mtpg").innerHTML = motPg(); },
   motcl(b) { MT.quer.clima = b.c; document.querySelectorAll('[data-a="motcl"]').forEach(x => x.classList.toggle("on", x.dataset.c == b.c)); },
   motdit() { motDitar(); },
-  motgrv() { motGravar(); },
-  motaux() { if (MT.audio && MT.audio.url) URL.revokeObjectURL(MT.audio.url); MT.audio = null; $("#mtau").innerHTML = motAud(); },
   async motenv() {
     const b = $("#mtenv"), vd = MT.estilo == "video";
-    if (MT.gravando || MT.ditando) motParaTudo();
-    if (MT.arqs.some(a => !a.id) || (MT.audio && !MT.audio.id)) return toast("Espere terminar de enviar os arquivos");
+    if (MT.ditando) motParaTudo();
+    if (MT.arqs.some(a => !a.id)) return toast("Espere terminar de enviar os arquivos");
     if (vd && !(MT.video && MT.video.id)) return toast(MT.video && MT.video.erro ? "O vídeo não foi enviado. Volte e toque em Tentar de novo" : "Espere terminar de enviar o vídeo");
-    if (!vd && !MT.sel.length && !MT.obs.trim() && !MT.arqs.length && !MT.audio) return toast("Escolha um produto ou conte como quer o vídeo");
+    if (!vd && !MT.sel.length && !MT.obs.trim() && !MT.arqs.length) return toast("Escolha um produto ou conte como quer o vídeo");
     b.disabled = true; b.textContent = "Enviando…";
     const Q = MT.quer, v = MT.video;
     try {
@@ -1753,7 +1740,6 @@ const ACT_MOT = {
         estilo: MT.estilo, formato: MT.f, obs: MT.obs.trim(), quer: { destaques: Q.destaques.trim(), clima: Q.clima, contato: Q.contato.trim(), musica: Q.musica, legenda: Q.legenda },
         prods: vd ? [] : MT.sel.map(({ id, nome, preco, img }) => ({ id, nome, preco, img })),
         video: vd ? { id: v.id, nome: v.nome, tipo: v.tipo, tam: v.tam, dur: v.dur } : null,
-        audio: MT.audio ? { id: MT.audio.id, nome: MT.audio.nome, tipo: MT.audio.tipo, tam: MT.audio.tam } : null,
         arquivos: vd ? [] : MT.arqs.map(({ id, nome, tipo, tam }) => ({ id, nome, tipo, tam }))
       });
       D.pedidos = [r.pedido, ...(D.pedidos || [])]; D.motion = r.motion; MT = null; fechar(); draw();
